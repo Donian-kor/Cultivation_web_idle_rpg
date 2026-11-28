@@ -15,7 +15,7 @@ export function settle(ctx) {
 
   const p = slot.player;
   const gained = rate(p) * capped;
-  p.spirit = Math.min(p.spiritMax, p.spirit + gained);
+  p.spirit += gained;
   if (Number.isFinite(p.lifespan)) p.lifespan = Math.max(0, p.lifespan - capped / 6);
 
   const summary = {

@@ -46,7 +46,7 @@ export function advance(ctx) {
 export function tick(ctx, dt) {
   const p = activePlayer();
   if (!p) return;
-  p.spirit = Math.min(p.spiritMax, p.spirit + rate(p) * dt);
+  p.spirit += rate(p) * dt;
   if (Number.isFinite(p.lifespan)) p.lifespan = Math.max(0, p.lifespan - dt / 6);
   if (p.lifespan <= 0) addLog('천수가 다해갔다. 환생을 준비해야 한다.');
 }
