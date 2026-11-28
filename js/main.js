@@ -67,4 +67,7 @@ function boot() {
 
 boot();
 
-setInterval(() => { updateNumbers(); }, 250);
+setInterval(() => {
+  if (state.dirty) render(ctx);
+  else updateNumbers();
+}, 250);
