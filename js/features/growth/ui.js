@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=12';
-import { activePlayer } from '../../core/state.js?v=12';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=12';
-import { treasureCost } from './logic.js?v=12';
+import { esc } from '../../ui/components.js?v=13';
+import { activePlayer } from '../../core/state.js?v=13';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=13';
+import { treasureCost } from './logic.js?v=13';
 
 export function renderArts(ctx) {
   const p = activePlayer();

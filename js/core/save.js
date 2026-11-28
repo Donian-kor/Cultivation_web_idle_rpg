@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=12';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=13';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -11,6 +11,14 @@ function normalize(data) {
     slot.player.spells ??= [];
     slot.player.strategy ??= '균형';
     slot.player.treasureLevel ??= 0;
+    slot.player.reagents ??= { 응축단: 0, 정화령: 0, 원만단: 0 };
+    slot.player.cave ??= { 영맥: 0, 수련실: 0, 연단실: 0 };
+    slot.player.sect ??= null;
+    slot.player.bestiary ??= {};
+    slot.player.companion ??= null;
+    slot.player.boons ??= { atk: 0, def: 0, spirit: 0 };
+    slot.player.expedition ??= null;
+    slot.player.pendingEvent ??= null;
     if (slot.player.method === '생사' && (!slot.player.saengsaUntil || slot.player.saengsaUntil <= Date.now())) {
       slot.player.method = '평상';
       slot.player.saengsaUntil = 0;

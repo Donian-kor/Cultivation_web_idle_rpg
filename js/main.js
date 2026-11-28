@@ -1,17 +1,20 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=12';
-import * as storage from './core/save.js?v=12';
-import { startTicker } from './core/tick.js?v=12';
-import { render } from './ui/router.js?v=12';
-import { updateNumbers } from './ui/patch.js?v=12';
-import { character, handleImport } from './features/character/index.js?v=12';
-import { training } from './features/training/index.js?v=12';
-import { breakthrough } from './features/breakthrough/index.js?v=12';
-import { battle } from './features/battle/index.js?v=12';
-import { region } from './features/region/index.js?v=12';
-import { growth } from './features/growth/index.js?v=12';
-import { offline } from './features/offline/index.js?v=12';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=13';
+import * as storage from './core/save.js?v=13';
+import { startTicker } from './core/tick.js?v=13';
+import { render } from './ui/router.js?v=13';
+import { updateNumbers } from './ui/patch.js?v=13';
+import { character, handleImport } from './features/character/index.js?v=13';
+import { training } from './features/training/index.js?v=13';
+import { breakthrough } from './features/breakthrough/index.js?v=13';
+import { battle } from './features/battle/index.js?v=13';
+import { region } from './features/region/index.js?v=13';
+import { growth } from './features/growth/index.js?v=13';
+import { events } from './features/events/index.js?v=13';
+import { cave } from './features/cave/index.js?v=13';
+import { social } from './features/social/index.js?v=13';
+import { offline } from './features/offline/index.js?v=13';
 
-const modules = [character, training, breakthrough, battle, region, growth, offline];
+const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, offline];
 
 const screens = [
   { id: 'train', label: '수련' },
@@ -21,6 +24,10 @@ const screens = [
   { id: 'arts', label: '공법' },
   { id: 'skills', label: '법술' },
   { id: 'treasure', label: '법보' },
+  { id: 'cave', label: '동부' },
+  { id: 'relic', label: '유적' },
+  { id: 'sect', label: '문파' },
+  { id: 'codex', label: '도감' },
   { id: 'offline', label: '오프라인' },
   { id: 'settings', label: '설정' },
   { id: 'select', label: '캐릭터' }
@@ -78,4 +85,7 @@ boot();
 setInterval(() => {
   if (state.dirty) render(ctx);
   else updateNumbers();
+  for (const m of modules) {
+    if (typeof m.modal === 'function') m.modal(ctx);
+  }
 }, 250);

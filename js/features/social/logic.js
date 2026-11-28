@@ -1,0 +1,62 @@
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=13';
+import { next as random } from '../../core/rng.js?v=13';
+
+export const SECTS = [
+  { id: '청운문', desc: '수련 효율 +10%' },
+  { id: '천검문', desc: '공격력 +10%' },
+  { id: '혈련교', desc: 'HP 최대 +10%' },
+  { id: '태허궁', desc: '방어력 +10%' }
+];
+
+export function joinSect(ctx, id) {
+  const p = activePlayer();
+  if (!p || !SECTS.some(s => s.id === id)) return false;
+  p.sect = id;
+  addLog(`${id}에 입문했다.`, '기타');
+  ctx.save();
+  markDirty();
+  return true;
+}
+
+export function onMonsterEncounter(ctx, name) {
+  const p = activePlayer();
+  if (!p) return;
+  p.bestiary = p.bestiary || {};
+  const e = p.bestiary[name] || { encounter: 0, defeat: 0 };
+  e.encounter += 1;
+  p.bestiary[name] = e;
+  markDirty();
+}
+
+export function onMonsterDefeat(ctx, name) {
+  const p = activePlayer();
+  if (!p) return;
+  p.bestiary = p.bestiary || {};
+  const e = p.bestiary[name] || { encounter: 1, defeat: 0 };
+  e.defeat += 1;
+  p.bestiary[name] = e;
+  p.fame = (p.fame || 0) + 1;
+  if (!p.companion && random() < 0.05) {
+    p.companion = { name, level: 1 };
+    addLog(`${name}을(를) 반려영수로 계약했다! 전투력 +8%`, '아이템');
+  }
+  markDirty();
+}
+
+export function codexComplete(p) {
+  const entries = Object.values(p.bestiary || {});
+  return entries.length > 0 && entries.every(e => e.defeat > 0);
+}
+
+export function mentorSeen(ctx) {
+  const slot = activeSlot();
+  if (!slot) return true;
+  return !!slot.mentorSeen;
+}
+
+export function markMentorSeen(ctx) {
+  const slot = activeSlot();
+  if (!slot) return;
+  slot.mentorSeen = true;
+  ctx.save();
+}

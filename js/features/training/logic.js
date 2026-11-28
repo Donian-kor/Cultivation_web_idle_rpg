@@ -1,7 +1,7 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=12';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=12';
-import { next as random } from '../../core/rng.js?v=12';
-import { trainingBonus } from '../growth/logic.js?v=12';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=13';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=13';
+import { next as random } from '../../core/rng.js?v=13';
+import { trainingBonus } from '../growth/logic.js?v=13';
 
 export const METHODS = [
   {
@@ -76,16 +76,23 @@ export function setMethod(ctx, id) {
 
 export function advance(ctx) {
   const p = activePlayer();
-  if (!p) return false;
+  if (!p) return { ok: false, reason: '캐릭터가 없습니다.' };
   const cost = nextCost(p);
-  if (p.spirit < cost) return false;
+  if (p.spirit < cost) return { ok: false, reason: '영력이 부족하다.' };
+
+  const reagent = p.realmStage === 9 ? '응축단' : p.realmStage === 10 ? '정화령' : p.realmStage === 11 ? '원만단' : null;
+  if (reagent && !(p.reagents && p.reagents[reagent] > 0)) {
+    return { ok: false, reason: `${reagent}이(가) 필요하다.` };
+  }
+
   p.spirit -= cost;
+  if (reagent) p.reagents[reagent] -= 1;
   p.realmStage = Math.min(12, p.realmStage + 1);
   recalcStats(p);
-  addLog(`${realmById(p.realm).name} ${p.realmStage}성에 도달했다.`, '기타');
+  addLog(`${realmById(p.realm).name} ${p.realmStage}성에 도달했다.${reagent ? ` (${reagent} 소모)` : ''}`, '기타');
   ctx.save();
   markDirty();
-  return true;
+  return { ok: true, stage: p.realmStage };
 }
 
 export function tick(ctx, dt) {

@@ -1,0 +1,76 @@
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=13';
+import { next as random } from '../../core/rng.js?v=13';
+
+export const EVENTS = [
+  {
+    id: 'cave', title: '오래된 동굴', text: '산길에서 낡은 동굴을 발견했다. 안에서 기운이 새어 나온다.',
+    choices: [
+      { label: '들어간다', reward: { reagent: '응축단', amount: 1 }, karma: 5 },
+      { label: '지나간다', reward: { stones: 200 }, karma: -2 }
+    ]
+  },
+  {
+    id: 'moon', title: '월하의 선기', text: '달빛 아래 선기가 응축되어 있다.',
+    choices: [
+      { label: '받아들인다', reward: { reagent: '정화령', amount: 1 }, karma: 8 },
+      { label: '비급을 얻는다', reward: { boon: 'spirit', amount: 0.05 }, karma: 3 }
+    ]
+  },
+  {
+    id: 'bell', title: '도심의 울림', text: '먼 곳에서 종소리가 울린다. 도심이 울리는 것만 같다.',
+    choices: [
+      { label: '울림을 따른다', reward: { reagent: '원만단', amount: 1 }, karma: 10 },
+      { label: '영력을 모은다', reward: { spirit: 3000 }, karma: 0 }
+    ]
+  },
+  {
+    id: 'sword', title: '청풍검결', text: ' 낡은 검집에서 검결이 떠오른다.',
+    choices: [
+      { label: '공격 비급', reward: { boon: 'atk', amount: 0.05 }, karma: 4 },
+      { label: '방어 비급', reward: { boon: 'def', amount: 0.05 }, karma: 4 }
+    ]
+  }
+];
+
+export function maybeTrigger(ctx) {
+  const p = activePlayer();
+  if (!p || p.pendingEvent) return false;
+  const chance = 0.002 + Math.max(-20, Math.min(20, p.karma || 0)) * 0.00005;
+  if (random() >= chance) return false;
+  const ev = EVENTS[Math.floor(random() * EVENTS.length)];
+  const slot = activeSlot();
+  if (slot) slot.pendingEvent = { id: ev.id, choices: ev.choices };
+  markDirty();
+  return true;
+}
+
+export function resolve(ctx, index) {
+  const slot = activeSlot();
+  if (!slot || !slot.pendingEvent) return;
+  const p = slot.player;
+  const ev = EVENTS.find(e => e.id === slot.pendingEvent.id);
+  if (!ev) { slot.pendingEvent = null; return; }
+  const choice = ev.choices[index];
+  if (!choice) return;
+
+  if (choice.reward.reagent) {
+    p.reagents = p.reagents || {};
+    p.reagents[choice.reward.reagent] = (p.reagents[choice.reward.reagent] || 0) + choice.reward.amount;
+    addLog(`${ev.title}: ${choice.reward.reagent} +${choice.reward.amount}`, '아이템');
+  } else if (choice.reward.stones) {
+    p.stones += choice.reward.stones;
+    addLog(`${ev.title}: 영석 +${choice.reward.stones}`, '아이템');
+  } else if (choice.reward.spirit) {
+    p.spirit += choice.reward.spirit;
+    addLog(`${ev.title}: 영력 +${choice.reward.spirit}`, '기타');
+  } else if (choice.reward.boon) {
+    p.boons = p.boons || { atk: 0, def: 0, spirit: 0 };
+    p.boons[choice.reward.boon] = (p.boons[choice.reward.boon] || 0) + choice.reward.amount;
+    addLog(`${ev.title}: 비급을 깨달았다.`, '기타');
+  }
+
+  p.karma = Math.max(-200, Math.min(200, (p.karma || 0) + choice.karma));
+  slot.pendingEvent = null;
+  ctx.save();
+  markDirty();
+}

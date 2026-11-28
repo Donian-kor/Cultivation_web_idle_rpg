@@ -1,8 +1,8 @@
-import * as logic from './logic.js?v=12';
-import * as io from './io.js?v=12';
-import * as ui from './ui.js?v=12';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=12';
-import { activeSlot } from '../../core/state.js?v=12';
+import * as logic from './logic.js?v=13';
+import * as io from './io.js?v=13';
+import * as ui from './ui.js?v=13';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=13';
+import { activeSlot } from '../../core/state.js?v=13';
 
 export const character = {
   id: 'character',

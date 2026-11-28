@@ -1,8 +1,9 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=12';
-import { regionById, monsterForRegion } from '../../data/game.js?v=12';
-import { next as random, range } from '../../core/rng.js?v=12';
-import { stoneMultiplier } from '../training/logic.js?v=12';
-import { battleModifiers } from '../growth/logic.js?v=12';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=13';
+import { regionById, monsterForRegion } from '../../data/game.js?v=13';
+import { next as random, range } from '../../core/rng.js?v=13';
+import { stoneMultiplier } from '../training/logic.js?v=13';
+import { battleModifiers } from '../growth/logic.js?v=13';
+import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=13';
 
 function spawn(ctx) {
   const p = activePlayer();
@@ -12,6 +13,7 @@ function spawn(ctx) {
   enemy.attackTimer = 0;
   enemy.counterTimer = 0;
   ctx.state.enemy = enemy;
+  onMonsterEncounter(ctx, enemy.name);
   return enemy;
 }
 
@@ -41,6 +43,7 @@ export function tick(ctx, dt) {
       const reward = Math.max(1, Math.round(enemy.hpMax / 100 * stoneMultiplier(p) * region.stoneMult));
       p.stones += reward;
       p.karma = Math.max(-200, Math.min(200, (p.karma || 0) + 0.01));
+      onMonsterDefeat(ctx, enemy.name);
       if (p.method !== '생사') p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.2);
       addLog(`${enemy.name}을(를) 처치했다. 영석 +${reward}`, '전투');
       if (random() < 0.15) addLog('회복단을 획득했다.', '아이템');

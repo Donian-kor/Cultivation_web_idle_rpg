@@ -1,13 +1,16 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=12';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=12';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=13';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=13';
 
 export function trainingBonus(player) {
   if (!player) return 0;
   const t = techniqueById(player.technique);
   if (player.method === '운기' && t.id === 'cheongun') return t.training;
   if (player.method === '폐관' && t.id === 'taeheo') return t.training;
-  if (t.id === 'hyeollyeon') return 0.05;
-  return 0;
+  let bonus = t.id === 'hyeollyeon' ? 0.05 : 0;
+  const cave = player.cave || {};
+  bonus += (cave.영맥 || 0) * 0.05 + (cave.수련실 || 0) * 0.05;
+  bonus += (player.boons && player.boons.spirit) || 0;
+  return bonus;
 }
 
 export function battleModifiers(player) {
@@ -17,9 +20,11 @@ export function battleModifiers(player) {
   const spells = spellsByIds(player.spells);
   const strategy = STRATEGIES.find(s => s.id === player.strategy) || STRATEGIES[0];
   const spellBonus = spells.reduce((sum, s) => sum + (s.coeff - 1), 0);
+  const boons = player.boons || {};
+  const sectBonus = player.sect === '천검문' ? 0.10 : player.sect === '혈련교' ? 0.05 : 0;
   return {
-    damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + player.treasureLevel * 0.05),
-    defense: strategy.defense,
+    damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + player.treasureLevel * 0.05 + (boons.atk || 0) + sectBonus + (player.companion ? 0.08 : 0)),
+    defense: strategy.defense + (boons.def || 0) + (player.sect === '태허궁' ? 0.1 : 0),
     evade: t.evade,
     hp: 1 + t.hp
   };
