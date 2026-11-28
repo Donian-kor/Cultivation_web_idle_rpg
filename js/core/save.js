@@ -1,8 +1,9 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=8';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=10';
 
 function normalize(data) {
   for (const slot of data.slots) {
     if (!slot.player) continue;
+    slot.regionId ??= 'cheongun';
     slot.player.bloodElixir ??= 0;
     slot.player.saengsaUntil ??= 0;
     slot.player.hpWarned ??= false;

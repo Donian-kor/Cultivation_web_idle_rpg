@@ -51,6 +51,6 @@
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabbar-h);
     background: var(--panel); border-top: 1px solid var(--line); z-index: 30;
   }
-  #tabbar button { flex: 1; background: none; border: none; color: var(--muted); font-size: 12px; }
+  #tabbar button { flex: 1; min-width: 0; padding: 4px 1px; background: none; border: none; color: var(--muted); font-size: 10px; }
   #tabbar button.active { color: var(--gold); background: rgba(230,195,112,.12); }
 }

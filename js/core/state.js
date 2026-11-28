@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=8';
-import { realmById, stageHP } from '../data/game.js?v=8';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=10';
+import { realmById, stageHP } from '../data/game.js?v=10';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -9,7 +9,9 @@ export const state = {
   enemy: null,
   logFilter: '전체',
   lastPlayerHit: null,
-  lastEnemyHit: null
+  lastEnemyHit: null,
+  activity: '수련',
+  regionId: 'cheongun'
 };
 
 export function createPlayer(name) {
@@ -45,6 +47,7 @@ export function createSlot(name) {
     lastTick: now,
     rngSeed: now >>> 0,
     pityCount: 0,
+    regionId: 'cheongun',
     logBuffer: [],
     offlineCapHours: OFFLINE_DEFAULT_HOURS,
     entitlements: { offlineCapHours: OFFLINE_DEFAULT_HOURS, purchasedAt: null, couponKey: null },
@@ -67,6 +70,9 @@ export function markDirty() {
 
 export function setScreen(name) {
   state.screen = name;
+  if (name === 'train') state.activity = '수련';
+  else if (name === 'battle' || name === 'region') state.activity = '전투';
+  else state.activity = '대기';
   markDirty();
 }
 

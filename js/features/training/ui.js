@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=8';
-import { realmById } from '../../data/game.js?v=8';
-import { activePlayer } from '../../core/state.js?v=8';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=8';
+import { esc } from '../../ui/components.js?v=10';
+import { realmById } from '../../data/game.js?v=10';
+import { activePlayer } from '../../core/state.js?v=10';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=10';
 
 export function render(ctx) {
   const p = activePlayer();

@@ -1,12 +1,13 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=8';
-import { realmById, monsterFor } from '../../data/game.js?v=8';
-import { next as random, range } from '../../core/rng.js?v=8';
-import { stoneMultiplier } from '../training/logic.js?v=8';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=10';
+import { regionById, monsterForRegion } from '../../data/game.js?v=10';
+import { next as random, range } from '../../core/rng.js?v=10';
+import { stoneMultiplier } from '../training/logic.js?v=10';
 
 function spawn(ctx) {
   const p = activePlayer();
   if (!p) return null;
-  const enemy = monsterFor(realmById(p.realm));
+  const region = regionById(ctx.state.regionId);
+  const enemy = monsterForRegion(region);
   enemy.attackTimer = 0;
   enemy.counterTimer = 0;
   ctx.state.enemy = enemy;
@@ -34,7 +35,8 @@ export function tick(ctx, dt) {
     ctx.state.lastPlayerHit = { value: shown, crit, at: Date.now() };
 
     if (enemy.hp <= 0) {
-      const reward = Math.max(1, Math.round(enemy.hpMax / 100 * stoneMultiplier(p)));
+      const region = regionById(ctx.state.regionId);
+      const reward = Math.max(1, Math.round(enemy.hpMax / 100 * stoneMultiplier(p) * region.stoneMult));
       p.stones += reward;
       if (p.method !== '생사') p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.2);
       addLog(`${enemy.name}을(를) 처치했다. 영석 +${reward}`, '전투');

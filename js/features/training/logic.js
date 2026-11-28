@@ -1,6 +1,6 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=8';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=8';
-import { next as random } from '../../core/rng.js?v=8';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=10';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=10';
+import { next as random } from '../../core/rng.js?v=10';
 
 export const METHODS = [
   {

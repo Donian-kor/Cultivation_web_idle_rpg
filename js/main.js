@@ -1,20 +1,22 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=8';
-import * as storage from './core/save.js?v=8';
-import { startTicker } from './core/tick.js?v=8';
-import { render } from './ui/router.js?v=8';
-import { updateNumbers } from './ui/patch.js?v=8';
-import { character, handleImport } from './features/character/index.js?v=8';
-import { training } from './features/training/index.js?v=8';
-import { breakthrough } from './features/breakthrough/index.js?v=8';
-import { battle } from './features/battle/index.js?v=8';
-import { offline } from './features/offline/index.js?v=8';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=10';
+import * as storage from './core/save.js?v=10';
+import { startTicker } from './core/tick.js?v=10';
+import { render } from './ui/router.js?v=10';
+import { updateNumbers } from './ui/patch.js?v=10';
+import { character, handleImport } from './features/character/index.js?v=10';
+import { training } from './features/training/index.js?v=10';
+import { breakthrough } from './features/breakthrough/index.js?v=10';
+import { battle } from './features/battle/index.js?v=10';
+import { region } from './features/region/index.js?v=10';
+import { offline } from './features/offline/index.js?v=10';
 
-const modules = [character, training, breakthrough, battle, offline];
+const modules = [character, training, breakthrough, battle, region, offline];
 
 const screens = [
   { id: 'train', label: '수련' },
-  { id: 'break', label: '돌파' },
   { id: 'battle', label: '전투' },
+  { id: 'region', label: '지역' },
+  { id: 'break', label: '돌파' },
   { id: 'offline', label: '오프라인' },
   { id: 'settings', label: '설정' },
   { id: 'select', label: '캐릭터' }
@@ -37,6 +39,7 @@ function boot() {
 
   const active = activeSlot();
   if (active) {
+    state.regionId = active.regionId || 'cheongun';
     const off = modules.find(m => m.id === 'offline');
     if (off && off.boot) off.boot(ctx);
     setScreen('train');

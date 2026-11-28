@@ -1,5 +1,5 @@
-import { activePlayer, formatYears } from '../../core/state.js?v=8';
-import { realmById } from '../../data/game.js?v=8';
+import { activePlayer, formatYears } from '../../core/state.js?v=10';
+import { realmById, regionById } from '../../data/game.js?v=10';
 
 function bar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;
@@ -14,8 +14,9 @@ export function render(ctx) {
   const hit = ctx.state.lastPlayerHit;
   const hurt = ctx.state.lastEnemyHit;
   const realm = realmById(p.realm);
+  const region = regionById(ctx.state.regionId);
 
-  return `<h2 style="text-align:center">자동 전투</h2>
+  return `<h2 style="text-align:center">자동 전투 · ${region.name}</h2>
   <div class="arena">
     <div class="fighter">
       <div class="avatar hero">修</div>

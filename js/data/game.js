@@ -45,3 +45,35 @@ export function monsterFor(realm) {
     def: Math.round(hp / 100 * 100) / 100
   };
 }
+
+export const REGIONS = [
+  { id: 'cheongun', name: '청운산 기슭', realm: 'yeongi', minStage: 1, monster: '청목요수', hpMult: 0.8, stoneMult: 1.0, desc: '수련을 시작하는 평온한 산자락. 약한 요수가 서식한다.' },
+  { id: 'giyeon', name: '기연동부', realm: 'yeongi', minStage: 5, monster: '동부 수호영', hpMult: 1.0, stoneMult: 1.3, desc: '기연이 자주 일어나는 동굴. 위험하지만 보상이 좋다.' },
+  { id: 'muyeong', name: '무영 필드', realm: 'chugi', minStage: 1, monster: '검영', hpMult: 1.0, stoneMult: 1.5, desc: '그림자가 없는 들판. 검영이 떠돈다.' },
+  { id: 'hyeollyeon', name: '혈련 폐허', realm: 'gyeoldan', minStage: 1, monster: '혈련귀', hpMult: 1.0, stoneMult: 2.0, desc: '혈련교가 남긴 폐허. 강한 적과 귀한 재료가 있다.' },
+  { id: 'taeheo', name: '태허 유적', realm: 'wonyeong', minStage: 1, monster: '태허 수호영', hpMult: 1.0, stoneMult: 2.5, desc: '고대 수사가 남긴 유적. 법보의 조각이 나온다.' },
+  { id: 'seonhapji', name: '선협지', realm: 'hwashin', minStage: 1, monster: '화신요마', hpMult: 1.0, stoneMult: 3.0, desc: '진짜 선협이 시작되는 땅. 최고 위험, 최고 보상.' }
+];
+
+export function regionById(id) {
+  return REGIONS.find(r => r.id === id) || REGIONS[0];
+}
+
+export function regionUnlocked(player, region) {
+  const pi = REALMS.findIndex(r => r.id === player.realm);
+  const ri = REALMS.findIndex(r => r.id === region.realm);
+  if (pi > ri) return true;
+  if (pi === ri) return player.realmStage >= region.minStage;
+  return false;
+}
+
+export function monsterForRegion(region) {
+  const realm = realmById(region.realm);
+  const hp = Math.round(realm.initialHP * region.hpMult * 10) / 10;
+  return {
+    name: region.monster,
+    hp, hpMax: hp,
+    atk: Math.round(hp / 10 * 10) / 10,
+    def: Math.round(hp / 100 * 100) / 100
+  };
+}
