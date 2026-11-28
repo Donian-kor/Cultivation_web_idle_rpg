@@ -1,5 +1,5 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js';
-import { realmById, baseSpiritPerSec } from '../../data/game.js';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=4';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=4';
 
 export const METHODS = [
   { id: '평상', name: '평상수련', mult: 1.0 },

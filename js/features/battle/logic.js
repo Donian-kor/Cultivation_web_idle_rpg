@@ -1,6 +1,6 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js';
-import { realmById, monsterFor } from '../../data/game.js';
-import { next, range } from '../../core/rng.js';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=4';
+import { realmById, monsterFor } from '../../data/game.js?v=4';
+import { next, range } from '../../core/rng.js?v=4';
 
 function spawn(ctx) {
   const p = activePlayer();

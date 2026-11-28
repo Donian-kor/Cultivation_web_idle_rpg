@@ -1,5 +1,5 @@
-import { activePlayer } from '../core/state.js';
-import { formatYears } from '../core/state.js';
+import { activePlayer } from '../core/state.js?v=4';
+import { formatYears } from '../core/state.js?v=4';
 
 export function updateNumbers() {
   const p = activePlayer();

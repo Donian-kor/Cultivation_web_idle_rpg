@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=4';
 
 export function load() {
   try {

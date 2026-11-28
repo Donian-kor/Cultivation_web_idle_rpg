@@ -1,4 +1,4 @@
-import { activePlayer } from '../../core/state.js';
+import { activePlayer } from '../../core/state.js?v=4';
 
 export function render(ctx) {
   const p = activePlayer();
