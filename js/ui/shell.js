@@ -1,6 +1,6 @@
-import { esc, gauge } from './components.js?v=4';
-import { realmById } from '../data/game.js?v=4';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=4';
+import { esc, gauge } from './components.js?v=5';
+import { realmById } from '../data/game.js?v=5';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=5';
 
 export function renderNav(ctx) {
   const buttons = ctx.screens.map(s =>
@@ -26,8 +26,22 @@ export function renderStatus(ctx) {
   </div>`;
 }
 
+const LOG_FILTERS = ['전체', '전투', '아이템', '기타'];
+
 export function renderLog(ctx) {
   const slot = activeSlot();
-  const lines = slot ? slot.logBuffer.slice().reverse().map(l => `<div class="logline">${esc(l)}</div>`).join('') : '';
-  return `<h3>전투 기록</h3>${lines || '<p class="muted">아직 기록이 없습니다.</p>'}`;
+  const filter = ctx.state.logFilter || '전체';
+  const tabs = LOG_FILTERS.map(f =>
+    `<button data-action="log-filter" data-filter="${f}" class="${filter === f ? 'active' : ''}">${f}</button>`
+  ).join('');
+
+  const entries = slot ? slot.logBuffer.slice().reverse() : [];
+  const lines = entries
+    .map(e => typeof e === 'string' ? { time: '', text: e, type: '기타' } : e)
+    .filter(e => filter === '전체' || e.type === filter)
+    .map(e => `<div class="logline"><span class="time">${esc(e.time)}</span><span class="tag">${esc(e.type)}</span>${esc(e.text)}</div>`)
+    .join('');
+
+  return `<h3>기록</h3><div class="log-tabs">${tabs}</div>
+    ${lines || '<p class="muted">해당 기록이 없습니다.</p>'}`;
 }

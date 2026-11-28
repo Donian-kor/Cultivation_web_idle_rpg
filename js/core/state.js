@@ -1,12 +1,15 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=4';
-import { realmById, stageHP } from '../data/game.js?v=4';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=5';
+import { realmById, stageHP } from '../data/game.js?v=5';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
   screen: 'select',
   dirty: true,
   tickCount: 0,
-  enemy: null
+  enemy: null,
+  logFilter: '전체',
+  lastPlayerHit: null,
+  lastEnemyHit: null
 };
 
 export function createPlayer(name) {
@@ -66,11 +69,11 @@ export function setScreen(name) {
   markDirty();
 }
 
-export function addLog(message) {
+export function addLog(message, type = '기타') {
   const slot = activeSlot();
   if (!slot) return;
   const t = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-  slot.logBuffer.push(`[${t}] ${message}`);
+  slot.logBuffer.push({ time: t, text: message, type });
   if (slot.logBuffer.length > MAX_LOG) slot.logBuffer.splice(0, slot.logBuffer.length - MAX_LOG);
 }
 

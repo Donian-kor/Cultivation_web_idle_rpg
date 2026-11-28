@@ -1,6 +1,7 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=4';
-import { realmById, nextRealm } from '../../data/game.js?v=4';
-import { setSeed, next as random } from '../../core/rng.js?v=4';
+import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=5';
+import { realmById, nextRealm } from '../../data/game.js?v=5';
+import { setSeed, next as random } from '../../core/rng.js?v=5';
+import { breakthroughPenalty } from '../training/logic.js?v=5';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -15,7 +16,8 @@ export function chance(slot) {
   const karma = Math.max(-10, Math.min(10, p.karma * 0.0005));
   const pity = PITY_BONUS[Math.min(slot.pityCount, 5)];
   const inner = p.innerBonusRealm === p.realm ? 0.05 : 0;
-  return Math.max(0, Math.min(1, base + karma + pity + inner));
+  const penalty = breakthroughPenalty(p);
+  return Math.max(0, Math.min(1, base + karma + pity + inner + penalty));
 }
 
 export function attempt(ctx) {

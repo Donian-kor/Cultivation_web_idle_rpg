@@ -1,5 +1,5 @@
-import { activeSlot, addLog, markDirty } from '../../core/state.js?v=4';
-import { rate } from '../training/logic.js?v=4';
+import { activeSlot, addLog, markDirty } from '../../core/state.js?v=5';
+import { rate, offlineMultiplier } from '../training/logic.js?v=5';
 
 export function settle(ctx) {
   const slot = activeSlot();
@@ -14,7 +14,7 @@ export function settle(ctx) {
   if (capped <= 0) return null;
 
   const p = slot.player;
-  const gained = rate(p) * capped;
+  const gained = rate(p) * capped * offlineMultiplier(p);
   p.spirit += gained;
   if (Number.isFinite(p.lifespan)) p.lifespan = Math.max(0, p.lifespan - capped / 6);
 

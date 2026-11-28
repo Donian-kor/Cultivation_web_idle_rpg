@@ -1,13 +1,13 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=4';
-import * as storage from './core/save.js?v=4';
-import { startTicker } from './core/tick.js?v=4';
-import { render } from './ui/router.js?v=4';
-import { updateNumbers } from './ui/patch.js?v=4';
-import { character, handleImport } from './features/character/index.js?v=4';
-import { training } from './features/training/index.js?v=4';
-import { breakthrough } from './features/breakthrough/index.js?v=4';
-import { battle } from './features/battle/index.js?v=4';
-import { offline } from './features/offline/index.js?v=4';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=5';
+import * as storage from './core/save.js?v=5';
+import { startTicker } from './core/tick.js?v=5';
+import { render } from './ui/router.js?v=5';
+import { updateNumbers } from './ui/patch.js?v=5';
+import { character, handleImport } from './features/character/index.js?v=5';
+import { training } from './features/training/index.js?v=5';
+import { breakthrough } from './features/breakthrough/index.js?v=5';
+import { battle } from './features/battle/index.js?v=5';
+import { offline } from './features/offline/index.js?v=5';
 
 const modules = [character, training, breakthrough, battle, offline];
 
@@ -49,6 +49,7 @@ function boot() {
     if (!el || el.disabled) return;
     const action = el.dataset.action;
     if (action === 'screen') { setScreen(el.dataset.screen); return; }
+    if (action === 'log-filter') { state.logFilter = el.dataset.filter; markDirty(); return; }
     for (const m of modules) {
       if (m.actions && m.actions[action]) { m.actions[action](ctx, el); return; }
     }

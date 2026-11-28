@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=4';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=5';
 
 export function load() {
   try {
@@ -32,7 +32,11 @@ export function importJSON(text) {
   }
   data.slots = data.slots.filter(s => s && s.player && s.id).map(s => ({
     ...s,
-    logBuffer: Array.isArray(s.logBuffer) ? s.logBuffer.slice(-200) : [],
+    logBuffer: Array.isArray(s.logBuffer)
+      ? s.logBuffer.slice(-200).map(e => typeof e === 'string'
+          ? { time: '', text: e, type: '기타' }
+          : { time: e.time || '', text: e.text || '', type: e.type || '기타' })
+      : [],
     offlineCapHours: s.offlineCapHours ?? 12,
     entitlements: s.entitlements || { offlineCapHours: 12, purchasedAt: null, couponKey: null }
   }));
