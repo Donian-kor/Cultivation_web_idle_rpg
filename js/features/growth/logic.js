@@ -1,5 +1,5 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=13';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=13';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=14';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=14';
 
 export function trainingBonus(player) {
   if (!player) return 0;
@@ -10,6 +10,7 @@ export function trainingBonus(player) {
   const cave = player.cave || {};
   bonus += (cave.영맥 || 0) * 0.05 + (cave.수련실 || 0) * 0.05;
   bonus += (player.boons && player.boons.spirit) || 0;
+  bonus += ((player.daoPassive && player.daoPassive.training) || 0) * 0.01;
   return bonus;
 }
 

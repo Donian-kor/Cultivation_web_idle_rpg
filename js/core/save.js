@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=13';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=14';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -19,6 +19,9 @@ function normalize(data) {
     slot.player.boons ??= { atk: 0, def: 0, spirit: 0 };
     slot.player.expedition ??= null;
     slot.player.pendingEvent ??= null;
+    slot.player.daoPassive ??= { training: 0, breakthrough: 0 };
+    slot.player.relationships ??= {};
+    slot.player.tribulationPending ??= null;
     if (slot.player.method === '생사' && (!slot.player.saengsaUntil || slot.player.saengsaUntil <= Date.now())) {
       slot.player.method = '평상';
       slot.player.saengsaUntil = 0;

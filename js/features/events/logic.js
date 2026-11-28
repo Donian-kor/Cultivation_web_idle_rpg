@@ -1,5 +1,5 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=13';
-import { next as random } from '../../core/rng.js?v=13';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=14';
+import { next as random } from '../../core/rng.js?v=14';
 
 export const EVENTS = [
   {
@@ -70,6 +70,16 @@ export function resolve(ctx, index) {
   }
 
   p.karma = Math.max(-200, Math.min(200, (p.karma || 0) + choice.karma));
+
+  const NPCS = ['현암 진인', '청풍자', '태허 노인', '혈련 사'];
+  const npc = NPCS[Math.floor(random() * NPCS.length)];
+  p.relationships = p.relationships || {};
+  p.relationships[npc] = (p.relationships[npc] || 0) + 1;
+  if (p.relationships[npc] === 3) {
+    p.dao = (p.dao || 0) + 5;
+    addLog(`전생의 인연 ${npc}을(를) 다시 만났다. 도행 +5`, '기타');
+  }
+
   slot.pendingEvent = null;
   ctx.save();
   markDirty();

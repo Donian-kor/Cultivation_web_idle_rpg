@@ -1,7 +1,8 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=13';
-import { realmById, nextRealm } from '../../data/game.js?v=13';
-import { setSeed, next as random } from '../../core/rng.js?v=13';
-import { breakthroughPenalty } from '../training/logic.js?v=13';
+import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=14';
+import { realmById, nextRealm } from '../../data/game.js?v=14';
+import { setSeed, next as random } from '../../core/rng.js?v=14';
+import { breakthroughPenalty } from '../training/logic.js?v=14';
+import { maybeTribulation } from '../rebirth/logic.js?v=14';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -17,7 +18,8 @@ export function chance(slot) {
   const pity = PITY_BONUS[Math.min(slot.pityCount, 5)];
   const inner = p.innerBonusRealm === p.realm ? 0.05 : 0;
   const penalty = breakthroughPenalty(p);
-  return Math.max(0, Math.min(1, base + karma + pity + inner + penalty));
+  const dao = ((p.daoPassive && p.daoPassive.breakthrough) || 0) * 0.005;
+  return Math.max(0, Math.min(1, base + karma + pity + inner + penalty + dao));
 }
 
 export function attempt(ctx) {
@@ -41,10 +43,11 @@ export function attempt(ctx) {
     recalcStats(p);
     addLog(`경지 돌파 성공! ${target.name}에 진입했다.`, '기타');
     p.bloodElixir = (p.bloodElixir || 0) + 1;
-    addLog('돌파 기념으로 혈련단 1개를 받았다.', '아이템');
+    addLog('돌파 기념으로 혈련단 1개를 받했다.', '아이템');
+    const tribulation = maybeTribulation(ctx, target.id);
     ctx.save();
     markDirty();
-    return { ok: true, realm: target.name };
+    return { ok: true, realm: target.name, tribulation };
   }
 
   slot.pityCount = Math.min(5, slot.pityCount + 1);

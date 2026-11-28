@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=13';
-import * as ui from './ui.js?v=13';
-import { toast } from '../../ui/components.js?v=13';
+import * as logic from './logic.js?v=14';
+import * as ui from './ui.js?v=14';
+import { toast } from '../../ui/components.js?v=14';
 
 export const offline = {
   id: 'offline',
