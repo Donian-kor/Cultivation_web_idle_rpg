@@ -1,0 +1,18 @@
+import * as logic from './logic.js';
+import * as ui from './ui.js';
+import { toast } from '../../ui/components.js';
+
+export const breakthrough = {
+  id: 'breakthrough',
+  screens: ['break'],
+  render: (ctx) => ui.render(ctx),
+  actions: {
+    'attempt': (ctx) => {
+      const r = logic.attempt(ctx);
+      if (!r) return;
+      if (r.ok) toast(`돌파 성공! ${r.realm}`);
+      else if (r.reason === '영력 부족') toast('영력이 부족하다.');
+      else toast(`돌파 실패… 연속 ${r.pity}회`);
+    }
+  }
+};

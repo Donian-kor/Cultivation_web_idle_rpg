@@ -1,0 +1,18 @@
+import * as logic from './logic.js';
+import * as ui from './ui.js';
+import { toast } from '../../ui/components.js';
+
+export const offline = {
+  id: 'offline',
+  screens: ['offline'],
+  render: (ctx) => ui.render(ctx),
+  boot(ctx) {
+    const result = logic.settle(ctx);
+    if (result) {
+      ctx.state.lastOffline = result;
+      toast(`오프라인 ${result.hours}시간 · 영력 +${result.gained.toLocaleString()}`);
+    }
+    return result;
+  },
+  actions: {}
+};

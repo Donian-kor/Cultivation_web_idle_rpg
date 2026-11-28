@@ -1,0 +1,32 @@
+#app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr 300px;
+  grid-template-rows: 1fr;
+  min-height: 100vh;
+  gap: 12px;
+  padding: 12px;
+}
+#sidebar { position: sticky; top: 12px; height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px; }
+#sidebar button { display: block; width: 100%; text-align: left; background: none; border: none; border-radius: 8px; padding: 10px 12px; color: var(--muted); }
+#sidebar button.active { background: rgba(230,195,112,.14); color: var(--gold); }
+#screen { min-width: 0; }
+#log-panel { position: sticky; top: 12px; height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 12.5px; }
+#log-panel .logline { border-bottom: 1px dashed var(--line); padding: 3px 0; }
+#log-panel .time { color: var(--muted); margin-right: 6px; }
+#tabbar { display: none; }
+#modal-root { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.modal-back { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 18px; width: min(440px, 92vw); max-height: 80vh; overflow: auto; }
+.modal input { width: 100%; background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 8px 0; }
+
+@media (max-width: 900px) {
+  #app { display: block; padding: 10px 10px calc(var(--tabbar-h) + 16px); }
+  #sidebar { display: none; }
+  #log-panel { position: static; height: 30vh; margin-top: 10px; }
+  #tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabbar-h);
+    background: var(--panel); border-top: 1px solid var(--line); z-index: 30;
+  }
+  #tabbar button { flex: 1; background: none; border: none; color: var(--muted); font-size: 12px; }
+  #tabbar button.active { color: var(--gold); background: rgba(230,195,112,.12); }
+}

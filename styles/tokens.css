@@ -1,0 +1,16 @@
+:root {
+  --bg: #0b1020;
+  --bg2: #111a30;
+  --panel: #141f3a;
+  --panel2: #1a2745;
+  --line: #2b3a5c;
+  --text: #dce6f5;
+  --muted: #93a4c4;
+  --gold: #e6c370;
+  --cyan: #6dd7d0;
+  --red: #ff6b6b;
+  --green: #63d68b;
+  --amber: #f0b354;
+  --sidebar-w: 200px;
+  --tabbar-h: 60px;
+}

@@ -1091,29 +1091,46 @@ tick (0.5초):
 ```javascript
 SaveData {
   version: 5,                 // 마이그레이션용 (필수)
-  lastTick: 1730000000000,    // 오프라인 계산 기준
-  rngSeed: 1234567,           // 결정적 난수 (재현·비무 대비)
-  pityCount: 2,               // 연속 돌파 실패 횟수
-  logBuffer: [],              // 최근 200줄만 저장
-  offlineCapHours: 12,              // 기본 한도. 결제 시 24/72/null(무제한)
-  entitlements: {                   // §23 결제 권한
-    offlineCapHours: 12,            // 12 | 24 | 72 | null
-    purchasedAt: null,
-    couponKey: null
-  },
-  player: {
-    name, realm, realmStage, lifespan, lifespanMax,
-    hp, hpMax, spirit, spiritMax,
-    atk, def, mentalPower,
-    accuracy, evasion, critRate, critDamage, atkSpeed,
-    karma, dao, reincarnationCount, merit, fame,
-    aptitude, aptitudeElement,
-    technique, spells, divineAbilities, treasures,
-    companion, caveHouse,
-    innerBonusRealm, innerLegacyItem   // §4.6 내실 보너스
-  }
+  activeSlotId: "slot_1",     // 현재 선택된 캐릭터
+  slots: [                    // 로컬 캐릭터 슬롯 (계정 없이 여러 수련자 보관)
+    {
+      id: "slot_1",
+      name: "청운",
+      createdAt: 1730000000000,
+      lastTick: 1730000000000,
+      rngSeed: 1234567,
+      pityCount: 2,
+      logBuffer: [],          // 최근 200줄만 저장
+      offlineCapHours: 12,    // 기본 한도. 결제 시 24/72/null(무제한)
+      entitlements: {         // §23 결제 권한
+        offlineCapHours: 12,  // 12 | 24 | 72 | null
+        purchasedAt: null,
+        couponKey: null
+      },
+      player: {
+        name, realm, realmStage, lifespan, lifespanMax,
+        hp, hpMax, spirit, spiritMax,
+        atk, def, mentalPower,
+        accuracy, evasion, critRate, critDamage, atkSpeed,
+        karma, dao, reincarnationCount, merit, fame,
+        aptitude, aptitudeElement,
+        technique, spells, divineAbilities, treasures,
+        companion, caveHouse,
+        innerBonusRealm, innerLegacyItem   // §4.6 내실 보너스
+      }
+    }
+  ]
 }
 ```
+
+#### 13.4.1 캐릭터 슬롯 · 백업 (1단계)
+
+- 계정 없이 `slots` 배열에 여러 캐릭터를 보관하고, `activeSlotId`로 현재 캐릭터를 선택
+- [새 수련자] 생성, 이름 변경, [삭제]는 확인 모달(§20) 경유
+- [내보내기]: `SaveData` 전체를 JSON 파일로 다운로드
+- [가져오기]: JSON 파일을 읽어 버전 검증 후 슬롯 병합 (덮어쓰기 여부 확인)
+- 삭제된 슬롯은 복구 불가 → 경고 문구 표시
+- 2단계(Phase 5)에서 계정·클라우드 세이브를 붙일 때 이 슬롯 구조를 그대로 서버에 매핑
 
 ### 13.5 절차적 텍스트
 
@@ -1314,7 +1331,7 @@ v0.5 표의 실제 대경계 돌파 배율 평균은 **1.505배**(2.00 / 1.50 / 
 
 | ID | 화면 | 목적 | 핵심 표시 데이터 | 주요 조작 | 전이 |
 |---|---|---|---|---|---|
-| S00 | 부팅/불러오기 | 저장 유무 확인 | 버전, 마지막 접속 | [새 수련] [이어서] | → S01 또는 오프라인 정산 |
+| S00 | 부팅/캐릭터 선택 | 저장 유무·슬롯 확인 | 버전, 슬롯 목록(이름/경지/마지막 접속) | [새 수련자] [선택] [삭제] [가져오기] | → S01 또는 오프라인 정산 |
 | S01 | 메인(수련) | 현재 상태 한눈에 | 경지·성, 영력/초, HP, 수명, 선택 방식, 목표 | 방식/목표 변경, 탭 이동 | → S02~S09 |
 | S02 | 돌파 | 조건·확률 확인 | 필요 영력, 재료, 기본 확률, 천장, 보정 | [돌파 시도] | 성공→S01, 실패→S01+패널티 |
 | S03 | 전투 로그 | 로그 스크롤 | 최근 200줄, 현재 적 HP | 스크롤, 전략 프리셋 변경 | S01 하단 통합 |
@@ -1323,10 +1340,11 @@ v0.5 표의 실제 대경계 돌파 배율 평균은 **1.505배**(2.00 / 1.50 / 
 | S06 | 동부 | 시설 투자 | 영맥·수련실·연단실 등급 | [승급] | → S01 |
 | S07 | 유적·기연 | 탐험/사건 | 탐험 잔여시간, 기연 카드 | [탐험] [선택지] | → 기연 모달 |
 | S08 | 기록·도감 | 수집/회고 | 로그북, 도감 완성도 | 스크롤 | → S01 |
-| S09 | 설정·환생 | 메타·결제·초기화 | 도행, 패시브, 오프라인 한도, 환생 조건 | [패시브 구매] [확장하기] [쿠폰 입력] [환생] | → S00 |
+| S09 | 설정·환생 | 메타·결제·백업·초기화 | 도행, 패시브, 오프라인 한도, 환생 조건 | [패시브 구매] [확장하기] [쿠폰 입력] [내보내기] [가져오기] [환생] | → S00 |
 | M1 | 오프라인 보상 | 정산 결과 | 경과시간, 항목별 획득 | [수령] | → S01 |
 | M2 | 기연 선택 | 선택지 | 텍스트, 보상/인과 미리보기 | 선택지 버튼 | → 결과 토스트 |
 | M3 | 확인/경고 | 파괴적 행동 확인 | 메시지 | [확인] [취소] | 이전 화면 |
+| M4 | 캐릭터 이름 입력 | 생성/이름 변경 | 기존 이름 | [확인] | S00 |
 
 ### 17.2 공통 컴포넌트
 
@@ -1337,6 +1355,8 @@ v0.5 표의 실제 대경계 돌파 배율 평균은 **1.505배**(2.00 / 1.50 / 
 | 로그 뷰어 | logBuffer | 시간·메시지 목록 | 자동 스크롤, 200줄 상한 |
 | 확인 모달 | 제목·메시지·콜백 | 확인/취소 | 환생·돌파 재료 손실 시 사용 |
 | 보상 토스트 | 보상 객체 | "+영력 1,200" 등 | 2초 후 자동 소멸 |
+| 슬롯 관리자 | `SaveData.slots` + `activeSlotId` | 캐릭터 카드 목록 | 생성·선택·이름변경·삭제 (§13.4.1) |
+| JSON 백업 | `SaveData` | 다운로드 / 업로드 파일 | 버전 검증 후 병합, 덮어쓰기 확인 |
 | **사이드바** | 화면 id 목록 + 현재 화면 | 좌측 세로 메뉴 (데스크톱) | `▸` 강조, 높이 전체 고정 |
 | **탭바** | 화면 id 목록 + 현재 화면 | 하단 가로 탭 5개 (모바일) | `position: fixed`, 현재 탭 강조 |
 
@@ -1587,8 +1607,11 @@ v0.5 표의 실제 대경계 돌파 배율 평균은 **1.505배**(2.00 / 1.50 / 
 | T10 | 멘토 NPC 온보딩 | T08 | `js/ui/shell.js` 대사 | 첫 접속 안내 표시 |
 | T11 | main.js 조립 + 배포 | T01~T10 | 저장소 반영 | §13.2.2 modules 등록 확인 |
 | T12 | 밸런스 리플레이 | T05~T07 | 시뮬 결과 | §16 표와 오차 ±5% |
+| T13 | 로컬 캐릭터 슬롯 (생성·선택·삭제) | T03 | `features/character/*` | §13.4.1, §17.1 S00/M4 |
+| T14 | JSON 내보내기/가져오기 | T13 | `features/character/io.js` | 버전 검증 + 덮어쓰기 확인 |
 
-> **권장 순서**: T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11 → T12
+> **권장 순서**: T01 → T02 → T03 → T13 → T14 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11 → T12
+> T13·T14는 계정 없이 "내 캐릭터" 감각을 만드는 1단계이며, 계정/클라우드는 Phase 5에서 슬롯 구조를 그대로 매핑합니다.
 > T12는 구현 후 검증 단계이며, §16의 계산값을 기준선으로 삼습니다.
 
 ---
