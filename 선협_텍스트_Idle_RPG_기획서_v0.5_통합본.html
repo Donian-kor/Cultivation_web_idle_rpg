@@ -133,10 +133,10 @@
 <section id="checklist" class="card soft">
   <h2>구현 / 미구현 한눈에 보기</h2>
   <div class="stats">
-    <div class="stat"><b>0</b><span>구현 완료</span></div>
-    <div class="stat"><b style="color:var(--amber)">7</b><span>이번 구현 대상</span></div>
+    <div class="stat"><b style="color:var(--green)">13</b><span>구현 완료</span></div>
+    <div class="stat"><b style="color:var(--amber)">0</b><span>이번 구현 대상</span></div>
     <div class="stat"><b style="color:var(--muted)">20</b><span>미구현·후순위</span></div>
-    <div class="stat"><b>27</b><span>전체 작업</span></div>
+    <div class="stat"><b>33</b><span>전체 작업</span></div>
   </div>
   <p class="legend">
     <span class="badge b-done">구현</span> 완료 &nbsp;
@@ -146,15 +146,21 @@
 
   <div class="grid2">
     <div class="card" style="margin:0">
-      <h3 style="margin-top:0">이번에 구현 (MVP 7개)</h3>
+      <h3 style="margin-top:0">구현 완료 (13개)</h3>
       <ul class="todo">
-        <li><span class="box"></span><div><span class="t">수련</span> <span class="badge b-todo">미구현</span><br><span class="d">평상수련 선택 후 영력 자동 증가</span></div></li>
-        <li><span class="box"></span><div><span class="t">영력</span> <span class="badge b-todo">미구현</span><br><span class="d">초당 표시 + 소경계 승급 소모</span></div></li>
-        <li><span class="box"></span><div><span class="t">연기기 1~9성</span> <span class="badge b-todo">미구현</span><br><span class="d">승급 버튼 · 돌파 확률 · 천장 5회</span></div></li>
-        <li><span class="box"></span><div><span class="t">몬스터 3종 + 자동전투</span> <span class="badge b-todo">미구현</span><br><span class="d">§8.6 공식으로 전투 로그 생성</span></div></li>
-        <li><span class="box"></span><div><span class="t">전투 로그</span> <span class="badge b-todo">미구현</span><br><span class="d">최근 200줄 스크롤 유지</span></div></li>
-        <li><span class="box"></span><div><span class="t">오프라인 보상</span> <span class="badge b-todo">미구현</span><br><span class="d">재접속 시 최대 12시간 계산·수령</span></div></li>
-        <li><span class="box"></span><div><span class="t">localStorage 저장</span> <span class="badge b-todo">미구현</span><br><span class="d">새로고침 후 상태 유지 + 버전 필드</span></div></li>
+        <li><span class="box"></span><div><span class="t">수련</span> <span class="badge b-done">구현</span><br><span class="d">평상·운기·폐관·생사 + 패널티</span></div></li>
+        <li><span class="box"></span><div><span class="t">영력</span> <span class="badge b-done">구현</span><br><span class="d">초당 표시 + 소경계 승급 소모</span></div></li>
+        <li><span class="box"></span><div><span class="t">연기기 1~9성</span> <span class="badge b-done">구현</span><br><span class="d">승급 버튼 · 돌파 확률 · 천장 5회</span></div></li>
+        <li><span class="box"></span><div><span class="t">자동전투 + 몬스터</span> <span class="badge b-done">구현</span><br><span class="d">지역 기준 몬스터 + 아레나 화면</span></div></li>
+        <li><span class="box"></span><div><span class="t">전투 로그 4분할</span> <span class="badge b-done">구현</span><br><span class="d">전체·전투·아이템·기타, 200줄 상한</span></div></li>
+        <li><span class="box"></span><div><span class="t">오프라인 보상</span> <span class="badge b-done">구현</span><br><span class="d">재접속 시 최대 12시간 계산·수령</span></div></li>
+        <li><span class="box"></span><div><span class="t">localStorage 저장</span> <span class="badge b-done">구현</span><br><span class="d">새로고침 후 상태 유지 + 버전 필드</span></div></li>
+        <li><span class="box"></span><div><span class="t">캐릭터 슬롯</span> <span class="badge b-done">구현</span><br><span class="d">생성·선택·이름변경·삭제</span></div></li>
+        <li><span class="box"></span><div><span class="t">JSON 내보내기/가져오기</span> <span class="badge b-done">구현</span><br><span class="d">버전 검증 후 슬롯 병합</span></div></li>
+        <li><span class="box"></span><div><span class="t">지역 이동</span> <span class="badge b-done">구현</span><br><span class="d">청운산·기연동부·무영 필드·혈련 폐허·태허 유적·선협지</span></div></li>
+        <li><span class="box"></span><div><span class="t">생사 혈련단 게이트</span> <span class="badge b-done">구현</span><br><span class="d">30분 한정, 충전당 영력 5,040</span></div></li>
+        <li><span class="box"></span><div><span class="t">GitHub Pages 배포</span> <span class="badge b-done">구현</span><br><span class="d">공개 저장소 + main/root</span></div></li>
+        <li><span class="box"></span><div><span class="t">모듈 캐시 무효화</span> <span class="badge b-done">구현</span><br><span class="d">모든 import 버전 쿼리</span></div></li>
       </ul>
     </div>
 
@@ -225,6 +231,7 @@
     <li><a href="#s21">수용 기준</a></li>
     <li><a href="#s22">WBS (작업 분해)</a></li>
     <li><a href="#s23">결제 · 권한 설계</a></li>
+    <li><a href="#s24">구현 현황</a></li>
   </ol>
 </nav>
 
@@ -665,12 +672,13 @@
 <table>
 <thead><tr><th>방식</th><th class="num">효율</th><th>특징</th><th>위험/제약</th></tr></thead>
 <tbody>
-<tr><td>평상수련</td><td class="num">100%</td><td>가장 안정적</td><td>보너스 없음</td></tr>
-<tr><td>운기수련</td><td class="num">140%</td><td>영력 집중</td><td>정신력 +1/초 소모</td></tr>
-<tr><td>폐관수련</td><td class="num">220%</td><td>장시간 유리</td><td>오프라인 +20%, 기연 -30%</td></tr>
-<tr><td>생사수련</td><td class="num">350%</td><td>극한 성장</td><td>돌파 숙련 +50%, 주화입마</td></tr>
+<tr><td>평상수련</td><td class="num">100%</td><td>가장 안정적</td><td>패널티 없음</td></tr>
+<tr><td>운기수련</td><td class="num">140%</td><td>영력 집중</td><td>정신력 1/초 소모, 20 미만이면 효율 60%</td></tr>
+<tr><td>폐관수련</td><td class="num">220%</td><td>장시간 유리</td><td>전투 영석 -50%, 오프라인 수련 +20%</td></tr>
+<tr><td>생사수련</td><td class="num"><strong>280%</strong></td><td>단기 폭발</td><td><strong>혈련단 1개로 30분 한정</strong>, HP 0.05%/초, 전투 회복 없음, HP 20% 미만 효율 50%, 돌파 -10%p, 주화입마 0.02%/초</td></tr>
 </tbody>
 </table>
+<p class="note"><strong>구현 반영 수정</strong>: 원문 350%는 첫 축기까지 2.83시간으로 평상의 3.5배 빨라 밸런스가 무너졌습니다. 280% + 혈련단 30분 제한(충전당 5,040 영력)으로 재조정했습니다. 혈련단은 돌파 성공 시 1개, 몬스터 드랍 0.3%로 공급합니다.</p>
 
 <h3>7.2 효율 공식</h3>
 <pre><code>최종 수련량 = 기본 수련량 (§6.2)
@@ -1760,6 +1768,28 @@ M1 오프라인 보상 모달
 <li>결제 링크는 외부 결제 플랫폼 규정을 따름 (게임 내 결제 UI 직접 구현은 B/C 필요)</li>
 <li>무제한 선택 시 수명 소모(6초=1일)는 그대로 적용되어 오프라인이 길어질수록 수명이 빨리 닳음 — <strong>한도 확장이 곧 밸런스 변경</strong>임을 인지할 것</li>
 </ul>
+</section>
+
+<section id="s24" class="doc">
+<a class="toplink" href="#toc">↑ 목차</a>
+<h2>24. 구현 현황 (문서 ↔ 코드 동기화)</h2>
+<table>
+<thead><tr><th>구분</th><th>항목</th><th>상태</th></tr></thead>
+<tbody>
+<tr><td>Tier 1</td><td>수련·영력·소경계 승급·돌파+천장·자동전투·로그 200줄·오프라인 12시간·localStorage</td><td><span class="badge b-done">구현 완료</span></td></tr>
+<tr><td>Tier 1+</td><td>캐릭터 슬롯 + JSON 내보내기/가져오기 (T13·T14)</td><td><span class="badge b-done">구현 완료</span></td></tr>
+<tr><td>추가 요청</td><td>로그 4분할·전투 아레나·선협식 지역 이동·수련별 패널티·생사 혈련단 게이트</td><td><span class="badge b-done">구현 완료</span></td></tr>
+<tr><td>Tier 1</td><td>10~12성 기연/특수아이템</td><td><span class="badge b-hold">미구현</span></td></tr>
+<tr><td>Tier 2</td><td>공법·법술·신통·법보·조건부 전투·자동 분해·인과</td><td><span class="badge b-hold">미구현 (다음 작업)</span></td></tr>
+<tr><td>Tier 3</td><td>기연·비급·동부/영맥/연단·유적 탐험·문파·명성·도감·반려영수·멘토 NPC</td><td><span class="badge b-hold">미구현</span></td></tr>
+<tr><td>Tier 4</td><td>천겁·환생·도행·진선~대라선·인연·비동기 대전</td><td><span class="badge b-hold">미구현</span></td></tr>
+<tr><td>§23</td><td>결제·권한 설계</td><td><span class="badge b-hold">문서만 (구현 아님)</span></td></tr>
+<tr><td>전투 공식</td><td>ATK·DEF·치명타 / 명중·회피 클램프·상태 이상 저항</td><td>구현 / <span class="badge b-hold">미구현</span></td></tr>
+<tr><td>예외 처리</td><td>시각 역행·12시간 clamp·로그 상한·음수 방지 / 탭 동시·저장 실패·기연/환생 중 이탈</td><td>구현 / <span class="badge b-hold">미구현</span></td></tr>
+<tr><td>검증</td><td>Node 밸런스 계산 / 실제 플레이 ±5% 리플레이(T12)</td><td>구현 / <span class="badge b-hold">미완</span></td></tr>
+</tbody>
+</table>
+<p class="note">문서는 위 표 기준으로 동기화했습니다. 이제 기획서 순서대로 Tier 2 구현을 이어갑니다.</p>
 </section>
 
 <footer>
