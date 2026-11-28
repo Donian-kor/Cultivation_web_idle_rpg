@@ -1,5 +1,5 @@
-import { activePlayer, formatYears } from '../core/state.js?v=16';
-import { rate } from '../features/training/logic.js?v=16';
+import { activePlayer, formatYears } from '../core/state.js?v=17';
+import { rate } from '../features/training/logic.js?v=17';
 
 function setText(key, value) {
   const el = document.querySelector(`[data-val="${key}"]`);
@@ -31,7 +31,7 @@ export function updateNumbers() {
   setBar('life', p.lifespan, p.lifespanMax);
 
   const rateEl = document.querySelector('[data-val="rate"]');
-  if (rateEl) rateEl.textContent = `+${rate(p).toFixed(1)} 영력/초`;
+  if (rateEl) rateEl.textContent = `+${rate(p).toFixed(1)}`;
 
   const lifeLabel = document.querySelector('[data-val="life"]');
   if (lifeLabel) {

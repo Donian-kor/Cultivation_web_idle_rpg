@@ -1,0 +1,123 @@
+/* ===== 선로 — 게임 UI 스킨 ===== */
+body {
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgba(109,215,208,.07), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(230,195,112,.06), transparent 60%),
+    var(--bg);
+}
+
+/* 자원 HUD */
+.hud {
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.25);
+}
+.hud-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.realm-badge {
+  font-size: 18px; font-weight: 800; color: var(--gold);
+  padding: 4px 12px; border: 1px solid rgba(230,195,112,.45); border-radius: 999px;
+  background: rgba(230,195,112,.08);
+}
+.resources { display:flex; gap:8px; flex-wrap:wrap; }
+.res-chip {
+  background: #0d1529; border:1px solid var(--line); border-radius:999px;
+  padding:4px 10px; font-size:12px; color:var(--muted);
+}
+.res-chip b { color: #fff; margin-left:4px; }
+.idle-mark { display:inline-flex; align-items:center; gap:6px; color:var(--cyan); font-size:12px; }
+.idle-mark i { width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); animation:pulse 1.6s infinite; }
+@keyframes pulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.45; transform:scale(.75)} }
+
+.gauge-wrap { display:grid; gap:7px; margin-top:10px; }
+.gauge-wrap .statline { font-size:12.5px; }
+.gauge-wrap .bar { height:12px; border-radius:7px; background:#0a1226; }
+.gauge-wrap .bar i { border-radius:7px; box-shadow:0 0 10px rgba(109,215,208,.35); }
+.bar.hp i { box-shadow:0 0 10px rgba(255,107,107,.35); }
+.bar.life i { box-shadow:0 0 10px rgba(230,195,112,.35); }
+
+/* 패널/섹션 */
+.panel {
+  background: linear-gradient(180deg, var(--panel), var(--bg2));
+  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  margin: 12px 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+}
+.panel-title {
+  font-size: 13px; color: var(--gold); letter-spacing:.08em;
+  border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:12px;
+}
+.big-number { font-size:28px; font-weight:800; color:#fff; line-height:1.2; }
+.big-number small { font-size:13px; font-weight:500; color:var(--muted); }
+
+/* 버튼/업그레이드 */
+.action-btn {
+  display:block; width:100%; padding:12px; margin-top:8px;
+  border:1px solid var(--line); border-radius:10px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  color:var(--text); font-weight:700; transition:.15s;
+}
+.action-btn:hover:not(:disabled) { border-color:var(--gold); transform:translateY(-1px); box-shadow:0 4px 14px rgba(230,195,112,.12); }
+.action-btn.primary { border-color:var(--gold); color:var(--gold); background:rgba(230,195,112,.12); }
+.action-btn:disabled { opacity:.4; cursor:not-allowed; }
+.method-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.method-card {
+  text-align:left; padding:10px; border:1px solid var(--line); border-radius:10px;
+  background:var(--panel2); color:var(--muted);
+}
+.method-card.active { border-color:var(--gold); color:var(--gold); background:rgba(230,195,112,.12); }
+
+/* 전투 아레나 */
+.arena {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(109,215,208,.08), transparent 65%),
+    linear-gradient(180deg, rgba(20,31,58,.4), rgba(10,18,38,.7));
+  border:1px solid var(--line); border-radius:16px;
+  padding:24px 18px; position:relative; overflow:hidden;
+}
+.arena::before {
+  content:''; position:absolute; left:10%; right:10%; bottom:28px; height:1px;
+  background:linear-gradient(90deg,transparent,var(--line),transparent);
+}
+.combatant { text-align:center; z-index:1; }
+.combatant .portrait {
+  width:104px; height:104px; margin:0 auto 10px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:800;
+}
+.combatant.hero .portrait { border:2px solid var(--cyan); color:var(--cyan); background:radial-gradient(circle at 50% 30%, rgba(109,215,208,.22), rgba(10,18,38,.9)); box-shadow:0 0 26px rgba(109,215,208,.18); }
+.combatant.monster .portrait { border:2px solid var(--red); color:var(--red); background:radial-gradient(circle at 50% 30%, rgba(255,107,107,.2), rgba(10,18,38,.9)); box-shadow:0 0 26px rgba(255,107,107,.16); }
+.vs-mark {
+  width:74px; height:74px; border-radius:50%; margin:auto; display:flex;
+  align-items:center; justify-content:center; font-size:24px; font-weight:900; color:var(--gold);
+  border:2px solid var(--gold); background:rgba(230,195,112,.1); box-shadow:0 0 24px rgba(230,195,112,.18);
+  z-index:1;
+}
+.vs-mark small { display:block; font-size:9px; color:var(--muted); text-align:center; }
+.hpbar { height:14px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#0a1226; margin:6px 0; }
+.hpbar i { display:block; height:100%; border-radius:8px; transition:width .25s; }
+.hpbar.hero i { background:linear-gradient(90deg,#2fa8a1,var(--cyan)); }
+.hpbar.monster i { background:linear-gradient(90deg,#b23b3b,var(--red)); }
+.dmg-pop { font-size:22px; font-weight:900; margin-top:8px; animation:floatUp 1s ease-out forwards; }
+.dmg-pop.crit { color:var(--gold); text-shadow:0 0 12px rgba(230,195,112,.6); }
+
+/* 로그 */
+.log-head { display:flex; align-items:center; justify-content:space-between; }
+.log-tabs { gap:3px; }
+.log-tabs button { min-height:28px; font-size:11px; }
+.logline { line-height:1.5; padding:5px 0; }
+.logline .time { color:#5f7094; font-size:10px; }
+.logline .tag { font-size:9px; padding:1px 5px; border-radius:4px; }
+.logline .tag[data-type="전투"] { color:var(--red); border-color:rgba(255,107,107,.4); }
+.logline .tag[data-type="아이템"] { color:var(--gold); border-color:rgba(230,195,112,.4); }
+.logline .tag[data-type="기타"] { color:var(--cyan); border-color:rgba(109,215,208,.35); }
+
+/* 돌파 */
+.chance-bar { height:18px; border-radius:9px; overflow:hidden; border:1px solid var(--line); background:#0a1226; }
+.chance-bar i { display:block; height:100%; background:linear-gradient(90deg,var(--gold),#fff2c9); transition:width .3s; }
+
+@media (max-width: 900px) {
+  .method-grid { grid-template-columns:1fr 1fr; }
+  .arena { padding:16px 10px; }
+  .combatant .portrait { width:78px; height:78px; font-size:34px; }
+  .vs-mark { width:58px; height:58px; font-size:18px; }
+}

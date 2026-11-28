@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=16';
-import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=16';
-import { daoGain, passiveCost, surviveChance } from './logic.js?v=16';
+import { esc } from '../../ui/components.js?v=17';
+import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=17';
+import { daoGain, passiveCost, surviveChance } from './logic.js?v=17';
 
 export function render(ctx) {
   const p = activePlayer();

@@ -1,6 +1,6 @@
-import { esc, gauge } from './components.js?v=16';
-import { realmById } from '../data/game.js?v=16';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=16';
+import { esc, gauge } from './components.js?v=17';
+import { realmById } from '../data/game.js?v=17';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=17';
 
 function screenButton(ctx, s) {
   return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;
@@ -40,17 +40,28 @@ export function openMore(ctx) {
 export function renderStatus(ctx) {
   const slot = activeSlot();
   const p = activePlayer();
-  return `<div class="card"><div class="row" style="justify-content:space-between">
-    <strong class="gold">${esc(slot ? slot.name : '선로')}</strong>
-    <span class="muted">영석 ${p ? Math.round(p.stones) : 0}</span></div>
-    ${p ? `<div class="stack">
+  if (!p) return `<div class="hud"><h1>선로</h1><p class="muted">캐릭터를 선택해 주세요.</p></div>`;
+
+  const activity = ctx.state.activity === '수련' ? '자동 수련 중'
+    : ctx.state.activity === '전투' ? '자동 전투 중' : '대기 중';
+
+  return `<div class="hud">
+    <div class="hud-top">
+      <div>
+        <div class="realm-badge">${esc(slot.name)} · ${esc(realmById(p.realm).name)} ${p.realmStage}성</div>
+        <div class="idle-mark"><i></i>${activity}</div>
+      </div>
+      <div class="resources">
+        <span class="res-chip">영석<b>${Math.round(p.stones).toLocaleString()}</b></span>
+        <span class="res-chip">도행<b>${p.dao || 0}</b></span>
+        <span class="res-chip">인과<b>${(p.karma || 0).toFixed(1)}</b></span>
+      </div>
+    </div>
+    <div class="gauge-wrap">
       ${gauge('HP', p.hp, p.hpMax, 'hp', 'hp')}
       ${gauge('영력', p.spirit, p.spiritMax, '', 'spirit')}
       ${gauge('수명 ' + formatYears(p.lifespan), p.lifespan, p.lifespanMax, 'life', 'life')}
-      <div class="statline"><span>${esc(realmById(p.realm).name)} ${p.realmStage}성</span>
-      <span>공격 ${p.atk} · 치명타 ${(p.critRate * 100).toFixed(1)}%</span></div>
-      <div class="statline"><span>인과</span><span>${(p.karma || 0).toFixed(2)}</span></div>
-    </div>` : '<p class="muted">캐릭터를 선택해 주세요.</p>'}
+    </div>
   </div>`;
 }
 
@@ -67,9 +78,9 @@ export function renderLog(ctx) {
   const lines = entries
     .map(e => typeof e === 'string' ? { time: '', text: e, type: '기타' } : e)
     .filter(e => filter === '전체' || e.type === filter)
-    .map(e => `<div class="logline"><span class="time">${esc(e.time)}</span><span class="tag">${esc(e.type)}</span>${esc(e.text)}</div>`)
+    .map(e => `<div class="logline"><span class="time">${esc(e.time)}</span><span class="tag" data-type="${esc(e.type)}">${esc(e.type)}</span>${esc(e.text)}</div>`)
     .join('');
 
-  return `<h3>기록</h3><div class="log-tabs">${tabs}</div>
+  return `<div class="log-head"><h3>기록</h3></div><div class="log-tabs">${tabs}</div>
     ${lines || '<p class="muted">해당 기록이 없습니다.</p>'}`;
 }

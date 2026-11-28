@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=16';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=17';
 
 function normalize(data) {
   for (const slot of data.slots) {
