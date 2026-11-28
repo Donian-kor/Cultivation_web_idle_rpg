@@ -1,6 +1,6 @@
-import { esc, gauge } from './components.js?v=11';
-import { realmById } from '../data/game.js?v=11';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=11';
+import { esc, gauge } from './components.js?v=12';
+import { realmById } from '../data/game.js?v=12';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=12';
 
 export function renderNav(ctx) {
   const buttons = ctx.screens.map(s =>
@@ -22,6 +22,7 @@ export function renderStatus(ctx) {
       ${gauge('수명 ' + formatYears(p.lifespan), p.lifespan, p.lifespanMax, 'life', 'life')}
       <div class="statline"><span>${esc(realmById(p.realm).name)} ${p.realmStage}성</span>
       <span>공격 ${p.atk} · 치명타 ${(p.critRate * 100).toFixed(1)}%</span></div>
+      <div class="statline"><span>인과</span><span>${(p.karma || 0).toFixed(2)}</span></div>
     </div>` : '<p class="muted">캐릭터를 선택해 주세요.</p>'}
   </div>`;
 }

@@ -1,0 +1,24 @@
+import * as logic from './logic.js?v=12';
+import * as ui from './ui.js?v=12';
+import { toast } from '../../ui/components.js?v=12';
+
+export const growth = {
+  id: 'growth',
+  screens: ['arts', 'skills', 'treasure'],
+  render(ctx) {
+    if (ctx.state.screen === 'skills') return ui.renderSkills(ctx);
+    if (ctx.state.screen === 'treasure') return ui.renderTreasure(ctx);
+    return ui.renderArts(ctx);
+  },
+  actions: {
+    'equip-art': (ctx, el) => { if (logic.setTechnique(ctx, el.dataset.id)) toast('공법을 장착했다.'); },
+    'toggle-spell': (ctx, el) => {
+      if (!logic.toggleSpell(ctx, el.dataset.id)) toast('법술은 최대 2개까지 장착됩니다.');
+    },
+    'strategy': (ctx, el) => { logic.setStrategy(ctx, el.dataset.id); },
+    'upgrade-treasure': (ctx) => {
+      if (logic.upgradeTreasure(ctx)) toast('법보를 강화했다.');
+      else toast('영석이 부족하다.');
+    }
+  }
+};

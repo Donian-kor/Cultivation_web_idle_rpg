@@ -1,6 +1,7 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=11';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=11';
-import { next as random } from '../../core/rng.js?v=11';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=12';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=12';
+import { next as random } from '../../core/rng.js?v=12';
+import { trainingBonus } from '../growth/logic.js?v=12';
 
 export const METHODS = [
   {
@@ -38,7 +39,7 @@ export function rate(player) {
   if (player.method === '운기' && player.mentalPower < 20) mult *= 0.6;
   if (player.possessionUntil && player.possessionUntil > Date.now()) mult *= 0.7;
   if (player.hp < player.hpMax * 0.2) mult *= 0.5;
-  return baseSpiritPerSec(realmById(player.realm)) * mult;
+  return baseSpiritPerSec(realmById(player.realm)) * mult * (1 + trainingBonus(player));
 }
 
 export function stoneMultiplier(player) { return methodInfo(player).stone; }

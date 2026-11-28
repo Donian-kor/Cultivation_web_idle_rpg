@@ -1,22 +1,26 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=11';
-import * as storage from './core/save.js?v=11';
-import { startTicker } from './core/tick.js?v=11';
-import { render } from './ui/router.js?v=11';
-import { updateNumbers } from './ui/patch.js?v=11';
-import { character, handleImport } from './features/character/index.js?v=11';
-import { training } from './features/training/index.js?v=11';
-import { breakthrough } from './features/breakthrough/index.js?v=11';
-import { battle } from './features/battle/index.js?v=11';
-import { region } from './features/region/index.js?v=11';
-import { offline } from './features/offline/index.js?v=11';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=12';
+import * as storage from './core/save.js?v=12';
+import { startTicker } from './core/tick.js?v=12';
+import { render } from './ui/router.js?v=12';
+import { updateNumbers } from './ui/patch.js?v=12';
+import { character, handleImport } from './features/character/index.js?v=12';
+import { training } from './features/training/index.js?v=12';
+import { breakthrough } from './features/breakthrough/index.js?v=12';
+import { battle } from './features/battle/index.js?v=12';
+import { region } from './features/region/index.js?v=12';
+import { growth } from './features/growth/index.js?v=12';
+import { offline } from './features/offline/index.js?v=12';
 
-const modules = [character, training, breakthrough, battle, region, offline];
+const modules = [character, training, breakthrough, battle, region, growth, offline];
 
 const screens = [
   { id: 'train', label: '수련' },
   { id: 'battle', label: '전투' },
   { id: 'region', label: '지역' },
   { id: 'break', label: '돌파' },
+  { id: 'arts', label: '공법' },
+  { id: 'skills', label: '법술' },
+  { id: 'treasure', label: '법보' },
   { id: 'offline', label: '오프라인' },
   { id: 'settings', label: '설정' },
   { id: 'select', label: '캐릭터' }
