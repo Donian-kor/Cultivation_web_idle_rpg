@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=6';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=7';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -6,6 +6,10 @@ function normalize(data) {
     slot.player.bloodElixir ??= 0;
     slot.player.saengsaUntil ??= 0;
     slot.player.hpWarned ??= false;
+    if (slot.player.method === '생사' && (!slot.player.saengsaUntil || slot.player.saengsaUntil <= Date.now())) {
+      slot.player.method = '평상';
+      slot.player.saengsaUntil = 0;
+    }
   }
   return data;
 }

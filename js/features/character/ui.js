@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=6';
-import { realmById } from '../../data/game.js?v=6';
-import { formatYears } from '../../core/state.js?v=6';
+import { esc } from '../../ui/components.js?v=7';
+import { realmById } from '../../data/game.js?v=7';
+import { formatYears } from '../../core/state.js?v=7';
 
 export function renderSelect(ctx) {
   const cards = ctx.state.data.slots.map(s => `
