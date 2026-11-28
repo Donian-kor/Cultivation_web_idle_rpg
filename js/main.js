@@ -1,13 +1,13 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=7';
-import * as storage from './core/save.js?v=7';
-import { startTicker } from './core/tick.js?v=7';
-import { render } from './ui/router.js?v=7';
-import { updateNumbers } from './ui/patch.js?v=7';
-import { character, handleImport } from './features/character/index.js?v=7';
-import { training } from './features/training/index.js?v=7';
-import { breakthrough } from './features/breakthrough/index.js?v=7';
-import { battle } from './features/battle/index.js?v=7';
-import { offline } from './features/offline/index.js?v=7';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=8';
+import * as storage from './core/save.js?v=8';
+import { startTicker } from './core/tick.js?v=8';
+import { render } from './ui/router.js?v=8';
+import { updateNumbers } from './ui/patch.js?v=8';
+import { character, handleImport } from './features/character/index.js?v=8';
+import { training } from './features/training/index.js?v=8';
+import { breakthrough } from './features/breakthrough/index.js?v=8';
+import { battle } from './features/battle/index.js?v=8';
+import { offline } from './features/offline/index.js?v=8';
 
 const modules = [character, training, breakthrough, battle, offline];
 

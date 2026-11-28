@@ -1,6 +1,6 @@
-import { esc, gauge } from './components.js?v=7';
-import { realmById } from '../data/game.js?v=7';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=7';
+import { esc, gauge } from './components.js?v=8';
+import { realmById } from '../data/game.js?v=8';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=8';
 
 export function renderNav(ctx) {
   const buttons = ctx.screens.map(s =>
