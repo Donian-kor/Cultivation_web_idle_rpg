@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=5';
-import { realmById } from '../../data/game.js?v=5';
-import { activePlayer } from '../../core/state.js?v=5';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=5';
+import { esc } from '../../ui/components.js?v=6';
+import { realmById } from '../../data/game.js?v=6';
+import { activePlayer } from '../../core/state.js?v=6';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=6';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -16,10 +16,15 @@ export function render(ctx) {
       <span class="gold">+${perSec.toFixed(1)} 영력/초</span>
     </div>
     <h3 style="margin-top:12px">수련 방식</h3>
-    <div class="row">${METHODS.map(m => `<button class="btn ${p.method === m.id ? 'primary' : ''}" data-action="method" data-id="${m.id}">${m.name} ×${m.mult}</button>`).join('')}</div>
+    <div class="row">${METHODS.map(m => {
+      const blocked = m.id === '생사' && (p.bloodElixir || 0) < 1 && !(p.saengsaUntil > Date.now());
+      return `<button class="btn ${p.method === m.id ? 'primary' : ''}" data-action="method" data-id="${m.id}" ${blocked ? 'disabled title="혈련단 필요"' : ''}>${m.name} ×${m.mult}</button>`;
+    }).join('')}</div>
     <p class="muted">${esc(methodInfo(p).desc)}</p>
     <div class="statline"><span>정신력</span><span>${Math.round(p.mentalPower)} / 100</span></div>
     <div class="statline"><span>전투 영석 배율</span><span>×${stoneMultiplier(p)}</span></div>
+    <div class="statline"><span>혈련단</span><span>${p.bloodElixir || 0}개</span></div>
+    ${p.saengsaUntil > Date.now() ? `<div class="statline"><span>생사수련 잔여</span><span>${Math.ceil((p.saengsaUntil - Date.now()) / 60000)}분</span></div>` : ''}
     <h3 style="margin-top:12px">소경계 승급</h3>
     <p>다음 성까지 <span class="gold">${cost.toLocaleString()}</span> 영력 · 예상 ${eta}초</p>
     <button class="btn primary" data-action="advance" ${p.spirit < cost ? 'disabled' : ''}>승급한다</button>

@@ -1,7 +1,7 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=5';
-import { realmById, monsterFor } from '../../data/game.js?v=5';
-import { next as random, range } from '../../core/rng.js?v=5';
-import { stoneMultiplier } from '../training/logic.js?v=5';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=6';
+import { realmById, monsterFor } from '../../data/game.js?v=6';
+import { next as random, range } from '../../core/rng.js?v=6';
+import { stoneMultiplier } from '../training/logic.js?v=6';
 
 function spawn(ctx) {
   const p = activePlayer();
@@ -36,9 +36,13 @@ export function tick(ctx, dt) {
     if (enemy.hp <= 0) {
       const reward = Math.max(1, Math.round(enemy.hpMax / 100 * stoneMultiplier(p)));
       p.stones += reward;
-      p.hp = p.hpMax;
+      if (p.method !== '생사') p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.2);
       addLog(`${enemy.name}을(를) 처치했다. 영석 +${reward}`, '전투');
       if (random() < 0.15) addLog('회복단을 획득했다.', '아이템');
+      if (random() < 0.03) {
+        p.bloodElixir = (p.bloodElixir || 0) + 1;
+        addLog('혈련단을 획득했다. 생사수련에 사용할 수 있다.', '아이템');
+      }
       spawn(ctx);
       markDirty();
       return;

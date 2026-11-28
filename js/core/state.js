@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=5';
-import { realmById, stageHP } from '../data/game.js?v=5';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=6';
+import { realmById, stageHP } from '../data/game.js?v=6';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -31,7 +31,8 @@ export function createPlayer(name) {
     companion: null, caveHouse: {},
     innerBonusRealm: null, innerLegacyItem: null,
     lifespan: life, lifespanMax: life,
-    stones: 0, method: '평상', goal: '돌파'
+    stones: 0, method: '평상', goal: '돌파',
+    bloodElixir: 0, saengsaUntil: 0
   };
 }
 

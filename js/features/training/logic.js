@@ -1,6 +1,6 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=5';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=5';
-import { next as random } from '../../core/rng.js?v=5';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=6';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=6';
+import { next as random } from '../../core/rng.js?v=6';
 
 export const METHODS = [
   {
@@ -19,11 +19,13 @@ export const METHODS = [
     desc: '전투 영석 -50% · 오프라인 수련 +20%'
   },
   {
-    id: '생사', name: '생사수련', mult: 3.5,
-    mental: 0, lifeMult: 3, hpDrain: 0.03, stone: 1, offline: 1, breakPenalty: -0.10,
-    desc: '수명 3배 소모 · HP 3%/초 · 돌파 확률 -10%p · 주화입마 2%/초'
+    id: '생사', name: '생사수련', mult: 2.8,
+    mental: 0, lifeMult: 3, hpDrain: 0.0005, stone: 1, offline: 1, breakPenalty: -0.10,
+    desc: '혈련단 1개로 30분 한정 · HP 0.05%/초 · 전투 회복 없음 · HP 20% 미만 효율 50% · 돌파 -10%p · 주화입마'
   }
 ];
+
+export const SAENGSA_DURATION_MS = 30 * 60 * 1000;
 
 export function methodInfo(player) {
   return METHODS.find(m => m.id === (player && player.method)) || METHODS[0];
@@ -35,6 +37,7 @@ export function rate(player) {
   let mult = m.mult;
   if (player.method === '운기' && player.mentalPower < 20) mult *= 0.6;
   if (player.possessionUntil && player.possessionUntil > Date.now()) mult *= 0.7;
+  if (player.hp < player.hpMax * 0.2) mult *= 0.5;
   return baseSpiritPerSec(realmById(player.realm)) * mult;
 }
 
@@ -50,12 +53,24 @@ export function nextCost(player) {
 
 export function setMethod(ctx, id) {
   const p = activePlayer();
-  if (!p || !METHODS.some(m => m.id === id)) return;
+  if (!p || !METHODS.some(m => m.id === id)) return { ok: false, reason: '알 수 없는 방식' };
+
+  if (id === '생사') {
+    if (p.saengsaUntil && p.saengsaUntil > Date.now()) return { ok: false, reason: '이미 생사수련 중입니다.' };
+    if ((p.bloodElixir || 0) < 1) return { ok: false, reason: '혈련단이 필요합니다.' };
+    p.bloodElixir -= 1;
+    p.saengsaUntil = Date.now() + SAENGSA_DURATION_MS;
+    addLog('혈련단 1개를 소모했다. 30분 동안 생사수련이 가능하다.', '아이템');
+  } else if (p.method === '생사') {
+    p.saengsaUntil = 0;
+  }
+
   p.method = id;
   p.hpWarned = false;
   addLog(`수련 방식을 ${methodInfo(p).name}(으)로 바꾸었다.`, '기타');
   ctx.save();
   markDirty();
+  return { ok: true };
 }
 
 export function advance(ctx) {
@@ -75,6 +90,13 @@ export function advance(ctx) {
 export function tick(ctx, dt) {
   const p = activePlayer();
   if (!p) return;
+
+  if (p.method === '생사' && p.saengsaUntil && Date.now() > p.saengsaUntil) {
+    p.method = '평상';
+    p.saengsaUntil = 0;
+    addLog('생사수련 시간이 끝나 평상수련으로 돌아왔다.', '기타');
+    markDirty();
+  }
   const m = methodInfo(p);
 
   p.spirit += rate(p) * dt;
@@ -92,7 +114,7 @@ export function tick(ctx, dt) {
       addLog('HP가 위험할 정도로 낮다. 수련 방식을 바꾸는 게 좋다.', '기타');
       p.hpWarned = true;
     }
-    if (random() < dt * 0.02) {
+    if (random() < dt * 0.0002) {
       p.possessionUntil = Date.now() + 30000;
       p.mentalPower = Math.max(0, p.mentalPower - 10);
       addLog('주화입마! 30초 동안 수련 효율 -30%.', '기타');

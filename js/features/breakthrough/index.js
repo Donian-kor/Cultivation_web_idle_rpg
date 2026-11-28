@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=5';
-import * as ui from './ui.js?v=5';
-import { toast } from '../../ui/components.js?v=5';
+import * as logic from './logic.js?v=6';
+import * as ui from './ui.js?v=6';
+import { toast } from '../../ui/components.js?v=6';
 
 export const breakthrough = {
   id: 'breakthrough',

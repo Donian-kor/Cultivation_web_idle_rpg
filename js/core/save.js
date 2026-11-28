@@ -1,4 +1,14 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=5';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=6';
+
+function normalize(data) {
+  for (const slot of data.slots) {
+    if (!slot.player) continue;
+    slot.player.bloodElixir ??= 0;
+    slot.player.saengsaUntil ??= 0;
+    slot.player.hpWarned ??= false;
+  }
+  return data;
+}
 
 export function load() {
   try {
@@ -6,7 +16,7 @@ export function load() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (data.version !== SAVE_VERSION || !Array.isArray(data.slots)) return null;
-    return data;
+    return normalize(data);
   } catch {
     return null;
   }
@@ -43,5 +53,5 @@ export function importJSON(text) {
   if (!data.slots.some(s => s.id === data.activeSlotId)) {
     data.activeSlotId = data.slots.length ? data.slots[0].id : null;
   }
-  return data;
+  return normalize(data);
 }

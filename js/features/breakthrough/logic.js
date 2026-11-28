@@ -1,7 +1,7 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=5';
-import { realmById, nextRealm } from '../../data/game.js?v=5';
-import { setSeed, next as random } from '../../core/rng.js?v=5';
-import { breakthroughPenalty } from '../training/logic.js?v=5';
+import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=6';
+import { realmById, nextRealm } from '../../data/game.js?v=6';
+import { setSeed, next as random } from '../../core/rng.js?v=6';
+import { breakthroughPenalty } from '../training/logic.js?v=6';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -39,7 +39,9 @@ export function attempt(ctx) {
     p.realm = target.id;
     p.realmStage = 1;
     recalcStats(p);
-    addLog(`경지 돌파 성공! ${target.name}에 진입했다.`);
+    addLog(`경지 돌파 성공! ${target.name}에 진입했다.`, '기타');
+    p.bloodElixir = (p.bloodElixir || 0) + 1;
+    addLog('돌파 기념으로 혈련단 1개를 받았다.', '아이템');
     ctx.save();
     markDirty();
     return { ok: true, realm: target.name };
