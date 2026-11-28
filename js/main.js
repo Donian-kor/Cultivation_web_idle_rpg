@@ -1,51 +1,55 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=15';
-import * as storage from './core/save.js?v=15';
-import { startTicker } from './core/tick.js?v=15';
-import { render } from './ui/router.js?v=15';
-import { updateNumbers } from './ui/patch.js?v=15';
-import { toast } from './ui/components.js?v=15';
-import { character, handleImport } from './features/character/index.js?v=15';
-import { training } from './features/training/index.js?v=15';
-import { breakthrough } from './features/breakthrough/index.js?v=15';
-import { battle } from './features/battle/index.js?v=15';
-import { region } from './features/region/index.js?v=15';
-import { growth } from './features/growth/index.js?v=15';
-import { events } from './features/events/index.js?v=15';
-import { cave } from './features/cave/index.js?v=15';
-import { social } from './features/social/index.js?v=15';
-import { rebirth } from './features/rebirth/index.js?v=15';
-import { bond } from './features/bond/index.js?v=15';
-import { arena } from './features/arena/index.js?v=15';
-import { verify } from './features/verify/index.js?v=15';
-import { offline } from './features/offline/index.js?v=15';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=16';
+import * as storage from './core/save.js?v=16';
+import { startTicker } from './core/tick.js?v=16';
+import { render } from './ui/router.js?v=16';
+import { updateNumbers } from './ui/patch.js?v=16';
+import { toast } from './ui/components.js?v=16';
+import * as shell from './ui/shell.js?v=16';
+import { character, handleImport } from './features/character/index.js?v=16';
+import { training } from './features/training/index.js?v=16';
+import { breakthrough } from './features/breakthrough/index.js?v=16';
+import { battle } from './features/battle/index.js?v=16';
+import { region } from './features/region/index.js?v=16';
+import { growth } from './features/growth/index.js?v=16';
+import { events } from './features/events/index.js?v=16';
+import { cave } from './features/cave/index.js?v=16';
+import { social } from './features/social/index.js?v=16';
+import { rebirth } from './features/rebirth/index.js?v=16';
+import { bond } from './features/bond/index.js?v=16';
+import { arena } from './features/arena/index.js?v=16';
+import { verify } from './features/verify/index.js?v=16';
+import { offline } from './features/offline/index.js?v=16';
 
 const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, verify, offline];
 
 const screens = [
-  { id: 'train', label: '수련' },
-  { id: 'battle', label: '전투' },
-  { id: 'region', label: '지역' },
-  { id: 'break', label: '돌파' },
-  { id: 'arts', label: '공법' },
-  { id: 'skills', label: '법술' },
-  { id: 'treasure', label: '법보' },
-  { id: 'cave', label: '동부' },
-  { id: 'relic', label: '유적' },
-  { id: 'sect', label: '문파' },
-  { id: 'codex', label: '도감' },
-  { id: 'bond', label: '인연' },
-  { id: 'arena', label: '비무' },
-  { id: 'rebirth', label: '환생' },
-  { id: 'verify', label: '검증' },
-  { id: 'offline', label: '오프라인' },
-  { id: 'settings', label: '설정' },
-  { id: 'select', label: '캐릭터' }
+  { id: 'train', label: '수련', group: '기본', primary: true },
+  { id: 'battle', label: '전투', group: '기본', primary: true },
+  { id: 'region', label: '지역', group: '기본', primary: true },
+  { id: 'break', label: '돌파', group: '기본', primary: true },
+  { id: 'arts', label: '공법', group: '성장' },
+  { id: 'skills', label: '법술', group: '성장' },
+  { id: 'treasure', label: '법보', group: '성장' },
+  { id: 'cave', label: '동부', group: '성장' },
+  { id: 'relic', label: '유적', group: '성장' },
+  { id: 'sect', label: '문파', group: '관계' },
+  { id: 'codex', label: '도감', group: '관계' },
+  { id: 'bond', label: '인연', group: '관계' },
+  { id: 'arena', label: '비무', group: '관계' },
+  { id: 'offline', label: '오프라인', group: '기록' },
+  { id: 'rebirth', label: '환생', group: '기록' },
+  { id: 'verify', label: '검증', group: '기록' },
+  { id: 'settings', label: '설정', group: '기록' },
+  { id: 'select', label: '캐릭터', group: '기록' }
 ];
+
+const GROUPS = ['기본', '성장', '관계', '기록'];
 
 const ctx = {
   state,
   modules,
   screens,
+  groups: GROUPS,
   activeSlot,
   markDirty,
   setScreen,
@@ -75,7 +79,12 @@ function boot() {
     const el = event.target.closest('[data-action]');
     if (!el || el.disabled) return;
     const action = el.dataset.action;
-    if (action === 'screen') { setScreen(el.dataset.screen); return; }
+    if (action === 'screen') {
+      document.getElementById('modal-root').innerHTML = '';
+      setScreen(el.dataset.screen);
+      return;
+    }
+    if (action === 'more-open') { shell.openMore(ctx); return; }
     if (action === 'log-filter') { state.logFilter = el.dataset.filter; markDirty(); return; }
     for (const m of modules) {
       if (m.actions && m.actions[action]) { m.actions[action](ctx, el); return; }

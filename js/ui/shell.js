@@ -1,13 +1,40 @@
-import { esc, gauge } from './components.js?v=15';
-import { realmById } from '../data/game.js?v=15';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=15';
+import { esc, gauge } from './components.js?v=16';
+import { realmById } from '../data/game.js?v=16';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=16';
+
+function screenButton(ctx, s) {
+  return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;
+}
 
 export function renderNav(ctx) {
-  const buttons = ctx.screens.map(s =>
-    `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`
-  ).join('');
-  document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${buttons}`;
-  document.getElementById('tabbar').innerHTML = buttons;
+  const groups = ctx.groups || ['기본', '성장', '관계', '기록'];
+  const sidebar = groups.map(g => {
+    const items = ctx.screens.filter(s => s.group === g);
+    if (!items.length) return '';
+    return `<div class="nav-group"><div class="nav-title">${esc(g)}</div>${items.map(s => screenButton(ctx, s)).join('')}</div>`;
+  }).join('');
+  document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${sidebar}`;
+
+  const primary = ctx.screens.filter(s => s.primary).map(s => screenButton(ctx, s)).join('');
+  const moreActive = !ctx.screens.some(s => s.primary && s.id === ctx.state.screen) ? 'active' : '';
+  document.getElementById('tabbar').innerHTML = `${primary}<button data-action="more-open" class="${moreActive}">더보기</button>`;
+}
+
+export function openMore(ctx) {
+  const root = document.getElementById('modal-root');
+  if (root.querySelector('.modal')) return;
+  const groups = ctx.groups || ['기본', '성장', '관계', '기록'];
+  const body = groups.map(g => {
+    const items = ctx.screens.filter(s => s.group === g);
+    if (!items.length) return '';
+    return `<div class="nav-title" style="margin-top:10px">${esc(g)}</div>
+      <div class="more-grid">${items.map(s => screenButton(ctx, s)).join('')}</div>`;
+  }).join('');
+  root.innerHTML = `<div class="modal-back"><div class="modal">
+    <h2>전체 메뉴</h2>${body}
+    <button class="btn" id="more-close" style="margin-top:12px">닫기</button>
+  </div></div>`;
+  root.querySelector('#more-close').onclick = () => { root.innerHTML = ''; };
 }
 
 export function renderStatus(ctx) {

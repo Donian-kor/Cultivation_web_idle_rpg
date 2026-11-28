@@ -19,6 +19,12 @@
 .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 18px; width: min(440px, 92vw); max-height: 80vh; overflow: auto; }
 .modal input { width: 100%; background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 8px 0; }
 
+/* 내비게이션 그룹 */
+.nav-group { margin-bottom: 12px; }
+.nav-title { font-size: 11px; color: var(--muted); letter-spacing: .08em; padding: 6px 12px 2px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.more-grid button { font-size: 12px; padding: 6px 4px; }
+
 /* 전투 아레나 */
 .arena { display: grid; grid-template-columns: 1fr 96px 1fr; gap: 14px; align-items: center; max-width: 820px; margin: 18px auto; }
 .fighter { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 14px; text-align: center; min-height: 300px; }

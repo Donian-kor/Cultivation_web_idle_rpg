@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=15';
-import * as ui from './ui.js?v=15';
-import { toast } from '../../ui/components.js?v=15';
+import * as logic from './logic.js?v=16';
+import * as ui from './ui.js?v=16';
+import { toast } from '../../ui/components.js?v=16';
 
 export const region = {
   id: 'region',
