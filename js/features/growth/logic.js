@@ -1,5 +1,5 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=14';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=14';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=15';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=15';
 
 export function trainingBonus(player) {
   if (!player) return 0;
@@ -27,7 +27,12 @@ export function battleModifiers(player) {
     damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + player.treasureLevel * 0.05 + (boons.atk || 0) + sectBonus + (player.companion ? 0.08 : 0)),
     defense: strategy.defense + (boons.def || 0) + (player.sect === '태허궁' ? 0.1 : 0),
     evade: t.evade,
-    hp: 1 + t.hp
+    hp: 1 + t.hp,
+    resist: {
+      ice: (player.sect === '청운문' ? 0.2 : 0) + (t.id === 'taeheo' ? 0.1 : 0),
+      poison: t.id === 'taeheo' ? 0.3 : 0,
+      bleed: player.sect === '혈련교' ? 0.2 : 0
+    }
   };
 }
 

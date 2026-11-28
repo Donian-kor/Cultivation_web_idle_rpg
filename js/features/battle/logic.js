@@ -1,9 +1,9 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=14';
-import { regionById, monsterForRegion } from '../../data/game.js?v=14';
-import { next as random, range } from '../../core/rng.js?v=14';
-import { stoneMultiplier } from '../training/logic.js?v=14';
-import { battleModifiers } from '../growth/logic.js?v=14';
-import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=14';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=15';
+import { regionById, monsterForRegion } from '../../data/game.js?v=15';
+import { next as random, range } from '../../core/rng.js?v=15';
+import { stoneMultiplier } from '../training/logic.js?v=15';
+import { battleModifiers } from '../growth/logic.js?v=15';
+import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=15';
 
 function spawn(ctx) {
   const p = activePlayer();
@@ -70,5 +70,15 @@ export function tick(ctx, dt) {
     const shown = Math.round(damage * 10) / 10;
     ctx.state.lastEnemyHit = { value: shown, at: Date.now() };
     addLog(`${enemy.name}의 반격! ${shown} 피해.`, '전투');
+
+    if (!p.status && random() < 0.1) {
+      const types = ['빙결', '중독', '출혈'];
+      const type = types[Math.floor(random() * types.length)];
+      const resistKey = { 빙결: 'ice', 중독: 'poison', 출혈: 'bleed' }[type];
+      if (random() > (mod.resist && mod.resist[resistKey] || 0)) {
+        p.status = { type, until: Date.now() + 5000 };
+        addLog(`${type} 상태 이상! 5초 동안 고통이 이어진다.`, '전투');
+      }
+    }
   }
 }

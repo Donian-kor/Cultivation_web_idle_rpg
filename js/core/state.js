@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=14';
-import { realmById, stageHP } from '../data/game.js?v=14';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=15';
+import { realmById, stageHP } from '../data/game.js?v=15';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -43,7 +43,9 @@ export function createPlayer(name) {
     expedition: null, pendingEvent: null,
     daoPassive: { training: 0, breakthrough: 0 },
     relationships: {},
-    tribulationPending: null
+    tribulationPending: null,
+    resist: { ice: 0, poison: 0, bleed: 0 },
+    status: null
   };
 }
 

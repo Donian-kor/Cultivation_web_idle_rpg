@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=14';
-import * as ui from './ui.js?v=14';
-import { toast } from '../../ui/components.js?v=14';
+import * as logic from './logic.js?v=15';
+import * as ui from './ui.js?v=15';
+import { toast } from '../../ui/components.js?v=15';
 
 export const rebirth = {
   id: 'rebirth',
@@ -20,8 +20,13 @@ export const rebirth = {
   },
   modal(ctx) {
     const slot = ctx.activeSlot();
-    if (!slot || slot.player.tribulationPending || slot.player.lifespan > 0) return;
-    ui.renderRebirthPrompt(ctx, () => logic.rebirth(ctx));
+    if (!slot) return;
+    if (slot.player.tribulationPending) return;
+    if (!slot.pendingRebirth && slot.player.lifespan > 0) return;
+    ui.renderRebirthPrompt(ctx, () => {
+      slot.pendingRebirth = false;
+      logic.rebirth(ctx);
+    });
   },
   actions: {
     'dao-passive': (ctx, el) => {

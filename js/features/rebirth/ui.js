@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=14';
-import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=14';
-import { daoGain, passiveCost, surviveChance } from './logic.js?v=14';
+import { esc } from '../../ui/components.js?v=15';
+import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=15';
+import { daoGain, passiveCost, surviveChance } from './logic.js?v=15';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -46,6 +46,7 @@ export function renderRebirthPrompt(ctx, onConfirm) {
   if (!slot || slot.rebirthPrompted) return;
   const root = document.getElementById('modal-root');
   if (root.querySelector('.modal')) return;
+  slot.rebirthPrompted = true;
   root.innerHTML = `<div class="modal-back"><div class="modal">
     <h2>【천수 임박】</h2>
     <p>수명이 다했다. 인과와 도행을 이어 다음 생을 시작하겠는가?</p>

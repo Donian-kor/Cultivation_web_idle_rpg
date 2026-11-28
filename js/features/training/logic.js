@@ -1,7 +1,7 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=14';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=14';
-import { next as random } from '../../core/rng.js?v=14';
-import { trainingBonus } from '../growth/logic.js?v=14';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=15';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=15';
+import { next as random } from '../../core/rng.js?v=15';
+import { trainingBonus } from '../growth/logic.js?v=15';
 
 export const METHODS = [
   {
@@ -130,5 +130,14 @@ export function tick(ctx, dt) {
   } else {
     p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.02 * dt);
     p.hpWarned = false;
+  }
+
+  if (p.status) {
+    if (Date.now() > p.status.until) {
+      addLog(`${p.status.type} 상태가 풀렸다.`, '전투');
+      p.status = null;
+    } else {
+      p.hp = Math.max(1, p.hp - p.hpMax * 0.005 * dt);
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=14';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=15';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -22,6 +22,8 @@ function normalize(data) {
     slot.player.daoPassive ??= { training: 0, breakthrough: 0 };
     slot.player.relationships ??= {};
     slot.player.tribulationPending ??= null;
+    slot.player.resist ??= { ice: 0, poison: 0, bleed: 0 };
+    slot.player.status ??= null;
     if (slot.player.method === '생사' && (!slot.player.saengsaUntil || slot.player.saengsaUntil <= Date.now())) {
       slot.player.method = '평상';
       slot.player.saengsaUntil = 0;
@@ -42,7 +44,14 @@ export function load() {
   }
 }
 
+let remoteWrite = false;
+
+export function markRemote() { remoteWrite = true; }
+export function clearRemote() { remoteWrite = false; }
+export function isRemote() { return remoteWrite; }
+
 export function save(data) {
+  if (remoteWrite) return false;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     return true;

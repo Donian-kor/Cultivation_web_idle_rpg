@@ -1,6 +1,6 @@
-import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=14';
-import { REALMS, realmById } from '../../data/game.js?v=14';
-import { next as random } from '../../core/rng.js?v=14';
+import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=15';
+import { REALMS, realmById } from '../../data/game.js?v=15';
+import { next as random } from '../../core/rng.js?v=15';
 
 export function daoGain(p) {
   const realmIndex = REALMS.findIndex(r => r.id === p.realm);
@@ -85,6 +85,7 @@ export function tribulationStep(ctx, risk) {
     const survive = risk ? random() < surviveChance(p) * 0.8 : random() < surviveChance(p);
     if (!survive) {
       slot.tribulationPending = null;
+      slot.pendingRebirth = true;
       addLog('천겁 생존 판정 실패. 환생한다.', '전투');
       return { fail: true };
     }
