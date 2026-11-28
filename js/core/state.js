@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=10';
-import { realmById, stageHP } from '../data/game.js?v=10';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=11';
+import { realmById, stageHP } from '../data/game.js?v=11';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },

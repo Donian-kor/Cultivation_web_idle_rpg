@@ -1,7 +1,7 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=10';
-import { regionById, monsterForRegion } from '../../data/game.js?v=10';
-import { next as random, range } from '../../core/rng.js?v=10';
-import { stoneMultiplier } from '../training/logic.js?v=10';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=11';
+import { regionById, monsterForRegion } from '../../data/game.js?v=11';
+import { next as random, range } from '../../core/rng.js?v=11';
+import { stoneMultiplier } from '../training/logic.js?v=11';
 
 function spawn(ctx) {
   const p = activePlayer();

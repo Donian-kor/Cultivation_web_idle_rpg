@@ -1,5 +1,5 @@
-import { activePlayer, formatYears } from '../../core/state.js?v=10';
-import { realmById, regionById } from '../../data/game.js?v=10';
+import { activePlayer, formatYears } from '../../core/state.js?v=11';
+import { realmById, regionById } from '../../data/game.js?v=11';
 
 function bar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;

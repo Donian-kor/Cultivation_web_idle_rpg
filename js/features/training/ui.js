@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=10';
-import { realmById } from '../../data/game.js?v=10';
-import { activePlayer } from '../../core/state.js?v=10';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=10';
+import { esc } from '../../ui/components.js?v=11';
+import { realmById } from '../../data/game.js?v=11';
+import { activePlayer } from '../../core/state.js?v=11';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=11';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -13,7 +13,7 @@ export function render(ctx) {
   <div class="card">
     <div class="row" style="justify-content:space-between">
       <span>${esc(realmById(p.realm).name)} ${p.realmStage}성</span>
-      <span class="gold">+${perSec.toFixed(1)} 영력/초</span>
+      <span class="gold" data-val="rate">+${perSec.toFixed(1)} 영력/초</span>
     </div>
     <h3 style="margin-top:12px">수련 방식</h3>
     <div class="row">${METHODS.map(m => {

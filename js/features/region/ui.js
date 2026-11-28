@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=10';
-import { realmById } from '../../data/game.js?v=10';
-import { list } from './logic.js?v=10';
+import { esc } from '../../ui/components.js?v=11';
+import { realmById } from '../../data/game.js?v=11';
+import { list } from './logic.js?v=11';
 
 export function render(ctx) {
   const cards = list(ctx).map(r => {

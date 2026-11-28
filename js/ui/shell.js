@@ -1,6 +1,6 @@
-import { esc, gauge } from './components.js?v=10';
-import { realmById } from '../data/game.js?v=10';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=10';
+import { esc, gauge } from './components.js?v=11';
+import { realmById } from '../data/game.js?v=11';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=11';
 
 export function renderNav(ctx) {
   const buttons = ctx.screens.map(s =>
@@ -17,9 +17,9 @@ export function renderStatus(ctx) {
     <strong class="gold">${esc(slot ? slot.name : '선로')}</strong>
     <span class="muted">영석 ${p ? Math.round(p.stones) : 0}</span></div>
     ${p ? `<div class="stack">
-      ${gauge('HP', p.hp, p.hpMax, 'hp')}
-      ${gauge('영력', p.spirit, p.spiritMax)}
-      ${gauge('수명 ' + formatYears(p.lifespan), p.lifespan, p.lifespanMax, 'life')}
+      ${gauge('HP', p.hp, p.hpMax, 'hp', 'hp')}
+      ${gauge('영력', p.spirit, p.spiritMax, '', 'spirit')}
+      ${gauge('수명 ' + formatYears(p.lifespan), p.lifespan, p.lifespanMax, 'life', 'life')}
       <div class="statline"><span>${esc(realmById(p.realm).name)} ${p.realmStage}성</span>
       <span>공격 ${p.atk} · 치명타 ${(p.critRate * 100).toFixed(1)}%</span></div>
     </div>` : '<p class="muted">캐릭터를 선택해 주세요.</p>'}

@@ -1,14 +1,14 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=10';
-import * as storage from './core/save.js?v=10';
-import { startTicker } from './core/tick.js?v=10';
-import { render } from './ui/router.js?v=10';
-import { updateNumbers } from './ui/patch.js?v=10';
-import { character, handleImport } from './features/character/index.js?v=10';
-import { training } from './features/training/index.js?v=10';
-import { breakthrough } from './features/breakthrough/index.js?v=10';
-import { battle } from './features/battle/index.js?v=10';
-import { region } from './features/region/index.js?v=10';
-import { offline } from './features/offline/index.js?v=10';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=11';
+import * as storage from './core/save.js?v=11';
+import { startTicker } from './core/tick.js?v=11';
+import { render } from './ui/router.js?v=11';
+import { updateNumbers } from './ui/patch.js?v=11';
+import { character, handleImport } from './features/character/index.js?v=11';
+import { training } from './features/training/index.js?v=11';
+import { breakthrough } from './features/breakthrough/index.js?v=11';
+import { battle } from './features/battle/index.js?v=11';
+import { region } from './features/region/index.js?v=11';
+import { offline } from './features/offline/index.js?v=11';
 
 const modules = [character, training, breakthrough, battle, region, offline];
 

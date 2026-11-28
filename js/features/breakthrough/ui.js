@@ -1,6 +1,6 @@
-import { realmById, nextRealm } from '../../data/game.js?v=10';
-import { activeSlot, activePlayer } from '../../core/state.js?v=10';
-import { cost, chance } from './logic.js?v=10';
+import { realmById, nextRealm } from '../../data/game.js?v=11';
+import { activeSlot, activePlayer } from '../../core/state.js?v=11';
+import { cost, chance } from './logic.js?v=11';
 
 export function render(ctx) {
   const slot = activeSlot();
