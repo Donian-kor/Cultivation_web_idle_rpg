@@ -1,5 +1,5 @@
-﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=50';
-import { spiritCap } from '../data/game.js?v=50';
+﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=56';
+import { spiritCap } from '../data/game.js?v=56';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -28,6 +28,7 @@ function normalize(data) {
     slot.player.companion ??= null;
     slot.player.boons ??= { atk: 0, def: 0, spirit: 0 };
     slot.player.expedition ??= null;
+    slot.player.lastExpedition ??= null;
     delete slot.player.pendingEvent;
     slot.eventCooldownUntil ??= 0;
     slot.player.daoPassive ??= { training: 0, breakthrough: 0 };

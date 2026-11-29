@@ -1,13 +1,33 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=50';
-import { realmById, stageHP } from '../../data/game.js?v=50';
-import { battleModifiers } from '../growth/logic.js?v=50';
-import { next as random } from '../../core/rng.js?v=50';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=56';
+import { REALMS, realmById, stageHP } from '../../data/game.js?v=56';
+import { battleModifiers } from '../growth/logic.js?v=56';
+import { next as random } from '../../core/rng.js?v=56';
 
-export const OPPONENTS = [
-  { id: 'cheongpung', name: '청풍자', realm: 'yeongi', stage: 9, fame: 0 },
-  { id: 'hyeollyeon', name: '혈련 귀', realm: 'chugi', stage: 10, fame: 10 },
-  { id: 'taeheo', name: '태허 수사', realm: 'gyeoldan', stage: 12, fame: 25 }
-];
+// 플레이어 경지를 기준으로 아래/현재/위 경지의 상대를 만듭니다.
+export function opponents(ctx) {
+  const p = activePlayer();
+  if (!p) return [];
+  const idx = Math.max(0, REALMS.findIndex(r => r.id === p.realm));
+  const list = [];
+  for (const i of [idx - 1, idx, idx + 1]) {
+    if (i < 0 || i >= REALMS.length) continue;
+    const realm = REALMS[i];
+    const stages = i === idx
+      ? [Math.max(1, p.realmStage - 1), p.realmStage, Math.min(12, p.realmStage + 1)]
+      : [8, 10, 12];
+    for (const stage of stages) {
+      const fame = i < idx ? 0 : i === idx ? (stage <= p.realmStage ? 0 : 5) : 15 + (stage - 8);
+      list.push({
+        id: `${realm.id}-${stage}`,
+        name: `${realm.name} 수사 ${stage}성`,
+        realm: realm.id,
+        stage,
+        fame
+      });
+    }
+  }
+  return list;
+}
 
 function opponentStats(opp) {
   const realm = realmById(opp.realm);
@@ -22,23 +42,21 @@ function opponentStats(opp) {
 function calcRate(p, opp) {
   const mod = battleModifiers(p);
   const e = opponentStats(opp);
-
   const playerDps = p.atk * mod.damage * (p.atkSpeed || 1) * 100 / (100 + e.def);
   const enemyDps = e.atk * 100 / (100 + p.def * mod.defense);
-
   const playerTtk = e.hp / Math.max(0.01, playerDps);
   const enemyTtk = Math.max(1, p.hpMax) / Math.max(0.01, enemyDps);
   const rate = enemyTtk / (playerTtk + enemyTtk);
-
   return Math.max(0.02, Math.min(0.98, rate));
 }
 
 export function predict(ctx, id) {
   const p = activePlayer();
-  const opp = OPPONENTS.find(o => o.id === id);
+  const opp = opponents(ctx).find(o => o.id === id);
   if (!p || !opp) return null;
   const e = opponentStats(opp);
   return {
+    id: opp.id,
     name: opp.name,
     realmName: e.realm.name,
     stage: opp.stage,
@@ -53,7 +71,7 @@ export function predict(ctx, id) {
 
 export function challenge(ctx, id) {
   const p = activePlayer();
-  const opp = OPPONENTS.find(o => o.id === id);
+  const opp = opponents(ctx).find(o => o.id === id);
   if (!p || !opp) return null;
   if ((p.fame || 0) < opp.fame) return null;
 
@@ -76,4 +94,3 @@ export function challenge(ctx, id) {
   markDirty();
   return { win, winRate: Math.round(winRate * 100) };
 }
-

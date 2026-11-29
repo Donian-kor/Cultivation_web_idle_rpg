@@ -277,6 +277,25 @@ body.title-mode #actionbar { display:none; }
   .ambient { display:none; }
 }
 
+/* ===== 지역 경지별 그룹 ===== */
+.region-group { margin-bottom: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.region-group-head {
+  width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; background: var(--panel2); border: none; color: var(--text); text-align: left;
+}
+.region-group-head:hover { color: var(--gold); }
+.region-group-head .muted { font-size: 11px; }
+.region-chevron { color: var(--gold); font-size: 14px; }
+.region-group-body { padding: 8px; display: grid; gap: 8px; }
+.region-entry {
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background-size: cover; background-position: center; display: grid; gap: 6px;
+}
+.region-entry.current { border-color: var(--gold); }
+.region-entry.locked { opacity: .5; }
+.region-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--muted); }
+.region-entry .btn { max-width: 180px; }
+
 /* ===== 폰트: 타이틀·무공·컷신은 솔뫼 김대건 Light ===== */
 .title-logo,
 .game-banner .title,

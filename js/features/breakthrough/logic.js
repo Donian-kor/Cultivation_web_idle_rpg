@@ -1,10 +1,10 @@
-﻿import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=50';
-import { realmById, nextRealm } from '../../data/game.js?v=50';
-import { setSeed, next as random } from '../../core/rng.js?v=50';
-import { breakthroughPenalty } from '../training/logic.js?v=50';
-import { maybeTribulation } from '../rebirth/logic.js?v=50';
-import { record, story } from '../logbook/logic.js?v=50';
-import { bump as telBump } from '../../core/telemetry.js?v=50';
+﻿import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=56';
+import { realmById, nextRealm } from '../../data/game.js?v=56';
+import { setSeed, next as random } from '../../core/rng.js?v=56';
+import { breakthroughPenalty } from '../training/logic.js?v=56';
+import { maybeTribulation } from '../rebirth/logic.js?v=56';
+import { record, story } from '../logbook/logic.js?v=56';
+import { bump as telBump } from '../../core/telemetry.js?v=56';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -30,6 +30,7 @@ export function attempt(ctx) {
   if (!slot || !p) return null;
   const target = nextRealm(p.realm);
   if (!target) return null;
+  if ((p.realmStage || 1) < 12) return { ok: false, reason: '12성 도달 필요' };
   const need = cost(p);
   if (p.spirit < need) return { ok: false, reason: '영력 부족' };
 

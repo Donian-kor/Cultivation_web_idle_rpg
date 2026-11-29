@@ -1,6 +1,6 @@
-﻿import { esc } from '../../ui/components.js?v=50';
-import { activePlayer } from '../../core/state.js?v=50';
-import { NPCS } from './data.js?v=50';
+﻿import { esc } from '../../ui/components.js?v=56';
+import { activePlayer } from '../../core/state.js?v=56';
+import { NPCS } from './data.js?v=56';
 
 export function render(ctx) {
   const p = activePlayer();
