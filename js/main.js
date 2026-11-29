@@ -1,24 +1,24 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=33';
-import * as storage from './core/save.js?v=33';
-import { startTicker } from './core/tick.js?v=33';
-import { render } from './ui/router.js?v=33';
-import { updateNumbers } from './ui/patch.js?v=33';
-import { toast } from './ui/components.js?v=33';
-import * as shell from './ui/shell.js?v=33';
-import { character, handleImport } from './features/character/index.js?v=33';
-import { training } from './features/training/index.js?v=33';
-import { breakthrough } from './features/breakthrough/index.js?v=33';
-import { battle } from './features/battle/index.js?v=33';
-import { region } from './features/region/index.js?v=33';
-import { growth } from './features/growth/index.js?v=33';
-import { events } from './features/events/index.js?v=33';
-import { cave } from './features/cave/index.js?v=33';
-import { social } from './features/social/index.js?v=33';
-import { rebirth } from './features/rebirth/index.js?v=33';
-import { bond } from './features/bond/index.js?v=33';
-import { arena } from './features/arena/index.js?v=33';
-import { verify } from './features/verify/index.js?v=33';
-import { offline } from './features/offline/index.js?v=33';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=34';
+import * as storage from './core/save.js?v=34';
+import { startTicker } from './core/tick.js?v=34';
+import { render } from './ui/router.js?v=34';
+import { updateNumbers } from './ui/patch.js?v=34';
+import { toast } from './ui/components.js?v=34';
+import * as shell from './ui/shell.js?v=34';
+import { character, handleImport } from './features/character/index.js?v=34';
+import { training } from './features/training/index.js?v=34';
+import { breakthrough } from './features/breakthrough/index.js?v=34';
+import { battle } from './features/battle/index.js?v=34';
+import { region } from './features/region/index.js?v=34';
+import { growth } from './features/growth/index.js?v=34';
+import { events } from './features/events/index.js?v=34';
+import { cave } from './features/cave/index.js?v=34';
+import { social } from './features/social/index.js?v=34';
+import { rebirth } from './features/rebirth/index.js?v=34';
+import { bond } from './features/bond/index.js?v=34';
+import { arena } from './features/arena/index.js?v=34';
+import { verify } from './features/verify/index.js?v=34';
+import { offline } from './features/offline/index.js?v=34';
 
 const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, verify, offline];
 
@@ -106,6 +106,23 @@ function boot() {
     if (action === 'log-filter') { state.logFilter = el.dataset.filter; markDirty(); return; }
     for (const m of modules) {
       if (m.actions && m.actions[action]) { m.actions[action](ctx, el); return; }
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    const tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target.isContentEditable) return;
+    if (event.key === 'Escape') { document.getElementById('modal-root').innerHTML = ''; return; }
+    if (document.body.classList.contains('title-mode')) return;
+    if (state.screen !== 'train') return;
+    if (event.key === '1') {
+      const training = modules.find(m => m.id === 'training');
+      if (training && training.actions.advance) training.actions.advance(ctx);
+      event.preventDefault();
+    } else if (event.key === '2') {
+      setScreen('break'); event.preventDefault();
+    } else if (event.key === '3') {
+      setScreen('battle'); event.preventDefault();
     }
   });
 

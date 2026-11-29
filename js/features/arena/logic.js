@@ -1,7 +1,7 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=33';
-import { realmById, stageHP } from '../../data/game.js?v=33';
-import { battleModifiers } from '../growth/logic.js?v=33';
-import { next as random } from '../../core/rng.js?v=33';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=34';
+import { realmById, stageHP } from '../../data/game.js?v=34';
+import { battleModifiers } from '../growth/logic.js?v=34';
+import { next as random } from '../../core/rng.js?v=34';
 
 export const OPPONENTS = [
   { id: 'cheongpung', name: '청풍자', realm: 'yeongi', stage: 9, fame: 0 },
