@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=68';
-import { realmById, monsterForRegion, regionById, REALMS } from '../../data/game.js?v=68';
-import { activePlayer } from '../../core/state.js?v=68';
-import { list } from './logic.js?v=68';
+﻿import { esc } from '../../ui/components.js?v=69';
+import { realmById, monsterForRegion, regionById, REALMS } from '../../data/game.js?v=69';
+import { activePlayer } from '../../core/state.js?v=69';
+import { list } from './logic.js?v=69';
 
 let openRealm = null;
 
