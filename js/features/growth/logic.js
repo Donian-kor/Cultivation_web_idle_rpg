@@ -1,8 +1,9 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=50';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=50';
-import { treasureById, TREASURES } from '../../data/treasures.js?v=50';
-import { itemById, ITEMS } from '../../data/items.js?v=50';
-import { sectEffect } from '../social/logic.js?v=50';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=56';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=56';
+import { treasureById, TREASURES } from '../../data/treasures.js?v=56';
+import { itemById, ITEMS } from '../../data/items.js?v=56';
+import { sectEffect } from '../social/logic.js?v=56';
+import { codexPassives } from '../../data/codexBonuses.js?v=56';
 
 export function trainingBonus(player) {
   if (!player) return 0;
@@ -24,6 +25,7 @@ export function trainingBonus(player) {
   bonus += ((player.daoPassive && player.daoPassive.training) || 0) * 0.01;
   const se = sectEffect(player.sect);
   bonus += (se.training || 0);
+  bonus += codexPassives(player).training;
   return bonus;
 }
 
@@ -47,11 +49,12 @@ export function battleModifiers(player) {
   const elemSynergy = spells.some(s => s.element && s.element === techEl) ? 0.05 : 0;
   const tr = treasureById(player.treasureId);
   const treasureBonus = (tr.atkPct || 0) + getTreasureLevel(player, player.treasureId) * 0.05;
+  const codex = codexPassives(player);
   return {
-    damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + treasureBonus + (boons.atk || 0) + (se.damage || 0) + (player.companion ? 0.08 : 0) + elemSynergy),
+    damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + treasureBonus + codex.atk + (boons.atk || 0) + (se.damage || 0) + (player.companion ? 0.08 : 0) + elemSynergy),
     defense: strategy.defense + (t.def || 0) + (boons.def || 0) + (se.def || 0),
     evade: t.evade + (se.evade || 0),
-    hp: 1 + t.hp + (se.hp || 0),
+    hp: 1 + t.hp + codex.hp + (se.hp || 0),
     resist: {
       ice: (se.resistIce || 0) + (t.id === 'taeheo' ? 0.1 : 0),
       poison: (se.resistPoison || 0) + (t.id === 'taeheo' ? 0.3 : 0),

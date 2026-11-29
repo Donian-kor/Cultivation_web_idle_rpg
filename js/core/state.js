@@ -1,5 +1,5 @@
-﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=50';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=50';
+﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=56';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=56';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -42,7 +42,7 @@ export function createPlayer(name) {
     cave: { 영맥: 0, 수련실: 0, 연단실: 0 },
     sect: null, bestiary: {}, companion: null,
     boons: { atk: 0, def: 0, spirit: 0 },
-    expedition: null, pendingEvent: null,
+    expedition: null, lastExpedition: null, pendingEvent: null,
     daoPassive: { training: 0, breakthrough: 0 },
     relationships: {},
     tribulationPending: null,
