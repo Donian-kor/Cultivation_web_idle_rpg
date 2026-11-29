@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=43';
-import { realmById, nextRealm } from '../data/game.js?v=43';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=43';
-import { nextCost } from '../features/training/logic.js?v=43';
-import { isUnlocked } from '../features/unlock/logic.js?v=43';
+﻿import { esc, gauge } from './components.js?v=44';
+import { realmById, nextRealm } from '../data/game.js?v=44';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=44';
+import { nextCost } from '../features/training/logic.js?v=44';
+import { isUnlocked } from '../features/unlock/logic.js?v=44';
 
 function screenButton(ctx, s) {
   const unlocked = isUnlocked(activePlayer(), s.id);

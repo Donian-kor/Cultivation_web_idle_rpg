@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=43';
-import * as ui from './ui.js?v=43';
-import { toast } from '../../ui/components.js?v=43';
+﻿import * as logic from './logic.js?v=44';
+import * as ui from './ui.js?v=44';
+import { toast } from '../../ui/components.js?v=44';
 
 export const growth = {
   id: 'growth',
@@ -19,6 +19,14 @@ export const growth = {
     'upgrade-treasure': (ctx) => {
       if (logic.upgradeTreasure(ctx)) toast('법보를 강화했다.');
       else toast('영석이 부족하다.');
+    },
+    'equip-treasure': (ctx, el) => {
+      if (logic.equipTreasure(ctx, el.dataset.id)) toast('법보를 장착했다.');
+      else toast('보유하지 않은 법보입니다.');
+    },
+    'use-item': (ctx, el) => {
+      if (logic.useItem(ctx, el.dataset.id)) toast('아이템을 사용했다.');
+      else toast('아이템이 부족합니다.');
     }
   }
 };

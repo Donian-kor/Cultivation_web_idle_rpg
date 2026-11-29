@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { EVENTS } from '../js/features/events/data.js';
 import { REGIONS } from '../js/data/game.js';
 import { TECHNIQUES, SPELLS } from '../js/data/arts.js';
+import { TREASURES } from '../js/data/treasures.js';
+import { ITEMS } from '../js/data/items.js';
 
 test('기연은 24종 이상이고 ID가 중복되지 않는다', () => {
   assert.ok(EVENTS.length >= 24, `events=${EVENTS.length}`);
@@ -32,6 +34,15 @@ test('공법 12종·법술/신통 24종과 고유 ID', () => {
   assert.ok(SPELLS.length >= 24, `spells=${SPELLS.length}`);
   const ids = [...TECHNIQUES, ...SPELLS].map(x => x.id);
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('법보 16종·아이템 24종과 고유 ID', () => {
+  assert.ok(TREASURES.length >= 16, `treasures=${TREASURES.length}`);
+  assert.ok(ITEMS.length >= 24, `items=${ITEMS.length}`);
+  const ids = [...TREASURES, ...ITEMS].map(x => x.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const t of TREASURES) assert.ok(t.name && t.family && t.rarity && typeof t.atkPct === 'number', `treasure ${t.id}`);
+  for (const i of ITEMS) assert.ok(i.name && i.category && i.rarity, `item ${i.id}`);
 });
 
 test('공법·법술은 표시/전투에 필요한 필드를 가진다', () => {

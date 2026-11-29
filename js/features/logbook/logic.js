@@ -1,4 +1,4 @@
-﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=43';
+﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=44';
 
 export function ensure(ctx) {
   const slot = activeSlot();

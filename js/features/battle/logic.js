@@ -1,10 +1,11 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=43';
-import { regionById, monsterForRegion } from '../../data/game.js?v=43';
-import { next as random, range } from '../../core/rng.js?v=43';
-import { stoneMultiplier } from '../training/logic.js?v=43';
-import { battleModifiers } from '../growth/logic.js?v=43';
-import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=43';
-import { bump as telBump } from '../../core/telemetry.js?v=43';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=44';
+import { regionById, monsterForRegion } from '../../data/game.js?v=44';
+import { next as random, range } from '../../core/rng.js?v=44';
+import { stoneMultiplier } from '../training/logic.js?v=44';
+import { battleModifiers } from '../growth/logic.js?v=44';
+import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=44';
+import { bump as telBump } from '../../core/telemetry.js?v=44';
+import { ITEMS } from '../../data/items.js?v=44';
 
 function karmaBonus(p) {
   const karma = Math.max(-200, Math.min(200, p.karma || 0));
@@ -60,10 +61,23 @@ export function tick(ctx, dt) {
       if (p.method !== '생사') p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.2);
       addLog(`${enemy.name}을(를) 처치했다. 영석 +${reward}`, '전투');
       const dropBonus = karmaBonus(p).drop + (codexComplete(p) ? 0.05 : 0);
-      if (random() < Math.max(0, 0.15 + dropBonus)) addLog('회복단을 획득했다.', '아이템');
+      if (random() < Math.max(0, 0.15 + dropBonus)) {
+        p.inventory = p.inventory || {};
+        p.inventory['hoebokdan'] = (p.inventory['hoebokdan'] || 0) + 1;
+        addLog('회복단을 획득했다.', '아이템');
+      }
       if (random() < Math.max(0, 0.003 + dropBonus * 0.2)) {
         p.bloodElixir = (p.bloodElixir || 0) + 1;
         addLog('혈련단을 획득했다. 생사수련에 사용할 수 있다.', '아이템');
+      }
+      if (random() < 0.10) {
+        const pool = ITEMS.filter(i => i.category === '재료');
+        const it = pool[Math.floor(random() * pool.length)];
+        if (it) {
+          p.inventory = p.inventory || {};
+          p.inventory[it.id] = (p.inventory[it.id] || 0) + 1;
+          addLog(`${it.name}을(를) 획득했다.`, '아이템');
+        }
       }
       spawn(ctx);
       markDirty();
