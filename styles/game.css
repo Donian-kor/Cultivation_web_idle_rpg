@@ -2,7 +2,7 @@
 body {
   background-color: var(--bg);
   background-image:
-    linear-gradient(rgba(7,11,22,.82), rgba(7,11,22,.88)),
+    linear-gradient(rgba(12,20,38,.58), rgba(12,20,38,.66)),
     url('../assets/bg-xianxia.jpg');
   background-size: cover;
   background-position: center;
@@ -25,7 +25,7 @@ body {
 }
 .resources { display:flex; gap:8px; flex-wrap:wrap; }
 .res-chip {
-  background: #0d1529; border:1px solid var(--line); border-radius:999px;
+  background: #1a2946; border:1px solid var(--line); border-radius:999px;
   padding:4px 10px; font-size:12px; color:var(--muted);
 }
 .res-chip b { color: #fff; margin-left:4px; }
@@ -44,8 +44,8 @@ body {
 .panel {
   background:
     url('../assets/cloud-ornament.svg') no-repeat right 8px top 6px / 120px,
-    linear-gradient(180deg, var(--panel), var(--bg2));
-  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+    linear-gradient(180deg, #21314f, #192741);
+  border: 1px solid #4a6188; border-radius: 12px; padding: 16px;
   margin: 12px 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
 }
 .panel-title {
@@ -110,7 +110,7 @@ body {
 .log-tabs { gap:3px; }
 .log-tabs button { min-height:28px; font-size:11px; }
 .logline { line-height:1.5; padding:5px 0; }
-.logline .time { color:#5f7094; font-size:10px; }
+.logline .time { color:#93a8cb; font-size:10px; }
 .logline .tag { font-size:9px; padding:1px 5px; border-radius:4px; }
 .logline .tag[data-type="전투"] { color:var(--red); border-color:rgba(255,107,107,.4); }
 .logline .tag[data-type="아이템"] { color:var(--gold); border-color:rgba(230,195,112,.4); }
@@ -133,7 +133,7 @@ body {
 /* 목표 추적기 */
 .objective {
   margin-top:10px; padding:8px 10px; border-radius:8px;
-  background:rgba(230,195,112,.06); border:1px solid rgba(230,195,112,.25);
+  background:rgba(230,195,112,.10); border:1px solid rgba(230,195,112,.38);
 }
 .objective .label { font-size:11px; color:var(--gold); letter-spacing:.05em; }
 .objective .name { font-size:13px; color:#fff; margin:3px 0 6px; }
@@ -144,7 +144,7 @@ body {
 .status-icons { display:flex; gap:4px; margin-top:6px; }
 .status-icon {
   font-size:10px; padding:2px 7px; border-radius:999px;
-  border:1px solid var(--line); color:var(--muted); background:#0d1529;
+  border:1px solid var(--line); color:var(--text); background:#1a2946;
 }
 .status-icon[data-s="중독"] { color:#c58ce6; border-color:rgba(197,140,230,.4); }
 .status-icon[data-s="출혈"] { color:#e56767; border-color:rgba(229,103,103,.4); }
@@ -236,9 +236,9 @@ body {
 #title-screen {
   position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
   background:
-    linear-gradient(rgba(7,11,22,.72), rgba(7,11,22,.88)),
+    linear-gradient(rgba(9,15,28,.42), rgba(9,15,28,.68)),
     url('../assets/title-mountain.jpg') center/cover no-repeat,
-    #070b16;
+    #0b1222;
   transition: opacity .35s ease;
 }
 #title-screen.hidden { opacity: 0; pointer-events: none; }
