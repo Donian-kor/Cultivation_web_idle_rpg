@@ -1,5 +1,5 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=18';
-import { next as random } from '../../core/rng.js?v=18';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=19';
+import { next as random } from '../../core/rng.js?v=19';
 
 export const EVENTS = [
   {
