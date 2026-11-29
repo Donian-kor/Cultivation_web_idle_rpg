@@ -1,8 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=66';
-import { realmById, monsterForRegion, regionById, REALMS } from '../../data/game.js?v=66';
-import { activePlayer } from '../../core/state.js?v=66';
-import { REGION_THEMES } from '../../data/regionThemes.js?v=66';
-import { list } from './logic.js?v=66';
+﻿import { esc } from '../../ui/components.js?v=68';
+import { realmById, monsterForRegion, regionById, REALMS } from '../../data/game.js?v=68';
+import { activePlayer } from '../../core/state.js?v=68';
+import { list } from './logic.js?v=68';
 
 let openRealm = null;
 
@@ -20,14 +19,15 @@ export function render(ctx) {
   const body = groups.map(g => {
     const unlocked = g.items.filter(r => r.unlocked).length;
     const opened = openRealm === g.realm.id;
-    const rows = !opened ? '' : g.items.map(r => {
+    const rows = !opened ? '' : g.items.map((r, i) => {
       const mob = monsterForRegion(regionById(r.id));
       const dps = p ? p.atk * Math.max(0.1, p.atkSpeed || 1) * 100 / (100 + mob.def) : 1;
       const ttk = Math.ceil(mob.hp / Math.max(0.01, dps));
-      const theme = REGION_THEMES[r.id] || 'mountain';
+      const count = g.items.length;
+      const bandPos = count > 1 ? (i / (count - 1) * 100).toFixed(2) : 0;
       const stateLabel = r.current ? '현재 지역' : r.unlocked ? '이동 가능' : `${realmById(r.realm).name} ${r.minStage}성 필요`;
       return `<div class="region-entry ${r.unlocked ? '' : 'locked'} ${r.current ? 'current' : ''}"
-        style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/bg/${theme}.jpg')">
+        style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/realms/${r.realm}.jpg');background-size:cover,100% ${count * 100}%;background-position:center,0 ${bandPos}%">
         <div class="row" style="justify-content:space-between">
           <strong class="${r.current ? 'gold' : ''}"><img class="ui-icon sm" src="./assets/icons/${r.icon}.svg" alt="">${esc(r.name)}</strong>
           <span class="muted">${stateLabel}</span>

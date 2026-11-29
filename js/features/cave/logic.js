@@ -1,7 +1,7 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=66';
-import { regionById, realmById, REALMS } from '../../data/game.js?v=66';
-import { TECHNIQUES } from '../../data/arts.js?v=66';
-import { next as random } from '../../core/rng.js?v=66';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=68';
+import { regionById, realmById, REALMS } from '../../data/game.js?v=68';
+import { TECHNIQUES } from '../../data/arts.js?v=68';
+import { next as random } from '../../core/rng.js?v=68';
 
 export const BASE = { 영맥: 1000, 수련실: 800, 연단실: 600 };
 export const REAGENT_COST = { 응축단: 500, 정화령: 800, 원만단: 1200 };

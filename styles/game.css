@@ -4,8 +4,8 @@ body {
   background-image:
     linear-gradient(rgba(12,20,38,.58), rgba(12,20,38,.66)),
     var(--region-bg, url('../assets/bg-xianxia.jpg'));
-  background-size: cover;
-  background-position: center;
+  background-size: cover, var(--region-bg-size, cover);
+  background-position: center, var(--region-bg-pos, center);
   background-attachment: fixed;
 }
 
