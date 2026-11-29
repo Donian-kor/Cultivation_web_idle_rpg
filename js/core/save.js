@@ -1,5 +1,5 @@
-﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=43';
-import { spiritCap } from '../data/game.js?v=43';
+﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=44';
+import { spiritCap } from '../data/game.js?v=44';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -16,6 +16,10 @@ function normalize(data) {
     slot.player.spells ??= [];
     slot.player.strategy ??= '균형';
     slot.player.treasureLevel ??= 0;
+    slot.player.treasureId ??= 'cheongnyeonggeom';
+    slot.player.treasures = Array.isArray(slot.player.treasures) && slot.player.treasures.length
+      ? slot.player.treasures : [{ id: slot.player.treasureId, level: slot.player.treasureLevel || 0 }];
+    slot.player.inventory ??= {};
     slot.player.spiritMax = spiritCap(slot.player.realm || 'yeongi', slot.player.realmStage || 1);
     slot.player.reagents ??= { 응축단: 0, 정화령: 0, 원만단: 0 };
     slot.player.cave ??= { 영맥: 0, 수련실: 0, 연단실: 0 };

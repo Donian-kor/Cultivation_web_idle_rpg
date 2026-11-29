@@ -1,7 +1,9 @@
-﻿import { esc } from '../../ui/components.js?v=43';
-import { activePlayer } from '../../core/state.js?v=43';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=43';
-import { treasureCost } from './logic.js?v=43';
+﻿import { esc } from '../../ui/components.js?v=44';
+import { activePlayer } from '../../core/state.js?v=44';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=44';
+import { TREASURES, treasureById } from '../../data/treasures.js?v=44';
+import { ITEMS } from '../../data/items.js?v=44';
+import { treasureCost, getTreasureLevel } from './logic.js?v=44';
 
 export function renderArts(ctx) {
   const p = activePlayer();
@@ -40,12 +42,40 @@ export function renderSkills(ctx) {
 export function renderTreasure(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
+  const owned = Array.isArray(p.treasures) ? p.treasures : [];
+  const equipped = treasureById(p.treasureId);
+  const level = getTreasureLevel(p, p.treasureId);
   const cost = treasureCost(p);
-  return `<h2>법보</h2>
-    <div class="card">
-      <p>청령검 <span class="gold">+${p.treasureLevel || 0}</span></p>
-      <p class="muted">공격력 +${(p.treasureLevel || 0) * 5}% · 보유 영석 ${Math.round(p.stones)}</p>
-      <button class="btn primary" data-action="upgrade-treasure" ${p.stones < cost ? 'disabled' : ''}>강화한다 (영석 ${cost})</button>
-    </div>`;
+  const inv = p.inventory || {};
+
+  return `<h2>법보 · 아이템</h2>
+  <div class="card">
+    <h3>장착 중</h3>
+    <p>${esc(equipped.name)} <span class="gold">+${level}</span> · 공격 +${Math.round((equipped.atkPct + level * 0.05) * 100)}%</p>
+    <p class="muted">${esc(equipped.desc)}</p>
+    <button class="btn primary" data-action="upgrade-treasure" ${p.stones < cost ? 'disabled' : ''}>강화 (영석 ${cost})</button>
+    <p class="muted">보유 영석 ${Math.round(p.stones)}</p>
+  </div>
+  <div class="card">
+    <h3>법보 16종</h3>
+    ${TREASURES.map(t => {
+      const own = owned.find(o => o.id === t.id);
+      return `<div class="card" style="${own ? '' : 'opacity:.45'}">
+        <div class="row" style="justify-content:space-between"><strong>${esc(t.name)}</strong><span class="muted">${esc(t.family)} · ${esc(t.rarity)} · ${own ? '+' + (own.level || 0) : '미보유'}</span></div>
+        <p class="muted">${esc(t.desc)} · 공격 +${Math.round(t.atkPct * 100)}%</p>
+        <button class="btn ${p.treasureId === t.id ? 'primary' : ''}" data-action="equip-treasure" data-id="${t.id}" ${!own || p.treasureId === t.id ? 'disabled' : ''}>${p.treasureId === t.id ? '장착 중' : own ? '장착' : '미보유'}</button>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card">
+    <h3>아이템 24종</h3>
+    ${ITEMS.map(it => {
+      const count = inv[it.id] || 0;
+      return `<div class="statline" style="${count ? '' : 'opacity:.5'}"><span>${esc(it.name)} <span class="muted">×${count}</span></span>
+        <span class="muted">${esc(it.category)} · ${esc(it.rarity)}</span>
+        ${it.use ? `<button class="btn" data-action="use-item" data-id="${it.id}" ${count < 1 ? 'disabled' : ''}>사용</button>` : '<span class="muted">재료</span>'}
+      </div>`;
+    }).join('')}
+  </div>`;
 }
 

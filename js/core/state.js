@@ -1,5 +1,5 @@
-﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=43';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=43';
+﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=44';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=44';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -36,6 +36,8 @@ export function createPlayer(name) {
     stones: 0, method: '평상', goal: '돌파',
     bloodElixir: 0, saengsaUntil: 0,
     technique: 'cheongun', techniques: ['cheongun'], spells: [], strategy: '균형', treasureLevel: 0,
+    treasureId: 'cheongnyeonggeom', treasures: [{ id: 'cheongnyeonggeom', level: 0 }],
+    inventory: {},
     reagents: { 응축단: 0, 정화령: 0, 원만단: 0 },
     cave: { 영맥: 0, 수련실: 0, 연단실: 0 },
     sect: null, bestiary: {}, companion: null,
