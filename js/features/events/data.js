@@ -221,5 +221,33 @@
       { label: '울림에 몸을 맡긴다', reward: { dao: 300, karma: 40 }, karma: 40 },
       { label: '기억하고 돌아선다', reward: { stones: 80000, karma: 10 }, karma: 10 }
     ]
+  },
+  // ── 신규 경지(연허·합체·대승) ─────────────────────────
+  {
+    id: 'yeonheo_spirit', title: '연허의 인연', tier: '귀함',
+    text: '연허의 정원에서 오래된 인연이 떠오른다. 그 인연이 나를 기다리고 있었다.',
+    regions: ['yeonheo1', 'yeonheo2', 'yeonheo3'],
+    choices: [
+      { label: '인연을 이어간다', reward: { dao: 15, karma: 8 }, karma: 8 },
+      { label: '잠시 머문다', reward: { stones: 1500, karma: 2 }, karma: 2 }
+    ]
+  },
+  {
+    id: 'habche_union', title: '합체의 깨달음', tier: '희귀',
+    text: '천지가 하나로 합쳐지는 순간을 본다. 몸과 마음이 한 덩어리가 된다.',
+    regions: ['habche1', 'habche2', 'habche3'],
+    choices: [
+      { label: '깨달음을 받아들인다', reward: { boon: 'spirit', amount: 0.05, karma: 12 }, karma: 12 },
+      { label: '거부한다', reward: { stones: 5000, karma: -3 }, karma: -3 }
+    ]
+  },
+  {
+    id: 'daeseung_ascend', title: '대승의 문턱', tier: '희귀',
+    text: '대승의 문 앞에 서면 모든 것이 하나로 보인다. 넘어서면 다시는 돌아올 수 없다.',
+    regions: ['daeseung1', 'daeseung2', 'daeseung3'],
+    choices: [
+      { label: '문을 연다', reward: { dao: 60, karma: 18 }, karma: 18 },
+      { label: '잠시 머문다', reward: { spirit: 8000, karma: 5 }, karma: 5 }
+    ]
   }
 ];

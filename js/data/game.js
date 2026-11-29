@@ -73,6 +73,15 @@ export const REGIONS = [
   { id: 'seonhapji', name: '선협지', realm: 'hwashin', minStage: 1, monster: '화신요마', hpMult: 2.2, stoneMult: 3.0, icon: 'dragon', desc: '진짜 선협이 시작되는 땅. 최고 위험, 최고 보상.' },
   { id: 'hwashin', name: '화신 고원', realm: 'hwashin', minStage: 8, monster: '고원요수', hpMult: 2.8, stoneMult: 4.0, icon: 'mountain', desc: '화신의 기운이 스며든 고원. 요수가 영역을 지킨다.' },
   { id: 'dosim', name: '도심의 문', realm: 'hwashin', minStage: 12, monster: '도심수사', hpMult: 3.5, stoneMult: 5.0, icon: 'sun', desc: '도에 이르는 문 앞. 가장 강한 수사가 기다린다.' },
+  { id: 'yeonheo1', name: '연허의 정원', realm: 'yeonheo', minStage: 1, monster: '연허 요정', hpMult: 1.2, stoneMult: 1.6, icon: 'leaf', desc: '연허기의 첫 관문. 요정이 길을 안내한다.' },
+  { id: 'yeonheo2', name: '안개의 호수', realm: 'yeonheo', minStage: 6, monster: '안개 수령', hpMult: 1.6, stoneMult: 2.2, icon: 'cloud', desc: '안개가 걷히지 않는 호수. 수령이 잠들어 있다.' },
+  { id: 'yeonheo3', name: '연허의 문', realm: 'yeonheo', minStage: 12, monster: '연허 문주', hpMult: 2.0, stoneMult: 3.0, icon: 'scroll', desc: '연허의 마지막 문. 문주가 시험한다.' },
+  { id: 'habche1', name: '합체의 평원', realm: 'habche', minStage: 1, monster: '합체 수사', hpMult: 1.5, stoneMult: 2.0, icon: 'mountain', desc: '합체기의 첫 관문. 수사가 길을 막는다.' },
+  { id: 'habche2', name: '심연의 골짜기', realm: 'habche', minStage: 6, monster: '심연 요마', hpMult: 2.0, stoneMult: 2.8, icon: 'moon', desc: '깊은 골짜기. 요마가 떠돈다.' },
+  { id: 'habche3', name: '합체의 문', realm: 'habche', minStage: 12, monster: '합체 문주', hpMult: 2.6, stoneMult: 3.8, icon: 'sword', desc: '합체의 마지막 문. 문주가 시험한다.' },
+  { id: 'daeseung1', name: '대승의 봉우리', realm: 'daeseung', minStage: 1, monster: '대승 수사', hpMult: 2.0, stoneMult: 2.6, icon: 'mountain', desc: '대승기의 첫 관문. 수사가 길을 막는다.' },
+  { id: 'daeseung2', name: '성화의 제단', realm: 'daeseung', minStage: 6, monster: '성화 수호자', hpMult: 2.6, stoneMult: 3.6, icon: 'flame', desc: '성화가 타오르는 제단. 수호자가 시험한다.' },
+  { id: 'daeseung3', name: '대승의 문', realm: 'daeseung', minStage: 12, monster: '대승 문주', hpMult: 3.2, stoneMult: 4.8, icon: 'dragon', desc: '대승의 마지막 문. 문주가 시험한다.' },
   { id: 'cheonun', name: '천운의 탑', realm: 'jinseon', minStage: 1, monster: '천운 수호영', hpMult: 2.5, stoneMult: 4.5, icon: 'mountain', desc: '진선의 기운이 도는 탑. 수호영이 층을 지킨다.' },
   { id: 'hwanggeum', name: '황금 사막', realm: 'jinseon', minStage: 6, monster: '황금 전갈', hpMult: 4.0, stoneMult: 6.0, icon: 'sun', desc: '모래 아래 황금이 반짝인다. 전갈이 영역을 지킨다.' },
   { id: 'myeonghwa', name: '명화의 정원', realm: 'jinseon', minStage: 10, monster: '명화 요정', hpMult: 5.0, stoneMult: 7.0, icon: 'leaf', desc: '꽃이 노래하는 정원. 요정이 길을 막는다.' },
@@ -240,7 +249,16 @@ const MONSTER_SETS = {
     { name: '전하 수사', hpMult: 1.0 },
     { name: '전하 검객', hpMult: 1.1 },
     { name: '전하 문주', hpMult: 3.0, boss: true }
-  ]
+  ],
+  yeonheo1: [{ name: '연허 요정', hpMult: 1.0 }, { name: '안개 정령', hpMult: 0.9 }, { name: '연허 정원주', hpMult: 1.8, boss: true }],
+  yeonheo2: [{ name: '안개 수령', hpMult: 1.0 }, { name: '호수 요괴', hpMult: 1.05 }, { name: '안개 수왕', hpMult: 1.9, boss: true }],
+  yeonheo3: [{ name: '연허 문주', hpMult: 1.0 }, { name: '봉인 수사', hpMult: 1.1 }, { name: '연허 대장로', hpMult: 2.0, boss: true }],
+  habche1: [{ name: '합체 수사', hpMult: 1.0 }, { name: '평원 요수', hpMult: 1.05 }, { name: '합체 장로', hpMult: 1.9, boss: true }],
+  habche2: [{ name: '심연 요마', hpMult: 1.0 }, { name: '골짜기 마수', hpMult: 1.1 }, { name: '심연 마왕', hpMult: 2.0, boss: true }],
+  habche3: [{ name: '합체 문주', hpMult: 1.0 }, { name: '심연 수호병', hpMult: 1.1 }, { name: '합체 대장로', hpMult: 2.1, boss: true }],
+  daeseung1: [{ name: '대승 수사', hpMult: 1.0 }, { name: '봉우리 요수', hpMult: 1.05 }, { name: '대승 장로', hpMult: 1.9, boss: true }],
+  daeseung2: [{ name: '성화 수호자', hpMult: 1.0 }, { name: '불꽃 사제', hpMult: 1.1 }, { name: '성화 대제', hpMult: 2.1, boss: true }],
+  daeseung3: [{ name: '대승 문주', hpMult: 1.0 }, { name: '문 수호병', hpMult: 1.1 }, { name: '대승 대장로', hpMult: 2.2, boss: true }]
 };
 
 for (const region of REGIONS) {
