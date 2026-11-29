@@ -1,9 +1,9 @@
-﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=40';
-import { next as random } from '../../core/rng.js?v=40';
-import { techniqueById } from '../../data/arts.js?v=40';
-import { onEvent } from '../daily/logic.js?v=40';
-import { record } from '../logbook/logic.js?v=40';
-import { EVENTS } from './data.js?v=40';
+﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=41';
+import { next as random } from '../../core/rng.js?v=41';
+import { techniqueById } from '../../data/arts.js?v=41';
+import { onEvent } from '../daily/logic.js?v=41';
+import { record } from '../logbook/logic.js?v=41';
+import { EVENTS } from './data.js?v=41';
 
 export { EVENTS };
 

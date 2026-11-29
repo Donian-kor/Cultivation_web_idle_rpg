@@ -1,5 +1,5 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=40';
-import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=40';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=41';
+import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=41';
 
 export function move(ctx, id) {
   const p = activePlayer();
@@ -10,6 +10,7 @@ export function move(ctx, id) {
   const slot = ctx.state.data.slots.find(s => s.id === ctx.state.data.activeSlotId);
   if (slot) slot.regionId = region.id;
   ctx.state.enemy = null;
+  ctx.state.spawnCount = 0;
   ctx.state.lastPlayerHit = null;
   ctx.state.lastEnemyHit = null;
 

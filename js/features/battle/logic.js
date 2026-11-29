@@ -1,10 +1,10 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=40';
-import { regionById, monsterForRegion } from '../../data/game.js?v=40';
-import { next as random, range } from '../../core/rng.js?v=40';
-import { stoneMultiplier } from '../training/logic.js?v=40';
-import { battleModifiers } from '../growth/logic.js?v=40';
-import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=40';
-import { bump as telBump } from '../../core/telemetry.js?v=40';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=41';
+import { regionById, monsterForRegion } from '../../data/game.js?v=41';
+import { next as random, range } from '../../core/rng.js?v=41';
+import { stoneMultiplier } from '../training/logic.js?v=41';
+import { battleModifiers } from '../growth/logic.js?v=41';
+import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=41';
+import { bump as telBump } from '../../core/telemetry.js?v=41';
 
 function karmaBonus(p) {
   const karma = Math.max(-200, Math.min(200, p.karma || 0));
@@ -18,7 +18,10 @@ function spawn(ctx) {
   const p = activePlayer();
   if (!p) return null;
   const region = regionById(ctx.state.regionId);
-  const enemy = monsterForRegion(region);
+  ctx.state.spawnCount = (ctx.state.spawnCount || 0) + 1;
+  const boss = ctx.state.spawnCount % 10 === 0;
+  const enemy = monsterForRegion(region, ctx.state.spawnCount - 1, boss);
+  if (boss) addLog(`보스 ${enemy.name}이(가) 나타났다!`, '전투');
   enemy.attackTimer = 0;
   enemy.counterTimer = 0;
   ctx.state.enemy = enemy;

@@ -75,6 +75,90 @@ export const REGIONS = [
   { id: 'dosim', name: '도심의 문', realm: 'hwashin', minStage: 12, monster: '도심수사', hpMult: 3.5, stoneMult: 5.0, icon: 'sun', desc: '도에 이르는 문 앞. 가장 강한 수사가 기다린다.' }
 ];
 
+const MONSTER_SETS = {
+  cheongun: [
+    { name: '청목요수', hpMult: 1.0 },
+    { name: '흑암토끼', hpMult: 0.9 },
+    { name: '청운산주', hpMult: 1.5, boss: true }
+  ],
+  giyeon: [
+    { name: '동부 수호영', hpMult: 1.0 },
+    { name: '이끼 도롱뇽', hpMult: 0.95 },
+    { name: '동굴 군주', hpMult: 1.6, boss: true }
+  ],
+  nakpil: [
+    { name: '낙필요정', hpMult: 1.0 },
+    { name: '붓단지', hpMult: 0.9 },
+    { name: '낙필선녀', hpMult: 1.7, boss: true }
+  ],
+  muyeong: [
+    { name: '검영', hpMult: 1.0 },
+    { name: '그림자 늑대', hpMult: 1.1 },
+    { name: '무영검귀', hpMult: 1.6, boss: true }
+  ],
+  hoeun: [
+    { name: '회운요수', hpMult: 1.0 },
+    { name: '구름 사슴', hpMult: 0.9 },
+    { name: '운곡주', hpMult: 1.7, boss: true }
+  ],
+  handam: [
+    { name: '한담수령', hpMult: 1.0 },
+    { name: '얼음 잉어', hpMult: 0.95 },
+    { name: '담령', hpMult: 1.8, boss: true }
+  ],
+  hyeollyeon: [
+    { name: '혈련귀', hpMult: 1.0 },
+    { name: '폐허 도적', hpMult: 1.05 },
+    { name: '혈련교주', hpMult: 1.8, boss: true }
+  ],
+  geomnu: [
+    { name: '검루수사', hpMult: 1.0 },
+    { name: '녹슨 검혼', hpMult: 1.1 },
+    { name: '검루주', hpMult: 1.8, boss: true }
+  ],
+  jeokyeon: [
+    { name: '적연마', hpMult: 1.0 },
+    { name: '불꽃 까마귀', hpMult: 0.9 },
+    { name: '적연대왕', hpMult: 1.9, boss: true }
+  ],
+  taeheo: [
+    { name: '태허 수호영', hpMult: 1.0 },
+    { name: '고대 석상', hpMult: 1.1 },
+    { name: '태허 진인', hpMult: 1.8, boss: true }
+  ],
+  cheongmyeong: [
+    { name: '청명수령', hpMult: 1.0 },
+    { name: '거울 물고기', hpMult: 0.9 },
+    { name: '호수 정령', hpMult: 1.8, boss: true }
+  ],
+  manri: [
+    { name: '만리요마', hpMult: 1.0 },
+    { name: '안개 유령', hpMult: 1.05 },
+    { name: '만리마', hpMult: 1.9, boss: true }
+  ],
+  seonhapji: [
+    { name: '화신요마', hpMult: 1.0 },
+    { name: '선협 수사', hpMult: 1.1 },
+    { name: '선협 노인', hpMult: 1.9, boss: true }
+  ],
+  hwashin: [
+    { name: '고원요수', hpMult: 1.0 },
+    { name: '바람 매', hpMult: 0.95 },
+    { name: '고원 군주', hpMult: 1.9, boss: true }
+  ],
+  dosim: [
+    { name: '도심수사', hpMult: 1.0 },
+    { name: '문지기 석상', hpMult: 1.1 },
+    { name: '도심 문주', hpMult: 2.0, boss: true }
+  ]
+};
+
+for (const region of REGIONS) {
+  const set = MONSTER_SETS[region.id] || [{ name: region.monster, hpMult: 1.0 }];
+  region.monsters = set;
+  region.monster = set[0].name;
+}
+
 export function regionById(id) {
   return REGIONS.find(r => r.id === id) || REGIONS[0];
 }
@@ -87,15 +171,22 @@ export function regionUnlocked(player, region) {
   return false;
 }
 
-export function monsterForRegion(region) {
+export function monsterForRegion(region, index = 0, boss = false) {
   const realm = realmById(region.realm);
-  const hp = Math.round(realm.initialHP * region.hpMult * 10) / 10;
+  const list = Array.isArray(region.monsters) && region.monsters.length
+    ? region.monsters
+    : [{ name: region.monster, hpMult: 1.0 }];
+  const chosen = boss
+    ? (list.find(m => m.boss) || list[list.length - 1])
+    : (list.filter(m => !m.boss)[index % Math.max(1, list.filter(m => !m.boss).length)] || list[0]);
+  const hp = Math.round(realm.initialHP * region.hpMult * chosen.hpMult * 10) / 10;
   const atk = Math.round(realm.initialHP / 10 * (0.5 + region.hpMult * 0.1) * 10) / 10;
   return {
-    name: region.monster,
+    name: chosen.name,
     hp, hpMax: hp,
     atk,
-    def: Math.round(hp / 50 * 100) / 100
+    def: Math.round(hp / 50 * 100) / 100,
+    boss: !!chosen.boss
   };
 }
 
