@@ -1,5 +1,5 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=36';
-import { next as random } from '../../core/rng.js?v=36';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=37';
+import { next as random } from '../../core/rng.js?v=37';
 
 export const SECTS = [
   { id: '청운문', desc: '수련 효율 +10%', fame: 0 },

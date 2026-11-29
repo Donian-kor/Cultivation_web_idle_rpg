@@ -1,10 +1,13 @@
-import { esc, gauge } from './components.js?v=36';
-import { realmById, nextRealm } from '../data/game.js?v=36';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=36';
-import { nextCost } from '../features/training/logic.js?v=36';
+import { esc, gauge } from './components.js?v=37';
+import { realmById, nextRealm } from '../data/game.js?v=37';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=37';
+import { nextCost } from '../features/training/logic.js?v=37';
+import { isUnlocked } from '../features/unlock/logic.js?v=37';
 
 function screenButton(ctx, s) {
-  return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;
+  const unlocked = isUnlocked(activePlayer(), s.id);
+  const active = ctx.state.screen === s.id ? 'active' : '';
+  return `<button data-action="screen" data-screen="${s.id}" class="${active}" ${unlocked ? '' : 'disabled title="아직 해금되지 않음"'}>${unlocked ? esc(s.label) : '🔒 ' + esc(s.label)}</button>`;
 }
 
 export function renderNav(ctx) {

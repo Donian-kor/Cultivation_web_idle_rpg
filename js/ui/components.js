@@ -9,7 +9,7 @@ export function gauge(labelText, cur, max, cls = '', id = '') {
   const label = max > 0 && cur > max ? `${Math.round(cur).toLocaleString()} / ${Math.round(max).toLocaleString()} (초과)` : `${Math.round(cur)} / ${Math.round(max)} (${pct.toFixed(0)}%)`;
   const attr = id ? ` data-val="${id}"` : '';
   return `<div><div class="statline"><span>${esc(labelText)}</span><span${attr}>${label}</span></div>
-    <div class="bar ${cls}"${id ? ` data-bar="${id}"` : ''}><i style="width:${pct}%"></i></div></div>`;
+    <div class="bar ${cls}"${id ? ` data-bar="${id}"` : ''} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}" aria-label="${esc(labelText)}"><i style="width:${pct}%"></i></div></div>`;
 }
 
 export function closeModal() {
@@ -58,6 +58,8 @@ export function toast(message) {
   if (old) old.remove();
   const el = document.createElement('div');
   el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
   el.textContent = message;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2000);

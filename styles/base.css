@@ -5,6 +5,8 @@ body {
   font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
 }
 button { font: inherit; cursor: pointer; min-height: 44px; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+input[type="range"] { accent-color: var(--gold); }
 input { font: inherit; }
 h1, h2, h3 { color: #fff; margin: 0 0 10px; }
 h1 { font-size: 24px; }

@@ -1,8 +1,12 @@
-import * as logic from './logic.js?v=36';
-import * as io from './io.js?v=36';
-import * as ui from './ui.js?v=36';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=36';
-import { activeSlot } from '../../core/state.js?v=36';
+import * as logic from './logic.js?v=37';
+import * as io from './io.js?v=37';
+import * as ui from './ui.js?v=37';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=37';
+import { activeSlot } from '../../core/state.js?v=37';
+import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=37';
+import { savePrefs } from '../../core/prefs.js?v=37';
+import { setSound } from '../../core/audio.js?v=37';
+import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=37';
 
 export const character = {
   id: 'character',
@@ -33,13 +37,49 @@ export const character = {
       const slot = ctx.state.data.slots.find(s => s.id === el.dataset.id);
       if (!slot) return;
       confirmDialog('캐릭터 삭제', `${slot.name}을(를) 삭제합니다. 복구할 수 없습니다.`, () => {
+        snapshotTake(ctx.state.data, `삭제 전 ${slot.name}`);
         logic.remove(ctx, slot.id);
         ctx.setScreen('select');
         toast('캐릭터를 삭제했다.');
       });
     },
     'export': (ctx) => { io.download(ctx); toast('저장 파일을 내보냈다.'); },
-    'import-open': () => document.getElementById('import-file').click()
+    'import-open': () => document.getElementById('import-file').click(),
+    'set-theme': (ctx, el) => {
+      ctx.prefs.theme = el.dataset.id;
+      savePrefs(ctx.prefs);
+      toast('테마를 바꿨다.');
+    },
+    'set-font': (ctx, el) => {
+      ctx.prefs.fontScale = Number(el.dataset.id);
+      savePrefs(ctx.prefs);
+      toast('글자 크기를 바꿨다.');
+    },
+    'toggle-sound': (ctx) => {
+      ctx.prefs.sound = !ctx.prefs.sound;
+      savePrefs(ctx.prefs);
+      setSound(ctx.prefs.sound);
+      toast(ctx.prefs.sound ? '소리를 켰다.' : '소리를 껐다.');
+    },
+    'telemetry-export': (ctx) => {
+      const blob = new Blob([telemetryExport()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'seonro-telemetry.json'; a.click();
+      URL.revokeObjectURL(url);
+      toast('플레이 기록을 내보냈다.');
+    },
+    'snapshot-restore': (ctx, el) => {
+      const data = snapshotRestore(el.dataset.id);
+      if (!data) return;
+      confirmDialog('스냅샷 복원', '현재 상태가 이 스냅샷으로 교체됩니다. 계속할까요?', () => {
+        ctx.state.data = data;
+        ctx.save();
+        ctx.markDirty();
+        ctx.setScreen('select');
+        toast('스냅샷을 복원했다.');
+      });
+    }
   }
 };
 
@@ -53,6 +93,7 @@ export function handleImport(ctx, file) {
       '저장 파일 가져오기',
       `현재 캐릭터 ${beforeCount}명이 이 파일로 교체됩니다. 계속할까요?`,
       () => {
+        snapshotTake(ctx.state.data, '가져오기 전');
         const ok = io.applyImport(ctx, text);
         toast(ok ? '저장 파일을 가져왔다.' : '올바르지 않은 파일입니다.');
         if (ok) ctx.setScreen('select');

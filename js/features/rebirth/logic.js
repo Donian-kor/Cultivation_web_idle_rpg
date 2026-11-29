@@ -1,7 +1,9 @@
-import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=36';
-import { REALMS, realmById } from '../../data/game.js?v=36';
-import { next as random } from '../../core/rng.js?v=36';
-import { record } from '../logbook/logic.js?v=36';
+import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=37';
+import { REALMS, realmById } from '../../data/game.js?v=37';
+import { next as random } from '../../core/rng.js?v=37';
+import { record } from '../logbook/logic.js?v=37';
+import { take as snapshotTake } from '../../core/snapshot.js?v=37';
+import { bump as telBump } from '../../core/telemetry.js?v=37';
 
 export function daoGain(p) {
   const realmIndex = REALMS.findIndex(r => r.id === p.realm);
@@ -31,6 +33,7 @@ export function buyPassive(ctx, key) {
 export function rebirth(ctx) {
   const slot = activeSlot();
   if (!slot) return null;
+  snapshotTake(ctx.state.data, '환생 전');
   const p = slot.player;
   const gain = daoGain(p);
   const fresh = createPlayer(p.name);
@@ -44,6 +47,7 @@ export function rebirth(ctx) {
   fresh.daoPassive = p.daoPassive || { training: 0, breakthrough: 0 };
 
   slot.player = fresh;
+  telBump('rebirths');
   slot.lastTick = Date.now();
   slot.tribulationPending = null;
   slot.daily = null;

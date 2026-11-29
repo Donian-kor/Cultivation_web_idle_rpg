@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=36';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=36';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=37';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=37';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -59,6 +59,7 @@ export function createSlot(name) {
     rngSeed: now >>> 0,
     pityCount: 0,
     regionId: 'cheongun',
+    history: [],
     logBuffer: [],
     offlineCapHours: OFFLINE_DEFAULT_HOURS,
     entitlements: { offlineCapHours: OFFLINE_DEFAULT_HOURS, purchasedAt: null, couponKey: null },
