@@ -1,9 +1,10 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=36';
-import { regionById, monsterForRegion } from '../../data/game.js?v=36';
-import { next as random, range } from '../../core/rng.js?v=36';
-import { stoneMultiplier } from '../training/logic.js?v=36';
-import { battleModifiers } from '../growth/logic.js?v=36';
-import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=36';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=37';
+import { regionById, monsterForRegion } from '../../data/game.js?v=37';
+import { next as random, range } from '../../core/rng.js?v=37';
+import { stoneMultiplier } from '../training/logic.js?v=37';
+import { battleModifiers } from '../growth/logic.js?v=37';
+import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=37';
+import { bump as telBump } from '../../core/telemetry.js?v=37';
 
 function karmaBonus(p) {
   const karma = Math.max(-200, Math.min(200, p.karma || 0));
@@ -50,6 +51,7 @@ export function tick(ctx, dt) {
       const region = regionById(ctx.state.regionId);
       const reward = Math.max(1, Math.round(enemy.hpMax / 100 * stoneMultiplier(p) * region.stoneMult));
       p.stones += reward;
+      telBump('kills');
       p.karma = Math.max(-200, Math.min(200, (p.karma || 0) + 0.01));
       onMonsterDefeat(ctx, enemy.name);
       if (p.method !== '생사') p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.2);

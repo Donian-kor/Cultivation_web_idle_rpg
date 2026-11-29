@@ -1,9 +1,10 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=36';
-import { realmById, nextRealm } from '../../data/game.js?v=36';
-import { setSeed, next as random } from '../../core/rng.js?v=36';
-import { breakthroughPenalty } from '../training/logic.js?v=36';
-import { maybeTribulation } from '../rebirth/logic.js?v=36';
-import { record } from '../logbook/logic.js?v=36';
+import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=37';
+import { realmById, nextRealm } from '../../data/game.js?v=37';
+import { setSeed, next as random } from '../../core/rng.js?v=37';
+import { breakthroughPenalty } from '../training/logic.js?v=37';
+import { maybeTribulation } from '../rebirth/logic.js?v=37';
+import { record } from '../logbook/logic.js?v=37';
+import { bump as telBump } from '../../core/telemetry.js?v=37';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -39,6 +40,7 @@ export function attempt(ctx) {
 
   if (roll < chance(slot)) {
     slot.pityCount = 0;
+    telBump('breakthroughs');
     const fromRealm = realmById(p.realm).name;
     p.realm = target.id;
     p.realmStage = 1;

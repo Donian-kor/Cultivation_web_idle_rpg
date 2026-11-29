@@ -1,0 +1,8 @@
+{
+  "name": "seonro-idle-rpg",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/balance.test.js tests/save.test.js"
+  }
+}

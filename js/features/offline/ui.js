@@ -5,5 +5,6 @@ export function render(ctx) {
   <div class="card">
     <p>부재 시간 <span class="gold">${s.hours}시간</span> (한도 ${s.cap})</p>
     <p>획득 영력 <span class="gold">+${s.gained.toLocaleString()}</span></p>
+    ${(s.story || []).map(line => `<p class="muted">· ${line}</p>`).join('')}
   </div>`;
 }
