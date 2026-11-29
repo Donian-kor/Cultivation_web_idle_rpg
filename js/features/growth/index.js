@@ -1,5 +1,5 @@
 ﻿import * as logic from './logic.js?v=50';
-import * as ui from './ui.js?v=50';
+import * as ui from './ui.js?v=51';
 import { toast } from '../../ui/components.js?v=50';
 
 export const growth = {
