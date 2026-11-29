@@ -1,8 +1,8 @@
-import * as logic from './logic.js?v=33';
-import * as io from './io.js?v=33';
-import * as ui from './ui.js?v=33';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=33';
-import { activeSlot } from '../../core/state.js?v=33';
+import * as logic from './logic.js?v=34';
+import * as io from './io.js?v=34';
+import * as ui from './ui.js?v=34';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=34';
+import { activeSlot } from '../../core/state.js?v=34';
 
 export const character = {
   id: 'character',
@@ -47,9 +47,17 @@ export function handleImport(ctx, file) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    const ok = io.applyImport(ctx, String(reader.result));
-    toast(ok ? '저장 파일을 가져왔다.' : '올바르지 않은 파일입니다.');
-    if (ok) ctx.setScreen('select');
+    const text = String(reader.result);
+    const beforeCount = ctx.state.data.slots.length;
+    confirmDialog(
+      '저장 파일 가져오기',
+      `현재 캐릭터 ${beforeCount}명이 이 파일로 교체됩니다. 계속할까요?`,
+      () => {
+        const ok = io.applyImport(ctx, text);
+        toast(ok ? '저장 파일을 가져왔다.' : '올바르지 않은 파일입니다.');
+        if (ok) ctx.setScreen('select');
+      }
+    );
   };
   reader.readAsText(file);
 }
