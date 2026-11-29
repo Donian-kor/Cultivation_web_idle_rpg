@@ -1,8 +1,29 @@
-import { createPlayer } from '../../core/state.js?v=32';
-import { realmById, nextRealm } from '../../data/game.js?v=32';
-import { rate, nextCost } from '../training/logic.js?v=32';
+import { createPlayer, recalcStats } from '../../core/state.js?v=33';
+import { realmById, nextRealm, regionById, monsterForRegion, REGIONS } from '../../data/game.js?v=33';
+import { rate, nextCost } from '../training/logic.js?v=33';
 
 const TARGET = { to9: 19703, firstBukgi: 35703, to12: 68398 };
+
+function harvest() {
+  const ids = ['cheongun', 'muyeong', 'hyeollyeon', 'taeheo', 'dosim'];
+  return ids.map(id => {
+    const r = regionById(id);
+    const mob = monsterForRegion(r);
+    const p = createPlayer('검증용');
+    p.realm = r.realm;
+    p.realmStage = r.minStage;
+    recalcStats(p);
+    const dps = p.atk * (p.atkSpeed || 1) * 100 / (100 + mob.def);
+    const ttk = mob.hp / Math.max(0.01, dps);
+    const reward = Math.max(1, Math.round(mob.hp / 100 * r.stoneMult));
+    return {
+      name: r.name,
+      ttk: Math.round(ttk),
+      reward,
+      perHour: Math.round(3600 / Math.max(0.01, ttk) * reward)
+    };
+  });
+}
 
 export function replay() {
   const p = createPlayer('검증용');
@@ -36,6 +57,7 @@ export function replay() {
     to9: cmp(to9, TARGET.to9),
     firstBukgi: cmp(firstBukgi, TARGET.firstBukgi),
     to12: cmp(to12, TARGET.to12),
+    harvest: harvest(),
     within5: [to9, firstBukgi, to12].every((v, i) => Math.abs(v - [TARGET.to9, TARGET.firstBukgi, TARGET.to12][i]) / [TARGET.to9, TARGET.firstBukgi, TARGET.to12][i] <= 0.05)
   };
 }

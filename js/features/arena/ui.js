@@ -1,6 +1,6 @@
-import { activePlayer } from '../../core/state.js?v=32';
-import { realmById } from '../../data/game.js?v=32';
-import { OPPONENTS, predict } from './logic.js?v=32';
+import { activePlayer } from '../../core/state.js?v=33';
+import { realmById } from '../../data/game.js?v=33';
+import { OPPONENTS, predict } from './logic.js?v=33';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -14,8 +14,9 @@ export function render(ctx) {
         <div class="row" style="justify-content:space-between"><strong>${o.name}</strong><span class="muted">${info.realmName} ${info.stage}성</span></div>
         <div class="statline"><span>상대 스탯</span><span>HP ${info.hp.toLocaleString()} · 공격 ${info.atk} · 방어 ${info.def}</span></div>
         <div class="statline"><span>예상 승률</span><span class="gold">${info.winRate}%</span></div>
+        <div class="statline"><span>필요 명성</span><span>${info.fame} ${info.locked ? '(부족)' : '(달성)'}</span></div>
         <div class="chance-bar" style="margin:6px 0"><i style="width:${info.winRate}%"></i></div>
-        <button class="btn primary" data-action="arena-challenge" data-id="${o.id}">비무 신청</button>
+        <button class="btn primary" data-action="arena-challenge" data-id="${o.id}" ${info.locked ? 'disabled' : ''}>${info.locked ? '명성 부족' : '비무 신청'}</button>
       </div>`;
     }).join('')}`;
 }

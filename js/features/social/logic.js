@@ -1,16 +1,18 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=32';
-import { next as random } from '../../core/rng.js?v=32';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=33';
+import { next as random } from '../../core/rng.js?v=33';
 
 export const SECTS = [
-  { id: '청운문', desc: '수련 효율 +10%' },
-  { id: '천검문', desc: '공격력 +10%' },
-  { id: '혈련교', desc: 'HP 최대 +10%' },
-  { id: '태허궁', desc: '방어력 +10%' }
+  { id: '청운문', desc: '수련 효율 +10%', fame: 0 },
+  { id: '천검문', desc: '공격력 +10%', fame: 10 },
+  { id: '혈련교', desc: 'HP 최대 +10%', fame: 20 },
+  { id: '태허궁', desc: '방어력 +10%', fame: 30 }
 ];
 
 export function joinSect(ctx, id) {
   const p = activePlayer();
-  if (!p || !SECTS.some(s => s.id === id)) return false;
+  const sect = SECTS.find(s => s.id === id);
+  if (!p || !sect) return false;
+  if ((p.fame || 0) < sect.fame) return false;
   p.sect = id;
   addLog(`${id}에 입문했다.`, '기타');
   ctx.save();

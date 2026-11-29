@@ -1,12 +1,12 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=32';
-import { realmById, stageHP } from '../../data/game.js?v=32';
-import { battleModifiers } from '../growth/logic.js?v=32';
-import { next as random } from '../../core/rng.js?v=32';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=33';
+import { realmById, stageHP } from '../../data/game.js?v=33';
+import { battleModifiers } from '../growth/logic.js?v=33';
+import { next as random } from '../../core/rng.js?v=33';
 
 export const OPPONENTS = [
-  { id: 'cheongpung', name: '청풍자', realm: 'yeongi', stage: 9 },
-  { id: 'hyeollyeon', name: '혈련 귀', realm: 'chugi', stage: 10 },
-  { id: 'taeheo', name: '태허 수사', realm: 'gyeoldan', stage: 12 }
+  { id: 'cheongpung', name: '청풍자', realm: 'yeongi', stage: 9, fame: 0 },
+  { id: 'hyeollyeon', name: '혈련 귀', realm: 'chugi', stage: 10, fame: 10 },
+  { id: 'taeheo', name: '태허 수사', realm: 'gyeoldan', stage: 12, fame: 25 }
 ];
 
 function opponentStats(opp) {
@@ -45,6 +45,8 @@ export function predict(ctx, id) {
     hp: Math.round(e.hp),
     atk: e.atk,
     def: e.def,
+    fame: opp.fame,
+    locked: (p.fame || 0) < opp.fame,
     winRate: Math.round(calcRate(p, opp) * 100)
   };
 }
@@ -53,6 +55,7 @@ export function challenge(ctx, id) {
   const p = activePlayer();
   const opp = OPPONENTS.find(o => o.id === id);
   if (!p || !opp) return null;
+  if ((p.fame || 0) < opp.fame) return null;
 
   const winRate = calcRate(p, opp);
   const win = random() < winRate;

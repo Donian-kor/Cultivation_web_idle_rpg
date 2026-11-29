@@ -1,6 +1,6 @@
-import { activePlayer } from '../../core/state.js?v=32';
-import { REGIONS, regionById } from '../../data/game.js?v=32';
-import { facilityCost } from './logic.js?v=32';
+import { activePlayer } from '../../core/state.js?v=33';
+import { REGIONS, regionById } from '../../data/game.js?v=33';
+import { facilityCost } from './logic.js?v=33';
 
 export function renderCave(ctx) {
   const p = activePlayer();
@@ -31,6 +31,7 @@ export function renderRelic(ctx) {
     <p class="muted">3시간 동안 탐험하고 영석과 응축단을 가져옵니다. 한 번에 하나만 가능합니다.</p>
     ${REGIONS.filter(r => ['giyeon', 'hyeollyeon', 'taeheo'].includes(r.id)).map(r => `<div class="card">
       <strong>${r.name}</strong>
+      <span class="muted">영석 ×${r.stoneMult}</span>
       <button class="btn primary" data-action="expedition" data-id="${r.id}" style="margin-left:10px">탐험 시작</button>
     </div>`).join('')}`;
 }
