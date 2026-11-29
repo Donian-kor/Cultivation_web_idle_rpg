@@ -1,6 +1,6 @@
-import { createPlayer } from '../../core/state.js?v=31';
-import { realmById, nextRealm } from '../../data/game.js?v=31';
-import { rate, nextCost } from '../training/logic.js?v=31';
+import { createPlayer } from '../../core/state.js?v=32';
+import { realmById, nextRealm } from '../../data/game.js?v=32';
+import { rate, nextCost } from '../training/logic.js?v=32';
 
 const TARGET = { to9: 19703, firstBukgi: 35703, to12: 68398 };
 
