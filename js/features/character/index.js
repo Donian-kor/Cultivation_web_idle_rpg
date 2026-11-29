@@ -1,12 +1,12 @@
-import * as logic from './logic.js?v=37';
-import * as io from './io.js?v=37';
-import * as ui from './ui.js?v=37';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=37';
-import { activeSlot } from '../../core/state.js?v=37';
-import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=37';
-import { savePrefs } from '../../core/prefs.js?v=37';
-import { setSound } from '../../core/audio.js?v=37';
-import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=37';
+import * as logic from './logic.js?v=38';
+import * as io from './io.js?v=38';
+import * as ui from './ui.js?v=38';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=38';
+import { activeSlot } from '../../core/state.js?v=38';
+import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=38';
+import { savePrefs } from '../../core/prefs.js?v=38';
+import { setSound } from '../../core/audio.js?v=38';
+import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=38';
 
 export const character = {
   id: 'character',

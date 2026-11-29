@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/balance.test.js tests/save.test.js"
+    "test": "node --test tests/balance.test.js tests/save.test.js tests/content.test.js"
   }
 }

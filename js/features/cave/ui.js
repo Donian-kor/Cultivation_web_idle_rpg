@@ -1,6 +1,6 @@
-import { activePlayer } from '../../core/state.js?v=37';
-import { REGIONS, regionById } from '../../data/game.js?v=37';
-import { facilityCost } from './logic.js?v=37';
+import { activePlayer } from '../../core/state.js?v=38';
+import { REGIONS, regionById } from '../../data/game.js?v=38';
+import { facilityCost } from './logic.js?v=38';
 
 export function renderCave(ctx) {
   const p = activePlayer();
