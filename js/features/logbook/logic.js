@@ -1,6 +1,6 @@
-﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=45';
-import { realmById } from '../../data/game.js?v=45';
-import { buildStory } from './templates.js?v=45';
+﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=48';
+import { realmById } from '../../data/game.js?v=48';
+import { buildStory } from './templates.js?v=48';
 
 export function ensure(ctx) {
   const slot = activeSlot();

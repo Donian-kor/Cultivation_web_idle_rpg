@@ -1,5 +1,5 @@
-﻿import { exportJSON, importJSON } from '../../core/save.js?v=45';
-import { activeSlot, markDirty, addLog } from '../../core/state.js?v=45';
+﻿import { exportJSON, importJSON } from '../../core/save.js?v=48';
+import { activeSlot, markDirty, addLog } from '../../core/state.js?v=48';
 
 export function download(ctx) {
   const blob = new Blob([exportJSON(ctx.state.data)], { type: 'application/json' });

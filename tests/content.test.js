@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { EVENTS } from '../js/features/events/data.js';
 import { NPCS } from '../js/features/bond/data.js';
 import { REGIONS } from '../js/data/game.js';
+import { SECTS } from '../js/features/social/logic.js';
 import { TECHNIQUES, SPELLS } from '../js/data/arts.js';
 import { LOG_TEMPLATES, buildStory } from '../js/features/logbook/templates.js';
 import { TREASURES } from '../js/data/treasures.js';
@@ -19,6 +20,16 @@ test('모든 기연은 선택지 2개 이상과 지역 태그를 가진다', () 
     assert.ok(e.choices.length >= 2, `${e.id} choices`);
     assert.ok(Array.isArray(e.regions) && e.regions.length > 0, `${e.id} regions`);
   }
+});
+
+test('지역은 30개 이상', () => {
+  assert.ok(REGIONS.length >= 30, `regions=${REGIONS.length}`);
+});
+
+test('문파는 8개 이상', () => {
+  assert.ok(SECTS.length >= 8, `sects=${SECTS.length}`);
+  const ids = SECTS.map(s => s.id);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test('지역마다 몬스터가 정의되어 있다', () => {

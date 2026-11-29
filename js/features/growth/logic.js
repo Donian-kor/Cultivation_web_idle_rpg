@@ -1,7 +1,7 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=45';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=45';
-import { treasureById, TREASURES } from '../../data/treasures.js?v=45';
-import { itemById, ITEMS } from '../../data/items.js?v=45';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=48';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=48';
+import { treasureById, TREASURES } from '../../data/treasures.js?v=48';
+import { itemById, ITEMS } from '../../data/items.js?v=48';
 
 export function trainingBonus(player) {
   if (!player) return 0;
@@ -18,6 +18,8 @@ export function trainingBonus(player) {
   bonus += (cave.영맥 || 0) * 0.05 + (cave.수련실 || 0) * 0.05;
   bonus += (player.boons && player.boons.spirit) || 0;
   bonus += ((player.daoPassive && player.daoPassive.training) || 0) * 0.01;
+  const sectTraining = player.sect === '청운문' ? 0.10 : player.sect === '무극문' ? 0.08 : player.sect === '청륜문' ? 0.10 : player.sect === '월화궁' ? 0.05 : player.sect === '진문당' ? 0.04 : 0;
+  bonus += sectTraining;
   return bonus;
 }
 
@@ -35,14 +37,15 @@ export function battleModifiers(player) {
   const strategy = STRATEGIES.find(s => s.id === player.strategy) || STRATEGIES[0];
   const spellBonus = spells.reduce((sum, s) => sum + (s.coeff - 1), 0);
   const boons = player.boons || {};
-  const sectBonus = player.sect === '천검문' ? 0.10 : player.sect === '혈련교' ? 0.05 : 0;
+  const known = new Set(['청운문','천검문','혈련교','태허궁','무극문','태황문','청륜문','영시관']);
+  const sectBonus = known.has(player.sect) ? (player.sect === '천검문' ? 0.10 : player.sect === '혈련교' ? 0.05 : player.sect === '무극문' ? 0.03 : player.sect === '청륜문' ? 0.10 : player.sect === '영시관' ? 0.08 : 0) : 0;
   const tr = treasureById(player.treasureId);
   const treasureBonus = (tr.atkPct || 0) + getTreasureLevel(player, player.treasureId) * 0.05;
   return {
     damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + treasureBonus + (boons.atk || 0) + sectBonus + (player.companion ? 0.08 : 0)),
-    defense: strategy.defense + (t.def || 0) + (boons.def || 0) + (player.sect === '태허궁' ? 0.1 : 0),
-    evade: t.evade,
-    hp: 1 + t.hp,
+    defense: strategy.defense + (t.def || 0) + (boons.def || 0) + (player.sect === '태허궁' ? 0.1 : 0) + (player.sect === '태황문' ? 0.08 : 0) + (player.sect === '진문당' ? 0.06 : 0),
+    evade: t.evade + (player.sect === '태황문' ? 0.04 : 0) + (player.sect === '청륜문' ? 0.03 : 0) + (player.sect === '월화궁' ? 0.03 : 0),
+    hp: 1 + t.hp + (player.sect === '혈련교' ? 0.1 : 0) + (player.sect === '진문당' ? 0.06 : 0),
     resist: {
       ice: (player.sect === '청운문' ? 0.2 : 0) + (t.id === 'taeheo' ? 0.1 : 0),
       poison: t.id === 'taeheo' ? 0.3 : 0,
