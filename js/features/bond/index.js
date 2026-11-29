@@ -1,4 +1,4 @@
-import * as ui from './ui.js?v=38';
+﻿import * as ui from './ui.js?v=39';
 
 export const bond = {
   id: 'bond',
@@ -6,3 +6,4 @@ export const bond = {
   render: (ctx) => ui.render(ctx),
   actions: {}
 };
+

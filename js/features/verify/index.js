@@ -1,4 +1,4 @@
-import * as ui from './ui.js?v=38';
+﻿import * as ui from './ui.js?v=39';
 
 export const verify = {
   id: 'verify',
@@ -6,3 +6,4 @@ export const verify = {
   render: (ctx) => ui.render(ctx),
   actions: {}
 };
+

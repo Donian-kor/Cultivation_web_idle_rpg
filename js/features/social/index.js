@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=38';
-import * as ui from './ui.js?v=38';
-import { toast } from '../../ui/components.js?v=38';
+﻿import * as logic from './logic.js?v=39';
+import * as ui from './ui.js?v=39';
+import { toast } from '../../ui/components.js?v=39';
 
 export const social = {
   id: 'social',
@@ -15,3 +15,4 @@ export const social = {
     'join-sect': (ctx, el) => { if (logic.joinSect(ctx, el.dataset.id)) toast('문파에 입문했다.'); }
   }
 };
+

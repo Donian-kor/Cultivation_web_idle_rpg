@@ -1,5 +1,5 @@
-import { TICK_MS, SAVE_EVERY_TICKS } from './constants.js?v=38';
-import { bump as telBump } from './telemetry.js?v=38';
+﻿import { TICK_MS, SAVE_EVERY_TICKS } from './constants.js?v=39';
+import { bump as telBump } from './telemetry.js?v=39';
 
 let pendingSeconds = 0;
 
@@ -31,3 +31,4 @@ export function startTicker(ctx, modules) {
     if (ctx.state.tickCount % SAVE_EVERY_TICKS === 0) ctx.save();
   }, TICK_MS);
 }
+

@@ -1,8 +1,8 @@
-import { esc, gauge } from './components.js?v=38';
-import { realmById, nextRealm } from '../data/game.js?v=38';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=38';
-import { nextCost } from '../features/training/logic.js?v=38';
-import { isUnlocked } from '../features/unlock/logic.js?v=38';
+﻿import { esc, gauge } from './components.js?v=39';
+import { realmById, nextRealm } from '../data/game.js?v=39';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=39';
+import { nextCost } from '../features/training/logic.js?v=39';
+import { isUnlocked } from '../features/unlock/logic.js?v=39';
 
 function screenButton(ctx, s) {
   const unlocked = isUnlocked(activePlayer(), s.id);
@@ -104,3 +104,4 @@ export function renderLog(ctx) {
   return `<div class="log-head"><h3><img class="ui-icon sm" src="./assets/icons/book.svg" alt="">기록</h3></div><div class="log-tabs">${tabs}</div>
     ${lines || '<p class="muted">해당 기록이 없습니다.</p>'}`;
 }
+

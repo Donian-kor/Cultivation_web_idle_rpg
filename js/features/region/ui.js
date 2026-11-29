@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=38';
-import { realmById, monsterForRegion, regionById } from '../../data/game.js?v=38';
-import { activePlayer } from '../../core/state.js?v=38';
-import { list } from './logic.js?v=38';
+﻿import { esc } from '../../ui/components.js?v=39';
+import { realmById, monsterForRegion, regionById } from '../../data/game.js?v=39';
+import { activePlayer } from '../../core/state.js?v=39';
+import { list } from './logic.js?v=39';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -30,3 +30,4 @@ export function render(ctx) {
     <p class="muted">경지별로 3개 지역이 있습니다. 위험할수록 몬스터가 강하고 영석 보상이 큽니다. 수련과 전투는 동시에 진행되지 않습니다.</p>
     ${cards}`;
 }
+

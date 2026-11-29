@@ -1,4 +1,4 @@
-export function esc(value) {
+﻿export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[ch]);
@@ -64,3 +64,4 @@ export function toast(message) {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2000);
 }
+

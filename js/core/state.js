@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=38';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=38';
+﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=39';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=39';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -110,3 +110,4 @@ export function formatYears(days) {
   if (!Number.isFinite(days)) return '무한';
   return (days / 365).toFixed(0) + '년';
 }
+

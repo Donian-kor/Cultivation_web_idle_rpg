@@ -1,6 +1,6 @@
-import { createPlayer, recalcStats } from '../../core/state.js?v=38';
-import { realmById, nextRealm, regionById, monsterForRegion, REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=38';
-import { rate, nextCost } from '../training/logic.js?v=38';
+﻿import { createPlayer, recalcStats } from '../../core/state.js?v=39';
+import { realmById, nextRealm, regionById, monsterForRegion, REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=39';
+import { rate, nextCost } from '../training/logic.js?v=39';
 
 const TARGET = { to9: 19703, firstBukgi: 35703, to12: 68398 };
 
@@ -83,3 +83,4 @@ export function replay() {
     within5: [to9, firstBukgi, to12].every((v, i) => Math.abs(v - [TARGET.to9, TARGET.firstBukgi, TARGET.to12][i]) / [TARGET.to9, TARGET.firstBukgi, TARGET.to12][i] <= 0.05)
   };
 }
+

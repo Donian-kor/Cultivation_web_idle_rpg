@@ -1,4 +1,4 @@
-const KEY = 'seonro.prefs.v1';
+﻿const KEY = 'seonro.prefs.v1';
 const THEMES = {
   gold: { gold: '#f4d58a', cyan: '#8fe6df' },
   cyan: { gold: '#8fe6df', cyan: '#f4d58a' },

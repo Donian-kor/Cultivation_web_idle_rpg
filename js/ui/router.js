@@ -1,4 +1,4 @@
-import { renderNav, renderStatus, renderLog } from './shell.js?v=38';
+﻿import { renderNav, renderStatus, renderLog } from './shell.js?v=39';
 
 export function render(ctx) {
   renderNav(ctx);
@@ -8,3 +8,4 @@ export function render(ctx) {
   document.getElementById('log-panel').innerHTML = renderLog(ctx);
   ctx.state.dirty = false;
 }
+

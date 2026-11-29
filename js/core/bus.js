@@ -1,4 +1,4 @@
-const listeners = new Map();
+﻿const listeners = new Map();
 
 export function on(event, fn) {
   if (!listeners.has(event)) listeners.set(event, new Set());
@@ -11,3 +11,4 @@ export function emit(event, payload) {
   if (!set) return;
   for (const fn of set) fn(payload);
 }
+

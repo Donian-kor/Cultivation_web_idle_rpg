@@ -1,4 +1,4 @@
-const KEY = 'seonro.snapshots.v1';
+﻿const KEY = 'seonro.snapshots.v1';
 const MAX = 3;
 
 export function list() {

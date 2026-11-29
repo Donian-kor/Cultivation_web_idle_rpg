@@ -1,4 +1,4 @@
-const KEY = 'seonro.telemetry.v1';
+﻿const KEY = 'seonro.telemetry.v1';
 
 export function load() {
   try {

@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=38';
-import { activeSlot } from '../../core/state.js?v=38';
-import { EVENTS } from './logic.js?v=38';
+﻿import { esc } from '../../ui/components.js?v=39';
+import { activeSlot } from '../../core/state.js?v=39';
+import { EVENTS } from './logic.js?v=39';
 
 export function renderModal(ctx, onChoose) {
   const slot = activeSlot();
@@ -10,7 +10,7 @@ export function renderModal(ctx, onChoose) {
   const root = document.getElementById('modal-root');
   if (root.querySelector('.modal')) return;
   root.innerHTML = `<div class="modal-back"><div class="modal">
-    <h2>【기연】 ${esc(ev.title)}</h2>
+    <h2>【기연 · ${esc(ev.tier || '기연')}】 ${esc(ev.title)}</h2>
     <p>${esc(ev.text)}</p>
     ${ev.choices.map((c, i) => `<button class="btn" data-event-choice="${i}" style="width:100%;margin:5px 0;text-align:left">${esc(c.label)}</button>`).join('')}
   </div></div>`;
@@ -18,3 +18,4 @@ export function renderModal(ctx, onChoose) {
     btn.onclick = () => { root.innerHTML = ''; onChoose(Number(btn.dataset.eventChoice)); };
   });
 }
+

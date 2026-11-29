@@ -1,5 +1,5 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=38';
-import { spiritCap } from '../data/game.js?v=38';
+﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=39';
+import { spiritCap } from '../data/game.js?v=39';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -93,3 +93,4 @@ export function importJSON(text) {
   }
   return normalize(data);
 }
+

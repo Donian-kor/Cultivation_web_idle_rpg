@@ -1,33 +1,33 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=38';
-import * as storage from './core/save.js?v=38';
-import { startTicker } from './core/tick.js?v=38';
-import { render } from './ui/router.js?v=38';
-import { updateNumbers } from './ui/patch.js?v=38';
-import { toast } from './ui/components.js?v=38';
-import * as shell from './ui/shell.js?v=38';
-import { character, handleImport } from './features/character/index.js?v=38';
-import { training } from './features/training/index.js?v=38';
-import { breakthrough } from './features/breakthrough/index.js?v=38';
-import { battle } from './features/battle/index.js?v=38';
-import { region } from './features/region/index.js?v=38';
-import { growth } from './features/growth/index.js?v=38';
-import { events } from './features/events/index.js?v=38';
-import { cave } from './features/cave/index.js?v=38';
-import { social } from './features/social/index.js?v=38';
-import { rebirth } from './features/rebirth/index.js?v=38';
-import { bond } from './features/bond/index.js?v=38';
-import { arena } from './features/arena/index.js?v=38';
-import { daily } from './features/daily/index.js?v=38';
-import { logbook } from './features/logbook/index.js?v=38';
-import { verify } from './features/verify/index.js?v=38';
-import { offline } from './features/offline/index.js?v=38';
-import { graph } from './features/graph/index.js?v=38';
-import { share } from './features/share/index.js?v=38';
-import { lab } from './features/lab/index.js?v=38';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=38';
-import { initAudio, setSound, sfx } from './core/audio.js?v=38';
-import { bump as telemetryBump } from './core/telemetry.js?v=38';
-import { loadContent } from './data/loader.js?v=38';
+﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=39';
+import * as storage from './core/save.js?v=39';
+import { startTicker } from './core/tick.js?v=39';
+import { render } from './ui/router.js?v=39';
+import { updateNumbers } from './ui/patch.js?v=39';
+import { toast } from './ui/components.js?v=39';
+import * as shell from './ui/shell.js?v=39';
+import { character, handleImport } from './features/character/index.js?v=39';
+import { training } from './features/training/index.js?v=39';
+import { breakthrough } from './features/breakthrough/index.js?v=39';
+import { battle } from './features/battle/index.js?v=39';
+import { region } from './features/region/index.js?v=39';
+import { growth } from './features/growth/index.js?v=39';
+import { events } from './features/events/index.js?v=39';
+import { cave } from './features/cave/index.js?v=39';
+import { social } from './features/social/index.js?v=39';
+import { rebirth } from './features/rebirth/index.js?v=39';
+import { bond } from './features/bond/index.js?v=39';
+import { arena } from './features/arena/index.js?v=39';
+import { daily } from './features/daily/index.js?v=39';
+import { logbook } from './features/logbook/index.js?v=39';
+import { verify } from './features/verify/index.js?v=39';
+import { offline } from './features/offline/index.js?v=39';
+import { graph } from './features/graph/index.js?v=39';
+import { share } from './features/share/index.js?v=39';
+import { lab } from './features/lab/index.js?v=39';
+import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=39';
+import { initAudio, setSound, sfx } from './core/audio.js?v=39';
+import { bump as telemetryBump } from './core/telemetry.js?v=39';
+import { loadContent } from './data/loader.js?v=39';
 
 const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, daily, logbook, graph, share, lab, verify, offline];
 
@@ -190,3 +190,4 @@ setInterval(() => {
     if (typeof m.modal === 'function') m.modal(ctx);
   }
 }, 250);
+

@@ -1,4 +1,4 @@
-export const EVENTS = [
+﻿export const EVENTS = [
   // ── 흔함 8 ─────────────────────────────────────────────
   {
     id: 'cave', title: '오래된 동굴', tier: '흔함',

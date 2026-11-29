@@ -1,7 +1,7 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=38';
-import { realmById, stageHP } from '../../data/game.js?v=38';
-import { battleModifiers } from '../growth/logic.js?v=38';
-import { next as random } from '../../core/rng.js?v=38';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=39';
+import { realmById, stageHP } from '../../data/game.js?v=39';
+import { battleModifiers } from '../growth/logic.js?v=39';
+import { next as random } from '../../core/rng.js?v=39';
 
 export const OPPONENTS = [
   { id: 'cheongpung', name: '청풍자', realm: 'yeongi', stage: 9, fame: 0 },
@@ -76,3 +76,4 @@ export function challenge(ctx, id) {
   markDirty();
   return { win, winRate: Math.round(winRate * 100) };
 }
+

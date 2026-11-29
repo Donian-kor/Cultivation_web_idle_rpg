@@ -1,10 +1,10 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=38';
-import { realmById, nextRealm } from '../../data/game.js?v=38';
-import { setSeed, next as random } from '../../core/rng.js?v=38';
-import { breakthroughPenalty } from '../training/logic.js?v=38';
-import { maybeTribulation } from '../rebirth/logic.js?v=38';
-import { record } from '../logbook/logic.js?v=38';
-import { bump as telBump } from '../../core/telemetry.js?v=38';
+﻿import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=39';
+import { realmById, nextRealm } from '../../data/game.js?v=39';
+import { setSeed, next as random } from '../../core/rng.js?v=39';
+import { breakthroughPenalty } from '../training/logic.js?v=39';
+import { maybeTribulation } from '../rebirth/logic.js?v=39';
+import { record } from '../logbook/logic.js?v=39';
+import { bump as telBump } from '../../core/telemetry.js?v=39';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -62,3 +62,4 @@ export function attempt(ctx) {
   markDirty();
   return { ok: false, reason: '실패', pity: slot.pityCount };
 }
+

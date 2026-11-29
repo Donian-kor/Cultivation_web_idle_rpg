@@ -1,4 +1,4 @@
-export const REALMS = [
+﻿export const REALMS = [
   { id: 'yeongi',    name: '연기기', initialHP: 20,    fullHP: 150,    lifespanYears: 150 },
   { id: 'chugi',     name: '축기기', initialHP: 160,   fullHP: 320,    lifespanYears: 300 },
   { id: 'gyeoldan',  name: '결단기', initialHP: 480,   fullHP: 750,    lifespanYears: 800 },
@@ -98,3 +98,4 @@ export function monsterForRegion(region) {
     def: Math.round(hp / 50 * 100) / 100
   };
 }
+

@@ -1,5 +1,5 @@
-import { REGIONS, MONSTER_NAMES } from './game.js?v=38';
-import { EVENTS } from '../features/events/data.js?v=38';
+﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=39';
+import { EVENTS } from '../features/events/data.js?v=39';
 
 export async function loadContent() {
   try {
