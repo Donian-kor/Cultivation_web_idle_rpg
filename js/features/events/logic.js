@@ -1,5 +1,6 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=29';
-import { next as random } from '../../core/rng.js?v=29';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=31';
+import { next as random } from '../../core/rng.js?v=31';
+import { techniqueById } from '../../data/arts.js?v=31';
 
 export const EVENTS = [
   {
@@ -13,7 +14,7 @@ export const EVENTS = [
     id: 'moon', title: '월하의 선기', text: '달빛 아래 선기가 응축되어 있다.',
     choices: [
       { label: '받아들인다', reward: { reagent: '정화령', amount: 1 }, karma: 8 },
-      { label: '비급을 얻는다', reward: { boon: 'spirit', amount: 0.05 }, karma: 3 }
+      { label: '비급을 얻는다', reward: { technique: 'cheongpung' }, karma: 3 }
     ]
   },
   {
@@ -26,8 +27,8 @@ export const EVENTS = [
   {
     id: 'sword', title: '청풍검결', text: ' 낡은 검집에서 검결이 떠오른다.',
     choices: [
-      { label: '공격 비급', reward: { boon: 'atk', amount: 0.05 }, karma: 4 },
-      { label: '방어 비급', reward: { boon: 'def', amount: 0.05 }, karma: 4 }
+      { label: '공격 비급', reward: { technique: 'hyeolgeom' }, karma: 4 },
+      { label: '방어 비급', reward: { technique: 'taeheobijeup' }, karma: 4 }
     ]
   }
 ];
@@ -66,6 +67,12 @@ export function resolve(ctx, index) {
   } else if (choice.reward.spirit) {
     p.spirit += choice.reward.spirit;
     addLog(`${ev.title}: 영력 +${choice.reward.spirit}`, '기타');
+  } else if (choice.reward.technique) {
+    const id = choice.reward.technique;
+    p.techniques = Array.isArray(p.techniques) ? p.techniques : ['cheongun'];
+    if (!p.techniques.includes(id)) p.techniques.push(id);
+    p.technique = id;
+    addLog(`${ev.title}: 비급 공법 《${techniqueById(id).name}》을(를) 얻어 장착했다.`, '기타');
   } else if (choice.reward.boon) {
     p.boons = p.boons || { atk: 0, def: 0, spirit: 0 };
     p.boons[choice.reward.boon] = (p.boons[choice.reward.boon] || 0) + choice.reward.amount;

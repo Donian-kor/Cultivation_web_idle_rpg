@@ -1,7 +1,10 @@
 export const TECHNIQUES = [
   { id: 'cheongun', name: '청운결', desc: '운기수련 효율 +15%, 회피 +5%', training: 0.15, atk: 0, evade: 0.05 },
   { id: 'hyeollyeon', name: '혈련경', desc: '공격력 +25%, HP 최대 +30%', training: 0, atk: 0.25, hp: 0.3 },
-  { id: 'taeheo', name: '태허경', desc: '폐관수련 효율 +20%, 정신력 회복 +', training: 0.20, atk: 0, evade: 0 }
+  { id: 'taeheo', name: '태허경', desc: '폐관수련 효율 +20%, 정신력 회복 +', training: 0.20, atk: 0, evade: 0 },
+  { id: 'cheongpung', name: '청풍비급', desc: '모든 수련 효율 +8%', training: 0.08, atk: 0, evade: 0, secret: true },
+  { id: 'hyeolgeom', name: '혈검비급', desc: '공격력 +8%', training: 0.05, atk: 0.08, evade: 0, secret: true },
+  { id: 'taeheobijeup', name: '태허비급', desc: '방어력 +8%, 회피 +5%', training: 0, atk: 0, evade: 0.05, def: 0.08, secret: true }
 ];
 
 export const SPELLS = [

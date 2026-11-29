@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=29';
-import * as ui from './ui.js?v=29';
-import { toast } from '../../ui/components.js?v=29';
+import * as logic from './logic.js?v=31';
+import * as ui from './ui.js?v=31';
+import { toast } from '../../ui/components.js?v=31';
 
 export const arena = {
   id: 'arena',
