@@ -1,8 +1,8 @@
-﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=44';
-import { TECHNIQUES, SPELLS } from './arts.js?v=44';
-import { TREASURES } from './treasures.js?v=44';
-import { ITEMS } from './items.js?v=44';
-import { EVENTS } from '../features/events/data.js?v=44';
+﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=45';
+import { TECHNIQUES, SPELLS } from './arts.js?v=45';
+import { TREASURES } from './treasures.js?v=45';
+import { ITEMS } from './items.js?v=45';
+import { EVENTS } from '../features/events/data.js?v=45';
 
 export async function loadContent() {
   try {

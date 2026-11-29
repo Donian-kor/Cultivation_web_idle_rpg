@@ -1,8 +1,10 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENTS } from '../js/features/events/data.js';
+import { NPCS } from '../js/features/bond/data.js';
 import { REGIONS } from '../js/data/game.js';
 import { TECHNIQUES, SPELLS } from '../js/data/arts.js';
+import { LOG_TEMPLATES, buildStory } from '../js/features/logbook/templates.js';
 import { TREASURES } from '../js/data/treasures.js';
 import { ITEMS } from '../js/data/items.js';
 
@@ -43,6 +45,18 @@ test('법보 16종·아이템 24종과 고유 ID', () => {
   assert.equal(new Set(ids).size, ids.length);
   for (const t of TREASURES) assert.ok(t.name && t.family && t.rarity && typeof t.atkPct === 'number', `treasure ${t.id}`);
   for (const i of ITEMS) assert.ok(i.name && i.category && i.rarity, `item ${i.id}`);
+});
+
+test('인연 NPC 12명과 고유 ID', () => {
+  assert.ok(NPCS.length >= 12, `npcs=${NPCS.length}`);
+  const ids = NPCS.map(n => n.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('기록 템플릿 40종과 변수 치환', () => {
+  assert.ok(LOG_TEMPLATES.length >= 40, `templates=${LOG_TEMPLATES.length}`);
+  const text = buildStory('l01', () => 0.5);
+  assert.ok(text.length > 5 && text.includes('에서') || text.includes('만났다') || text.includes('만났다'));
 });
 
 test('공법·법술은 표시/전투에 필요한 필드를 가진다', () => {
