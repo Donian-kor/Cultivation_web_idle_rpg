@@ -1,26 +1,32 @@
-﻿import { esc } from '../../ui/components.js?v=56';
-import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=56';
-import { daoGain, passiveCost, surviveChance } from './logic.js?v=56';
+﻿import { esc } from '../../ui/components.js?v=57';
+import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=57';
+import { daoGain, passiveCost, surviveChance } from './logic.js?v=57';
 
 export function render(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
   return `<h2><img class="ui-icon" src="./assets/icons/sun.svg" alt="">환생 · 도행</h2>
-    <div class="card">
-      <div class="statline"><span>누적 도행</span><span class="gold">${p.dao || 0}</span></div>
-      <div class="statline"><span>환생 횟수</span><span>${p.reincarnationCount || 0}회</span></div>
-      <div class="statline"><span>이번 생 예상 도행</span><span>+${daoGain(p)}</span></div>
-      <div class="statline"><span>남은 수명</span><span>${formatYears(p.lifespan)}</span></div>
+    <div class="panel">
+      <div class="panel-title">도행 요약</div>
+      <div class="metric-grid">
+        <div class="metric"><div class="value">${p.dao || 0}</div><div class="label">누적 도행</div></div>
+        <div class="metric"><div class="value">${p.reincarnationCount || 0}</div><div class="label">환생 횟수</div></div>
+        <div class="metric"><div class="value">+${daoGain(p)}</div><div class="label">이번 생 예상 도행</div></div>
+        <div class="metric"><div class="value">${formatYears(p.lifespan)}</div><div class="label">남은 수명</div></div>
+      </div>
     </div>
-    <h3>영구 패시브</h3>
-    ${[['training', '수련 효율 +1%/포인트'], ['breakthrough', '돌파 확률 +0.5%p/포인트']].map(([key, desc]) => {
-      const lv = (p.daoPassive && p.daoPassive[key]) || 0;
-      const cost = passiveCost(lv);
-      return `<div class="card">
-        <div class="row" style="justify-content:space-between"><strong>${esc(desc)}</strong><span>${lv}레벨</span></div>
-        <button class="btn" data-action="dao-passive" data-id="${key}" ${(p.dao || 0) < cost ? 'disabled' : ''}>구매 (도행 ${cost})</button>
-      </div>`;
-    }).join('')}`;
+    <div class="section-title"><h3>영구 패시브</h3><span class="muted">환생 후에도 유지됩니다</span></div>
+    <div class="passive-grid">
+      ${[['training', '수련 효율 +1%/포인트'], ['breakthrough', '돌파 확률 +0.5%p/포인트']].map(([key, desc]) => {
+        const lv = (p.daoPassive && p.daoPassive[key]) || 0;
+        const cost = passiveCost(lv);
+        return `<div class="passive-tile">
+          <div class="row" style="justify-content:space-between"><strong>${esc(desc)}</strong><span class="level">${lv}</span></div>
+          <div class="bar"><i style="width:${Math.min(100, lv * 10)}%"></i></div>
+          <button class="btn" data-action="dao-passive" data-id="${key}" ${(p.dao || 0) < cost ? 'disabled' : ''}>구매 · 도행 ${cost}</button>
+        </div>`;
+      }).join('')}
+    </div>`;
 }
 
 export function renderTribulation(ctx, onStep) {
