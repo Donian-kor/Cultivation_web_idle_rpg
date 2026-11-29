@@ -1,5 +1,5 @@
-﻿import { esc } from '../../ui/components.js?v=44';
-import { activeSlot } from '../../core/state.js?v=44';
+﻿import { esc } from '../../ui/components.js?v=45';
+import { activeSlot } from '../../core/state.js?v=45';
 
 export function render(ctx) {
   const slot = activeSlot();
@@ -14,6 +14,7 @@ export function render(ctx) {
     return `${head}<div class="logline"><span class="gold">${esc(e.text)}</span></div>`;
   }).join('');
   return `<h2>수련 기록</h2>
-    <p class="muted">생각을 아우르는 서사형 일지입니다. 환생하면 새 챕터로 이어집니다.</p>
+    <p class="muted">생각을 아우르는 서사형 일지입니다. 환생하면 새 챕터로 이어집니다. (템플릿 40종으로 문장이 생성됩니다)</p>
+    <div class="row"><button class="btn" data-action="log-story">기록 하나 생성</button></div>
     <div class="card">${body || '<p class="muted">아직 기록이 없습니다.</p>'}</div>`;
 }

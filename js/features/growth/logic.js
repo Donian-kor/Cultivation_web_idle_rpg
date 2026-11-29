@@ -1,7 +1,7 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=44';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=44';
-import { treasureById, TREASURES } from '../../data/treasures.js?v=44';
-import { itemById, ITEMS } from '../../data/items.js?v=44';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=45';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=45';
+import { treasureById, TREASURES } from '../../data/treasures.js?v=45';
+import { itemById, ITEMS } from '../../data/items.js?v=45';
 
 export function trainingBonus(player) {
   if (!player) return 0;

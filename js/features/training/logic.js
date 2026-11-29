@@ -1,8 +1,8 @@
-﻿import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=44';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=44';
-import { next as random } from '../../core/rng.js?v=44';
-import { trainingBonus } from '../growth/logic.js?v=44';
-import { record } from '../logbook/logic.js?v=44';
+﻿import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=45';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=45';
+import { next as random } from '../../core/rng.js?v=45';
+import { trainingBonus } from '../growth/logic.js?v=45';
+import { record } from '../logbook/logic.js?v=45';
 
 export const METHODS = [
   {

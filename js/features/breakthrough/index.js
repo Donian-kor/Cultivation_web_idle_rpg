@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=44';
-import * as ui from './ui.js?v=44';
-import { toast, gameBanner } from '../../ui/components.js?v=44';
+﻿import * as logic from './logic.js?v=45';
+import * as ui from './ui.js?v=45';
+import { toast, gameBanner } from '../../ui/components.js?v=45';
 
 export const breakthrough = {
   id: 'breakthrough',

@@ -1,9 +1,10 @@
-﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=44';
-import { next as random } from '../../core/rng.js?v=44';
-import { techniqueById } from '../../data/arts.js?v=44';
-import { onEvent } from '../daily/logic.js?v=44';
-import { record } from '../logbook/logic.js?v=44';
-import { EVENTS } from './data.js?v=44';
+﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=45';
+import { next as random } from '../../core/rng.js?v=45';
+import { techniqueById } from '../../data/arts.js?v=45';
+import { onEvent } from '../daily/logic.js?v=45';
+import { record } from '../logbook/logic.js?v=45';
+import { EVENTS } from './data.js?v=45';
+import { NPCS } from '../bond/data.js?v=45';
 
 export { EVENTS };
 
@@ -62,13 +63,20 @@ export function resolve(ctx, index) {
   const karmaDelta = choice.karma !== undefined ? choice.karma : (choice.reward.karma || 0);
   p.karma = Math.max(-200, Math.min(200, (p.karma || 0) + karmaDelta));
 
-  const NPCS = ['현암 진인', '청풍자', '태허 노인', '혈련 사', '낙필 낭자', '검루 주인'];
-  const npc = NPCS[Math.floor(random() * NPCS.length)];
+  const npc = NPCS[Math.floor(random() * NPCS.length)].name;
   p.relationships = p.relationships || {};
   p.relationships[npc] = (p.relationships[npc] || 0) + 1;
-  if (p.relationships[npc] === 3) {
+  const bondCount = p.relationships[npc];
+  if (bondCount === 3) {
     p.dao = (p.dao || 0) + 5;
-    addLog(`전생의 인연 ${npc}을(를) 다시 만났다. 도행 +5`, '기타');
+    addLog(`${npc}과의 인연이 깊어졌다. 도행 +5`, '기타');
+  } else if (bondCount === 6) {
+    p.dao = (p.dao || 0) + 10;
+    p.stones += 1000;
+    addLog(`${npc}이(가) 옛 은혜를 갚았다. 도행 +10, 영석 +1,000`, '기타');
+  } else if (bondCount === 9) {
+    p.dao = (p.dao || 0) + 20;
+    addLog(`${npc}과(와) 전생의 인연을 확인했다. 도행 +20`, '기타');
   }
 
   slot.pendingEvent = null;
