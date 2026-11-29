@@ -1,5 +1,5 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=57';
-import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=57';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=58';
+import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=58';
 
 export function move(ctx, id) {
   const p = activePlayer();
@@ -13,6 +13,7 @@ export function move(ctx, id) {
   ctx.state.spawnCount = 0;
   ctx.state.lastPlayerHit = null;
   ctx.state.lastEnemyHit = null;
+  ctx.state.combatLog = [];
 
   addLog(`${region.name}(으)로 이동했다.`, '기타');
   ctx.save();

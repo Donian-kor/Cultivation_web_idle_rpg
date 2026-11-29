@@ -1,5 +1,5 @@
-﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=57';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=57';
+﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=58';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=58';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -10,6 +10,7 @@ export const state = {
   logFilter: '전체',
   lastPlayerHit: null,
   lastEnemyHit: null,
+  combatLog: [],
   activity: '수련',
   regionId: 'cheongun'
 };

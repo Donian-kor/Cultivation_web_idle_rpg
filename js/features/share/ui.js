@@ -1,6 +1,6 @@
-﻿import { activeSlot, activePlayer, formatYears } from '../../core/state.js?v=57';
-import { realmById } from '../../data/game.js?v=57';
-import { esc } from '../../ui/components.js?v=57';
+﻿import { activeSlot, activePlayer, formatYears } from '../../core/state.js?v=58';
+import { realmById } from '../../data/game.js?v=58';
+import { esc } from '../../ui/components.js?v=58';
 
 export function cardText(p, slot) {
   const top = (slot.logbook || []).slice(-3).map(e => `· ${e.text}`).join('\n');
