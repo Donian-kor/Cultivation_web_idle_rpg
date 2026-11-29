@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=17';
-import { realmById } from '../../data/game.js?v=17';
-import { formatYears } from '../../core/state.js?v=17';
+import { esc } from '../../ui/components.js?v=18';
+import { realmById } from '../../data/game.js?v=18';
+import { formatYears } from '../../core/state.js?v=18';
 
 export function renderSelect(ctx) {
   const cards = ctx.state.data.slots.map(s => `
@@ -16,13 +16,17 @@ export function renderSelect(ctx) {
         <button class="btn danger" data-action="char-delete" data-id="${s.id}">삭제</button>
       </div>
     </div>`).join('');
-  return `<h2>캐릭터 선택</h2>
-    <p class="muted">계정 없이 이 브라우저에 여러 수련자를 보관합니다. 삭제된 캐릭터는 복구할 수 없습니다.</p>
-    <div class="row">
-      <button class="btn primary" data-action="char-new">새 수련자</button>
-      <button class="btn" data-action="import-open">저장 파일 가져오기</button>
-    </div>
-    ${cards || '<p class="muted">아직 캐릭터가 없습니다.</p>'}`;
+  return `<div class="title-screen">
+    <div class="title-logo">선 로</div>
+    <div class="title-sub">끝없는 수련, 장생을 향한 길</div>
+    <button class="btn primary title-new" data-action="char-new">새 수련자</button>
+    <div style="margin-top:10px"><button class="btn" data-action="import-open">저장 파일 가져오기</button></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">저장된 수련자</div>
+    <div class="stack">${cards || '<p class="muted">아직 캐릭터가 없습니다.</p>'}</div>
+    <p class="muted" style="margin-top:10px">계정 없이 이 브라우저에 보관됩니다. 삭제된 캐릭터는 복구할 수 없습니다.</p>
+  </div>`;
 }
 
 export function renderSettings(ctx) {

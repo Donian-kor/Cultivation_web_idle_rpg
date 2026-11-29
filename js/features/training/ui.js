@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=17';
-import { realmById } from '../../data/game.js?v=17';
-import { activePlayer } from '../../core/state.js?v=17';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=17';
+import { esc } from '../../ui/components.js?v=18';
+import { realmById } from '../../data/game.js?v=18';
+import { activePlayer } from '../../core/state.js?v=18';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=18';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -33,7 +33,10 @@ export function render(ctx) {
     <div class="panel-title">소경계 승급</div>
     <div class="statline"><span>다음 성까지</span><span class="gold">${cost.toLocaleString()} 영력</span></div>
     <div class="statline"><span>예상 시간</span><span>${eta}초</span></div>
-    <button class="action-btn primary" data-action="advance" ${p.spirit < cost ? 'disabled' : ''}>승급한다</button>
-    <button class="action-btn" data-action="screen" data-screen="break">경지 돌파 화면으로</button>
+    <div class="hotbar">
+      <button class="hotkey primary" data-action="advance" ${p.spirit < cost ? 'disabled' : ''}><kbd>1</kbd>승급<small>${cost.toLocaleString()} 영력</small></button>
+      <button class="hotkey" data-action="screen" data-screen="break"><kbd>2</kbd>돌파<small>경지 상승</small></button>
+      <button class="hotkey" data-action="screen" data-screen="battle"><kbd>3</kbd>전투<small>자동 전투</small></button>
+    </div>
   </div>`;
 }

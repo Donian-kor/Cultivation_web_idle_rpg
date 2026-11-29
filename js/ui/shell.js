@@ -1,6 +1,7 @@
-import { esc, gauge } from './components.js?v=17';
-import { realmById } from '../data/game.js?v=17';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=17';
+import { esc, gauge } from './components.js?v=18';
+import { realmById, nextRealm } from '../data/game.js?v=18';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=18';
+import { nextCost } from '../features/training/logic.js?v=18';
 
 function screenButton(ctx, s) {
   return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;
@@ -37,6 +38,11 @@ export function openMore(ctx) {
   root.querySelector('#more-close').onclick = () => { root.innerHTML = ''; };
 }
 
+function goalCostBreakthrough(p) {
+  const next = nextRealm(p.realm);
+  return next ? next.initialHP * 100 : 1;
+}
+
 export function renderStatus(ctx) {
   const slot = activeSlot();
   const p = activePlayer();
@@ -44,6 +50,11 @@ export function renderStatus(ctx) {
 
   const activity = ctx.state.activity === '수련' ? '자동 수련 중'
     : ctx.state.activity === '전투' ? '자동 전투 중' : '대기 중';
+
+  const goal = p.realmStage < 12 ? `${p.realmStage + 1}성 도달` : '경지 돌파 준비';
+  const goalCost = p.realmStage < 12 ? nextCost(p) : goalCostBreakthrough(p);
+  const goalPct = goalCost > 0 ? Math.min(100, p.spirit / goalCost * 100) : 0;
+  const statusIcons = p.status ? `<div class="status-icons"><span class="status-icon" data-s="${esc(p.status.type)}">${esc(p.status.type)} ${Math.ceil((p.status.until - Date.now())/1000)}초</span></div>` : '';
 
   return `<div class="hud">
     <div class="hud-top">
@@ -61,6 +72,12 @@ export function renderStatus(ctx) {
       ${gauge('HP', p.hp, p.hpMax, 'hp', 'hp')}
       ${gauge('영력', p.spirit, p.spiritMax, '', 'spirit')}
       ${gauge('수명 ' + formatYears(p.lifespan), p.lifespan, p.lifespanMax, 'life', 'life')}
+    </div>
+    ${statusIcons}
+    <div class="objective">
+      <div class="label">현재 목표</div>
+      <div class="name">${esc(goal)} · ${Math.floor(p.spirit).toLocaleString()} / ${goalCost.toLocaleString()} 영력</div>
+      <div class="bar"><i style="width:${goalPct.toFixed(1)}%"></i></div>
     </div>
   </div>`;
 }

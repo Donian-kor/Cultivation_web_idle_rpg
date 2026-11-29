@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=17';
-import * as ui from './ui.js?v=17';
-import { toast } from '../../ui/components.js?v=17';
+import * as logic from './logic.js?v=18';
+import * as ui from './ui.js?v=18';
+import { toast, gameBanner } from '../../ui/components.js?v=18';
 
 export const training = {
   id: 'training',
@@ -14,7 +14,10 @@ export const training = {
     },
     'advance': (ctx) => {
       const r = logic.advance(ctx);
-      if (r && r.ok) toast(`${r.stage}성에 도달했다.`);
+      if (r && r.ok) {
+        toast(`${r.stage}성에 도달했다.`);
+        if (r.stage === 9 || r.stage === 12) gameBanner(`${r.stage}성 달성`, '수련이 결실을 맺었다', '✦');
+      }
       else if (r && r.reason) toast(r.reason);
     }
   }

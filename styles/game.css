@@ -115,9 +115,110 @@ body {
 .chance-bar { height:18px; border-radius:9px; overflow:hidden; border:1px solid var(--line); background:#0a1226; }
 .chance-bar i { display:block; height:100%; background:linear-gradient(90deg,var(--gold),#fff2c9); transition:width .3s; }
 
+/* ===== 게임 느낌 강화 ===== */
+
+/* 목표 추적기 */
+.objective {
+  margin-top:10px; padding:8px 10px; border-radius:8px;
+  background:rgba(230,195,112,.06); border:1px solid rgba(230,195,112,.25);
+}
+.objective .label { font-size:11px; color:var(--gold); letter-spacing:.05em; }
+.objective .name { font-size:13px; color:#fff; margin:3px 0 6px; }
+.objective .bar { height:7px; }
+.objective .bar i { background:linear-gradient(90deg,var(--gold),#fff0c2); box-shadow:0 0 8px rgba(230,195,112,.4); }
+
+/* 상태 이상 아이콘 */
+.status-icons { display:flex; gap:4px; margin-top:6px; }
+.status-icon {
+  font-size:10px; padding:2px 7px; border-radius:999px;
+  border:1px solid var(--line); color:var(--muted); background:#0d1529;
+}
+.status-icon[data-s="중독"] { color:#c58ce6; border-color:rgba(197,140,230,.4); }
+.status-icon[data-s="출혈"] { color:#e56767; border-color:rgba(229,103,103,.4); }
+.status-icon[data-s="빙결"] { color:#8ac9ff; border-color:rgba(138,201,255,.4); }
+
+/* 퀵슬롯 */
+.hotbar { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.hotkey {
+  position:relative; flex:1; min-width:96px; padding:10px 8px;
+  border:1px solid var(--line); border-radius:10px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  color:var(--text); font-weight:700; font-size:12px; text-align:center;
+  transition:transform .08s, border-color .15s, box-shadow .15s;
+}
+.hotkey:hover:not(:disabled) { border-color:var(--gold); }
+.hotkey:active:not(:disabled) { transform:translateY(2px) scale(.98); }
+.hotkey:disabled { opacity:.4; }
+.hotkey kbd {
+  position:absolute; top:-6px; left:-6px; width:20px; height:20px; line-height:20px;
+  font-size:10px; border-radius:6px; background:var(--panel2);
+  border:1px solid var(--line); color:var(--muted);
+}
+.hotkey.primary { border-color:var(--gold); color:var(--gold); box-shadow:inset 0 0 14px rgba(230,195,112,.08); }
+.hotkey small { display:block; font-weight:400; color:var(--muted); margin-top:2px; }
+
+/* 돌파/승급庆祝 배너 */
+.game-banner {
+  position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center;
+  pointer-events:auto; cursor:pointer;
+  background:radial-gradient(circle at 50% 50%, rgba(230,195,112,.16), rgba(4,8,18,.82) 70%);
+  animation:bannerIn .25s ease-out;
+}
+.game-banner .burst {
+  text-align:center; animation:bannerPop .45s cubic-bezier(.2,1.4,.4,1);
+}
+.game-banner .glyph { font-size:54px; color:var(--gold); text-shadow:0 0 30px rgba(230,195,112,.6); }
+.game-banner .title { font-size:26px; font-weight:900; color:#fff; letter-spacing:.12em; margin-top:6px; }
+.game-banner .sub { font-size:12px; color:var(--muted); margin-top:6px; }
+@keyframes bannerIn { from{opacity:0} to{opacity:1} }
+@keyframes bannerPop { from{opacity:0; transform:scale(.7)} to{opacity:1; transform:scale(1)} }
+
+/* 제목 화면 */
+.title-screen { text-align:center; padding:32px 12px; }
+.title-logo {
+  font-size:54px; font-weight:900; letter-spacing:.28em; color:var(--gold);
+  text-shadow:0 0 34px rgba(230,195,112,.35);
+  animation:titleGlow 6s ease-in-out infinite;
+}
+@keyframes titleGlow { 0%,100%{text-shadow:0 0 26px rgba(230,195,112,.25)} 50%{text-shadow:0 0 42px rgba(230,195,112,.45)} }
+.title-sub { color:var(--muted); margin:6px 0 24px; }
+.title-new { display:inline-block; padding:14px 40px; font-size:18px; }
+.slot-card { text-align:left; }
+
+/* 배경 먼지 — 아주 낮은 대비, 느리게 */
+.ambient { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35; }
+.ambient::before, .ambient::after {
+  content:''; position:absolute; inset:0;
+  background-image:
+    radial-gradient(2px 2px at 12% 20%, rgba(230,195,112,.5), transparent),
+    radial-gradient(2px 2px at 78% 40%, rgba(109,215,208,.4), transparent),
+    radial-gradient(1px 1px at 40% 75%, rgba(230,195,112,.4), transparent),
+    radial-gradient(2px 2px at 90% 85%, rgba(109,215,208,.35), transparent);
+  animation:drift 26s linear infinite;
+}
+.ambient::after { animation-duration:38s; animation-direction:reverse; opacity:.6; }
+@keyframes drift { from{transform:translateY(0)} to{transform:translateY(-60px)} }
+
+/* 패널 등장 — 한 번만 */
+.panel, .hud, .arena { animation:panelIn .32s ease-out both; }
+@keyframes panelIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+
+/* 버튼 누름 */
+.btn:active:not(:disabled), .action-btn:active:not(:disabled), .method-card:active:not(:disabled) { transform:translateY(2px); }
+
+/* 토스트 튀기 */
+.toast { animation:toastBounce .3s ease-out; }
+@keyframes toastBounce { 0%{transform:translate(-50%,10px) scale(.9); opacity:0} 60%{transform:translate(-50%,-3px) scale(1.03)} 100%{transform:translate(-50%,0) scale(1); opacity:1} }
+
 @media (max-width: 900px) {
   .method-grid { grid-template-columns:1fr 1fr; }
   .arena { padding:16px 10px; }
   .combatant .portrait { width:78px; height:78px; font-size:34px; }
   .vs-mark { width:58px; height:58px; font-size:18px; }
+  .title-logo { font-size:38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  .ambient { display:none; }
 }

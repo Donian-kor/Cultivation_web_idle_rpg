@@ -41,6 +41,17 @@ export function promptDialog(title, defaultValue, onOk) {
   root.querySelector('#modal-input').focus();
 }
 
+export function gameBanner(title, sub, glyph = '✦') {
+  const el = document.createElement('div');
+  el.className = 'game-banner';
+  el.innerHTML = `<div class="burst"><div class="glyph">${esc(glyph)}</div>
+    <div class="title">${esc(title)}</div><div class="sub">${esc(sub || '')} · 클릭해서 계속</div></div>`;
+  const close = () => el.remove();
+  el.addEventListener('click', close);
+  document.body.appendChild(el);
+  setTimeout(close, 1800);
+}
+
 export function toast(message) {
   const old = document.querySelector('.toast');
   if (old) old.remove();
