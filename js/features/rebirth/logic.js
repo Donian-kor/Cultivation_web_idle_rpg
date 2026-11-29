@@ -1,6 +1,6 @@
-import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=20';
-import { REALMS, realmById } from '../../data/game.js?v=20';
-import { next as random } from '../../core/rng.js?v=20';
+import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=21';
+import { REALMS, realmById } from '../../data/game.js?v=21';
+import { next as random } from '../../core/rng.js?v=21';
 
 export function daoGain(p) {
   const realmIndex = REALMS.findIndex(r => r.id === p.realm);

@@ -1,9 +1,9 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=20';
-import { regionById, monsterForRegion } from '../../data/game.js?v=20';
-import { next as random, range } from '../../core/rng.js?v=20';
-import { stoneMultiplier } from '../training/logic.js?v=20';
-import { battleModifiers } from '../growth/logic.js?v=20';
-import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=20';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=21';
+import { regionById, monsterForRegion } from '../../data/game.js?v=21';
+import { next as random, range } from '../../core/rng.js?v=21';
+import { stoneMultiplier } from '../training/logic.js?v=21';
+import { battleModifiers } from '../growth/logic.js?v=21';
+import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=21';
 
 function spawn(ctx) {
   const p = activePlayer();
