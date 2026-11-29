@@ -1,8 +1,9 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=34';
-import { realmById, nextRealm } from '../../data/game.js?v=34';
-import { setSeed, next as random } from '../../core/rng.js?v=34';
-import { breakthroughPenalty } from '../training/logic.js?v=34';
-import { maybeTribulation } from '../rebirth/logic.js?v=34';
+import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=36';
+import { realmById, nextRealm } from '../../data/game.js?v=36';
+import { setSeed, next as random } from '../../core/rng.js?v=36';
+import { breakthroughPenalty } from '../training/logic.js?v=36';
+import { maybeTribulation } from '../rebirth/logic.js?v=36';
+import { record } from '../logbook/logic.js?v=36';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
@@ -38,12 +39,14 @@ export function attempt(ctx) {
 
   if (roll < chance(slot)) {
     slot.pityCount = 0;
+    const fromRealm = realmById(p.realm).name;
     p.realm = target.id;
     p.realmStage = 1;
     recalcStats(p);
     addLog(`경지 돌파 성공! ${target.name}에 진입했다.`, '기타');
+    record(ctx, `breakthrough-${target.id}`, `${fromRealm} → ${target.name} 경지 돌파 성공`);
     p.bloodElixir = (p.bloodElixir || 0) + 1;
-    addLog('돌파 기념으로 혈련단 1개를 받했다.', '아이템');
+    addLog('돌파 기념으로 혈련단 1개를 받았다.', '아이템');
     const tribulation = maybeTribulation(ctx, target.id);
     ctx.save();
     markDirty();

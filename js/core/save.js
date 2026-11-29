@@ -1,5 +1,5 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=34';
-import { spiritCap } from '../data/game.js?v=34';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=36';
+import { spiritCap } from '../data/game.js?v=36';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -28,6 +28,8 @@ function normalize(data) {
     slot.player.daoPassive ??= { training: 0, breakthrough: 0 };
     slot.player.relationships ??= {};
     slot.player.tribulationPending ??= null;
+    slot.logbook = Array.isArray(slot.logbook) ? slot.logbook : [];
+    slot.daily ??= null;
     slot.player.resist ??= { ice: 0, poison: 0, bleed: 0 };
     slot.player.status ??= null;
     if (slot.player.method === '생사' && (!slot.player.saengsaUntil || slot.player.saengsaUntil <= Date.now())) {

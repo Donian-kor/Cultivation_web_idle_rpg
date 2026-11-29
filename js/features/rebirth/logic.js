@@ -1,6 +1,7 @@
-import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=34';
-import { REALMS, realmById } from '../../data/game.js?v=34';
-import { next as random } from '../../core/rng.js?v=34';
+import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=36';
+import { REALMS, realmById } from '../../data/game.js?v=36';
+import { next as random } from '../../core/rng.js?v=36';
+import { record } from '../logbook/logic.js?v=36';
 
 export function daoGain(p) {
   const realmIndex = REALMS.findIndex(r => r.id === p.realm);
@@ -45,7 +46,9 @@ export function rebirth(ctx) {
   slot.player = fresh;
   slot.lastTick = Date.now();
   slot.tribulationPending = null;
+  slot.daily = null;
   addLog(`환생했다. 도행 +${gain} (누적 ${fresh.dao})`, '기타');
+  record(ctx, `rebirth-${fresh.reincarnationCount}`, `제${fresh.reincarnationCount}의 생 — 새로운 수련을 시작한다.`);
   ctx.save();
   markDirty();
   ctx.setScreen('train');

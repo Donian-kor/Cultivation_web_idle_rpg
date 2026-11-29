@@ -1,6 +1,6 @@
-import { createPlayer, recalcStats } from '../../core/state.js?v=34';
-import { realmById, nextRealm, regionById, monsterForRegion, REGIONS } from '../../data/game.js?v=34';
-import { rate, nextCost } from '../training/logic.js?v=34';
+import { createPlayer, recalcStats } from '../../core/state.js?v=36';
+import { realmById, nextRealm, regionById, monsterForRegion, REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=36';
+import { rate, nextCost } from '../training/logic.js?v=36';
 
 const TARGET = { to9: 19703, firstBukgi: 35703, to12: 68398 };
 
@@ -23,6 +23,27 @@ function harvest() {
       perHour: Math.round(3600 / Math.max(0.01, ttk) * reward)
     };
   });
+}
+
+function timeline() {
+  const rows = [];
+  let totalSec = 0;
+  for (let i = 0; i < REALMS.length; i++) {
+    const realm = REALMS[i];
+    const perSec = baseSpiritPerSec(realm);
+    let sec = 0;
+    for (let stage = 1; stage <= 8; stage++) {
+      sec += stageCost(realm, stage) / Math.max(0.01, perSec);
+    }
+    const next = REALMS[i + 1];
+    if (next) sec += (next.initialHP * 100) / Math.max(0.01, perSec);
+    totalSec += sec;
+    rows.push({
+      realm: realm.name,
+      hours: Math.round(totalSec / 3600 * 10) / 10
+    });
+  }
+  return rows;
 }
 
 export function replay() {
@@ -58,6 +79,7 @@ export function replay() {
     firstBukgi: cmp(firstBukgi, TARGET.firstBukgi),
     to12: cmp(to12, TARGET.to12),
     harvest: harvest(),
+    timeline: timeline(),
     within5: [to9, firstBukgi, to12].every((v, i) => Math.abs(v - [TARGET.to9, TARGET.firstBukgi, TARGET.to12][i]) / [TARGET.to9, TARGET.firstBukgi, TARGET.to12][i] <= 0.05)
   };
 }
