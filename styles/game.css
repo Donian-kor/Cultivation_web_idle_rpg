@@ -228,7 +228,6 @@ body {
 @media (max-width: 900px) {
   .method-grid { grid-template-columns:1fr 1fr; }
   .arena { padding:16px 10px; }
-  body.battle-mode .arena { grid-template-columns:1fr; }
   .more-grid { grid-template-columns:1fr 1fr; }
   .combatant .portrait { width:78px; height:78px; font-size:34px; }
   .vs-mark { width:58px; height:58px; font-size:18px; }
@@ -251,19 +250,6 @@ body {
 .title-manage { display:block; margin:0 auto; padding:10px 30px; }
 .title-hint { margin-top:18px; font-size:11px; color:var(--muted); }
 
-/* ===== 전투 전용 씬 ===== */
-body.battle-mode #sidebar, body.battle-mode #log-panel, body.battle-mode #tabbar, body.battle-mode #actionbar { display:none !important; }
-body.battle-mode #app { display:block; padding:10px; }
-body.battle-mode #screen { max-width:1100px; margin:0 auto; }
-body.battle-mode .hud { max-width:1100px; margin:0 auto 12px; }
-body.battle-mode .arena {
-  min-height:60vh; display:grid; grid-template-columns:1fr 100px 1fr; align-items:center;
-  justify-content:center; padding:40px 24px;
-}
-body.battle-mode .combatant .portrait { width:150px; height:150px; font-size:64px; }
-body.battle-mode .vs-mark { width:100px; height:100px; font-size:30px; }
-body.battle-mode .vs-mark small { font-size:11px; }
-body.battle-mode .statline { font-size:14px; }
 .battle-exit { display:block; margin:16px auto 0; }
 
 /* ===== 하단 고정 액션바 ===== */
