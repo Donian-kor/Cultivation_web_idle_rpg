@@ -1,4 +1,4 @@
-﻿import * as ui from './ui.js?v=41';
+﻿import * as ui from './ui.js?v=42';
 
 export const logbook = {
   id: 'logbook',

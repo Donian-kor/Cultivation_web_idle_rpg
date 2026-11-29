@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=41';
-import { activePlayer } from '../../core/state.js?v=41';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=41';
-import { treasureCost } from './logic.js?v=41';
+﻿import { esc } from '../../ui/components.js?v=42';
+import { activePlayer } from '../../core/state.js?v=42';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=42';
+import { treasureCost } from './logic.js?v=42';
 
 export function renderArts(ctx) {
   const p = activePlayer();
@@ -11,8 +11,8 @@ export function renderArts(ctx) {
     ${TECHNIQUES.map(t => {
       const owned = (p.techniques || ['cheongun']).includes(t.id);
       return `<div class="card" style="${owned ? '' : 'opacity:.45'}">
-        <div class="row" style="justify-content:space-between"><strong>${t.secret ? '✦ ' : ''}${t.name}</strong>
-        <span class="muted">${p.technique === t.id ? '장착 중' : owned ? '보유' : '미획득'}</span></div>
+        <div class="row" style="justify-content:space-between"><strong>${t.rarity === '전설' ? '✦ ' : ''}${t.name}</strong>
+        <span class="muted">${esc(t.element)} · ${esc(t.rarity)} · ${p.technique === t.id ? '장착 중' : owned ? '보유' : '미획득'}</span></div>
         <p class="muted">${esc(t.desc)}</p>
         <button class="btn ${p.technique === t.id ? 'primary' : ''}" data-action="equip-art" data-id="${t.id}" ${!owned || p.technique === t.id ? 'disabled' : ''}>${owned ? '장착한다' : '기연에서 획득'}</button>
       </div>`;
@@ -26,7 +26,8 @@ export function renderSkills(ctx) {
   return `<h2>법술 · 신통</h2>
     <p class="muted">최대 2개까지 장착됩니다. 자동 전투에서 피해 계수로 적용됩니다. (${equipped.length}/2)</p>
     ${SPELLS.map(s => `<div class="card">
-      <div class="row" style="justify-content:space-between"><strong>${s.name}</strong><span class="muted">${esc(s.desc)}</span></div>
+      <div class="row" style="justify-content:space-between"><strong>${s.name}</strong><span class="muted">${esc(s.element)} · ${esc(s.rarity)} · 계수 ${s.coeff} · 영력 ${s.cost} · ${s.cooldown}초</span></div>
+      <p class="muted">${esc(s.desc)}</p>
       <button class="btn ${equipped.includes(s.id) ? 'primary' : ''}" data-action="toggle-spell" data-id="${s.id}" ${!equipped.includes(s.id) && equipped.length >= 2 ? 'disabled' : ''}>
         ${equipped.includes(s.id) ? '해제한다' : '장착한다'}
       </button>

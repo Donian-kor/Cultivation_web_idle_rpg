@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=41';
-import * as ui from './ui.js?v=41';
-import { toast } from '../../ui/components.js?v=41';
+﻿import * as logic from './logic.js?v=42';
+import * as ui from './ui.js?v=42';
+import { toast } from '../../ui/components.js?v=42';
 
 export const rebirth = {
   id: 'rebirth',
