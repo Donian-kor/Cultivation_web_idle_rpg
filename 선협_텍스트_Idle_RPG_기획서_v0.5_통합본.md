@@ -949,6 +949,8 @@ monster.eva = 20 + 대경계 인덱스 × 2
 
 **무료 에셋 적용**: Wikimedia Commons의 **퍼블릭 도메인** 선협 산수화를 배경(`assets/bg-xianxia.jpg`)과 제목 화면(`assets/title-mountain.jpg`)에 적용했습니다. 패널 상단 구름 장식(`assets/cloud-ornament.svg`)은 프로젝트 자체 제작 SVG입니다. 출처와 라이선스는 `assets/ATTRIBUTION.md`에 기록했습니다. AI 이미지 생성은 크리덴셜 오류로 사용하지 않았습니다.
 
+**아이콘 에셋**: Game-icons.net의 **CC BY 3.0** 아이콘 17종(검·산·구름·책·방패·물약·보석·동전·잎·불꽃·반짝임·해골·동굴·두루마리·달·해·용)을 `assets/icons/`에 로컬 저장하고 금색으로 재색칠했습니다. 자원 칩, 퀘스트, 수련 방식 카드, 경지 돌파, 동부 시설, 연단 재료, 지역 카드, 도감·문파, 제목 화면에 적용했습니다. 작가와 출처는 `assets/ATTRIBUTION.md`에 명시했습니다.
+
 ### 12.3 모바일 구조 — 하단 탭바
 
 ```text
