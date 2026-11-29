@@ -1,5 +1,5 @@
-import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=26';
-import { realmById, stageHP } from '../data/game.js?v=26';
+import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=28';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=28';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -22,7 +22,7 @@ export function createPlayer(name) {
     name: name || '무명',
     realm: realm.id, realmStage: 1,
     hp, hpMax: hp,
-    spirit: 0, spiritMax: Math.max(100, hp * 10),
+    spirit: 0, spiritMax: spiritCap('yeongi', 1),
     atk: Math.round(hp / 10 * 100) / 100,
     def: Math.round(hp / 100 * 100) / 100,
     mentalPower: 10, accuracy: 100, evasion: 20,
@@ -102,7 +102,7 @@ export function recalcStats(player) {
   player.hp = player.hpMax;
   player.atk = Math.round(hp / 10 * 100) / 100;
   player.def = Math.round(hp / 100 * 100) / 100;
-  player.spiritMax = Math.max(100, Math.round(hp * 10));
+  player.spiritMax = spiritCap(player.realm, player.realmStage);
 }
 
 export function formatYears(days) {

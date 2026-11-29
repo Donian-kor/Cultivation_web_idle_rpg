@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=26';
-import * as ui from './ui.js?v=26';
-import { toast } from '../../ui/components.js?v=26';
+import * as logic from './logic.js?v=28';
+import * as ui from './ui.js?v=28';
+import { toast } from '../../ui/components.js?v=28';
 
 export const growth = {
   id: 'growth',
