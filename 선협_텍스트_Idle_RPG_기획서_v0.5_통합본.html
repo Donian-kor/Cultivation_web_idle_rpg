@@ -1661,7 +1661,7 @@ function frame(t) {
 <tr><td class="num">6</td><td>저장 자체 실패</td><td>재시도 1회 → 실패 시 "저장 실패" 배지</td></tr>
 <tr><td class="num">7</td><td>로그 200줄 초과</td><td>오래된 순으로 잘라냄</td></tr>
 <tr><td class="num">8</td><td>돌파 중 새로고침</td><td>재료는 차감된 상태로 저장 → 재시도 시 조건 재검증</td></tr>
-<tr><td class="num">9</td><td>기연 선택 중 이탈</td><td><code>pendingEvent</code>로 저장, 재접속 시 다시 표시</td></tr>
+<tr><td class="num">9</td><td>기연 선택 중 이탈</td><td><code>slot.pendingEvent</code>로 저장, 재접속 시 같은 기연 표시. 해결 후 30초 쿨다운</td></tr>
 <tr><td class="num">10</td><td>환생 중 이탈</td><td>도행 계산~저장까지 동기 처리, 중간 상태 저장 안 함</td></tr>
 <tr><td class="num">11</td><td>오프라인 정산 중 수명 0</td><td>정산 먼저 완료 → 이후 환생 트리거</td></tr>
 <tr><td class="num">12</td><td>재화 음수</td><td>차감 전 <code>≥ 비용</code> 검증, 실패 시 차감 안 함</td></tr>
