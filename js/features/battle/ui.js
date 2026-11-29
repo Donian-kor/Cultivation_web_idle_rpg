@@ -1,5 +1,5 @@
-import { activePlayer, formatYears } from '../../core/state.js?v=19';
-import { realmById, regionById } from '../../data/game.js?v=19';
+import { activePlayer, formatYears } from '../../core/state.js?v=20';
+import { realmById, regionById } from '../../data/game.js?v=20';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;
@@ -38,5 +38,6 @@ export function render(ctx) {
       <div class="statline"><span>방어력</span><span>${enemy.def}</span></div>
       ${hit ? `<div class="dmg-pop ${hit.crit ? 'crit' : ''}">${hit.crit ? 'CRITICAL ' : ''}-${hit.value}</div>` : ''}
     </div>
-  </div>`;
+  </div>
+  <button class="btn battle-exit" data-action="screen" data-screen="train">전투 종료 · 수련으로 돌아가기</button>`;
 }

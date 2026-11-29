@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=19';
-import { activeSlot } from '../../core/state.js?v=19';
-import { EVENTS } from './logic.js?v=19';
+import { esc } from '../../ui/components.js?v=20';
+import { activeSlot } from '../../core/state.js?v=20';
+import { EVENTS } from './logic.js?v=20';
 
 export function renderModal(ctx, onChoose) {
   const slot = activeSlot();

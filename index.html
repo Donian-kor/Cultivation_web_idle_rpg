@@ -11,14 +11,27 @@
 </head>
 <body>
 <div class="ambient"></div>
+
+<div id="title-screen">
+  <div class="title-inner">
+    <div class="title-mark">✦</div>
+    <div class="title-logo">선 로</div>
+    <div class="title-sub">끝없는 수련, 장생을 향한 길</div>
+    <button class="btn primary title-start" id="title-start">수련 시작</button>
+    <button class="btn title-manage" id="title-manage">캐릭터 관리</button>
+    <div class="title-hint">클릭하면 이 화면이 사라집니다</div>
+  </div>
+</div>
+
 <div id="app">
   <aside id="sidebar"></aside>
   <main id="screen"></main>
   <section id="log-panel"></section>
   <nav id="tabbar"></nav>
+  <div id="actionbar"></div>
   <div id="modal-root"></div>
   <input id="import-file" type="file" accept="application/json,.json" hidden>
 </div>
-<script type="module" src="./js/main.js?v=19"></script>
+<script type="module" src="./js/main.js?v=20"></script>
 </body>
 </html>

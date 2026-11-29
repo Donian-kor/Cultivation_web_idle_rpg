@@ -1,7 +1,7 @@
-import { esc, gauge } from './components.js?v=19';
-import { realmById, nextRealm } from '../data/game.js?v=19';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=19';
-import { nextCost } from '../features/training/logic.js?v=19';
+import { esc, gauge } from './components.js?v=20';
+import { realmById, nextRealm } from '../data/game.js?v=20';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=20';
+import { nextCost } from '../features/training/logic.js?v=20';
 
 function screenButton(ctx, s) {
   return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;
@@ -75,7 +75,7 @@ export function renderStatus(ctx) {
     </div>
     ${statusIcons}
     <div class="objective">
-      <div class="label">현재 목표</div>
+      <div class="label">✦ 퀘스트 · 현재 목표</div>
       <div class="name">${esc(goal)} · ${Math.floor(p.spirit).toLocaleString()} / ${goalCost.toLocaleString()} 영력</div>
       <div class="bar"><i style="width:${goalPct.toFixed(1)}%"></i></div>
     </div>

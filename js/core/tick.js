@@ -1,4 +1,4 @@
-import { TICK_MS, SAVE_EVERY_TICKS } from './constants.js?v=19';
+import { TICK_MS, SAVE_EVERY_TICKS } from './constants.js?v=20';
 
 export function startTicker(ctx, modules) {
   let last = performance.now();

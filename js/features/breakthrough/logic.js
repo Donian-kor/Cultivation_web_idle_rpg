@@ -1,8 +1,8 @@
-import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=19';
-import { realmById, nextRealm } from '../../data/game.js?v=19';
-import { setSeed, next as random } from '../../core/rng.js?v=19';
-import { breakthroughPenalty } from '../training/logic.js?v=19';
-import { maybeTribulation } from '../rebirth/logic.js?v=19';
+import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=20';
+import { realmById, nextRealm } from '../../data/game.js?v=20';
+import { setSeed, next as random } from '../../core/rng.js?v=20';
+import { breakthroughPenalty } from '../training/logic.js?v=20';
+import { maybeTribulation } from '../rebirth/logic.js?v=20';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 

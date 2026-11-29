@@ -1,24 +1,24 @@
-import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=19';
-import * as storage from './core/save.js?v=19';
-import { startTicker } from './core/tick.js?v=19';
-import { render } from './ui/router.js?v=19';
-import { updateNumbers } from './ui/patch.js?v=19';
-import { toast } from './ui/components.js?v=19';
-import * as shell from './ui/shell.js?v=19';
-import { character, handleImport } from './features/character/index.js?v=19';
-import { training } from './features/training/index.js?v=19';
-import { breakthrough } from './features/breakthrough/index.js?v=19';
-import { battle } from './features/battle/index.js?v=19';
-import { region } from './features/region/index.js?v=19';
-import { growth } from './features/growth/index.js?v=19';
-import { events } from './features/events/index.js?v=19';
-import { cave } from './features/cave/index.js?v=19';
-import { social } from './features/social/index.js?v=19';
-import { rebirth } from './features/rebirth/index.js?v=19';
-import { bond } from './features/bond/index.js?v=19';
-import { arena } from './features/arena/index.js?v=19';
-import { verify } from './features/verify/index.js?v=19';
-import { offline } from './features/offline/index.js?v=19';
+import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=20';
+import * as storage from './core/save.js?v=20';
+import { startTicker } from './core/tick.js?v=20';
+import { render } from './ui/router.js?v=20';
+import { updateNumbers } from './ui/patch.js?v=20';
+import { toast } from './ui/components.js?v=20';
+import * as shell from './ui/shell.js?v=20';
+import { character, handleImport } from './features/character/index.js?v=20';
+import { training } from './features/training/index.js?v=20';
+import { breakthrough } from './features/breakthrough/index.js?v=20';
+import { battle } from './features/battle/index.js?v=20';
+import { region } from './features/region/index.js?v=20';
+import { growth } from './features/growth/index.js?v=20';
+import { events } from './features/events/index.js?v=20';
+import { cave } from './features/cave/index.js?v=20';
+import { social } from './features/social/index.js?v=20';
+import { rebirth } from './features/rebirth/index.js?v=20';
+import { bond } from './features/bond/index.js?v=20';
+import { arena } from './features/arena/index.js?v=20';
+import { verify } from './features/verify/index.js?v=20';
+import { offline } from './features/offline/index.js?v=20';
 
 const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, verify, offline];
 
@@ -61,7 +61,25 @@ const ctx = {
   }
 };
 
+function enterGame(screen) {
+  const title = document.getElementById('title-screen');
+  if (title) title.classList.add('hidden');
+  document.body.classList.remove('title-mode');
+  setScreen(screen || (activeSlot() ? 'train' : 'select'));
+}
+
 function boot() {
+  document.body.classList.add('title-mode');
+  document.getElementById('title-start').onclick = () => enterGame();
+  document.getElementById('title-manage').onclick = () => enterGame('select');
+
+  document.getElementById('actionbar').innerHTML = `
+    <button data-action="screen" data-screen="train">수련</button>
+    <button class="primary" data-action="advance">승급</button>
+    <button data-action="screen" data-screen="break">돌파</button>
+    <button data-action="screen" data-screen="battle">전투</button>
+    <button data-action="screen" data-screen="region">지역</button>`;
+
   const loaded = storage.load();
   if (loaded) state.data = loaded;
 
@@ -112,6 +130,7 @@ function boot() {
 boot();
 
 setInterval(() => {
+  document.body.classList.toggle('battle-mode', state.screen === 'battle');
   if (state.dirty) render(ctx);
   else updateNumbers();
   for (const m of modules) {
