@@ -36,6 +36,17 @@ export function baseSpiritPerSec(realm) {
   return realm.initialHP / 20;
 }
 
+export function stageCost(realm, stage) {
+  return Math.round(realm.initialHP * 20 * Math.pow(1.5, stage - 1));
+}
+
+export function spiritCap(realmId, stage) {
+  const realm = realmById(realmId);
+  const next = nextRealm(realmId);
+  const breakthroughCost = next ? next.initialHP * 100 * 1.2 : 0;
+  return Math.max(100, stageCost(realm, stage) * 2, breakthroughCost);
+}
+
 export function monsterFor(realm) {
   const hp = Math.round(realm.initialHP * 0.8 * 10) / 10;
   return {

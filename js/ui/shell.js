@@ -1,7 +1,7 @@
-import { esc, gauge } from './components.js?v=26';
-import { realmById, nextRealm } from '../data/game.js?v=26';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=26';
-import { nextCost } from '../features/training/logic.js?v=26';
+import { esc, gauge } from './components.js?v=28';
+import { realmById, nextRealm } from '../data/game.js?v=28';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=28';
+import { nextCost } from '../features/training/logic.js?v=28';
 
 function screenButton(ctx, s) {
   return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;

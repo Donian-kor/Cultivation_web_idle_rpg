@@ -1,4 +1,4 @@
-import { replay } from './logic.js?v=26';
+import { replay } from './logic.js?v=28';
 
 function row(label, r) {
   return `<tr><td>${label}</td><td>${r.actual.toLocaleString()}초</td><td>${r.target.toLocaleString()}초</td><td>${r.diffPct}%</td></tr>`;
