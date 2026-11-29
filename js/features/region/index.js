@@ -1,7 +1,7 @@
-﻿import * as logic from './logic.js?v=57';
-import * as ui from './ui.js?v=57';
-import { markDirty } from '../../core/state.js?v=57';
-import { toast } from '../../ui/components.js?v=57';
+﻿import * as logic from './logic.js?v=58';
+import * as ui from './ui.js?v=58';
+import { markDirty } from '../../core/state.js?v=58';
+import { toast } from '../../ui/components.js?v=58';
 
 export const region = {
   id: 'region',
