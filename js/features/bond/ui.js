@@ -1,5 +1,5 @@
-import { esc } from '../../ui/components.js?v=28';
-import { activePlayer } from '../../core/state.js?v=28';
+import { esc } from '../../ui/components.js?v=29';
+import { activePlayer } from '../../core/state.js?v=29';
 
 export function render(ctx) {
   const p = activePlayer();

@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=28';
-import { realmById } from '../../data/game.js?v=28';
-import { list } from './logic.js?v=28';
+import { esc } from '../../ui/components.js?v=29';
+import { realmById } from '../../data/game.js?v=29';
+import { list } from './logic.js?v=29';
 
 export function render(ctx) {
   const regionIcons = { cheongun: 'mountain', giyeon: 'cave', muyeong: 'moon', hyeollyeon: 'flame', taeheo: 'scroll', seonhapji: 'dragon' };
