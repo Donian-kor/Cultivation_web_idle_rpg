@@ -1,5 +1,5 @@
-﻿import * as logic from './logic.js?v=40';
-import * as ui from './ui.js?v=40';
+﻿import * as logic from './logic.js?v=41';
+import * as ui from './ui.js?v=41';
 
 export const events = {
   id: 'events',

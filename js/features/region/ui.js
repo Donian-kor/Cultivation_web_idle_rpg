@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=40';
-import { realmById, monsterForRegion, regionById } from '../../data/game.js?v=40';
-import { activePlayer } from '../../core/state.js?v=40';
-import { list } from './logic.js?v=40';
+﻿import { esc } from '../../ui/components.js?v=41';
+import { realmById, monsterForRegion, regionById } from '../../data/game.js?v=41';
+import { activePlayer } from '../../core/state.js?v=41';
+import { list } from './logic.js?v=41';
 
 export function render(ctx) {
   const p = activePlayer();
@@ -16,7 +16,7 @@ export function render(ctx) {
         <span class="muted">${stateLabel}</span>
       </div>
       <p class="muted">${esc(r.desc)}</p>
-      <div class="statline"><span>출현 몬스터</span><span>${esc(r.monster)} · HP ${Math.round(mob.hp).toLocaleString()}</span></div>
+      <div class="statline"><span>출현 몬스터</span><span>${(r.monsters || []).map(m => esc(m.name) + (m.boss ? '(보스)' : '')).join(' · ')}</span></div>
       <div class="statline"><span>예상 처치</span><span>약 ${ttk}초</span></div>
       <div class="statline"><span>영석 배율</span><span>×${r.stoneMult}</span></div>
       <div class="statline"><span>진입 조건</span><span>${esc(realmById(r.realm).name)} ${r.minStage > 1 ? r.minStage + '성' : '이상'}</span></div>

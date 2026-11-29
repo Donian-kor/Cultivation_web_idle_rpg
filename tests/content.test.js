@@ -18,5 +18,10 @@ test('모든 기연은 선택지 2개 이상과 지역 태그를 가진다', () 
 
 test('지역마다 몬스터가 정의되어 있다', () => {
   assert.ok(REGIONS.length >= 15);
-  for (const r of REGIONS) assert.ok(r.monster, `${r.id} monster`);
+  for (const r of REGIONS) {
+    assert.ok(Array.isArray(r.monsters) && r.monsters.length === 3, `${r.id} monsters`);
+    const normal = r.monsters.filter(m => !m.boss);
+    assert.equal(normal.length, 2, `${r.id} normal`);
+    assert.equal(r.monsters.filter(m => m.boss).length, 1, `${r.id} boss`);
+  }
 });
