@@ -4,7 +4,7 @@ import { startTicker } from './core/tick.js?v=50';
 import { render } from './ui/router.js?v=50';
 import { updateNumbers } from './ui/patch.js?v=50';
 import { toast } from './ui/components.js?v=50';
-import * as shell from './ui/shell.js?v=50';
+import * as shell from './ui/shell.js?v=55';
 import { character, handleImport } from './features/character/index.js?v=50';
 import { training } from './features/training/index.js?v=50';
 import { breakthrough } from './features/breakthrough/index.js?v=50';
@@ -141,6 +141,12 @@ async function boot() {
     }
     if (action === 'more-open') { shell.openMore(ctx); return; }
     if (action === 'log-filter') { state.logFilter = el.dataset.filter; markDirty(); return; }
+    if (action === 'log-toggle') {
+      const panel = document.getElementById('log-panel');
+      const collapsed = panel.classList.toggle('collapsed');
+      el.textContent = collapsed ? '펼치기' : '접기';
+      return;
+    }
     for (const m of modules) {
       if (m.actions && m.actions[action]) { m.actions[action](ctx, el); return; }
     }
