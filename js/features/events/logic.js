@@ -1,10 +1,10 @@
-﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=49';
-import { next as random } from '../../core/rng.js?v=49';
-import { techniqueById } from '../../data/arts.js?v=49';
-import { onEvent } from '../daily/logic.js?v=49';
-import { record } from '../logbook/logic.js?v=49';
-import { EVENTS } from './data.js?v=49';
-import { NPCS } from '../bond/data.js?v=49';
+﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=50';
+import { next as random } from '../../core/rng.js?v=50';
+import { techniqueById } from '../../data/arts.js?v=50';
+import { onEvent } from '../daily/logic.js?v=50';
+import { record } from '../logbook/logic.js?v=50';
+import { EVENTS } from './data.js?v=50';
+import { NPCS } from '../bond/data.js?v=50';
 
 export { EVENTS };
 
@@ -18,7 +18,12 @@ export function maybeTrigger(ctx) {
   if (random() >= chance) return false;
 
   const regionId = ctx.state.regionId;
-  const pool = EVENTS.flatMap(e => (e.regions || []).includes(regionId) ? [e, e, e] : [e]);
+  const sectId = p.sect;
+  const pool = EVENTS.flatMap(e => {
+    let w = (e.regions || []).includes(regionId) ? 3 : 1;
+    if (sectId && e.sect && e.sect === sectId) w += 2;
+    return Array(w).fill(e);
+  });
   const ev = pool[Math.floor(random() * pool.length)];
   slot.pendingEvent = { id: ev.id, choices: ev.choices };
   onEvent(ctx);
@@ -63,7 +68,10 @@ export function resolve(ctx, index) {
   const karmaDelta = choice.karma !== undefined ? choice.karma : (choice.reward.karma || 0);
   p.karma = Math.max(-200, Math.min(200, (p.karma || 0) + karmaDelta));
 
-  const npc = NPCS[Math.floor(random() * NPCS.length)].name;
+  const regionId = ctx.state.regionId;
+  const npcPool = NPCS.filter(n => (n.regions || []).includes(regionId));
+  const npcList = npcPool.length ? npcPool : NPCS;
+  const npc = npcList[Math.floor(random() * npcList.length)].name;
   p.relationships = p.relationships || {};
   p.relationships[npc] = (p.relationships[npc] || 0) + 1;
   const bondCount = p.relationships[npc];

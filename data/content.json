@@ -1801,6 +1801,246 @@
           "karma": 5
         }
       ]
+    },
+    {
+      "id": "sect_cheongun",
+      "title": "청운문의 비급",
+      "tier": "귀함",
+      "sect": "청운문",
+      "text": "청운문의 옛 비급이 바람에 펄럭인다. 풍의 뜻이 담겨 있다.",
+      "regions": [
+        "cheongun",
+        "giyeon",
+        "nakpil",
+        "muyeong"
+      ],
+      "choices": [
+        {
+          "label": "비급을 읽는다",
+          "reward": {
+            "technique": "cheongpung",
+            "karma": 8
+          },
+          "karma": 8
+        },
+        {
+          "label": "스승께 바친다",
+          "reward": {
+            "dao": 15,
+            "karma": 12
+          },
+          "karma": 12
+        }
+      ]
+    },
+    {
+      "id": "sect_cheongeom",
+      "title": "천검문의 시험",
+      "tier": "귀함",
+      "sect": "천검문",
+      "text": "천검문의 검수가 길을 막는다. 검으로 증명하라 한다.",
+      "regions": [
+        "geomnu",
+        "jeokyeon",
+        "muyeong"
+      ],
+      "choices": [
+        {
+          "label": "비무를 받아들인다",
+          "reward": {
+            "technique": "hyeolgeom",
+            "karma": 10
+          },
+          "karma": 10
+        },
+        {
+          "label": "물러선다",
+          "reward": {
+            "stones": 1200,
+            "karma": -2
+          },
+          "karma": -2
+        }
+      ]
+    },
+    {
+      "id": "sect_hyeollyeon",
+      "title": "혈련교의 유산",
+      "tier": "귀함",
+      "sect": "혈련교",
+      "text": "혈련교의 폐허에서 옛 유산이 발견된다. 피의 기운이 남아 있다.",
+      "regions": [
+        "hyeollyeon",
+        "jeokyeon"
+      ],
+      "choices": [
+        {
+          "label": "유산을 받는다",
+          "reward": {
+            "technique": "hyeollyeon",
+            "karma": -5
+          },
+          "karma": -5
+        },
+        {
+          "label": "봉인한다",
+          "reward": {
+            "dao": 12,
+            "karma": 8
+          },
+          "karma": 8
+        }
+      ]
+    },
+    {
+      "id": "sect_taeheo",
+      "title": "태허궁의 깨달음",
+      "tier": "귀함",
+      "sect": "태허궁",
+      "text": "태허궁의 노인이 토의 뜻을 전한다. 땅처럼 단단한 마음을 얻는다.",
+      "regions": [
+        "taeheo",
+        "cheongmyeong",
+        "manri"
+      ],
+      "choices": [
+        {
+          "label": "깨달음을 받는다",
+          "reward": {
+            "technique": "taeheobijeup",
+            "karma": 10
+          },
+          "karma": 10
+        },
+        {
+          "label": "스스로 깨닫는다",
+          "reward": {
+            "stones": 1500,
+            "karma": 5
+          },
+          "karma": 5
+        }
+      ]
+    },
+    {
+      "id": "sect_mugeuk",
+      "title": "무극문의 도",
+      "tier": "희귀",
+      "sect": "무극문",
+      "text": "무극문의 도인이 무의 극의를 보여준다. 모든 것이 비어 있음을 안다.",
+      "regions": [
+        "seonhapji",
+        "hwashin",
+        "dosim"
+      ],
+      "choices": [
+        {
+          "label": "도를 따른다",
+          "reward": {
+            "technique": "mugeukmun",
+            "karma": 12
+          },
+          "karma": 12
+        },
+        {
+          "label": "자신의 길을 간다",
+          "reward": {
+            "dao": 25,
+            "karma": 6
+          },
+          "karma": 6
+        }
+      ]
+    },
+    {
+      "id": "sect_taehwang",
+      "title": "태황문의 금광",
+      "tier": "귀함",
+      "sect": "태황문",
+      "text": "태황문의 금광이 눈을 찌른다. 금의 기운이 몸을 감싼다.",
+      "regions": [
+        "cheonun",
+        "hwanggeum",
+        "geumseon"
+      ],
+      "choices": [
+        {
+          "label": "금광을 받는다",
+          "reward": {
+            "technique": "geumgang",
+            "karma": 8
+          },
+          "karma": 8
+        },
+        {
+          "label": "지나간다",
+          "reward": {
+            "stones": 2000,
+            "karma": 2
+          },
+          "karma": 2
+        }
+      ]
+    },
+    {
+      "id": "sect_cheongryun",
+      "title": "청륜문의 목기",
+      "tier": "귀함",
+      "sect": "청륜문",
+      "text": "청륜문의 목기가 숲을 깨운다. 나무의 정기가 흐른다.",
+      "regions": [
+        "myeonghwa",
+        "baekseok",
+        "cheonryeong"
+      ],
+      "choices": [
+        {
+          "label": "목기를 받는다",
+          "reward": {
+            "technique": "mongnyeong",
+            "karma": 8
+          },
+          "karma": 8
+        },
+        {
+          "label": "감사한다",
+          "reward": {
+            "stones": 1500,
+            "karma": 5
+          },
+          "karma": 5
+        }
+      ]
+    },
+    {
+      "id": "sect_yeongsi",
+      "title": "영시관의 통찰",
+      "tier": "희귀",
+      "sect": "영시관",
+      "text": "영시관의 관주가 모든 것을 꿰뚫어 본다. 진실이 드러난다.",
+      "regions": [
+        "taeul",
+        "wolbit",
+        "jikwang"
+      ],
+      "choices": [
+        {
+          "label": "통찰을 받는다",
+          "reward": {
+            "technique": "yeongsigwan",
+            "karma": 12
+          },
+          "karma": 12
+        },
+        {
+          "label": "스스로 깨닫는다",
+          "reward": {
+            "dao": 30,
+            "karma": 6
+          },
+          "karma": 6
+        }
+      ]
     }
   ],
   "techniques": [

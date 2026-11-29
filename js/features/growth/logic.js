@@ -1,13 +1,16 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=49';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=49';
-import { treasureById, TREASURES } from '../../data/treasures.js?v=49';
-import { itemById, ITEMS } from '../../data/items.js?v=49';
-import { sectEffect } from '../social/logic.js?v=49';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=50';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=50';
+import { treasureById, TREASURES } from '../../data/treasures.js?v=50';
+import { itemById, ITEMS } from '../../data/items.js?v=50';
+import { sectEffect } from '../social/logic.js?v=50';
 
 export function trainingBonus(player) {
   if (!player) return 0;
   const t = techniqueById(player.technique);
   let bonus = 0;
+  // 속성 적합: 공법 element와 장착 법술 element가 일치하면 수련 +3%
+  const spells = spellsByIds(player.spells || []);
+  if (t.element && spells.some(s => s.element === t.element)) bonus += 0.03;
   if ((player.method === '운기' && t.id === 'cheongun') || (player.method === '폐관' && t.id === 'taeheo')) {
     bonus = t.training;
   } else if (t.secret) {

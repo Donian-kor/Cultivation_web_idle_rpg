@@ -24,10 +24,10 @@ export const LOG_TEMPLATES = [
   { id: 'l19', text: '[장소]의 [기연]은(는) 값졌다.' },
   { id: 'l20', text: '오늘 [기연]을(를) 얻고 인과가 흔들렸다.' },
 
-  { id: 'l21', text: '[장소]에서 [사건]으로 수련이 깊어졌다.' },
+  { id: 'l21', text: '[장소]에서 [사건으로] 수련이 깊어졌다.' },
   { id: 'l22', text: '[장소]에서 [사건]을(를) 겪고 경지가 흔들렸다.' },
   { id: 'l23', text: '[사건]이(가) 수련의 병목을 열었다.' },
-  { id: 'l24', text: '[장소]에서 [사건]으로 영력이 고였다.' },
+  { id: 'l24', text: '[장소]에서 [사건으로] 영력이 고였다.' },
   { id: 'l25', text: '[사건]을(를) 통해 공법이 한 층 깊어졌다.' },
 
   { id: 'l26', text: '[장소]에서 [사건]을(를) 시작했다.' },
@@ -73,6 +73,7 @@ export function buildStory(templateId, rng) {
   const item = pick(LOG_ITEMS);
   return tpl.text
     .replace('[장소]', place)
+    .replace('[사건으로]', event + particle(event))
     .replace('[사건]', event)
     .replace('[수련자]', npc)
     .replace('[기연]', item);
