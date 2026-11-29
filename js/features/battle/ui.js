@@ -1,7 +1,7 @@
-﻿import { activePlayer, formatYears } from '../../core/state.js?v=66';
-import { esc } from '../../ui/components.js?v=66';
-import { realmById, regionById } from '../../data/game.js?v=66';
-import { PORTRAITS } from '../../data/portraits.js?v=66';
+﻿import { activePlayer, formatYears } from '../../core/state.js?v=68';
+import { esc } from '../../ui/components.js?v=68';
+import { realmById, regionById } from '../../data/game.js?v=68';
+import { PORTRAITS } from '../../data/portraits.js?v=68';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;

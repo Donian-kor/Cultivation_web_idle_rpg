@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=66';
-import { realmById, nextRealm } from '../data/game.js?v=66';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=66';
-import { nextCost } from '../features/training/logic.js?v=66';
-import { isUnlocked } from '../features/unlock/logic.js?v=66';
+﻿import { esc, gauge } from './components.js?v=68';
+import { realmById, nextRealm } from '../data/game.js?v=68';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=68';
+import { nextCost } from '../features/training/logic.js?v=68';
+import { isUnlocked } from '../features/unlock/logic.js?v=68';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 

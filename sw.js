@@ -1,4 +1,4 @@
-﻿const CACHE = 'seonro-v15';
+﻿const CACHE = 'seonro-v17';
 const CORE = [
   './',
   './index.html',
