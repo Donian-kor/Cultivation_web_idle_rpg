@@ -1,4 +1,4 @@
-import { replay } from './logic.js?v=38';
+﻿import { replay } from './logic.js?v=39';
 
 function row(label, r) {
   return `<tr><td>${label}</td><td>${r.actual.toLocaleString()}초</td><td>${r.target.toLocaleString()}초</td><td>${r.diffPct}%</td></tr>`;
@@ -32,3 +32,4 @@ export function render(ctx) {
       ${r.timeline.map(t => `<tr><td>${t.realm}</td><td class="gold">${t.hours.toLocaleString()}시간</td></tr>`).join('')}
     </tbody></table>`;
 }
+

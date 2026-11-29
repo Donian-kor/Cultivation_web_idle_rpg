@@ -1,5 +1,5 @@
-import { activePlayer, formatYears } from '../../core/state.js?v=38';
-import { realmById, regionById } from '../../data/game.js?v=38';
+﻿import { activePlayer, formatYears } from '../../core/state.js?v=39';
+import { realmById, regionById } from '../../data/game.js?v=39';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;
@@ -41,3 +41,4 @@ export function render(ctx) {
   </div>
   <button class="btn battle-exit" data-action="screen" data-screen="train">전투 종료 · 수련으로 돌아가기</button>`;
 }
+

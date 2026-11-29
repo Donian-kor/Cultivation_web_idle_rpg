@@ -1,4 +1,4 @@
-let ctx = null;
+﻿let ctx = null;
 let enabled = true;
 
 export function setSound(on) { enabled = on; }

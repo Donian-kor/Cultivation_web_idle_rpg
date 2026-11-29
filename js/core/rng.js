@@ -1,4 +1,4 @@
-let seed = 1;
+﻿let seed = 1;
 
 export function setSeed(value) {
   seed = (Number(value) || 1) >>> 0;
@@ -19,3 +19,4 @@ export function next() {
 export function range(min, max) {
   return min + next() * (max - min);
 }
+

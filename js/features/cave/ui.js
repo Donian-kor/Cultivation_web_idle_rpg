@@ -1,6 +1,6 @@
-import { activePlayer } from '../../core/state.js?v=38';
-import { REGIONS, regionById } from '../../data/game.js?v=38';
-import { facilityCost } from './logic.js?v=38';
+﻿import { activePlayer } from '../../core/state.js?v=39';
+import { REGIONS, regionById } from '../../data/game.js?v=39';
+import { facilityCost } from './logic.js?v=39';
 
 export function renderCave(ctx) {
   const p = activePlayer();
@@ -35,3 +35,4 @@ export function renderRelic(ctx) {
       <button class="btn primary" data-action="expedition" data-id="${r.id}" style="margin-left:10px">탐험 시작</button>
     </div>`).join('')}`;
 }
+

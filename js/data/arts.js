@@ -1,4 +1,4 @@
-export const TECHNIQUES = [
+﻿export const TECHNIQUES = [
   { id: 'cheongun', name: '청운결', desc: '운기수련 효율 +15%, 회피 +5%', training: 0.15, atk: 0, evade: 0.05 },
   { id: 'hyeollyeon', name: '혈련경', desc: '공격력 +25%, HP 최대 +30%', training: 0, atk: 0.25, hp: 0.3 },
   { id: 'taeheo', name: '태허경', desc: '폐관수련 효율 +20%, 정신력 회복 +', training: 0.20, atk: 0, evade: 0 },
@@ -27,3 +27,4 @@ export function techniqueById(id) {
 export function spellsByIds(ids) {
   return SPELLS.filter(s => (ids || []).includes(s.id));
 }
+

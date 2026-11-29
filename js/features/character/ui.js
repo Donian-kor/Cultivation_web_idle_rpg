@@ -1,8 +1,8 @@
-import { esc } from '../../ui/components.js?v=38';
-import { realmById } from '../../data/game.js?v=38';
-import { formatYears } from '../../core/state.js?v=38';
-import { list as snapshotList } from '../../core/snapshot.js?v=38';
-import { load as telemetryLoad, exportJSON as telemetryExport } from '../../core/telemetry.js?v=38';
+﻿import { esc } from '../../ui/components.js?v=39';
+import { realmById } from '../../data/game.js?v=39';
+import { formatYears } from '../../core/state.js?v=39';
+import { list as snapshotList } from '../../core/snapshot.js?v=39';
+import { load as telemetryLoad, exportJSON as telemetryExport } from '../../core/telemetry.js?v=39';
 
 export function renderSelect(ctx) {
   const cards = ctx.state.data.slots.map(s => `
@@ -74,3 +74,4 @@ export function renderSettings(ctx) {
       <button class="btn" data-action="telemetry-export" style="margin-top:8px">기록 내보내기</button>
     </div>`;
 }
+

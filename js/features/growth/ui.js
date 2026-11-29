@@ -1,7 +1,7 @@
-import { esc } from '../../ui/components.js?v=38';
-import { activePlayer } from '../../core/state.js?v=38';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=38';
-import { treasureCost } from './logic.js?v=38';
+﻿import { esc } from '../../ui/components.js?v=39';
+import { activePlayer } from '../../core/state.js?v=39';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=39';
+import { treasureCost } from './logic.js?v=39';
 
 export function renderArts(ctx) {
   const p = activePlayer();
@@ -47,3 +47,4 @@ export function renderTreasure(ctx) {
       <button class="btn primary" data-action="upgrade-treasure" ${p.stones < cost ? 'disabled' : ''}>강화한다 (영석 ${cost})</button>
     </div>`;
 }
+

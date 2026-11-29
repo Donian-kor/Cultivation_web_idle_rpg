@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=38';
-import { activePlayer } from '../../core/state.js?v=38';
-import { SECTS, codexComplete } from './logic.js?v=38';
+﻿import { esc } from '../../ui/components.js?v=39';
+import { activePlayer } from '../../core/state.js?v=39';
+import { SECTS, codexComplete } from './logic.js?v=39';
 
 export function renderSect(ctx) {
   const p = activePlayer();
@@ -46,3 +46,4 @@ export function renderMentor(ctx, onClose) {
   </div></div>`;
   root.querySelector('#mentor-ok').onclick = () => { root.innerHTML = ''; onClose(); };
 }
+

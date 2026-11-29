@@ -1,6 +1,6 @@
-import { realmById, nextRealm } from '../../data/game.js?v=38';
-import { activeSlot, activePlayer } from '../../core/state.js?v=38';
-import { cost, chance } from './logic.js?v=38';
+﻿import { realmById, nextRealm } from '../../data/game.js?v=39';
+import { activeSlot, activePlayer } from '../../core/state.js?v=39';
+import { cost, chance } from './logic.js?v=39';
 
 export function render(ctx) {
   const slot = activeSlot();
@@ -22,3 +22,4 @@ export function render(ctx) {
     <p class="muted">5회 연속 실패하면 다음 시도는 반드시 성공합니다.</p>
   </div>`;
 }
+

@@ -1,5 +1,5 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=38';
-import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=38';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=39';
+import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=39';
 
 export function move(ctx, id) {
   const p = activePlayer();
@@ -23,3 +23,4 @@ export function list(ctx) {
   const p = activePlayer();
   return REGIONS.map(r => ({ ...r, unlocked: p ? regionUnlocked(p, r) : false, current: r.id === ctx.state.regionId }));
 }
+

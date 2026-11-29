@@ -1,9 +1,9 @@
-import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=38';
-import { REALMS, realmById } from '../../data/game.js?v=38';
-import { next as random } from '../../core/rng.js?v=38';
-import { record } from '../logbook/logic.js?v=38';
-import { take as snapshotTake } from '../../core/snapshot.js?v=38';
-import { bump as telBump } from '../../core/telemetry.js?v=38';
+﻿import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=39';
+import { REALMS, realmById } from '../../data/game.js?v=39';
+import { next as random } from '../../core/rng.js?v=39';
+import { record } from '../logbook/logic.js?v=39';
+import { take as snapshotTake } from '../../core/snapshot.js?v=39';
+import { bump as telBump } from '../../core/telemetry.js?v=39';
 
 export function daoGain(p) {
   const realmIndex = REALMS.findIndex(r => r.id === p.realm);
@@ -110,3 +110,4 @@ export function tribulationStep(ctx, risk) {
   markDirty();
   return { stage: t.stage };
 }
+

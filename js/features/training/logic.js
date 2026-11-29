@@ -1,8 +1,8 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=38';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=38';
-import { next as random } from '../../core/rng.js?v=38';
-import { trainingBonus } from '../growth/logic.js?v=38';
-import { record } from '../logbook/logic.js?v=38';
+﻿import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=39';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=39';
+import { next as random } from '../../core/rng.js?v=39';
+import { trainingBonus } from '../growth/logic.js?v=39';
+import { record } from '../logbook/logic.js?v=39';
 
 export const METHODS = [
   {
@@ -143,3 +143,4 @@ export function tick(ctx, dt) {
     }
   }
 }
+
