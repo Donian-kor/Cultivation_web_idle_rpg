@@ -1,7 +1,7 @@
-﻿import { activePlayer, formatYears } from '../../core/state.js?v=63';
-import { esc } from '../../ui/components.js?v=63';
-import { realmById, regionById } from '../../data/game.js?v=63';
-import { PORTRAITS } from '../../data/portraits.js?v=63';
+﻿import { activePlayer, formatYears } from '../../core/state.js?v=64';
+import { esc } from '../../ui/components.js?v=64';
+import { realmById, regionById } from '../../data/game.js?v=64';
+import { PORTRAITS } from '../../data/portraits.js?v=64';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;
@@ -19,11 +19,8 @@ export function render(ctx) {
   const enemyPortrait = PORTRAITS[enemy.name];
   const combatLog = ctx.state.combatLog || [];
   const lines = combatLog.length
-    ? combatLog.map(e => `<div class="combat-line ${e.kind}">
-        <span class="who">${esc(e.actor)}</span>
-        <span class="msg">${esc(e.text)}</span>
-      </div>`).join('')
-    : '<div class="combat-line system"><span class="who">전투</span><span class="msg">전투를 시작합니다. 공격이 여기에 실시간으로 기록됩니다.</span></div>';
+    ? combatLog.map(e => `<div class="combat-line ${e.kind}">${esc(e.text)}</div>`).join('')
+    : '<div class="combat-line system">전투를 시작합니다. 공격이 여기에 실시간으로 기록됩니다.</div>';
 
   return `<h2 style="text-align:center"><img class="ui-icon" src="./assets/icons/sword.svg" alt="">자동 전투 · ${region.name}</h2>
   <div class="arena">
@@ -51,7 +48,7 @@ export function render(ctx) {
   </div>
   <div class="combat-feed">
     <div class="combat-feed-head"><span>전투 상황</span><span class="combat-live"><i></i>LIVE</span></div>
-    <div class="combat-lines">${lines}</div>
+    <div class="combat-lines" id="combat-lines">${lines}</div>
   </div>
   <button class="btn battle-exit" data-action="screen" data-screen="train">전투 종료 · 수련으로 돌아가기</button>`;
 }
