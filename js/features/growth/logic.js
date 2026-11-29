@@ -1,7 +1,8 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=48';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=48';
-import { treasureById, TREASURES } from '../../data/treasures.js?v=48';
-import { itemById, ITEMS } from '../../data/items.js?v=48';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=49';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=49';
+import { treasureById, TREASURES } from '../../data/treasures.js?v=49';
+import { itemById, ITEMS } from '../../data/items.js?v=49';
+import { sectEffect } from '../social/logic.js?v=49';
 
 export function trainingBonus(player) {
   if (!player) return 0;
@@ -18,8 +19,8 @@ export function trainingBonus(player) {
   bonus += (cave.영맥 || 0) * 0.05 + (cave.수련실 || 0) * 0.05;
   bonus += (player.boons && player.boons.spirit) || 0;
   bonus += ((player.daoPassive && player.daoPassive.training) || 0) * 0.01;
-  const sectTraining = player.sect === '청운문' ? 0.10 : player.sect === '무극문' ? 0.08 : player.sect === '청륜문' ? 0.10 : player.sect === '월화궁' ? 0.05 : player.sect === '진문당' ? 0.04 : 0;
-  bonus += sectTraining;
+  const se = sectEffect(player.sect);
+  bonus += (se.training || 0);
   return bonus;
 }
 
@@ -37,19 +38,21 @@ export function battleModifiers(player) {
   const strategy = STRATEGIES.find(s => s.id === player.strategy) || STRATEGIES[0];
   const spellBonus = spells.reduce((sum, s) => sum + (s.coeff - 1), 0);
   const boons = player.boons || {};
-  const known = new Set(['청운문','천검문','혈련교','태허궁','무극문','태황문','청륜문','영시관']);
-  const sectBonus = known.has(player.sect) ? (player.sect === '천검문' ? 0.10 : player.sect === '혈련교' ? 0.05 : player.sect === '무극문' ? 0.03 : player.sect === '청륜문' ? 0.10 : player.sect === '영시관' ? 0.08 : 0) : 0;
+  const se = sectEffect(player.sect);
+  // 속성 시너지: 공법 element와 장착 법술 element가 일치하면 피해 +5%
+  const techEl = t.element;
+  const elemSynergy = spells.some(s => s.element && s.element === techEl) ? 0.05 : 0;
   const tr = treasureById(player.treasureId);
   const treasureBonus = (tr.atkPct || 0) + getTreasureLevel(player, player.treasureId) * 0.05;
   return {
-    damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + treasureBonus + (boons.atk || 0) + sectBonus + (player.companion ? 0.08 : 0)),
-    defense: strategy.defense + (t.def || 0) + (boons.def || 0) + (player.sect === '태허궁' ? 0.1 : 0) + (player.sect === '태황문' ? 0.08 : 0) + (player.sect === '진문당' ? 0.06 : 0),
-    evade: t.evade + (player.sect === '태황문' ? 0.04 : 0) + (player.sect === '청륜문' ? 0.03 : 0) + (player.sect === '월화궁' ? 0.03 : 0),
-    hp: 1 + t.hp + (player.sect === '혈련교' ? 0.1 : 0) + (player.sect === '진문당' ? 0.06 : 0),
+    damage: strategy.damage * (1 + spellBonus) * (1 + t.atk + treasureBonus + (boons.atk || 0) + (se.damage || 0) + (player.companion ? 0.08 : 0) + elemSynergy),
+    defense: strategy.defense + (t.def || 0) + (boons.def || 0) + (se.def || 0),
+    evade: t.evade + (se.evade || 0),
+    hp: 1 + t.hp + (se.hp || 0),
     resist: {
-      ice: (player.sect === '청운문' ? 0.2 : 0) + (t.id === 'taeheo' ? 0.1 : 0),
-      poison: t.id === 'taeheo' ? 0.3 : 0,
-      bleed: player.sect === '혈련교' ? 0.2 : 0
+      ice: (se.resistIce || 0) + (t.id === 'taeheo' ? 0.1 : 0),
+      poison: (se.resistPoison || 0) + (t.id === 'taeheo' ? 0.3 : 0),
+      bleed: (se.resistBleed || 0)
     }
   };
 }

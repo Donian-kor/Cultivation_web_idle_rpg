@@ -1,6 +1,7 @@
-﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=48';
-import { realmById } from '../../data/game.js?v=48';
-import { buildStory } from './templates.js?v=48';
+﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=49';
+import { next as rngNext } from '../../core/rng.js?v=49';
+import { realmById } from '../../data/game.js?v=49';
+import { LOG_TEMPLATES, buildStory } from './templates.js?v=49';
 
 export function ensure(ctx) {
   const slot = activeSlot();
@@ -24,13 +25,8 @@ export function story(ctx, key) {
   if (!slot) return;
   const life = slot.player.reincarnationCount || 0;
   if (slot.logbook.some(e => e.key === key && e.life === life)) return;
-  const text = buildStory('l' + String(1 + Math.floor(Math.random() * 40)).padStart(2, '0'), () => Math.random());
+  const id = 'l' + String(1 + Math.floor(rngNext() * LOG_TEMPLATES.length)).padStart(2, '0');
+  const text = buildStory(id, () => rngNext());
   slot.logbook.push({ key, life, text, date: Date.now() });
   markDirty();
-}
-
-export function storyForRealmChange(ctx, targetRealmId) {
-  const text = `${realmById(targetRealmId).name}에 들어섰다.`;
-  story(ctx, `realm-${targetRealmId}`);
-  record(ctx, `realm2-${targetRealmId}`, text);
 }

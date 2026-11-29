@@ -1,9 +1,9 @@
-﻿import { esc } from '../../ui/components.js?v=48';
-import { activePlayer } from '../../core/state.js?v=48';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=48';
-import { TREASURES, treasureById } from '../../data/treasures.js?v=48';
-import { ITEMS } from '../../data/items.js?v=48';
-import { treasureCost, getTreasureLevel } from './logic.js?v=48';
+﻿import { esc } from '../../ui/components.js?v=49';
+import { activePlayer } from '../../core/state.js?v=49';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=49';
+import { TREASURES, treasureById } from '../../data/treasures.js?v=49';
+import { ITEMS } from '../../data/items.js?v=49';
+import { treasureCost, getTreasureLevel } from './logic.js?v=49';
 
 export function renderArts(ctx) {
   const p = activePlayer();
