@@ -1942,20 +1942,38 @@ M1 오프라인 보상 모달
 <tr><td class="num">8</td><td>접근성</td><td>게이지 role=progressbar, 로그 aria-live, 토스트 role=status, :focus-visible, 모션 감소</td><td><span class="badge b-done">구현</span></td></tr>
 <tr><td class="num">9</td><td>데이터 JSON 외부화</td><td>data/content.json에 지역·몬스터·기연 분리, js/data/loader.js 로드</td><td><span class="badge b-done">구현</span></td></tr>
 <tr><td class="num">10</td><td>밸런스 실험실</td><td>수련량·승급비·돌파비 슬라이더로 전 경지 시간표 즉석 계산</td><td><span class="badge b-done">구현</span></td></tr>
-<tr><td class="num">11</td><td>자동 테스트</td><td>tests/ 5개 테스트, npm test</td><td><span class="badge b-done">구현</span></td></tr>
+<tr><td class="num">11</td><td>자동 테스트</td><td>tests/ 4개 파일·17개 케이스, npm test</td><td><span class="badge b-done">구현</span></td></tr>
 <tr><td class="num">12</td><td>로컬 텔레메트리</td><td>세션·처치·플레이 시간·돌파·환생 카운터, 설정에서 내보내기</td><td><span class="badge b-done">구현</span></td></tr>
 <tr><td class="num">13</td><td>모바일 더보기 2열</td><td>좁은 화면에서 더보기 메뉴가 2열로 접히도록 조정</td><td><span class="badge b-done">구현</span></td></tr>
 </tbody>
 </table>
-<h3>26.2 남은 것</h3>
+<h3>26.2 콘텐츠 확장 (기획서 외)</h3>
+<p>섹션별 콘텐츠가 너무 적어 <b>수량을 늘리고 전부 JSON/데이터 모듈로 분리</b>했습니다. 새 항목은 배열에만 추가하면 UI·전투에 자동 반영됩니다.</p>
+<table>
+<thead><tr><th>섹션</th><th class="num">확장 후</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td>기연</td><td class="num">24종</td><td>흔함 8 / 귀함 8 / 희귀 6 / 전설 2, 발생 확률 0.02%로 하향</td></tr>
+<tr><td>지역</td><td class="num">30개</td><td>경지당 3개, 후반 5경지 추가 (진선~도조)</td></tr>
+<tr><td>몬스터</td><td class="num">지역당 3종</td><td>일반 2 + 보스 1, 10마리마다 보스</td></tr>
+<tr><td>문파</td><td class="num">8종</td><td>청운문·천검문·혈련교·태허궁·무극문·태황문·청륜문·영시관</td></tr>
+<tr><td>공법</td><td class="num">19종</td><td>12종 확장 후 7종 추가 (속성별 일반 공법)</td></tr>
+<tr><td>법술·신통</td><td class="num">24종</td><td>5속성 × 4단계 + 신통 4</td></tr>
+<tr><td>법보</td><td class="num">16종</td><td>검·탑·옥패·부적 × 4단계</td></tr>
+<tr><td>아이템</td><td class="num">24종</td><td>재료 12 / 소비 8 / 특수 4</td></tr>
+<tr><td>인연 NPC</td><td class="num">12명</td><td>3·6·9회 인연 단계</td></tr>
+<tr><td>기록 템플릿</td><td class="num">40종</td><td>장소·사건 변수 조합</td></tr>
+</tbody>
+</table>
+<p class="note">데이터 파일: <code>js/data/game.js</code>(지역·몬스터), <code>js/data/arts.js</code>(공법·법술), <code>js/data/treasures.js</code>, <code>js/data/items.js</code>, <code>js/features/events/data.js</code>, <code>js/features/bond/data.js</code>, <code>js/features/logbook/templates.js</code></p>
+<h3>26.3 남은 것</h3>
 <ul>
 <li><b>모바일 실기기 확인</b> — 브라우저 확장이 오프라인이라 에뮬레이션 불가. 실제 휴대폰에서 한 번 확인 필요</li>
 <li><b>결제 §23</b> — 보류 유지</li>
 <li>영력이 상한을 넘을 때 게이지가 100%로 보이는 표시 문제 (동작 영향 없음)</li>
 </ul>
-<h3>26.3 테스트</h3>
+<h3>26.4 테스트</h3>
 <pre><code>npm test
-# tests/balance.test.js, tests/save.test.js — 5개 통과</code></pre>
+# tests/balance.test.js, tests/save.test.js, tests/content.test.js, tests/unlock.test.js — 17개 통과</code></pre>
 </section>
 
 <footer>
