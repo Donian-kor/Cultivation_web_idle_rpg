@@ -115,16 +115,21 @@ body {
 .combat-feed-head { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; color:var(--gold); letter-spacing:.06em; margin-bottom:6px; }
 .combat-live { font-size:10px; color:var(--cyan); display:inline-flex; align-items:center; gap:5px; }
 .combat-live i { width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); animation:pulse 1.4s infinite; }
-.combat-lines { max-height:150px; overflow:hidden; display:grid; gap:3px; align-content:start; }
-.combat-line { display:grid; grid-template-columns:120px 1fr; gap:8px; padding:3px 6px; border-radius:6px; font-size:12px; background:rgba(255,255,255,.02); }
-.combat-line:nth-child(1) { background:rgba(230,195,112,.08); }
-.combat-line .who { color:var(--cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.combat-line .msg { color:var(--text); }
-.combat-line.monster .who { color:var(--red); }
-.combat-line.crit .who, .combat-line.kill .who { color:var(--gold); }
-.combat-line.crit .msg, .combat-line.kill .msg { color:var(--gold); font-weight:700; }
-.combat-line.evade .who, .combat-line.system .who { color:var(--muted); }
-.combat-line.system .msg { color:var(--muted); }
+.combat-lines { max-height:150px; overflow:hidden; display:flex; flex-direction:column; gap:3px; }
+.combat-line {
+  max-width:78%; padding:4px 9px; border-radius:8px; font-size:12px; line-height:1.35;
+  background:rgba(109,215,208,.08); border:1px solid rgba(109,215,208,.25);
+  color:var(--text); align-self:flex-start;
+}
+.combat-line:nth-child(1) { box-shadow:0 0 10px rgba(230,195,112,.12); }
+.combat-line.monster, .combat-line.evade {
+  align-self:flex-end; background:rgba(255,154,154,.08); border-color:rgba(255,154,154,.25); color:var(--red);
+}
+.combat-line.crit, .combat-line.kill {
+  align-self:flex-start; background:rgba(230,195,112,.10); border-color:rgba(230,195,112,.35);
+  color:var(--gold); font-weight:700;
+}
+.combat-line.system { align-self:center; background:rgba(255,255,255,.02); border-color:var(--line); color:var(--muted); font-size:11px; }
 
 /* 로그 */
 .log-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
