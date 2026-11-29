@@ -1,4 +1,4 @@
-import { REALMS } from '../../data/game.js?v=37';
+import { REALMS } from '../../data/game.js?v=38';
 
 const ALWAYS = ['train', 'daily', 'logbook', 'graph', 'share', 'lab', 'verify', 'settings', 'select'];
 
