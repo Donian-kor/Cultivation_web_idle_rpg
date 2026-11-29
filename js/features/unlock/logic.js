@@ -1,11 +1,11 @@
-﻿import { REALMS } from '../../data/game.js?v=39';
+﻿import { REALMS } from '../../data/game.js?v=40';
 
 const ALWAYS = ['train', 'daily', 'logbook', 'graph', 'share', 'lab', 'verify', 'settings', 'select'];
 
 export function isUnlocked(player, screen) {
   if (!player) return screen === 'select';
   if (ALWAYS.includes(screen)) return true;
-  const stage = player.realmStage || 1;
+  const stage = Math.max(player.maxStage || 1, player.realmStage || 1);
   const realmIndex = REALMS.findIndex(r => r.id === player.realm);
   switch (screen) {
     case 'battle': return stage >= 2 || realmIndex >= 1;

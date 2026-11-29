@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { importJSON } from '../js/core/save.js';
 import { createPlayer } from '../js/core/state.js';

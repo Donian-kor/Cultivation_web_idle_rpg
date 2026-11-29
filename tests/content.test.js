@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENTS } from '../js/features/events/data.js';
 import { REGIONS } from '../js/data/game.js';

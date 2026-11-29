@@ -1,8 +1,8 @@
-﻿import { esc } from '../../ui/components.js?v=39';
-import { realmById } from '../../data/game.js?v=39';
-import { formatYears } from '../../core/state.js?v=39';
-import { list as snapshotList } from '../../core/snapshot.js?v=39';
-import { load as telemetryLoad, exportJSON as telemetryExport } from '../../core/telemetry.js?v=39';
+﻿import { esc } from '../../ui/components.js?v=40';
+import { realmById } from '../../data/game.js?v=40';
+import { formatYears } from '../../core/state.js?v=40';
+import { list as snapshotList } from '../../core/snapshot.js?v=40';
+import { load as telemetryLoad, exportJSON as telemetryExport } from '../../core/telemetry.js?v=40';
 
 export function renderSelect(ctx) {
   const cards = ctx.state.data.slots.map(s => `

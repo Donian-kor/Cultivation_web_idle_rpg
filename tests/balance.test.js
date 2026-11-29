@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { replay } from '../js/features/verify/logic.js';
 import { stageCost, spiritCap, realmById } from '../js/data/game.js';
