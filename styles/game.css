@@ -284,3 +284,11 @@ body.title-mode #actionbar { display:none; }
   *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
   .ambient { display:none; }
 }
+
+/* ===== 폰트: 타이틀·무공·컷신은 솔뫼 김대건 Light ===== */
+.title-logo,
+.game-banner .title,
+.art-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
