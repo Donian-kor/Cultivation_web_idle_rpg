@@ -1,5 +1,5 @@
-import { activePlayer, formatYears } from '../core/state.js?v=28';
-import { rate } from '../features/training/logic.js?v=28';
+import { activePlayer, formatYears } from '../core/state.js?v=29';
+import { rate } from '../features/training/logic.js?v=29';
 
 function setText(key, value) {
   const el = document.querySelector(`[data-val="${key}"]`);
@@ -23,7 +23,9 @@ export function updateNumbers() {
   const lifePct = p.lifespanMax > 0 ? Math.max(0, Math.min(100, p.lifespan / p.lifespanMax * 100)) : 0;
 
   setText('hp', `${Math.round(p.hp)} / ${Math.round(p.hpMax)} (${hpPct.toFixed(0)}%)`);
-  setText('spirit', `${Math.round(p.spirit)} / ${Math.round(p.spiritMax)} (${spiritPct.toFixed(0)}%)`);
+  setText('spirit', p.spirit > p.spiritMax
+    ? `${Math.round(p.spirit).toLocaleString()} / ${Math.round(p.spiritMax).toLocaleString()} (초과)`
+    : `${Math.round(p.spirit)} / ${Math.round(p.spiritMax)} (${spiritPct.toFixed(0)}%)`);
   setText('life', `${Math.round(p.lifespan)} / ${Math.round(p.lifespanMax)} (${lifePct.toFixed(0)}%)`);
 
   setBar('hp', p.hp, p.hpMax);

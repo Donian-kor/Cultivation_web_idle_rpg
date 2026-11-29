@@ -4,10 +4,11 @@ export function esc(value) {
   })[ch]);
 }
 
-export function gauge(label, cur, max, cls = '', id = '') {
+export function gauge(labelText, cur, max, cls = '', id = '') {
   const pct = max > 0 ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0;
+  const label = max > 0 && cur > max ? `${Math.round(cur).toLocaleString()} / ${Math.round(max).toLocaleString()} (초과)` : `${Math.round(cur)} / ${Math.round(max)} (${pct.toFixed(0)}%)`;
   const attr = id ? ` data-val="${id}"` : '';
-  return `<div><div class="statline"><span>${esc(label)}</span><span${attr}>${Math.round(cur)} / ${Math.round(max)} (${pct.toFixed(0)}%)</span></div>
+  return `<div><div class="statline"><span>${esc(labelText)}</span><span${attr}>${label}</span></div>
     <div class="bar ${cls}"${id ? ` data-bar="${id}"` : ''}><i style="width:${pct}%"></i></div></div>`;
 }
 

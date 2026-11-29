@@ -1,6 +1,6 @@
-import * as logic from './logic.js?v=28';
-import * as ui from './ui.js?v=28';
-import { toast, gameBanner } from '../../ui/components.js?v=28';
+import * as logic from './logic.js?v=29';
+import * as ui from './ui.js?v=29';
+import { toast, gameBanner } from '../../ui/components.js?v=29';
 
 export const training = {
   id: 'training',
