@@ -72,7 +72,22 @@ export const REGIONS = [
   { id: 'manri', name: '만리무', realm: 'wonyeong', minStage: 11, monster: '만리요마', hpMult: 3.2, stoneMult: 4.0, icon: 'cloud', desc: '안개가 만 리를 덮은 곳. 요마가 길을 잃게 한다.' },
   { id: 'seonhapji', name: '선협지', realm: 'hwashin', minStage: 1, monster: '화신요마', hpMult: 2.2, stoneMult: 3.0, icon: 'dragon', desc: '진짜 선협이 시작되는 땅. 최고 위험, 최고 보상.' },
   { id: 'hwashin', name: '화신 고원', realm: 'hwashin', minStage: 8, monster: '고원요수', hpMult: 2.8, stoneMult: 4.0, icon: 'mountain', desc: '화신의 기운이 스며든 고원. 요수가 영역을 지킨다.' },
-  { id: 'dosim', name: '도심의 문', realm: 'hwashin', minStage: 12, monster: '도심수사', hpMult: 3.5, stoneMult: 5.0, icon: 'sun', desc: '도에 이르는 문 앞. 가장 강한 수사가 기다린다.' }
+  { id: 'dosim', name: '도심의 문', realm: 'hwashin', minStage: 12, monster: '도심수사', hpMult: 3.5, stoneMult: 5.0, icon: 'sun', desc: '도에 이르는 문 앞. 가장 강한 수사가 기다린다.' },
+  { id: 'cheonun', name: '천운의 탑', realm: 'jinseon', minStage: 1, monster: '천운 수호영', hpMult: 2.5, stoneMult: 4.5, icon: 'mountain', desc: '진선의 기운이 도는 탑. 수호영이 층을 지킨다.' },
+  { id: 'hwanggeum', name: '황금 사막', realm: 'jinseon', minStage: 6, monster: '황금 전갈', hpMult: 4.0, stoneMult: 6.0, icon: 'sun', desc: '모래 아래 황금이 반짝인다. 전갈이 영역을 지킨다.' },
+  { id: 'myeonghwa', name: '명화의 정원', realm: 'jinseon', minStage: 10, monster: '명화 요정', hpMult: 5.0, stoneMult: 7.0, icon: 'leaf', desc: '꽃이 노래하는 정원. 요정이 길을 막는다.' },
+  { id: 'geumseon', name: '금선의 문', realm: 'geumseon', minStage: 1, monster: '금선 수사', hpMult: 3.0, stoneMult: 5.5, icon: 'sword', desc: '금선의 문. 수사가 시험을 낸다.' },
+  { id: 'baekseok', name: '백석 유적', realm: 'geumseon', minStage: 6, monster: '백석 석상', hpMult: 4.5, stoneMult: 7.0, icon: 'scroll', desc: '흰 돌로 만든 유적. 석상이 깨어난다.' },
+  { id: 'cheonryeong', name: '천령의 호수', realm: 'geumseon', minStage: 10, monster: '천령수', hpMult: 5.5, stoneMult: 8.0, icon: 'gem', desc: '하늘의 영이 깃든 호수. 수령이 잠들어 있다.' },
+  { id: 'taeul', name: '태을의 궁', realm: 'taeul', minStage: 1, monster: '태을 수호신', hpMult: 3.5, stoneMult: 6.5, icon: 'scroll', desc: '태을선의 궁. 수호신이 문을 지킨다.' },
+  { id: 'wolbit', name: '월비의 계곡', realm: 'taeul', minStage: 6, monster: '월비 요마', hpMult: 5.0, stoneMult: 8.5, icon: 'moon', desc: '달그림자가 비치는 계곡. 요마가 떠돈다.' },
+  { id: 'jikwang', name: '직광의 봉', realm: 'taeul', minStage: 10, monster: '직광 마인', hpMult: 6.0, stoneMult: 10.0, icon: 'flame', desc: '곧은 빛이 내리쬐는 봉우리. 마인이 기다린다.' },
+  { id: 'daera', name: '대라의 문', realm: 'daera', minStage: 1, monster: '대라 문지기', hpMult: 4.0, stoneMult: 7.5, icon: 'sun', desc: '대라선의 문. 문지기가 마지막 시험을 낸다.' },
+  { id: 'mujik', name: '무적의 평원', realm: 'daera', minStage: 6, monster: '무적 검수', hpMult: 5.5, stoneMult: 10.0, icon: 'sword', desc: '끝없는 평원. 검수가 길을 막는다.' },
+  { id: 'seonghwa', name: '성화의 제단', realm: 'daera', minStage: 10, monster: '성화 수호자', hpMult: 6.5, stoneMult: 12.0, icon: 'flame', desc: '성화가 타오르는 제단. 수호자가 시험한다.' },
+  { id: 'dojo', name: '도조의 문', realm: 'dojo', minStage: 1, monster: '도조 수사', hpMult: 5.0, stoneMult: 9.0, icon: 'dragon', desc: '도조의 문. 마지막 수사가 기다린다.' },
+  { id: 'cheonha', name: '천하의 끝', realm: 'dojo', minStage: 6, monster: '천하 마신', hpMult: 7.0, stoneMult: 14.0, icon: 'cloud', desc: '천하의 끝. 마신이 모든 것을 시험한다.' },
+  { id: 'jeonha', name: '전하의 문', realm: 'dojo', minStage: 10, monster: '전하 수사', hpMult: 8.0, stoneMult: 18.0, icon: 'moon', desc: '도조의 가장 깊은 곳. 모든 것이 끝나는 문.' }
 ];
 
 const MONSTER_SETS = {
@@ -150,6 +165,81 @@ const MONSTER_SETS = {
     { name: '도심수사', hpMult: 1.0 },
     { name: '문지기 석상', hpMult: 1.1 },
     { name: '도심 문주', hpMult: 2.0, boss: true }
+  ],
+  cheonun: [
+    { name: '천운 수호영', hpMult: 1.0 },
+    { name: '운기 요정', hpMult: 0.95 },
+    { name: '천운 탑주', hpMult: 1.9, boss: true }
+  ],
+  hwanggeum: [
+    { name: '황금 전갈', hpMult: 1.0 },
+    { name: '모래 도마뱀', hpMult: 1.1 },
+    { name: '황금 사막왕', hpMult: 2.0, boss: true }
+  ],
+  myeonghwa: [
+    { name: '명화 요정', hpMult: 1.0 },
+    { name: '꽃 수호벌', hpMult: 0.95 },
+    { name: '정원 주인', hpMult: 1.9, boss: true }
+  ],
+  geumseon: [
+    { name: '금선 수사', hpMult: 1.0 },
+    { name: '금빛 검혼', hpMult: 1.1 },
+    { name: '금선 문주', hpMult: 2.0, boss: true }
+  ],
+  baekseok: [
+    { name: '백석 석상', hpMult: 1.0 },
+    { name: '유적 파수꾼', hpMult: 1.05 },
+    { name: '백석 거신', hpMult: 2.0, boss: true }
+  ],
+  cheonryeong: [
+    { name: '천령수', hpMult: 1.0 },
+    { name: '거울 물고기', hpMult: 0.9 },
+    { name: '호수 정령왕', hpMult: 2.0, boss: true }
+  ],
+  taeul: [
+    { name: '태을 수호신', hpMult: 1.0 },
+    { name: '궁의 시종', hpMult: 1.1 },
+    { name: '태을 궁주', hpMult: 2.1, boss: true }
+  ],
+  wolbit: [
+    { name: '월비 요마', hpMult: 1.0 },
+    { name: '그림자 늑대', hpMult: 1.1 },
+    { name: '월비 마왕', hpMult: 2.1, boss: true }
+  ],
+  jikwang: [
+    { name: '직광 마인', hpMult: 1.0 },
+    { name: '빛기사', hpMult: 1.1 },
+    { name: '직광 패왕', hpMult: 2.2, boss: true }
+  ],
+  daera: [
+    { name: '대라 문지기', hpMult: 1.0 },
+    { name: '성문 수호병', hpMult: 1.1 },
+    { name: '대라 문주', hpMult: 2.2, boss: true }
+  ],
+  mujik: [
+    { name: '무적 검수', hpMult: 1.0 },
+    { name: '방랑 검객', hpMult: 1.1 },
+    { name: '무적 검성', hpMult: 2.3, boss: true }
+  ],
+  seonghwa: [
+    { name: '성화 수호자', hpMult: 1.0 },
+    { name: '불꽃 사제', hpMult: 1.1 },
+    { name: '성화 대제', hpMult: 2.3, boss: true }
+  ],
+  dojo: [
+    { name: '도조 수사', hpMult: 1.0 },
+    { name: '도심 검객', hpMult: 1.1 },
+    { name: '도조 문주', hpMult: 2.3, boss: true }
+  ],
+  cheonha: [
+    { name: '천하 마신', hpMult: 1.0 },
+    { name: '마영', hpMult: 1.1 },
+    { name: '천하 마제', hpMult: 2.5, boss: true }
+  ],
+  jeonha: [
+    { name: '전하 수사', hpMult: 1.0 },
+    { name: '전하 검객', hpMult: 1.1 },
+    { name: '전하 문주', hpMult: 3.0, boss: true }
   ]
 };
 

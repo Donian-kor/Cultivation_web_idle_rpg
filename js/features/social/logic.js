@@ -1,11 +1,15 @@
-﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=45';
-import { next as random } from '../../core/rng.js?v=45';
+﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=48';
+import { next as random } from '../../core/rng.js?v=48';
 
 export const SECTS = [
   { id: '청운문', desc: '수련 효율 +10%', fame: 0 },
   { id: '천검문', desc: '공격력 +10%', fame: 10 },
   { id: '혈련교', desc: 'HP 최대 +10%', fame: 20 },
-  { id: '태허궁', desc: '방어력 +10%', fame: 30 }
+  { id: '태허궁', desc: '방어력 +10%', fame: 30 },
+  { id: '무극문', desc: '수련 +8%, 공격 +3%', fame: 35 },
+  { id: '태황문', desc: '방어 +8%, 회피 +4%', fame: 40 },
+  { id: '청륜문', desc: '수련 +10%, 회피 +3%', fame: 45 },
+  { id: '영시관', desc: '공격 +8%, 수련 +3%', fame: 50 }
 ];
 
 export function joinSect(ctx, id) {
