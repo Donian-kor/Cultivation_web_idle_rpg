@@ -1,9 +1,17 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=32';
-import { regionById, monsterForRegion } from '../../data/game.js?v=32';
-import { next as random, range } from '../../core/rng.js?v=32';
-import { stoneMultiplier } from '../training/logic.js?v=32';
-import { battleModifiers } from '../growth/logic.js?v=32';
-import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=32';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=33';
+import { regionById, monsterForRegion } from '../../data/game.js?v=33';
+import { next as random, range } from '../../core/rng.js?v=33';
+import { stoneMultiplier } from '../training/logic.js?v=33';
+import { battleModifiers } from '../growth/logic.js?v=33';
+import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=33';
+
+function karmaBonus(p) {
+  const karma = Math.max(-200, Math.min(200, p.karma || 0));
+  return {
+    crit: Math.max(-0.08, Math.min(0.08, karma * 0.0005)),
+    drop: Math.max(-0.25, Math.min(0.25, karma * 0.0015))
+  };
+}
 
 function spawn(ctx) {
   const p = activePlayer();
@@ -31,7 +39,7 @@ export function tick(ctx, dt) {
   const interval = 1 / Math.max(0.1, p.atkSpeed);
   while (enemy.attackTimer >= interval) {
     enemy.attackTimer -= interval;
-    const crit = random() < p.critRate;
+    const crit = random() < Math.max(0, Math.min(1, p.critRate + karmaBonus(p).crit));
     const mod = battleModifiers(p);
     const damage = p.atk * mod.damage * 100 / (100 + enemy.def) * (crit ? p.critDamage : 1) * range(0.9, 1.1);
     const shown = Math.round(damage * 10) / 10;
@@ -46,8 +54,9 @@ export function tick(ctx, dt) {
       onMonsterDefeat(ctx, enemy.name);
       if (p.method !== '생사') p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.2);
       addLog(`${enemy.name}을(를) 처치했다. 영석 +${reward}`, '전투');
-      if (random() < 0.15) addLog('회복단을 획득했다.', '아이템');
-      if (random() < 0.003) {
+      const dropBonus = karmaBonus(p).drop + (codexComplete(p) ? 0.05 : 0);
+      if (random() < Math.max(0, 0.15 + dropBonus)) addLog('회복단을 획득했다.', '아이템');
+      if (random() < Math.max(0, 0.003 + dropBonus * 0.2)) {
         p.bloodElixir = (p.bloodElixir || 0) + 1;
         addLog('혈련단을 획득했다. 생사수련에 사용할 수 있다.', '아이템');
       }

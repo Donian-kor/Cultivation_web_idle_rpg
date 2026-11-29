@@ -1,4 +1,4 @@
-import { replay } from './logic.js?v=32';
+import { replay } from './logic.js?v=33';
 
 function row(label, r) {
   return `<tr><td>${label}</td><td>${r.actual.toLocaleString()}초</td><td>${r.target.toLocaleString()}초</td><td>${r.diffPct}%</td></tr>`;
@@ -20,5 +20,10 @@ export function render(ctx) {
     <h3>소경계별 누적 시간</h3>
     <table><thead><tr><th>성</th><th>소요</th><th>누적</th></tr></thead><tbody>
       ${r.stages.map(s => `<tr><td>${s.stage}성</td><td>${s.sec.toLocaleString()}초</td><td>${s.total.toLocaleString()}초</td></tr>`).join('')}
+    </tbody></table>
+    <h3>시간당 수확 곡선</h3>
+    <p class="muted">맨몸 기준. 지역이 올라가도 시간당 영석이 폭주하지 않는지 확인합니다.</p>
+    <table><thead><tr><th>지역</th><th>처치 시간</th><th>처치당 영석</th><th>시간당 영석</th></tr></thead><tbody>
+      ${r.harvest.map(h => `<tr><td>${h.name}</td><td>${h.ttk}초</td><td>${h.reward}</td><td class="gold">${h.perHour.toLocaleString()}</td></tr>`).join('')}
     </tbody></table>`;
 }

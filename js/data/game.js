@@ -65,14 +65,14 @@ export const REGIONS = [
   { id: 'hoeun', name: '회운곡', realm: 'chugi', minStage: 4, monster: '회운요수', hpMult: 2.4, stoneMult: 1.9, icon: 'cloud', desc: '구름이 골짜기에 감겨 사라지지 않는다.' },
   { id: 'handam', name: '한담 연못', realm: 'chugi', minStage: 8, monster: '한담수령', hpMult: 4.0, stoneMult: 2.4, icon: 'gem', desc: '얼음처럼 차가운 연못의 수령이 깨어난다.' },
   { id: 'hyeollyeon', name: '혈련 폐허', realm: 'gyeoldan', minStage: 1, monster: '혈련귀', hpMult: 1.5, stoneMult: 2.0, icon: 'flame', desc: '혈련교가 남긴 폐허. 강한 적과 귀한 재료가 있다.' },
-  { id: 'geomnu', name: '검루 유적', realm: 'gyeoldan', minStage: 6, monster: '검루수사', hpMult: 3.0, stoneMult: 2.6, icon: 'sword', desc: '검을 갈던 누각의 유적. 수사의 검기가 아직 남았다.' },
-  { id: 'jeokyeon', name: '적연 봉', realm: 'gyeoldan', minStage: 10, monster: '적연마', hpMult: 5.0, stoneMult: 3.2, icon: 'skull', desc: '붉은 불꽃이 쉬지 않는 봉우리. 마수가 진을 치고 있다.' },
+  { id: 'geomnu', name: '검루 유적', realm: 'gyeoldan', minStage: 6, monster: '검루수사', hpMult: 2.6, stoneMult: 2.6, icon: 'sword', desc: '검을 갈던 누각의 유적. 수사의 검기가 아직 남았다.' },
+  { id: 'jeokyeon', name: '적연 봉', realm: 'gyeoldan', minStage: 10, monster: '적연마', hpMult: 3.2, stoneMult: 3.2, icon: 'skull', desc: '붉은 불꽃이 쉬지 않는 봉우리. 마수가 진을 치고 있다.' },
   { id: 'taeheo', name: '태허 유적', realm: 'wonyeong', minStage: 1, monster: '태허 수호영', hpMult: 1.8, stoneMult: 2.5, icon: 'scroll', desc: '고대 수사가 남긴 유적. 법보의 조각이 나온다.' },
-  { id: 'cheongmyeong', name: '청명 호', realm: 'wonyeong', minStage: 7, monster: '청명수령', hpMult: 3.5, stoneMult: 3.2, icon: 'gem', desc: '거울처럼 맑은 호수 아래 수령이 잠든다.' },
-  { id: 'manri', name: '만리무', realm: 'wonyeong', minStage: 11, monster: '만리요마', hpMult: 5.5, stoneMult: 4.0, icon: 'cloud', desc: '안개가 만 리를 덮은 곳. 요마가 길을 잃게 한다.' },
+  { id: 'cheongmyeong', name: '청명 호', realm: 'wonyeong', minStage: 7, monster: '청명수령', hpMult: 2.8, stoneMult: 3.2, icon: 'gem', desc: '거울처럼 맑은 호수 아래 수령이 잠든다.' },
+  { id: 'manri', name: '만리무', realm: 'wonyeong', minStage: 11, monster: '만리요마', hpMult: 3.2, stoneMult: 4.0, icon: 'cloud', desc: '안개가 만 리를 덮은 곳. 요마가 길을 잃게 한다.' },
   { id: 'seonhapji', name: '선협지', realm: 'hwashin', minStage: 1, monster: '화신요마', hpMult: 2.2, stoneMult: 3.0, icon: 'dragon', desc: '진짜 선협이 시작되는 땅. 최고 위험, 최고 보상.' },
-  { id: 'hwashin', name: '화신 고원', realm: 'hwashin', minStage: 8, monster: '고원요수', hpMult: 4.2, stoneMult: 4.0, icon: 'mountain', desc: '화신의 기운이 스며든 고원. 요수가 영역을 지킨다.' },
-  { id: 'dosim', name: '도심의 문', realm: 'hwashin', minStage: 12, monster: '도심수사', hpMult: 6.5, stoneMult: 5.0, icon: 'sun', desc: '도에 이르는 문 앞. 가장 강한 수사가 기다린다.' }
+  { id: 'hwashin', name: '화신 고원', realm: 'hwashin', minStage: 8, monster: '고원요수', hpMult: 2.8, stoneMult: 4.0, icon: 'mountain', desc: '화신의 기운이 스며든 고원. 요수가 영역을 지킨다.' },
+  { id: 'dosim', name: '도심의 문', realm: 'hwashin', minStage: 12, monster: '도심수사', hpMult: 3.5, stoneMult: 5.0, icon: 'sun', desc: '도에 이르는 문 앞. 가장 강한 수사가 기다린다.' }
 ];
 
 export function regionById(id) {

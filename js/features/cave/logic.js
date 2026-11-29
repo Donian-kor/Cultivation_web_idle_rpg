@@ -1,4 +1,5 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=32';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=33';
+import { regionById, realmById, REALMS } from '../../data/game.js?v=33';
 
 const BASE = { 영맥: 1000, 수련실: 800, 연단실: 600 };
 const REAGENT_COST = { 응축단: 500, 정화령: 800, 원만단: 1200 };
@@ -38,7 +39,7 @@ export function startExpedition(ctx, regionId) {
   const p = activePlayer();
   if (!p || p.expedition) return false;
   p.expedition = { regionId, until: Date.now() + 3 * 3600 * 1000 };
-  addLog(`유적 탐험을 시작했다. (3시간)`, '기타');
+  addLog(`${regionById(regionId).name} 탐험을 시작했다. (3시간)`, '기타');
   ctx.save();
   markDirty();
   return true;
@@ -48,10 +49,14 @@ export function tick(ctx) {
   const p = activePlayer();
   if (!p || !p.expedition) return;
   if (Date.now() < p.expedition.until) return;
-  const reward = 500 + Math.round(p.atk * 30);
+  const region = regionById(p.expedition.regionId);
+  const realm = realmById(region.realm);
+  const reward = Math.round((300 + realm.initialHP * 0.5) * region.stoneMult);
+  const realmIndex = REALMS.findIndex(r => r.id === region.realm);
+  const reagent = realmIndex <= 1 ? '응축단' : realmIndex <= 3 ? '정화령' : '원만단';
   p.stones += reward;
-  p.reagents.응축단 = (p.reagents.응축단 || 0) + 1;
-  addLog(`탐험에서 돌아왔다. 영석 +${reward}, 응축단 +1`, '아이템');
+  p.reagents[reagent] = (p.reagents[reagent] || 0) + 1;
+  addLog(`${region.name} 탐험 완료. 영석 +${reward}, ${reagent} +1`, '아이템');
   p.expedition = null;
   ctx.save();
   markDirty();
