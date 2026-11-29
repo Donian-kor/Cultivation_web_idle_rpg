@@ -133,9 +133,9 @@
 <section id="checklist" class="card soft">
   <h2>구현 / 미구현 한눈에 보기</h2>
   <div class="stats">
-    <div class="stat"><b style="color:var(--green)">18</b><span>구현 완료</span></div>
+    <div class="stat"><b style="color:var(--green)">20</b><span>구현 완료</span></div>
     <div class="stat"><b style="color:var(--amber)">0</b><span>이번 구현 대상</span></div>
-    <div class="stat"><b style="color:var(--muted)">15</b><span>미구현·후순위</span></div>
+    <div class="stat"><b style="color:var(--muted)">13</b><span>미구현·후순위</span></div>
     <div class="stat"><b>33</b><span>전체 작업</span></div>
   </div>
   <p class="legend">
@@ -146,7 +146,7 @@
 
   <div class="grid2">
     <div class="card" style="margin:0">
-      <h3 style="margin-top:0">구현 완료 (16개)</h3>
+      <h3 style="margin-top:0">구현 완료 (20개)</h3>
       <ul class="todo">
         <li><span class="box"></span><div><span class="t">Tier 2 묶음</span> <span class="badge b-done">구현</span><br><span class="d">공법·법술/신통·법보·전투전략·인과</span></div></li>
         <li><span class="box"></span><div><span class="t">Tier 3 묶음</span> <span class="badge b-done">구현</span><br><span class="d">기연·비급·동부·유적·문파·도감·영수·멘토</span></div></li>
@@ -164,6 +164,10 @@
         <li><span class="box"></span><div><span class="t">생사 혈련단 게이트</span> <span class="badge b-done">구현</span><br><span class="d">30분 한정, 충전당 영력 5,040</span></div></li>
         <li><span class="box"></span><div><span class="t">GitHub Pages 배포</span> <span class="badge b-done">구현</span><br><span class="d">공개 저장소 + main/root</span></div></li>
         <li><span class="box"></span><div><span class="t">모듈 캐시 무효화</span> <span class="badge b-done">구현</span><br><span class="d">모든 import 버전 쿼리</span></div></li>
+        <li><span class="box"></span><div><span class="t">일일 수련 목표</span> <span class="badge b-done">구현</span><br><span class="d">영력 50,000 + 기연 1회, 날짜별 초기화</span></div></li>
+        <li><span class="box"></span><div><span class="t">서사형 로그북</span> <span class="badge b-done">구현</span><br><span class="d">승급·돌파·기연·환생을 생 단위로 기록</span></div></li>
+        <li><span class="box"></span><div><span class="t">단축키</span> <span class="badge b-done">구현</span><br><span class="d">1 승급 / 2 돌파 / 3 전투 / Esc 닫기</span></div></li>
+        <li><span class="box"></span><div><span class="t">가져오기 확인</span> <span class="badge b-done">구현</span><br><span class="d">JSON 파일 교체 전 확인 모달</span></div></li>
       </ul>
     </div>
 
@@ -187,7 +191,7 @@
         <li><span class="box"></span><div><span class="d">몬스터 도감 / 반려영수</span> <span class="badge b-hold">보류</span></div></li>
         <li><span class="box"></span><div><span class="d">멘토 NPC 온보딩</span> <span class="badge b-hold">보류</span></div></li>
         <li><span class="box"></span><div><span class="d">문파 / 명성</span> <span class="badge b-hold">보류</span></div></li>
-        <li><span class="box"></span><div><span class="d">일일 수련 목표</span> <span class="badge b-hold">보류</span></div></li>
+        <li><span class="box"></span><div><span class="d">일일 수련 목표</span> <span class="badge b-done">구현</span></div></li>
         <li><span class="box"></span><div><span class="d">수련 기록 / 로그북</span> <span class="badge b-hold">보류</span></div></li>
       </ul>
       <h4>Tier 4 — 엔드게임·서비스 (5)</h4>
@@ -918,6 +922,7 @@ monster.eva = 20 + 대경계 인덱스 × 2
 [수련 기록 001] 오늘 처음으로 영력을 느꼈다.
 [수련 기록 044] 축기 돌파에 성공했다.
 환생 후: 제2의 생 — 기록 001</code></pre>
+<p class="note"><strong>구현 반영</strong>: 승급·돌파·기연·환생 순간을 <code>slot.logbook</code>에 자동 기록합니다. 같은 생에서 중복 키는 한 번만 남고, 환생하면 새 챕터(생 번호)로 이어집니다.</p>
 
 <h3>10.5 명성 · 문파 · 10.6 도감 · 10.7 반려영수</h3>
 <ul>
@@ -971,6 +976,7 @@ monster.eva = 20 + 대경계 인덱스 × 2
 ② 기연 1회 조우         [완료]
 보상: 영석 +200</code></pre>
 <p>자동 진행 중 자연스럽게 달성되는 목표만 사용. 패널티 없음.</p>
+<p class="note"><strong>구현 반영</strong>: <code>features/daily</code>에서 날짜가 바뀌면 초기화, 영력 50,000·기연 1회를 추적, 완료 후 [수령] 시 영석 +200. 같은 날 재수령 불가.</p>
 </section>
 
 <section id="s12" class="doc">
