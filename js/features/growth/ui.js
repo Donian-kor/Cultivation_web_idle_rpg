@@ -1,19 +1,22 @@
-import { esc } from '../../ui/components.js?v=29';
-import { activePlayer } from '../../core/state.js?v=29';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=29';
-import { treasureCost } from './logic.js?v=29';
+import { esc } from '../../ui/components.js?v=31';
+import { activePlayer } from '../../core/state.js?v=31';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=31';
+import { treasureCost } from './logic.js?v=31';
 
 export function renderArts(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
   return `<h2>공법</h2>
     <p class="muted">공법은 수련 효율과 전투 스탯에 영향을 줍니다. 하나만 장착할 수 있습니다.</p>
-    ${TECHNIQUES.map(t => `<div class="card">
-      <div class="row" style="justify-content:space-between"><strong>${t.name}</strong>
-      <span class="muted">${p.technique === t.id ? '장착 중' : ''}</span></div>
-      <p class="muted">${esc(t.desc)}</p>
-      <button class="btn ${p.technique === t.id ? 'primary' : ''}" data-action="equip-art" data-id="${t.id}" ${p.technique === t.id ? 'disabled' : ''}>장착한다</button>
-    </div>`).join('')}`;
+    ${TECHNIQUES.map(t => {
+      const owned = (p.techniques || ['cheongun']).includes(t.id);
+      return `<div class="card" style="${owned ? '' : 'opacity:.45'}">
+        <div class="row" style="justify-content:space-between"><strong>${t.secret ? '✦ ' : ''}${t.name}</strong>
+        <span class="muted">${p.technique === t.id ? '장착 중' : owned ? '보유' : '미획득'}</span></div>
+        <p class="muted">${esc(t.desc)}</p>
+        <button class="btn ${p.technique === t.id ? 'primary' : ''}" data-action="equip-art" data-id="${t.id}" ${!owned || p.technique === t.id ? 'disabled' : ''}>${owned ? '장착한다' : '기연에서 획득'}</button>
+      </div>`;
+    }).join('')}`;
 }
 
 export function renderSkills(ctx) {

@@ -1,5 +1,5 @@
-import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=29';
-import { spiritCap } from '../data/game.js?v=29';
+import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=31';
+import { spiritCap } from '../data/game.js?v=31';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -9,6 +9,9 @@ function normalize(data) {
     slot.player.saengsaUntil ??= 0;
     slot.player.hpWarned ??= false;
     slot.player.technique ??= 'cheongun';
+    slot.player.techniques = Array.isArray(slot.player.techniques) && slot.player.techniques.length
+      ? slot.player.techniques : ['cheongun'];
+    if (!slot.player.techniques.includes(slot.player.technique)) slot.player.techniques.push(slot.player.technique);
     slot.player.spells ??= [];
     slot.player.strategy ??= '균형';
     slot.player.treasureLevel ??= 0;
