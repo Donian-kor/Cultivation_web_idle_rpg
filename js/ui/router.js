@@ -1,4 +1,4 @@
-﻿import { renderNav, renderStatus, renderLog } from './shell.js?v=58';
+﻿import { renderNav, renderStatus, renderLog } from './shell.js?v=63';
 
 export function render(ctx) {
   renderNav(ctx);

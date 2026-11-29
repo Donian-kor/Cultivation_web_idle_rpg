@@ -100,8 +100,41 @@
 .badge.ok { border-color:var(--green); color:var(--green); }
 .badge.warn { border-color:var(--gold); color:var(--gold); }
 
+/* 수련: 한 화면 컴팩트 대시보드 */
+.train-compact { padding:10px 12px; }
+.train-compact .panel-title { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.train-compact .panel-title .muted { font-size:10px; font-weight:400; }
+.train-head { display:grid; grid-template-columns:minmax(110px,1fr) 2fr minmax(110px,1fr); gap:10px; align-items:center; }
+.train-rate, .train-goal { display:grid; gap:2px; }
+.train-rate .label, .train-goal .label { font-size:10px; color:var(--muted); }
+.train-rate .big-number { font-size:22px; }
+.train-goal strong { font-size:16px; }
+.train-goal small { font-size:10px; color:var(--muted); }
+.train-methods { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.train-method {
+  min-height:44px; padding:4px 2px; border:1px solid var(--line); border-radius:8px;
+  background:var(--panel2); color:var(--muted); display:grid; justify-items:center; align-content:center; gap:1px;
+  font-size:11px;
+}
+.train-method b { color:var(--text); }
+.train-method small { font-size:9px; }
+.train-method.active { border-color:var(--gold); color:var(--gold); background:rgba(230,195,112,.12); }
+.train-method.active b { color:var(--gold); }
+.train-method:disabled { opacity:.4; }
+.train-stats { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.train-stat {
+  display:inline-flex; gap:6px; align-items:center; padding:3px 8px; border-radius:999px;
+  border:1px solid var(--line); font-size:11px; color:var(--muted);
+}
+.train-stat b { color:var(--text); }
+.train-actions { display:flex; gap:8px; margin-top:8px; }
+.train-actions .btn { flex:1; min-height:36px; }
+.train-actions kbd { margin-right:6px; }
+
 @media (max-width: 900px) {
   .slider-row { grid-template-columns:100px 1fr 46px; }
+  .train-head { grid-template-columns:1fr 1fr; }
+  .train-methods { grid-column:1 / -1; }
   .settings-row { grid-template-columns:1fr; }
   .settings-row .row { justify-content:flex-start; }
   .bond-grid { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
