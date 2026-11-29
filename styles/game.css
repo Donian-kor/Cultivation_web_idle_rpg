@@ -213,6 +213,7 @@ body {
 @media (max-width: 900px) {
   .method-grid { grid-template-columns:1fr 1fr; }
   .arena { padding:16px 10px; }
+  body.battle-mode .arena { grid-template-columns:1fr; }
   .combatant .portrait { width:78px; height:78px; font-size:34px; }
   .vs-mark { width:58px; height:58px; font-size:18px; }
   .title-logo { font-size:38px; }
@@ -240,8 +241,8 @@ body.battle-mode #app { display:block; padding:10px; }
 body.battle-mode #screen { max-width:1100px; margin:0 auto; }
 body.battle-mode .hud { max-width:1100px; margin:0 auto 12px; }
 body.battle-mode .arena {
-  min-height:60vh; display:flex; flex-direction:column; justify-content:center;
-  padding:40px 24px;
+  min-height:60vh; display:grid; grid-template-columns:1fr 100px 1fr; align-items:center;
+  justify-content:center; padding:40px 24px;
 }
 body.battle-mode .combatant .portrait { width:150px; height:150px; font-size:64px; }
 body.battle-mode .vs-mark { width:100px; height:100px; font-size:30px; }
