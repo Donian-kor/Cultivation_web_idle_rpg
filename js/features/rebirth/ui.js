@@ -1,11 +1,11 @@
-import { esc } from '../../ui/components.js?v=21';
-import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=21';
-import { daoGain, passiveCost, surviveChance } from './logic.js?v=21';
+import { esc } from '../../ui/components.js?v=25';
+import { activePlayer, activeSlot, formatYears } from '../../core/state.js?v=25';
+import { daoGain, passiveCost, surviveChance } from './logic.js?v=25';
 
 export function render(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
-  return `<h2>환생 · 도행</h2>
+  return `<h2><img class="ui-icon" src="./assets/icons/sun.svg" alt="">환생 · 도행</h2>
     <div class="card">
       <div class="statline"><span>누적 도행</span><span class="gold">${p.dao || 0}</span></div>
       <div class="statline"><span>환생 횟수</span><span>${p.reincarnationCount || 0}회</span></div>

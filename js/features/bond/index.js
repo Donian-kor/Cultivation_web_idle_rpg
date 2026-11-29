@@ -1,4 +1,4 @@
-import * as ui from './ui.js?v=21';
+import * as ui from './ui.js?v=25';
 
 export const bond = {
   id: 'bond',

@@ -1,13 +1,14 @@
-import { esc } from '../../ui/components.js?v=21';
-import { realmById } from '../../data/game.js?v=21';
-import { list } from './logic.js?v=21';
+import { esc } from '../../ui/components.js?v=25';
+import { realmById } from '../../data/game.js?v=25';
+import { list } from './logic.js?v=25';
 
 export function render(ctx) {
+  const regionIcons = { cheongun: 'mountain', giyeon: 'cave', muyeong: 'moon', hyeollyeon: 'flame', taeheo: 'scroll', seonhapji: 'dragon' };
   const cards = list(ctx).map(r => {
     const stateLabel = r.current ? '현재 지역' : r.unlocked ? '이동 가능' : '잠김';
     return `<div class="card">
       <div class="row" style="justify-content:space-between">
-        <strong class="${r.current ? 'gold' : ''}">${esc(r.name)}</strong>
+        <strong class="${r.current ? 'gold' : ''}"><img class="ui-icon" src="./assets/icons/${regionIcons[r.id]}.svg" alt="">${esc(r.name)}</strong>
         <span class="muted">${stateLabel}</span>
       </div>
       <p class="muted">${esc(r.desc)}</p>

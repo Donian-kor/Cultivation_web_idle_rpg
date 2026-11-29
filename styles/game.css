@@ -122,6 +122,14 @@ body {
 
 /* ===== 게임 느낌 강화 ===== */
 
+/* 아이콘 */
+.ui-icon { width:18px; height:18px; vertical-align:-4px; margin-right:5px; }
+.ui-icon.sm { width:14px; height:14px; vertical-align:-2px; margin-right:3px; }
+.res-chip .ui-icon { opacity:.85; }
+.method-card .ui-icon { display:block; margin:0 0 4px; }
+.icon-btn { display:inline-flex; align-items:center; gap:2px; }
+.objective .label { display:flex; align-items:center; gap:4px; }
+
 /* 목표 추적기 */
 .objective {
   margin-top:10px; padding:8px 10px; border-radius:8px;
