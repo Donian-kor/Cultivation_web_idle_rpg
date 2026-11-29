@@ -1,5 +1,5 @@
-﻿import { TICK_MS, SAVE_EVERY_TICKS } from './constants.js?v=69';
-import { bump as telBump } from './telemetry.js?v=69';
+﻿import { TICK_MS, SAVE_EVERY_TICKS } from './constants.js?v=70';
+import { bump as telBump } from './telemetry.js?v=70';
 
 let pendingSeconds = 0;
 

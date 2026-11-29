@@ -1,5 +1,5 @@
-﻿import { esc } from '../../ui/components.js?v=69';
-import { activeSlot } from '../../core/state.js?v=69';
+﻿import { esc } from '../../ui/components.js?v=70';
+import { activeSlot } from '../../core/state.js?v=70';
 
 export function render(ctx) {
   const slot = activeSlot();

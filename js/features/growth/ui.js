@@ -1,9 +1,9 @@
-﻿import { esc } from '../../ui/components.js?v=69';
-import { activePlayer } from '../../core/state.js?v=69';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=69';
-import { TREASURES, treasureById } from '../../data/treasures.js?v=69';
-import { ITEMS } from '../../data/items.js?v=69';
-import { treasureCost, getTreasureLevel } from './logic.js?v=69';
+﻿import { esc } from '../../ui/components.js?v=70';
+import { activePlayer } from '../../core/state.js?v=70';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=70';
+import { TREASURES, treasureById } from '../../data/treasures.js?v=70';
+import { ITEMS } from '../../data/items.js?v=70';
+import { treasureCost, getTreasureLevel } from './logic.js?v=70';
 
 const GLYPH = {
   불: '火', 화: '火', 수: '水', 빙: '氷', 풍: '風', 바람: '風', 금: '金', 토: '土', 땅: '土', 목: '木', 나무: '木', 뇌: '雷', 혈: '血'
