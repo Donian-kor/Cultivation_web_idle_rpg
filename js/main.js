@@ -8,7 +8,7 @@ import * as shell from './ui/shell.js?v=50';
 import { character, handleImport } from './features/character/index.js?v=50';
 import { training } from './features/training/index.js?v=50';
 import { breakthrough } from './features/breakthrough/index.js?v=50';
-import { battle } from './features/battle/index.js?v=50';
+import { battle } from './features/battle/index.js?v=52';
 import { region } from './features/region/index.js?v=50';
 import { growth } from './features/growth/index.js?v=51';
 import { events } from './features/events/index.js?v=50';
@@ -28,6 +28,15 @@ import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=50';
 import { initAudio, setSound, sfx } from './core/audio.js?v=50';
 import { bump as telemetryBump } from './core/telemetry.js?v=50';
 import { loadContent } from './data/loader.js?v=50';
+import { REGION_THEMES } from './data/regionThemes.js?v=53';
+
+let appliedRegionTheme = '';
+function applyRegionBg() {
+  const theme = REGION_THEMES[state.regionId] || 'mountain';
+  if (appliedRegionTheme === theme) return;
+  appliedRegionTheme = theme;
+  document.body.style.setProperty('--region-bg', `url('/assets/generated/bg/${theme}.jpg')`);
+}
 
 const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, daily, logbook, graph, share, lab, verify, offline];
 
@@ -183,6 +192,7 @@ async function boot() {
 boot();
 
 setInterval(() => {
+  applyRegionBg();
   document.body.classList.toggle('battle-mode', state.screen === 'battle');
   if (state.dirty) render(ctx);
   else updateNumbers();

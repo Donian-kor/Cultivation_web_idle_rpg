@@ -1,5 +1,6 @@
 ﻿import { activePlayer, formatYears } from '../../core/state.js?v=50';
 import { realmById, regionById } from '../../data/game.js?v=50';
+import { PORTRAITS } from '../../data/portraits.js?v=52';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;
@@ -14,6 +15,7 @@ export function render(ctx) {
   const hit = ctx.state.lastPlayerHit;
   const hurt = ctx.state.lastEnemyHit;
   const region = regionById(ctx.state.regionId);
+  const enemyPortrait = PORTRAITS[enemy.name];
 
   return `<h2 style="text-align:center"><img class="ui-icon" src="./assets/icons/sword.svg" alt="">자동 전투 · ${region.name}</h2>
   <div class="arena">
@@ -29,7 +31,7 @@ export function render(ctx) {
     </div>
     <div class="vs-mark"><div>VS<small>자동 전투</small></div></div>
     <div class="combatant monster">
-      <div class="portrait">妖</div>
+      <div class="portrait">${enemyPortrait ? `<img src="${enemyPortrait}" alt="">` : '妖'}</div>
       <b>${enemy.name}</b>
       <div class="muted">${region.name}</div>
       ${hpbar(enemy.hp, enemy.hpMax, 'monster')}
