@@ -1,6 +1,6 @@
-import { realmById, nextRealm } from '../../data/game.js?v=21';
-import { activeSlot, activePlayer } from '../../core/state.js?v=21';
-import { cost, chance } from './logic.js?v=21';
+import { realmById, nextRealm } from '../../data/game.js?v=25';
+import { activeSlot, activePlayer } from '../../core/state.js?v=25';
+import { cost, chance } from './logic.js?v=25';
 
 export function render(ctx) {
   const slot = activeSlot();
@@ -11,7 +11,7 @@ export function render(ctx) {
   const need = cost(p);
   const c = chance(slot);
   return `<div class="panel">
-    <div class="panel-title">경지 돌파</div>
+    <div class="panel-title"><img class="ui-icon sm" src="./assets/icons/sword.svg" alt="">경지 돌파</div>
     <div class="big-number">${realmById(p.realm).name} <small>→</small> <span class="gold">${next.name}</span></div>
     <div class="statline" style="margin-top:12px"><span>필요 영력</span><span class="gold">${need.toLocaleString()}</span></div>
     <div class="statline"><span>보유 영력</span><span>${Math.floor(p.spirit).toLocaleString()}</span></div>

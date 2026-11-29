@@ -1,20 +1,21 @@
-import { activePlayer } from '../../core/state.js?v=21';
-import { REGIONS, regionById } from '../../data/game.js?v=21';
-import { facilityCost } from './logic.js?v=21';
+import { activePlayer } from '../../core/state.js?v=25';
+import { REGIONS, regionById } from '../../data/game.js?v=25';
+import { facilityCost } from './logic.js?v=25';
 
 export function renderCave(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
   const keys = ['영맥', '수련실', '연단실'];
-  return `<h2>동부</h2>
+  const facilityIcons = { 영맥: 'mountain', 수련실: 'book', 연단실: 'flame' };
+  return `<h2><img class="ui-icon" src="./assets/icons/cave.svg" alt="">동부</h2>
     <p class="muted">보유 영석 ${Math.round(p.stones)} · 영맥/수련실은 수련 효율 +5%/급, 연단실은 특수 재료 제작을 해금합니다.</p>
     ${keys.map(k => `<div class="card">
-      <div class="row" style="justify-content:space-between"><strong>${k}</strong><span>${p.cave[k] || 0}급</span></div>
+      <div class="row" style="justify-content:space-between"><strong><img class="ui-icon sm" src="./assets/icons/${facilityIcons[k]}.svg" alt="">${k}</strong><span>${p.cave[k] || 0}급</span></div>
       <button class="btn" data-action="facility" data-id="${k}" ${p.stones < facilityCost(p, k) ? 'disabled' : ''}>승급 (영석 ${facilityCost(p, k)})</button>
     </div>`).join('')}
     <h3>연단</h3>
     <div class="row">
-      ${['응축단', '정화령', '원만단'].map(r => `<button class="btn" data-action="craft" data-id="${r}" ${p.cave.연단실 < 1 ? 'disabled' : ''}>${r} 만들기</button>`).join('')}
+      ${[['응축단','sparkles'], ['정화령','potion'], ['원만단','gem']].map(([r,icon]) => `<button class="btn icon-btn" data-action="craft" data-id="${r}" ${p.cave.연단실 < 1 ? 'disabled' : ''}><img class="ui-icon sm" src="./assets/icons/${icon}.svg" alt="">${r}</button>`).join('')}
     </div>
     <p class="muted">연단실 1급 이상 필요. 비용: 응축단 500 / 정화령 800 / 원만단 1,200 영석.</p>`;
 }

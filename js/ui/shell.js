@@ -1,7 +1,7 @@
-import { esc, gauge } from './components.js?v=21';
-import { realmById, nextRealm } from '../data/game.js?v=21';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=21';
-import { nextCost } from '../features/training/logic.js?v=21';
+import { esc, gauge } from './components.js?v=25';
+import { realmById, nextRealm } from '../data/game.js?v=25';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=25';
+import { nextCost } from '../features/training/logic.js?v=25';
 
 function screenButton(ctx, s) {
   return `<button data-action="screen" data-screen="${s.id}" class="${ctx.state.screen === s.id ? 'active' : ''}">${esc(s.label)}</button>`;
@@ -63,9 +63,9 @@ export function renderStatus(ctx) {
         <div class="idle-mark"><i></i>${activity}</div>
       </div>
       <div class="resources">
-        <span class="res-chip">영석<b>${Math.round(p.stones).toLocaleString()}</b></span>
-        <span class="res-chip">도행<b>${p.dao || 0}</b></span>
-        <span class="res-chip">인과<b>${(p.karma || 0).toFixed(1)}</b></span>
+        <span class="res-chip"><img class="ui-icon sm" src="./assets/icons/coins.svg" alt="">영석<b>${Math.round(p.stones).toLocaleString()}</b></span>
+        <span class="res-chip"><img class="ui-icon sm" src="./assets/icons/mountain.svg" alt="">도행<b>${p.dao || 0}</b></span>
+        <span class="res-chip"><img class="ui-icon sm" src="./assets/icons/moon.svg" alt="">인과<b>${(p.karma || 0).toFixed(1)}</b></span>
       </div>
     </div>
     <div class="gauge-wrap">
@@ -75,7 +75,7 @@ export function renderStatus(ctx) {
     </div>
     ${statusIcons}
     <div class="objective">
-      <div class="label">✦ 퀘스트 · 현재 목표</div>
+      <div class="label"><img class="ui-icon sm" src="./assets/icons/scroll.svg" alt="">퀘스트 · 현재 목표</div>
       <div class="name">${esc(goal)} · ${Math.floor(p.spirit).toLocaleString()} / ${goalCost.toLocaleString()} 영력</div>
       <div class="bar"><i style="width:${goalPct.toFixed(1)}%"></i></div>
     </div>
@@ -98,6 +98,6 @@ export function renderLog(ctx) {
     .map(e => `<div class="logline"><span class="time">${esc(e.time)}</span><span class="tag" data-type="${esc(e.type)}">${esc(e.type)}</span>${esc(e.text)}</div>`)
     .join('');
 
-  return `<div class="log-head"><h3>기록</h3></div><div class="log-tabs">${tabs}</div>
+  return `<div class="log-head"><h3><img class="ui-icon sm" src="./assets/icons/book.svg" alt="">기록</h3></div><div class="log-tabs">${tabs}</div>
     ${lines || '<p class="muted">해당 기록이 없습니다.</p>'}`;
 }

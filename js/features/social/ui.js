@@ -1,11 +1,11 @@
-import { esc } from '../../ui/components.js?v=21';
-import { activePlayer } from '../../core/state.js?v=21';
-import { SECTS, codexComplete } from './logic.js?v=21';
+import { esc } from '../../ui/components.js?v=25';
+import { activePlayer } from '../../core/state.js?v=25';
+import { SECTS, codexComplete } from './logic.js?v=25';
 
 export function renderSect(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
-  return `<h2>문파 · 명성</h2>
+  return `<h2><img class="ui-icon" src="./assets/icons/shield.svg" alt="">문파 · 명성</h2>
     <p>명성 <span class="gold">${p.fame || 0}</span> · 현재 문파: <span class="gold">${esc(p.sect || '무소속')}</span></p>
     ${SECTS.map(s => `<div class="card">
       <div class="row" style="justify-content:space-between"><strong>${s.id}</strong><span class="muted">${s.desc}</span></div>
@@ -18,7 +18,7 @@ export function renderCodex(ctx) {
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
   const entries = Object.entries(p.bestiary || {});
   const rows = entries.map(([name, e]) => `<div class="statline"><span>${esc(name)}</span><span>조우 ${e.encounter} · 처치 ${e.defeat}</span></div>`).join('');
-  return `<h2>도감 · 반려영수</h2>
+  return `<h2><img class="ui-icon" src="./assets/icons/book.svg" alt="">도감 · 반려영수</h2>
     <div class="card">
       <p>도감 완성: <span class="gold">${codexComplete(p) ? '완료 (드랍률 +5%)' : '진행 중'}</span></p>
       ${rows || '<p class="muted">아직 만난 몬스터가 없습니다.</p>'}
