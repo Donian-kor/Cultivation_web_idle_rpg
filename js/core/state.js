@@ -1,5 +1,5 @@
-﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=39';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=39';
+﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=40';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=40';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -20,7 +20,7 @@ export function createPlayer(name) {
   const life = realm.lifespanYears * 365;
   return {
     name: name || '무명',
-    realm: realm.id, realmStage: 1,
+    realm: realm.id, realmStage: 1, maxStage: 1,
     hp, hpMax: hp,
     spirit: 0, spiritMax: spiritCap('yeongi', 1),
     atk: Math.round(hp / 10 * 100) / 100,
@@ -99,6 +99,7 @@ export function addLog(message, type = '기타') {
 export function recalcStats(player) {
   const realm = realmById(player.realm);
   const hp = stageHP(realm, player.realmStage);
+  player.maxStage = Math.max(player.maxStage || 1, player.realmStage);
   player.hpMax = Math.round(hp * 100) / 100;
   player.hp = player.hpMax;
   player.atk = Math.round(hp / 10 * 100) / 100;

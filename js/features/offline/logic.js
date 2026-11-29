@@ -1,6 +1,6 @@
-﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=39';
-import { rate, offlineMultiplier } from '../training/logic.js?v=39';
-import { record } from '../logbook/logic.js?v=39';
+﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=40';
+import { rate, offlineMultiplier } from '../training/logic.js?v=40';
+import { record } from '../logbook/logic.js?v=40';
 
 export function settle(ctx) {
   const slot = activeSlot();

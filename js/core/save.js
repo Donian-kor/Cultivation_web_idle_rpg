@@ -1,5 +1,5 @@
-﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=39';
-import { spiritCap } from '../data/game.js?v=39';
+﻿import { SAVE_KEY, SAVE_VERSION } from './constants.js?v=40';
+import { spiritCap } from '../data/game.js?v=40';
 
 function normalize(data) {
   for (const slot of data.slots) {
@@ -9,6 +9,7 @@ function normalize(data) {
     slot.player.saengsaUntil ??= 0;
     slot.player.hpWarned ??= false;
     slot.player.technique ??= 'cheongun';
+    slot.player.maxStage = Math.max(slot.player.maxStage || 1, slot.player.realmStage || 1);
     slot.player.techniques = Array.isArray(slot.player.techniques) && slot.player.techniques.length
       ? slot.player.techniques : ['cheongun'];
     if (!slot.player.techniques.includes(slot.player.technique)) slot.player.techniques.push(slot.player.technique);

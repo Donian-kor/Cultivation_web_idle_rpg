@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=39';
-import { realmById, monsterForRegion, regionById } from '../../data/game.js?v=39';
-import { activePlayer } from '../../core/state.js?v=39';
-import { list } from './logic.js?v=39';
+﻿import { esc } from '../../ui/components.js?v=40';
+import { realmById, monsterForRegion, regionById } from '../../data/game.js?v=40';
+import { activePlayer } from '../../core/state.js?v=40';
+import { list } from './logic.js?v=40';
 
 export function render(ctx) {
   const p = activePlayer();
