@@ -1,4 +1,4 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=25';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=26';
 
 const BASE = { 영맥: 1000, 수련실: 800, 연단실: 600 };
 const REAGENT_COST = { 응축단: 500, 정화령: 800, 원만단: 1200 };

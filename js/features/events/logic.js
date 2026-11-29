@@ -1,5 +1,5 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=25';
-import { next as random } from '../../core/rng.js?v=25';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=26';
+import { next as random } from '../../core/rng.js?v=26';
 
 export const EVENTS = [
   {
@@ -33,13 +33,16 @@ export const EVENTS = [
 ];
 
 export function maybeTrigger(ctx) {
+  const slot = activeSlot();
   const p = activePlayer();
-  if (!p || p.pendingEvent) return false;
+  if (!p || !slot || slot.pendingEvent) return false;
+  if (slot.eventCooldownUntil && Date.now() < slot.eventCooldownUntil) return false;
+
   const chance = 0.002 + Math.max(-20, Math.min(20, p.karma || 0)) * 0.00005;
   if (random() >= chance) return false;
+
   const ev = EVENTS[Math.floor(random() * EVENTS.length)];
-  const slot = activeSlot();
-  if (slot) slot.pendingEvent = { id: ev.id, choices: ev.choices };
+  slot.pendingEvent = { id: ev.id, choices: ev.choices };
   markDirty();
   return true;
 }
@@ -81,6 +84,7 @@ export function resolve(ctx, index) {
   }
 
   slot.pendingEvent = null;
+  slot.eventCooldownUntil = Date.now() + 30 * 1000;
   ctx.save();
   markDirty();
 }
