@@ -1,5 +1,6 @@
-﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=41';
-import { EVENTS } from '../features/events/data.js?v=41';
+﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=42';
+import { TECHNIQUES, SPELLS } from './arts.js?v=42';
+import { EVENTS } from '../features/events/data.js?v=42';
 
 export async function loadContent() {
   try {
@@ -14,6 +15,12 @@ export async function loadContent() {
     }
     if (Array.isArray(data.events) && data.events.length) {
       EVENTS.splice(0, EVENTS.length, ...data.events);
+    }
+    if (Array.isArray(data.techniques) && data.techniques.length) {
+      TECHNIQUES.splice(0, TECHNIQUES.length, ...data.techniques);
+    }
+    if (Array.isArray(data.spells) && data.spells.length) {
+      SPELLS.splice(0, SPELLS.length, ...data.spells);
     }
     return true;
   } catch {
