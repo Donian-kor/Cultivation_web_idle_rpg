@@ -1,4 +1,4 @@
-﻿const CACHE = 'seonro-v5';
+﻿const CACHE = 'seonro-v6';
 const CORE = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE = [
   './styles/layout.css',
   './styles/game.css',
   './styles/inventory.css',
+  './styles/content-ui.css',
   './assets/icon.svg',
   './assets/bg-xianxia.jpg',
   './assets/title-mountain.jpg',

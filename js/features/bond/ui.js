@@ -1,28 +1,31 @@
-﻿import { esc } from '../../ui/components.js?v=56';
-import { activePlayer } from '../../core/state.js?v=56';
-import { NPCS } from './data.js?v=56';
+﻿import { esc } from '../../ui/components.js?v=57';
+import { activePlayer } from '../../core/state.js?v=57';
+import { NPCS } from './data.js?v=57';
+
+function stage(count) {
+  if (count >= 9) return { label: '전생의 인연', pct: 100 };
+  if (count >= 6) return { label: '깊은 인연', pct: 100 * count / 9 };
+  if (count >= 3) return { label: '인연', pct: 100 * count / 6 };
+  return { label: '첫 만남', pct: 100 * count / 3 };
+}
 
 export function render(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
   const rel = p.relationships || {};
-  const list = Object.entries(rel).sort((a, b) => b[1] - a[1]);
-  const rows = list.map(([name, count]) => {
-    const npc = NPCS.find(n => n.name === name);
-    const stage = count >= 9 ? '전생의 인연' : count >= 6 ? '깊은 인연' : count >= 3 ? '인연' : '첫 만남';
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between">
-        <strong>${esc(name)}</strong>
-        <span class="muted">${stage} · ${count}회</span>
-      </div>
-      ${npc ? `<div class="statline"><span>${esc(npc.title)}</span><span>${esc(npc.desc)}</span></div>` : ''}
+  const nodes = NPCS.map(n => {
+    const count = rel[n.name] || 0;
+    const s = stage(count);
+    return `<div class="bond-node ${count ? 'known' : ''}" data-tip="${esc(n.title + ' · ' + n.desc)}">
+      <div class="bond-glyph">${esc(n.name[0])}</div>
+      <strong>${esc(n.name)}</strong>
+      <div class="bond-stage">${count ? s.label : '미만남'} · ${count}회</div>
+      <div class="bar"><i style="width:${s.pct}%"></i></div>
+      <div class="bond-meta">${esc(n.title)}</div>
     </div>`;
   }).join('');
-  return `<h2>인연 · NPC 12</h2>
-  <p class="muted">기연에서 만난 인연이 환생 후에도 이어집니다. 3·6·9회 만남마다 도행 보너스가 커집니다.</p>
-  ${rows || '<p class="muted">아직 만난 인연이 없습니다.</p>'}
-  <div class="card">
-    <h3>등장 가능 NPC</h3>
-    <p class="muted">${NPCS.map(n => esc(n.name)).join(' · ')}</p>
-  </div>`;
+
+  return `<h2>인연 · NPC ${NPCS.length}</h2>
+    <p class="muted">기연에서 만난 인연이 환생 후에도 이어집니다. 3·6·9회 만남마다 단계가 오릅니다. 노드에 마우스를 올리면 상세 정보가 나옵니다.</p>
+    <div class="bond-grid">${nodes}</div>`;
 }

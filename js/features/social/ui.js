@@ -1,21 +1,41 @@
-﻿import { esc } from '../../ui/components.js?v=56';
-import { activePlayer } from '../../core/state.js?v=56';
-import { SECTS, codexComplete } from './logic.js?v=56';
-import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=56';
+﻿import { esc } from '../../ui/components.js?v=57';
+import { activePlayer } from '../../core/state.js?v=57';
+import { SECTS, codexComplete } from './logic.js?v=57';
+import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=57';
 
 export function renderSect(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
+  const fame = p.fame || 0;
+  const next = SECTS.find(s => fame < s.fame);
+  const nodes = SECTS.map((s, i) => {
+    const locked = fame < s.fame;
+    const active = p.sect === s.id;
+    const pct = locked ? Math.min(100, fame / Math.max(1, s.fame) * 100) : 100;
+    return `<div class="ladder-node ${active ? 'active' : ''} ${locked ? 'locked' : ''}">
+      <div class="ladder-rank">${i + 1}</div>
+      <div class="ladder-main">
+        <strong>${esc(s.id)} ${active ? '· 소속 중' : ''}</strong>
+        <span class="muted">${esc(s.desc)}</span>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="ladder-side">
+        <span class="${locked ? 'muted' : 'gold'}">명성 ${s.fame} ${locked ? '(부족)' : '(달성)'}</span>
+        <button class="btn ${active ? 'primary' : ''}" data-action="join-sect" data-id="${esc(s.id)}" ${locked || active ? 'disabled' : ''}>${active ? '소속 중' : locked ? '잠김' : '입문한다'}</button>
+      </div>
+    </div>`;
+  }).join('');
+
   return `<h2><img class="ui-icon" src="./assets/icons/shield.svg" alt="">문파 · 명성</h2>
-    <p>명성 <span class="gold">${p.fame || 0}</span> · 현재 문파: <span class="gold">${esc(p.sect || '무소속')}</span></p>
-    ${SECTS.map(s => {
-      const locked = (p.fame || 0) < s.fame;
-      return `<div class="card">
-        <div class="row" style="justify-content:space-between"><strong>${s.id}</strong><span class="muted">${s.desc}</span></div>
-        <div class="statline"><span>필요 명성</span><span>${s.fame} ${locked ? '(부족)' : '(달성)'}</span></div>
-        <button class="btn ${p.sect === s.id ? 'primary' : ''}" data-action="join-sect" data-id="${s.id}" ${locked || p.sect === s.id ? 'disabled' : ''}>${p.sect === s.id ? '소속 중' : locked ? '명성 부족' : '입문한다'}</button>
-      </div>`;
-    }).join('')}`;
+    <div class="panel">
+      <div class="panel-title">명성 래더</div>
+      <div class="metric-grid">
+        <div class="metric"><div class="value">${fame}</div><div class="label">현재 명성</div></div>
+        <div class="metric"><div class="value">${esc(p.sect || '무소속')}</div><div class="label">소속 문파</div></div>
+        <div class="metric"><div class="value">${next ? next.fame - fame : 'MAX'}</div><div class="label">다음 문파까지</div></div>
+      </div>
+      <div class="ladder">${nodes}</div>
+    </div>`;
 }
 
 export function renderCodex(ctx) {

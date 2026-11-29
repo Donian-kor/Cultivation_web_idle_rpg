@@ -1,0 +1,108 @@
+/* 선로 — 콘텐츠 화면 비카드 UI 패턴 */
+
+.section-title { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:16px 0 8px; }
+.section-title h3 { margin:0; }
+.section-title .muted { font-size:11px; }
+
+/* 문파: 명성 래더 */
+.ladder { display:grid; gap:8px; margin:10px 0; }
+.ladder-node {
+  display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:10px;
+  padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
+}
+.ladder-node.active { border-color:var(--gold); box-shadow:0 0 14px rgba(244,213,138,.18); }
+.ladder-node.locked { opacity:.5; }
+.ladder-rank {
+  width:34px; height:34px; border-radius:50%; border:1px solid var(--gold); color:var(--gold);
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:15px;
+}
+.ladder-main { display:grid; gap:4px; min-width:0; }
+.ladder-main .bar { height:6px; }
+.ladder-side { text-align:right; display:grid; gap:6px; justify-items:end; font-size:11px; }
+
+/* 인연: 관계도 그리드 */
+.bond-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin:10px 0; }
+.bond-node {
+  padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
+  display:grid; gap:6px; text-align:center;
+}
+.bond-node.known { border-color:var(--cyan); }
+.bond-glyph { font-family:var(--font-display); font-size:24px; color:var(--gold); }
+.bond-stage { font-size:10px; color:var(--cyan); }
+.bond-node .bar { height:6px; }
+.bond-meta { font-size:10px; color:var(--muted); line-height:1.4; }
+
+/* 오늘의 수련: 체크리스트 */
+.quest-list { display:grid; gap:8px; margin:10px 0; }
+.quest-item {
+  display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:10px;
+  padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
+}
+.quest-check {
+  width:26px; height:26px; border-radius:50%; border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px;
+}
+.quest-item.done .quest-check { border-color:var(--green); color:var(--green); }
+.quest-body { display:grid; gap:6px; }
+.quest-body .bar { height:7px; }
+.quest-status { font-size:12px; color:var(--gold); }
+
+/* 수련 기록·오프라인: 타임라인 */
+.timeline { position:relative; margin:10px 0 0 8px; padding-left:18px; border-left:1px solid var(--line); display:grid; gap:12px; }
+.timeline-item { position:relative; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+.timeline-item::before {
+  content:''; position:absolute; left:-24px; top:16px; width:9px; height:9px; border-radius:50%;
+  background:var(--bg); border:2px solid var(--gold);
+}
+.timeline-label { font-size:11px; color:var(--gold); margin-bottom:4px; }
+
+/* 그래프·측정: 메트릭 타일 */
+.metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:10px 0; }
+.metric { padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); text-align:center; }
+.metric .value { font-family:var(--font-display); font-size:22px; color:var(--gold); }
+.metric .label { font-size:11px; color:var(--muted); margin-top:4px; }
+
+/* 실험실: 슬라이더 패널 + 결과 그리드 */
+.slider-row { display:grid; grid-template-columns:130px 1fr 54px; align-items:center; gap:10px; padding:6px 0; }
+.slider-row input { width:100%; accent-color:var(--gold); }
+.slider-row .value { text-align:right; color:var(--gold); font-family:var(--font-display); }
+.result-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:8px; }
+.result-cell { padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); }
+.result-cell .name { font-size:11px; color:var(--muted); }
+.result-cell .value { font-size:16px; color:var(--gold); font-family:var(--font-display); }
+.result-cell .bar { height:5px; margin-top:6px; }
+
+/* 환생: 패시브 타일 */
+.passive-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin:10px 0; }
+.passive-tile { padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--panel); display:grid; gap:8px; }
+.passive-tile .level { font-family:var(--font-display); font-size:20px; color:var(--gold); }
+.passive-tile .bar { height:7px; }
+
+/* 설정: 리스트 행 */
+.settings-list { display:grid; gap:6px; margin:10px 0; }
+.settings-row {
+  display:grid; grid-template-columns:150px 1fr auto; align-items:center; gap:10px;
+  padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel);
+}
+.settings-row .key { color:var(--muted); font-size:12px; }
+.settings-row .value { font-size:12px; }
+.settings-row .row { justify-content:flex-end; }
+
+/* 캐릭터 선택: 슬롯 타일 */
+.slot-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; margin:10px 0; }
+.slot-tile { padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--panel); display:grid; gap:8px; }
+.slot-tile .realm-badge { justify-self:start; }
+.slot-tile .row { justify-content:flex-end; }
+
+/* 검증: 배지 */
+.badge-row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 14px; }
+.badge { padding:4px 10px; border-radius:999px; border:1px solid var(--line); font-size:11px; color:var(--muted); }
+.badge.ok { border-color:var(--green); color:var(--green); }
+.badge.warn { border-color:var(--gold); color:var(--gold); }
+
+@media (max-width: 900px) {
+  .slider-row { grid-template-columns:100px 1fr 46px; }
+  .settings-row { grid-template-columns:1fr; }
+  .settings-row .row { justify-content:flex-start; }
+  .bond-grid { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
+}
