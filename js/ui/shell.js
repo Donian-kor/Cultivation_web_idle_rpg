@@ -101,7 +101,8 @@ export function renderLog(ctx) {
     .map(e => `<div class="logline"><span class="time">${esc(e.time)}</span><span class="tag" data-type="${esc(e.type)}">${esc(e.type)}</span>${esc(e.text)}</div>`)
     .join('');
 
-  return `<div class="log-head"><h3><img class="ui-icon sm" src="./assets/icons/book.svg" alt="">기록</h3></div><div class="log-tabs">${tabs}</div>
+  const collapsed = document.getElementById('log-panel')?.classList.contains('collapsed');
+  return `<div class="log-head"><h3><img class="ui-icon sm" src="./assets/icons/book.svg" alt="">기록</h3><button type="button" data-action="log-toggle">${collapsed ? '펼치기' : '접기'}</button></div><div class="log-tabs">${tabs}</div>
     ${lines || '<p class="muted">해당 기록이 없습니다.</p>'}`;
 }
 

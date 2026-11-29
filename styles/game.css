@@ -108,7 +108,11 @@ body {
 .dmg-pop.crit { color:var(--gold); text-shadow:0 0 12px rgba(230,195,112,.6); }
 
 /* 로그 */
-.log-head { display:flex; align-items:center; justify-content:space-between; }
+.log-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.log-head h3 { margin:0; }
+.log-head button { min-height:26px; padding:2px 10px; font-size:11px; background:var(--panel2); color:var(--muted); border:1px solid var(--line); border-radius:6px; }
+.log-head button:hover { color:var(--gold); border-color:var(--gold); }
+#log-panel.collapsed .log-tabs, #log-panel.collapsed .logline, #log-panel.collapsed p { display:none; }
 .log-tabs { gap:3px; }
 .log-tabs button { min-height:28px; font-size:11px; }
 .logline { line-height:1.5; padding:5px 0; }
