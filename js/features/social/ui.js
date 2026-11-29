@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=31';
-import { activePlayer } from '../../core/state.js?v=31';
-import { SECTS, codexComplete } from './logic.js?v=31';
+import { esc } from '../../ui/components.js?v=32';
+import { activePlayer } from '../../core/state.js?v=32';
+import { SECTS, codexComplete } from './logic.js?v=32';
 
 export function renderSect(ctx) {
   const p = activePlayer();

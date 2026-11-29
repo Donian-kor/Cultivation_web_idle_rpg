@@ -1,9 +1,9 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=31';
-import { regionById, monsterForRegion } from '../../data/game.js?v=31';
-import { next as random, range } from '../../core/rng.js?v=31';
-import { stoneMultiplier } from '../training/logic.js?v=31';
-import { battleModifiers } from '../growth/logic.js?v=31';
-import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=31';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=32';
+import { regionById, monsterForRegion } from '../../data/game.js?v=32';
+import { next as random, range } from '../../core/rng.js?v=32';
+import { stoneMultiplier } from '../training/logic.js?v=32';
+import { battleModifiers } from '../growth/logic.js?v=32';
+import { onMonsterEncounter, onMonsterDefeat } from '../social/logic.js?v=32';
 
 function spawn(ctx) {
   const p = activePlayer();
@@ -65,7 +65,7 @@ export function tick(ctx, dt) {
       addLog(`${enemy.name}의 공격을 회피했다.`, '전투');
       return;
     }
-    const damage = Math.max(0.1, enemy.atk * 100 / (100 + p.def * mod.defense) * 0.5);
+    const damage = Math.max(0.1, enemy.atk * 100 / (100 + p.def * mod.defense) * 0.25);
     p.hp = Math.max(1, p.hp - damage);
     const shown = Math.round(damage * 10) / 10;
     ctx.state.lastEnemyHit = { value: shown, at: Date.now() };
