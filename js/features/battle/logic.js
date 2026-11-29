@@ -1,9 +1,9 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=34';
-import { regionById, monsterForRegion } from '../../data/game.js?v=34';
-import { next as random, range } from '../../core/rng.js?v=34';
-import { stoneMultiplier } from '../training/logic.js?v=34';
-import { battleModifiers } from '../growth/logic.js?v=34';
-import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=34';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=36';
+import { regionById, monsterForRegion } from '../../data/game.js?v=36';
+import { next as random, range } from '../../core/rng.js?v=36';
+import { stoneMultiplier } from '../training/logic.js?v=36';
+import { battleModifiers } from '../growth/logic.js?v=36';
+import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=36';
 
 function karmaBonus(p) {
   const karma = Math.max(-200, Math.min(200, p.karma || 0));

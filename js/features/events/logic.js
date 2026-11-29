@@ -1,6 +1,8 @@
-import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=34';
-import { next as random } from '../../core/rng.js?v=34';
-import { techniqueById } from '../../data/arts.js?v=34';
+import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=36';
+import { next as random } from '../../core/rng.js?v=36';
+import { techniqueById } from '../../data/arts.js?v=36';
+import { onEvent } from '../daily/logic.js?v=36';
+import { record } from '../logbook/logic.js?v=36';
 
 export const EVENTS = [
   {
@@ -50,6 +52,7 @@ export function maybeTrigger(ctx) {
   const pool = EVENTS.flatMap(e => (e.regions || []).includes(regionId) ? [e, e, e] : [e]);
   const ev = pool[Math.floor(random() * pool.length)];
   slot.pendingEvent = { id: ev.id, choices: ev.choices };
+  onEvent(ctx);
   markDirty();
   return true;
 }
@@ -98,6 +101,7 @@ export function resolve(ctx, index) {
 
   slot.pendingEvent = null;
   slot.eventCooldownUntil = Date.now() + 30 * 1000;
+  record(ctx, `event-${ev.id}-${p.reincarnationCount || 0}`, `${ev.title}: ${choice.label}을(를) 선택했다.`);
   ctx.save();
   markDirty();
 }

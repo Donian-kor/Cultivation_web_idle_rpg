@@ -1,7 +1,8 @@
-import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=34';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=34';
-import { next as random } from '../../core/rng.js?v=34';
-import { trainingBonus } from '../growth/logic.js?v=34';
+import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=36';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=36';
+import { next as random } from '../../core/rng.js?v=36';
+import { trainingBonus } from '../growth/logic.js?v=36';
+import { record } from '../logbook/logic.js?v=36';
 
 export const METHODS = [
   {
@@ -90,6 +91,7 @@ export function advance(ctx) {
   p.realmStage = Math.min(12, p.realmStage + 1);
   recalcStats(p);
   addLog(`${realmById(p.realm).name} ${p.realmStage}성에 도달했다.${reagent ? ` (${reagent} 소모)` : ''}`, '기타');
+  record(ctx, `stage-${p.realm}-${p.realmStage}`, `${realmById(p.realm).name} ${p.realmStage}성에 도달했다.`);
   ctx.save();
   markDirty();
   return { ok: true, stage: p.realmStage };

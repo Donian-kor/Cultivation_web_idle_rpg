@@ -1,4 +1,4 @@
-import { replay } from './logic.js?v=34';
+import { replay } from './logic.js?v=36';
 
 function row(label, r) {
   return `<tr><td>${label}</td><td>${r.actual.toLocaleString()}초</td><td>${r.target.toLocaleString()}초</td><td>${r.diffPct}%</td></tr>`;
@@ -25,5 +25,10 @@ export function render(ctx) {
     <p class="muted">맨몸 기준. 지역이 올라가도 시간당 영석이 폭주하지 않는지 확인합니다.</p>
     <table><thead><tr><th>지역</th><th>처치 시간</th><th>처치당 영석</th><th>시간당 영석</th></tr></thead><tbody>
       ${r.harvest.map(h => `<tr><td>${h.name}</td><td>${h.ttk}초</td><td>${h.reward}</td><td class="gold">${h.perHour.toLocaleString()}</td></tr>`).join('')}
+    </tbody></table>
+    <h3>전 경지 타임라인</h3>
+    <p class="muted">평상수련, 보너스 없이 경지별 진입까지 누적 실시간 시간입니다.</p>
+    <table><thead><tr><th>대경계</th><th>진입까지 누적</th></tr></thead><tbody>
+      ${r.timeline.map(t => `<tr><td>${t.realm}</td><td class="gold">${t.hours.toLocaleString()}시간</td></tr>`).join('')}
     </tbody></table>`;
 }

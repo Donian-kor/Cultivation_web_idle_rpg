@@ -1,5 +1,5 @@
-import { activePlayer, addLog, markDirty } from '../../core/state.js?v=34';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=34';
+import { activePlayer, addLog, markDirty } from '../../core/state.js?v=36';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=36';
 
 export function trainingBonus(player) {
   if (!player) return 0;
