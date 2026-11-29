@@ -1,5 +1,5 @@
-﻿import { activePlayer, formatYears } from '../../core/state.js?v=42';
-import { realmById, regionById } from '../../data/game.js?v=42';
+﻿import { activePlayer, formatYears } from '../../core/state.js?v=43';
+import { realmById, regionById } from '../../data/game.js?v=43';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;

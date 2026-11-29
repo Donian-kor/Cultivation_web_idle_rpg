@@ -9,7 +9,7 @@ export const TECHNIQUES = [
   { id: 'mongnyeong', name: '목령심법', element: '목', rarity: '고급', desc: '수련 효율 +12%, 목속성 법술 +10%', training: 0.12, atk: 0.03, def: 0, evade: 0, hp: 0.05 },
   { id: 'suyeon', name: '수연경', element: '수', rarity: '고급', desc: '수련 효율 +10%, 회피 +3%', training: 0.10, atk: 0, def: 0, evade: 0.03, hp: 0.05 },
   { id: 'geumgang', name: '금강결', element: '금', rarity: '고급', desc: '방어력 +12%, 공격력 +5%', training: 0, atk: 0.05, def: 0.12, evade: 0, hp: 0.08 },
-  { id: 'jeokyeom', name: '적염진', element: '화', rarity: '희귀', desc: '공격력 +18%, 수련 효율 +5%', training: 0.05, atk: 0.18, def: 0, evade: 0, hp: 0 },
+  { id: 'jeokyeomjin', name: '적염진', element: '화', rarity: '희귀', desc: '공격력 +18%, 수련 효율 +5%', training: 0.05, atk: 0.18, def: 0, evade: 0, hp: 0 },
   { id: 'mannyeonhan', name: '만년한', element: '수', rarity: '희귀', desc: '방어력 +10%, 회피 +8%', training: 0, atk: 0, def: 0.10, evade: 0.08, hp: 0.1 },
   { id: 'mugeuk', name: '무극진경', element: '무', rarity: '전설', desc: '수련 +10%, 공격 +10%, 방어 +5%', training: 0.10, atk: 0.10, def: 0.05, evade: 0, hp: 0.1 }
 ];
