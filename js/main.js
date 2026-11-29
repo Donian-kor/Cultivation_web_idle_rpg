@@ -193,7 +193,6 @@ boot();
 
 setInterval(() => {
   applyRegionBg();
-  document.body.classList.toggle('battle-mode', state.screen === 'battle');
   if (state.dirty) render(ctx);
   else updateNumbers();
   for (const m of modules) {
