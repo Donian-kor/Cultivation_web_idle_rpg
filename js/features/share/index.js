@@ -1,6 +1,6 @@
-﻿import * as ui from './ui.js?v=42';
-import { activePlayer, activeSlot } from '../../core/state.js?v=42';
-import { toast } from '../../ui/components.js?v=42';
+﻿import * as ui from './ui.js?v=43';
+import { activePlayer, activeSlot } from '../../core/state.js?v=43';
+import { toast } from '../../ui/components.js?v=43';
 
 export const share = {
   id: 'share',

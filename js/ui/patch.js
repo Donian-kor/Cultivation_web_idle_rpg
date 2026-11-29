@@ -1,5 +1,5 @@
-﻿import { activePlayer, formatYears } from '../core/state.js?v=42';
-import { rate } from '../features/training/logic.js?v=42';
+﻿import { activePlayer, formatYears } from '../core/state.js?v=43';
+import { rate } from '../features/training/logic.js?v=43';
 
 function setText(key, value) {
   const el = document.querySelector(`[data-val="${key}"]`);

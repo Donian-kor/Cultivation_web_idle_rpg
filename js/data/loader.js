@@ -1,6 +1,6 @@
-﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=42';
-import { TECHNIQUES, SPELLS } from './arts.js?v=42';
-import { EVENTS } from '../features/events/data.js?v=42';
+﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=43';
+import { TECHNIQUES, SPELLS } from './arts.js?v=43';
+import { EVENTS } from '../features/events/data.js?v=43';
 
 export async function loadContent() {
   try {
