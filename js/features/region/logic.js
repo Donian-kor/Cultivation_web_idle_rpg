@@ -1,5 +1,5 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=64';
-import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=64';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=65';
+import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=65';
 
 export function move(ctx, id) {
   const p = activePlayer();

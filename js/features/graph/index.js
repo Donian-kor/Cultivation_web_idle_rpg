@@ -1,4 +1,4 @@
-﻿import * as ui from './ui.js?v=64';
+﻿import * as ui from './ui.js?v=65';
 
 export const graph = {
   id: 'graph',

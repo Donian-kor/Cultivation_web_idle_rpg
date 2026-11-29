@@ -1,4 +1,4 @@
-﻿import { activeSlot } from '../../core/state.js?v=64';
+﻿import { activeSlot } from '../../core/state.js?v=65';
 
 export function render(ctx) {
   const slot = activeSlot();

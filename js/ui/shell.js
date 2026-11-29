@@ -1,12 +1,15 @@
-﻿import { esc, gauge } from './components.js?v=64';
-import { realmById, nextRealm } from '../data/game.js?v=64';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=64';
-import { nextCost } from '../features/training/logic.js?v=64';
-import { isUnlocked } from '../features/unlock/logic.js?v=64';
+﻿import { esc, gauge } from './components.js?v=65';
+import { realmById, nextRealm } from '../data/game.js?v=65';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=65';
+import { nextCost } from '../features/training/logic.js?v=65';
+import { isUnlocked } from '../features/unlock/logic.js?v=65';
+
+const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
 function screenButton(ctx, s) {
   const unlocked = isUnlocked(activePlayer(), s.id);
-  const active = ctx.state.screen === s.id ? 'active' : '';
+  const activeScreen = SYSTEM_SCREENS.includes(ctx.state.screen) ? 'system' : ctx.state.screen;
+  const active = activeScreen === s.id ? 'active' : '';
   return `<button data-action="screen" data-screen="${s.id}" class="${active}" ${unlocked ? '' : 'disabled title="아직 해금되지 않음"'}>${unlocked ? esc(s.label) : '🔒 ' + esc(s.label)}</button>`;
 }
 

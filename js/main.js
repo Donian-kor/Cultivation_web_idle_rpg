@@ -1,34 +1,35 @@
-﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=64';
-import * as storage from './core/save.js?v=64';
-import { startTicker } from './core/tick.js?v=64';
-import { render } from './ui/router.js?v=64';
-import { updateNumbers } from './ui/patch.js?v=64';
-import { toast } from './ui/components.js?v=64';
-import * as shell from './ui/shell.js?v=64';
-import { character, handleImport } from './features/character/index.js?v=64';
-import { training } from './features/training/index.js?v=64';
-import { breakthrough } from './features/breakthrough/index.js?v=64';
-import { battle } from './features/battle/index.js?v=64';
-import { region } from './features/region/index.js?v=64';
-import { growth } from './features/growth/index.js?v=64';
-import { events } from './features/events/index.js?v=64';
-import { cave } from './features/cave/index.js?v=64';
-import { social } from './features/social/index.js?v=64';
-import { rebirth } from './features/rebirth/index.js?v=64';
-import { bond } from './features/bond/index.js?v=64';
-import { arena } from './features/arena/index.js?v=64';
-import { daily } from './features/daily/index.js?v=64';
-import { logbook } from './features/logbook/index.js?v=64';
-import { verify } from './features/verify/index.js?v=64';
-import { offline } from './features/offline/index.js?v=64';
-import { graph } from './features/graph/index.js?v=64';
-import { share } from './features/share/index.js?v=64';
-import { lab } from './features/lab/index.js?v=64';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=64';
-import { initAudio, setSound, sfx } from './core/audio.js?v=64';
-import { bump as telemetryBump } from './core/telemetry.js?v=64';
-import { loadContent } from './data/loader.js?v=64';
-import { REGION_THEMES } from './data/regionThemes.js?v=64';
+﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=65';
+import * as storage from './core/save.js?v=65';
+import { startTicker } from './core/tick.js?v=65';
+import { render } from './ui/router.js?v=65';
+import { updateNumbers } from './ui/patch.js?v=65';
+import { toast } from './ui/components.js?v=65';
+import * as shell from './ui/shell.js?v=65';
+import { character, handleImport } from './features/character/index.js?v=65';
+import { training } from './features/training/index.js?v=65';
+import { breakthrough } from './features/breakthrough/index.js?v=65';
+import { battle } from './features/battle/index.js?v=65';
+import { region } from './features/region/index.js?v=65';
+import { growth } from './features/growth/index.js?v=65';
+import { events } from './features/events/index.js?v=65';
+import { cave } from './features/cave/index.js?v=65';
+import { social } from './features/social/index.js?v=65';
+import { rebirth } from './features/rebirth/index.js?v=65';
+import { bond } from './features/bond/index.js?v=65';
+import { arena } from './features/arena/index.js?v=65';
+import { daily } from './features/daily/index.js?v=65';
+import { logbook } from './features/logbook/index.js?v=65';
+import { verify } from './features/verify/index.js?v=65';
+import { system } from './features/system/index.js?v=65';
+import { offline } from './features/offline/index.js?v=65';
+import { graph } from './features/graph/index.js?v=65';
+import { share } from './features/share/index.js?v=65';
+import { lab } from './features/lab/index.js?v=65';
+import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=65';
+import { initAudio, setSound, sfx } from './core/audio.js?v=65';
+import { bump as telemetryBump } from './core/telemetry.js?v=65';
+import { loadContent } from './data/loader.js?v=65';
+import { REGION_THEMES } from './data/regionThemes.js?v=65';
 
 let appliedRegionTheme = '';
 function applyRegionBg() {
@@ -38,7 +39,7 @@ function applyRegionBg() {
   document.body.style.setProperty('--region-bg', `url('/assets/generated/bg/${theme}.jpg')`);
 }
 
-const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, daily, logbook, graph, share, lab, verify, offline];
+const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, daily, logbook, share, offline, system, graph, lab, verify];
 
 const screens = [
   { id: 'train', label: '수련', group: '기본', primary: true },
@@ -56,17 +57,15 @@ const screens = [
   { id: 'arena', label: '비무', group: '관계' },
   { id: 'daily', label: '오늘의 수련', group: '기록' },
   { id: 'logbook', label: '수련 기록', group: '기록' },
-  { id: 'graph', label: '그래프', group: '기록' },
   { id: 'share', label: '수련 카드', group: '기록' },
-  { id: 'lab', label: '실험실', group: '기록' },
   { id: 'offline', label: '오프라인', group: '기록' },
   { id: 'rebirth', label: '환생', group: '기록' },
-  { id: 'verify', label: '검증', group: '기록' },
   { id: 'settings', label: '설정', group: '기록' },
-  { id: 'select', label: '캐릭터', group: '기록' }
+  { id: 'system', label: '시스템', group: '시스템' },
+  { id: 'select', label: '캐릭터', group: '시스템' }
 ];
 
-const GROUPS = ['기본', '성장', '관계', '기록'];
+const GROUPS = ['기본', '성장', '관계', '기록', '시스템'];
 
 const ctx = {
   state,
