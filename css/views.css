@@ -34,6 +34,21 @@
   word-break: keep-all;
 }
 
+/* 한 탭 안에 합쳐진 화면 구획 */
+.view-section + .view-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.view-section .view-head {
+  margin-bottom: 12px;
+}
+
+.view-section .view-title {
+  font-size: 20px;
+}
+
 /* ── 수련 화면 ───────────────────────────────────── */
 
 .hero {
