@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=84';
-import { realmById, nextRealm } from '../data/game.js?v=84';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=84';
-import { nextCost } from '../features/training/logic.js?v=84';
-import { isUnlocked } from '../features/unlock/logic.js?v=84';
+﻿import { esc, gauge } from './components.js?v=85';
+import { realmById, nextRealm } from '../data/game.js?v=85';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=85';
+import { nextCost } from '../features/training/logic.js?v=85';
+import { isUnlocked } from '../features/unlock/logic.js?v=85';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -15,9 +15,21 @@ function screenButton(ctx, s) {
 }
 
 export function renderNav(ctx) {
-  const groups = ctx.groups || ['기본', '성장', '관계', '기록'];
-  const hubs = ctx.screens.filter(s => s.hub);
-  const sidebar = `<div class="nav-group"><div class="nav-title">메뉴</div>${hubs.map(s => screenButton(ctx, s)).join('')}</div>`;
+  const groups = ctx.groups || ['기본', '성장', '관계', '기록', '시스템'];
+  // 기본으로 현재 화면이 속한 그룹을 펼칩니다.
+  if (!ctx.state.openGroup) {
+    const cur = ctx.screens.find(s => s.id === ctx.state.screen);
+    ctx.state.openGroup = cur ? cur.group : groups[0];
+  }
+  const sidebar = groups.map(g => {
+    const items = ctx.screens.filter(s => s.group === g && !s.hub);
+    if (!items.length) return '';
+    const opened = ctx.state.openGroup === g;
+    return `<div class="nav-group">
+      <button class="nav-group-head" data-action="group-toggle" data-group="${esc(g)}">${esc(g)} <span class="nav-chevron">${opened ? '▾' : '▸'}</span></button>
+      <div class="nav-group-body" style="display:${opened ? 'block' : 'none'}">${items.map(s => screenButton(ctx, s)).join('')}</div>
+    </div>`;
+  }).join('');
   document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${sidebar}`;
 
   const currentScreen = ctx.screens.find(s => s.id === ctx.state.screen);

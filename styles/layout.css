@@ -27,9 +27,17 @@
 .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 18px; width: min(440px, 92vw); max-height: 80vh; overflow: auto; }
 .modal input { width: 100%; background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 8px 0; }
 
-/* 내비게이션 그룹 */
-.nav-group { margin-bottom: 12px; }
-.nav-title { font-size: 11px; color: var(--muted); letter-spacing: .08em; padding: 6px 12px 2px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+/* 내비게이션 그룹 (accordion) */
+.nav-group { margin-bottom: 8px; }
+.nav-group-head {
+  width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; color: var(--text); font-weight: 600; font-size: 13px;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+}
+.nav-group-head:hover { border-color: var(--gold); color: var(--gold); }
+.nav-chevron { color: var(--gold); font-size: 12px; }
+.nav-group-body { padding: 4px 0 0 0; }
+.nav-group-body button { padding-left: 18px; font-size: 13px; }
 .more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .more-grid button { font-size: 12px; padding: 6px 4px; }
 
