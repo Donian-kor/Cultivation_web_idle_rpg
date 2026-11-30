@@ -254,6 +254,14 @@ export function updateBattle(state) {
     document.getElementById('bt-hp').style.width = `${Math.max(0, (hp / max) * 100)}%`;
     document.getElementById('bt-hp-text').textContent = `${fmt(Math.ceil(hp))} / ${fmt(max)}`;
 
+    // 우측 이름·체력바 UI에 몬스터 등급 표시 (보스=주사, 정예=금, 일반=먹)
+    const meta = document.querySelector('.enemy-meta');
+    if (meta) {
+      meta.classList.toggle('is-boss', !!C.boss);
+      meta.classList.toggle('is-elite', !!C.elite);
+      meta.classList.toggle('is-normal', !C.boss && !C.elite);
+    }
+
     const frame = document.getElementById('bt-frame');
     const sigil = document.getElementById('bt-sigil');
     const art = enemy.img || (C.boss ? BOSS_ART[Math.min(10, REGIONS[state.progress.region].tier)] : null);
@@ -286,6 +294,8 @@ export function updateBattle(state) {
     name.textContent = '적을 기다리는 중';
     document.getElementById('bt-hp').style.width = '0%';
     document.getElementById('bt-hp-text').textContent = '—';
+    const meta = document.querySelector('.enemy-meta');
+    if (meta) meta.classList.remove('is-boss', 'is-elite', 'is-normal');
   }
 
   const streak = document.getElementById('bt-streak');
