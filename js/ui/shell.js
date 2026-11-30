@@ -6,23 +6,11 @@ import { REGIONS } from '../data/regions.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 
 export const TABS = [
-  { id: 'cultivate', name: '수련', hanja: '修', sub: '수련' },
-  { id: 'battle', name: '전투', hanja: '戰', sub: '전투' },
-  { id: 'gongfa', name: '공법', hanja: '功', sub: '공법' },
-  { id: 'spells', name: '법술', hanja: '術', sub: '법술' },
-  { id: 'artifacts', name: '법보', hanja: '寶', sub: '법보' },
-  { id: 'codex', name: '도감', hanja: '譜', sub: '도감' },
-  { id: 'bonds', name: '인연', hanja: '緣', sub: '인연' },
-  { id: 'sect', name: '문파', hanja: '門', sub: '문파' },
-  { id: 'duel', name: '비무', hanja: '武', sub: '비무' },
-  { id: 'ruins', name: '유적', hanja: '墟', sub: '유적' },
-  { id: 'events', name: '기연', hanja: '遇', sub: '기연' },
-  { id: 'daily', name: '오늘', hanja: '課', sub: '오늘의 수련' },
-  { id: 'cave', name: '동부', hanja: '洞', sub: '동부' },
-  { id: 'logbook', name: '기록', hanja: '記', sub: '수련 기록' },
-  { id: 'graph', name: '그래프', hanja: '勢', sub: '성장 그래프' },
-  { id: 'share', name: '카드', hanja: '帖', sub: '수련 카드' },
-  { id: 'system', name: '시스템', hanja: '系', sub: '시스템' },
+  { id: 'cultivate', name: '수련', hanja: '修', sub: '수련 · 일일 · 그래프' },
+  { id: 'battle', name: '전투', hanja: '戰', sub: '전투 · 비무 · 유적' },
+  { id: 'growth', name: '성장', hanja: '長', sub: '공법 · 법술 · 법보 · 동부' },
+  { id: 'world', name: '세계', hanja: '世', sub: '도감 · 인연 · 문파 · 기연' },
+  { id: 'archive', name: '기록', hanja: '錄', sub: '일지 · 카드 · 시스템' },
 ];
 
 const refs = {};

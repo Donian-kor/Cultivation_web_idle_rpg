@@ -5,7 +5,7 @@ import { computeStats } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
 import { fmt, formatDuration } from './core/util.js';
-import { sfx, setSound, initAudio } from './core/audio.js';
+import { sfx, setSound } from './core/audio.js';
 import { recordMilestones, story } from './systems/logbook.js';
 import {
   mountShell,
@@ -17,34 +17,20 @@ import {
   openModal,
   closeModal,
   toast,
-  TABS,
 } from './ui/shell.js';
-import { renderCultivate, updateCultivate, renderBattle, updateBattle } from './ui/views-cultivate.js';
 import {
-  renderGongfa,
-  renderSpells,
-  renderArtifacts,
-  selectItem,
-  gongfaCost,
-  spellCost,
-  spellUnlocked,
-} from './ui/views-growth.js';
-import {
-  renderCodex,
-  renderBonds,
-  renderSect,
-  renderDuel,
-  renderRuins,
-  updateRuins,
-  renderReincarnation,
-} from './ui/views-world.js';
-import { renderEvents, updateEvents } from './ui/views-events.js';
-import { renderDaily } from './ui/views-daily.js';
-import { renderCave } from './ui/views-cave.js';
-import { renderLogbook } from './ui/views-logbook.js';
-import { renderGraph } from './ui/views-graph.js';
-import { renderShare, cardText, downloadCard } from './ui/views-share.js';
-import { renderSystem } from './ui/views-system.js';
+  renderTraining,
+  updateTraining,
+  renderCombat,
+  updateCombat as updateCombatView,
+  renderGrowth,
+  renderWorld,
+  updateWorld,
+  renderArchive,
+} from './ui/views-combined.js';
+import { selectItem, gongfaCost, spellCost, spellUnlocked } from './ui/views-growth.js';
+import { renderReincarnation } from './ui/views-world.js';
+import { cardText, downloadCard } from './ui/views-share.js';
 import { tickEvents, resolveEvent } from './systems/events.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
 import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
@@ -58,7 +44,6 @@ import {
   buyPassive,
   canEnterRegion,
   setRegion,
-  canReincarnate,
 } from './systems/progression.js';
 import { updateCombat, challengeBoss, resetCombat, getCombatState } from './systems/combat.js';
 import {
@@ -76,7 +61,6 @@ import {
   joinSect,
   leaveSect,
   claimMission,
-  refreshMissions,
   rerollMissions,
   duel,
   startRuin,
@@ -93,24 +77,35 @@ const { state, offline, fresh } = loadState();
 initLog(state);
 
 const VIEWS = {
-  cultivate: { render: renderCultivate, update: updateCultivate },
-  battle: { render: renderBattle, update: updateBattle },
-  gongfa: { render: renderGongfa },
-  spells: { render: renderSpells },
-  artifacts: { render: renderArtifacts },
-  codex: { render: renderCodex },
-  bonds: { render: renderBonds },
-  sect: { render: renderSect },
-  duel: { render: renderDuel },
-  ruins: { render: renderRuins, update: updateRuins },
-  events: { render: renderEvents, update: updateEvents },
-  daily: { render: renderDaily },
-  cave: { render: renderCave },
-  logbook: { render: renderLogbook },
-  graph: { render: renderGraph },
-  share: { render: renderShare },
-  system: { render: renderSystem },
+  cultivate: { render: renderTraining, update: updateTraining },
+  battle: { render: renderCombat, update: updateCombatView },
+  growth: { render: renderGrowth },
+  world: { render: renderWorld, update: updateWorld },
+  archive: { render: renderArchive },
 };
+
+// 예전 해시 주소가 그대로 동작하도록 합쳐진 화면으로 연결한다
+const TAB_ALIAS = {
+  daily: 'cultivate',
+  graph: 'cultivate',
+  duel: 'battle',
+  ruins: 'battle',
+  gongfa: 'growth',
+  spells: 'growth',
+  artifacts: 'growth',
+  cave: 'growth',
+  codex: 'world',
+  bonds: 'world',
+  sect: 'world',
+  events: 'world',
+  logbook: 'archive',
+  share: 'archive',
+  system: 'archive',
+};
+
+function resolveTab(id) {
+  return VIEWS[id] ? id : TAB_ALIAS[id] || 'cultivate';
+}
 
 let activeTab = 'cultivate';
 let lastRuinSig = '';
@@ -132,10 +127,10 @@ function renderActiveView() {
 }
 
 function switchTab(id, push = true) {
-  if (!VIEWS[id]) id = 'cultivate';
-  activeTab = id;
-  if (push && location.hash !== `#${id}`) {
-    history.replaceState(null, '', `#${id}`);
+  const target = resolveTab(id);
+  activeTab = target;
+  if (push && location.hash !== `#${target}`) {
+    history.replaceState(null, '', `#${target}`);
   }
   renderActiveView();
 }
@@ -146,7 +141,7 @@ function refreshStats() {
 }
 
 function refreshCombat() {
-  if (activeTab === 'battle') updateBattle(state);
+  if (activeTab === 'battle') updateCombatView(state);
 }
 
 /* ── 모달 ───────────────────────────────────────── */
@@ -702,8 +697,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('hashchange', () => {
-  const id = location.hash.replace('#', '');
-  if (VIEWS[id] && id !== activeTab) switchTab(id, false);
+  const target = resolveTab(location.hash.replace('#', ''));
+  if (target !== activeTab) switchTab(target, false);
 });
 
 /* ── 기록창 ─────────────────────────────────────── */
@@ -764,13 +759,13 @@ function uiTick() {
   const sig = active ? `${active.ruinId}:${active.pending ? 'p' : 'n'}:${active.events}` : 'none';
   if (sig !== lastRuinSig) {
     lastRuinSig = sig;
-    if (activeTab === 'ruins') renderActiveView();
+    if (activeTab === 'battle') renderActiveView();
   }
 
   const evSig = state.events.pending ? state.events.pending.id : 'none';
   if (evSig !== lastEventSig) {
     lastEventSig = evSig;
-    if (activeTab === 'events') renderActiveView();
+    if (activeTab === 'world') renderActiveView();
   }
 }
 
@@ -800,7 +795,7 @@ function boot() {
   if (state.player.hp > stats.maxHp) state.player.hp = stats.maxHp;
 
   const hashTab = location.hash.replace('#', '');
-  activeTab = VIEWS[hashTab] ? hashTab : 'cultivate';
+  activeTab = resolveTab(hashTab);
   renderActiveView();
   resetCombat(state);
 
