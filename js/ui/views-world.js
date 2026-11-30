@@ -7,7 +7,11 @@ import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, missionState, duelChance } from '../systems/world.js';
 import { daoGainFor, canReincarnate, passiveCost } from '../systems/progression.js';
-import { pageSlice, pagerHtml } from './pager.js';
+let codexRegionIndex = 0;
+
+export function selectCodexRegion(index) {
+  codexRegionIndex = index;
+}
 
 /* ── 도감 ────────────────────────────────────────── */
 
@@ -19,7 +23,22 @@ export function renderCodex(state) {
   const bossKnown = bosses.filter((m) => state.codex.monsters[m.id]).length;
   const cleared = Object.values(state.progress.bossKilled).filter(Boolean).length;
 
-  const cells = pageSlice('codex-monsters', ALL_MONSTERS, 80)
+  const region = REGIONS[codexRegionIndex] || REGIONS[0];
+  const entries = ALL_MONSTERS.filter((m) => m.regionId === region.id);
+  const regionKnown = entries.filter((m) => state.codex.monsters[m.id]).length;
+  const regionCleared = !!state.progress.bossKilled[region.id];
+
+  // 지역 목록은 한 줄에 나란히 놓고, 가로로 넘겨 본다
+  const regionChips = REGIONS.map((r, i) => {
+    const done = !!state.progress.bossKilled[r.id];
+    return `<button class="region-codex-chip ${i === codexRegionIndex ? 'is-active' : ''} ${done ? 'is-cleared' : ''}"
+      type="button" data-action="codex-region" data-index="${i}" title="${r.name} · ${r.hanja}">
+      <span class="rc-idx">${String(i + 1).padStart(2, '0')}</span>
+      <span class="rc-name">${r.name}</span>
+    </button>`;
+  }).join('');
+
+  const cells = entries
     .map((m) => {
       const count = state.codex.monsters[m.id] || 0;
       const on = count > 0;
@@ -30,17 +49,6 @@ export function renderCodex(state) {
         <span class="cn">${on ? m.name : '미지'}</span>
         ${on ? `<span class="ck">${count}</span>` : ''}
       </button>`;
-    })
-    .join('');
-
-  const regionRows = pageSlice('codex-regions', REGIONS, 12)
-    .map((r) => {
-      const isCleared = !!state.progress.bossKilled[r.id];
-      return `<div class="region-codex-row ${isCleared ? 'is-cleared' : ''}">
-        <span class="nm">${r.name}</span>
-        <span style="font-size:10px;color:var(--ink-ghost)">${r.hanja}</span>
-        <span class="st">${isCleared ? '토벌' : `${r.tier}급`}</span>
-      </div>`;
     })
     .join('');
 
@@ -69,29 +77,17 @@ export function renderCodex(state) {
       </div>
     </div>
 
-    <div class="codex-layout">
-      <section class="panel codex-panel">
-        <div class="panel-head">
-          <h3 class="panel-title">요괴록 <span>妖怪錄</span></h3>
-          <span class="panel-aside">붉은 테두리는 보스</span>
-        </div>
-        <div class="panel-body">
-          <div class="codex-grid">${cells}</div>
-        </div>
-        ${pagerHtml('codex-monsters', Math.ceil(ALL_MONSTERS.length / 80), '요괴')}
-      </section>
+    <div class="region-codex-strip" id="codex-regions">${regionChips}</div>
 
-      <section class="panel codex-panel">
-        <div class="panel-head">
-          <h3 class="panel-title">지역록 <span>地域錄</span></h3>
-          <span class="panel-aside">${REGIONS.length}개 지역</span>
-        </div>
-        <div class="panel-body">
-          <div class="region-codex-list">${regionRows}</div>
-        </div>
-        ${pagerHtml('codex-regions', Math.ceil(REGIONS.length / 12), '지역')}
-      </section>
-    </div>
+    <section class="panel codex-panel">
+      <div class="panel-head">
+        <h3 class="panel-title">${region.name} 도감 <span>${region.hanja} 錄</span></h3>
+        <span class="panel-aside">${regionKnown} / ${entries.length} · ${regionCleared ? '토벌 완료' : `${region.tier}급`}</span>
+      </div>
+      <div class="panel-body">
+        <div class="codex-grid">${cells}</div>
+      </div>
+    </section>
   </div>`;
 }
 
@@ -216,21 +212,45 @@ export function renderSect(state) {
 /* ── 비무 ────────────────────────────────────────── */
 
 export function renderDuel(state) {
-  const rows = DUELISTS.map((d, i) => {
-    const chance = duelChance(state, d);
-    const cleared = state.duel.cleared.includes(d.id);
-    return `<div class="duel-row ${cleared ? 'is-cleared' : ''}">
-      <span class="duel-rank">${i + 1}</span>
-      <div style="min-width:0">
-        <div class="duel-name">${d.name} <span style="font-size:10px;color:var(--ink-ghost)">${d.hanja}</span></div>
-        <div class="duel-sub">${d.title} · ${REALMS[d.realm].name} ${d.star}성</div>
-      </div>
-      <span class="duel-chance">승률 ${pct(chance, 0)}</span>
-      <button class="btn btn-sm ${cleared ? '' : 'btn-seal'}" type="button" data-action="duel" data-id="${d.id}">
-        ${cleared ? '재대결' : '비무'}
-      </button>
-    </div>`;
-  }).join('');
+  // 현재 경지는 1성·6성·12성에 가까운 상대를 각각 한 명씩(최대 3명),
+  // 바로 위 경지의 상대를 한 명 더 보여준다.
+  const myRealm = state.player.realm;
+  const same = DUELISTS.filter((d) => d.realm === myRealm);
+  const chosen = [];
+  for (const targetStar of [1, 6, 12]) {
+    const candidates = same.filter((d) => !chosen.includes(d));
+    if (!candidates.length) break;
+    candidates.sort((a, b) => Math.abs(a.star - targetStar) - Math.abs(b.star - targetStar) || a.star - b.star);
+    chosen.push(candidates[0]);
+  }
+  chosen.sort((a, b) => a.star - b.star);
+  const higher = DUELISTS.filter((d) => d.realm > myRealm).sort((a, b) => a.realm - b.realm)[0];
+  const opponents = chosen.length ? [...chosen, ...(higher ? [higher] : [])] : higher ? [higher] : [];
+
+  const rows = opponents.length
+    ? opponents
+        .map((d) => {
+          const chance = duelChance(state, d);
+          const cleared = state.duel.cleared.includes(d.id);
+          return `<article class="duel-card ${cleared ? 'is-cleared' : ''}">
+            <div class="duel-portrait" aria-hidden="true">
+              <span class="duel-sigil">${d.hanja.charAt(0)}</span>
+              ${higher && d.id === higher.id ? '<span class="duel-next">상위 경지</span>' : ''}
+            </div>
+            <div class="duel-card-info">
+              <div class="duel-name">${d.name} <span style="font-size:10px;color:var(--ink-ghost)">${d.hanja}</span></div>
+              <div class="duel-sub">${d.title} · ${REALMS[d.realm].name} ${d.star}성</div>
+              <div class="duel-card-foot">
+                <span class="duel-chance">승률 ${pct(chance, 0)}</span>
+                <button class="btn btn-sm ${cleared ? '' : 'btn-seal'}" type="button" data-action="duel" data-id="${d.id}">
+                  ${cleared ? '재대결' : '비무'}
+                </button>
+              </div>
+            </div>
+          </article>`;
+        })
+        .join('')
+    : '<p class="empty">지금 겨룰 상대가 없다. 경지를 올리면 새로운 비무가 열린다.</p>';
 
   return `
   <div class="view" data-view="duel">

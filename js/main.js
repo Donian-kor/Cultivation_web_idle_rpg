@@ -23,7 +23,7 @@ import {
 import { renderSubView, updateSubView } from './ui/views-combined.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked } from './ui/views-growth.js';
-import { renderReincarnation } from './ui/views-world.js';
+import { renderReincarnation, selectCodexRegion } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { reagentById } from './data/cave.js';
@@ -112,10 +112,10 @@ function renderActiveView() {
   renderLedger(state);
   updateLedger(state);
   // 전투 지역 스트립: 현재 전투 지역이 보이도록 스크롤
-  if (activeSub === 'battle') {
+  if (activeSub === 'battle' || activeSub === 'codex') {
     requestAnimationFrame(() => {
-      const strip = document.getElementById('bt-regions');
-      const active = strip && strip.querySelector('.region-chip.is-active');
+      const strip = document.getElementById(activeSub === 'battle' ? 'bt-regions' : 'codex-regions');
+      const active = strip && strip.querySelector('.is-active');
       if (strip && active) {
         const left = active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
         strip.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
@@ -618,6 +618,11 @@ function handleAction(action, target) {
       renderActiveView();
       break;
     }
+
+    case 'codex-region':
+      selectCodexRegion(Number(target.dataset.index));
+      renderActiveView();
+      break;
 
     case 'codex-monster':
       openMonsterCodex(target.dataset.id);
