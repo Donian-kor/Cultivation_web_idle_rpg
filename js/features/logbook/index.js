@@ -1,7 +1,7 @@
-﻿import * as ui from './ui.js?v=71';
-import { story } from './logic.js?v=71';
-import { activeSlot, markDirty } from '../../core/state.js?v=71';
-import { toast } from '../../ui/components.js?v=71';
+﻿import * as ui from './ui.js?v=72';
+import { story } from './logic.js?v=72';
+import { activeSlot, markDirty } from '../../core/state.js?v=72';
+import { toast } from '../../ui/components.js?v=72';
 
 export const logbook = {
   id: 'logbook',
