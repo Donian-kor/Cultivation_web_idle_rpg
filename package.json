@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gen-content": "node scripts/gen-content.mjs",
     "serve": "python -m http.server 8000"
   }
 }
