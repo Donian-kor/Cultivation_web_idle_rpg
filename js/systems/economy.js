@@ -56,8 +56,8 @@ export function dropArtifact(state, tier, luck = 0) {
 export function grantKillRewards(state, enemy, { boss = false, elite = false } = {}) {
   const region = REGIONS.find((r) => r.id === enemy.regionId) || REGIONS[0];
   const stats = computeStats(state);
-  const base = 4 * Math.pow(2.6, region.tier - 1) * (1 + 0.3 * (enemy.index || 0));
-  let stones = Math.round(base * (boss ? 9 : 1) * (elite ? 2.2 : 1) * stats.stoneGain);
+  const base = 3.5 * Math.pow(2.5, region.tier - 1) * (1 + 0.3 * (enemy.index || 0));
+  let stones = Math.round(base * (boss ? 6 : 1) * (elite ? 2.2 : 1) * stats.stoneGain);
   stones = Math.max(1, stones);
   state.player.stones += stones;
 

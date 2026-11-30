@@ -4,6 +4,7 @@ import { REALMS, MAX_REALM, MAX_STAR, PASSIVES } from '../data/realms.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
 import { itemStatsTotal } from '../data/items.js';
+import { FACILITIES, REAGENTS } from '../data/cave.js';
 
 export const SAVE_VERSION = 3;
 export const BASE_SPIRIT_RATE = 18;
@@ -19,6 +20,11 @@ export function createInitialState() {
 
   const passiveLevels = {};
   for (const p of PASSIVES) passiveLevels[p.id] = 0;
+
+  const facilities = {};
+  for (const f of FACILITIES) facilities[f.id] = 0;
+  const reagents = {};
+  for (const r of REAGENTS) reagents[r.id] = 0;
 
   const bonds = {};
   for (const b of BONDS) bonds[b.id] = { exp: 0, level: 0, lastTalk: 0 };
@@ -57,9 +63,14 @@ export function createInitialState() {
     equipment: { weapon: null, armor: null, talisman: null, jade: null },
     codex: { monsters: {}, regions: {} },
     bonds,
-    sect: { id: null, contribution: 0, rank: 0, missions: [], lastRefresh: 0, missionSeq: 0 },
-    duel: { wins: 0, losses: 0, rank: 0, cleared: [] },
+    sect: { id: null, contribution: 0, rank: 0, missions: [], lastRefresh: 0, missionSeq: 0, lastReroll: 0 },
+    duel: { wins: 0, losses: 0, rank: 0, cleared: [], lastAt: {} },
     ruins: { completed: 0, active: null, history: [] },
+    events: { pending: null, nextAt: now + 2 * 60 * 1000, cooldownUntil: 0, resolved: 0, history: [] },
+    daily: { date: '', spirit: 0, events: 0, kills: 0, claimed: [] },
+    cave: { facilities, reagents },
+    logbook: { entries: [] },
+    graph: { points: [] },
     stats: {
       totalSpirit: 0,
       totalKills: 0,
@@ -69,7 +80,8 @@ export function createInitialState() {
       deaths: 0,
     },
     log: [],
-    settings: { logFilter: 'all', compact: false, autoAdvance: true },
+    settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true },
+    labParams: { spiritMult: 1, costMult: 1 },
     flags: { intro: false, offlineReport: null },
   };
 }
@@ -106,7 +118,8 @@ export function computeStats(state) {
     def: 4 * Math.pow(1.95, r) * (1 + 0.1 * (s - 1)),
     spd: 1.0 + 0.015 * r + 0.004 * (s - 1),
     crit: 0.05 + 0.008 * r,
-    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.22, 12 * r) * (1 + 0.02 * (s - 1)),
+    // 영력 소요량(1.22)보다 성장 배율을 낮춰 경지가 오를수록 여정이 길어진다
+    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.21, 12 * r) * (1 + 0.02 * (s - 1)),
     stoneGain: 1,
     elementDmg: 0,
   };
@@ -169,6 +182,11 @@ export function computeStats(state) {
     }
   }
 
+  // 동부 시설 — 영맥·수련실이 영력 흐름을 돕는다
+  const facilityLevels = state.cave?.facilities || {};
+  bonus.spiritRate += (facilityLevels.maek || 0) * 0.05;
+  bonus.spiritRate += (facilityLevels.suryeon || 0) * 0.05;
+
   // 장비 비율 옵션
   for (const slot of Object.keys(state.equipment)) {
     const item = state.equipment[slot];
@@ -186,7 +204,7 @@ export function computeStats(state) {
     spd: base.spd * (1 + bonus.spd),
     crit: Math.min(0.75, base.crit + flatCrit + bonus.crit),
     spiritRate: base.spiritRate * (1 + bonus.spiritRate),
-    stoneGain: base.stoneGain + bonus.stoneGain,
+    stoneGain: Math.min(4, base.stoneGain + bonus.stoneGain),
     elementDmg: bonus.elementDmg,
     bonus,
   };

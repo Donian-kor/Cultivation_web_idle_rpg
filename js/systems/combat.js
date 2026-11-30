@@ -8,6 +8,7 @@ import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { rand, fmt } from '../core/util.js';
 import { grantKillRewards } from './economy.js';
+import { onDailyKill } from './daily.js';
 
 const FEED_LIMIT = 40;
 
@@ -126,7 +127,8 @@ function playerAttack(state, stats) {
   const enemy = C.enemy;
   if (!enemy) return;
   const elMul = elementMultiplier(state.player.element, enemy.element);
-  const elBonus = 1 + (elMul - 1) * (1 + stats.elementDmg);
+  // 오행 상성과 별개로 항상 적용되는 피해 보너스
+  const elBonus = elMul * (1 + stats.elementDmg);
   const critChance = stats.crit;
   const isCrit = Math.random() < critChance;
 
@@ -214,6 +216,7 @@ function onEnemyDeath(state, stats) {
   state.progress.kills += 1;
   state.stats.totalKills += 1;
   state.progress.streak += 1;
+  onDailyKill(state);
   state.progress.regionKills[enemy.regionId] = (state.progress.regionKills[enemy.regionId] || 0) + 1;
 
   if (!state.codex.monsters[enemy.id]) {
@@ -277,7 +280,8 @@ function castSpell(state, stats) {
     C.cooldowns[spell.id] = now + spell.cd * 1000;
     const lvMul = 1 + 0.12 * (lv - 1);
     const elMul = elementMultiplier(spell.element, enemy.element);
-    const elBonus = 1 + (elMul - 1) * (1 + stats.elementDmg);
+    // 오행 상성과 별개로 항상 적용되는 피해 보너스
+  const elBonus = elMul * (1 + stats.elementDmg);
 
     if (spell.type === 'strike' || spell.type === 'multi') {
       const hits = spell.hits || 1;
@@ -337,6 +341,11 @@ export function updateCombat(state, dt) {
   const stats = computeStats(state);
 
   if (state.player.hp > stats.maxHp) state.player.hp = stats.maxHp;
+
+  // 전투 중이 아니고 부활 대기 중이 아닐 때만 생명이 회복된다
+  if (!C.enemy && now >= C.reviveAt && state.player.hp > 0 && state.player.hp < stats.maxHp) {
+    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.012 * dt);
+  }
 
   if (now < C.reviveAt) {
     return;

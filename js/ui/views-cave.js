@@ -1,0 +1,48 @@
+// 동부 화면 — 시설 확장과 연단 재료
+
+import { FACILITIES, REAGENTS } from '../data/cave.js';
+import { facilityCost, craftCost } from '../systems/cave.js';
+import { fmt } from '../core/util.js';
+
+export function renderCave(state) {
+  const facilities = FACILITIES.map((f) => {
+    const lv = state.cave.facilities[f.id] || 0;
+    const cost = facilityCost(state, f.id);
+    return `<div class="facility-row">
+      <div class="facility-info">
+        <div class="facility-name">${f.name} <small>${f.hanja} · ${lv}급</small></div>
+        <div class="hint">${f.desc} — ${f.effect}</div>
+      </div>
+      <button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="${f.id}">확장 · ${fmt(cost)}</button>
+    </div>`;
+  }).join('');
+
+  const alchemy = state.cave.facilities.yeondan || 0;
+  const reagents = REAGENTS.map((r) => {
+    const have = state.cave.reagents[r.id] || 0;
+    const cost = craftCost(state, r.id);
+    return `<div class="facility-row">
+      <div class="facility-info">
+        <div class="facility-name">${r.name} <small>${r.hanja} · 보유 ${have}</small></div>
+        <div class="hint">${r.desc}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" type="button" data-action="reagent-craft" data-id="${r.id}"${alchemy < 1 ? ' disabled' : ''}>조제 · ${fmt(cost)}</button>
+        <button class="btn btn-sm" type="button" data-action="reagent-use" data-id="${r.id}"${have < 1 ? ' disabled' : ''}>복용</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="view" data-view="cave">
+    <div class="view-head"><h2 class="view-title">동부 <small>洞府</small></h2><p class="view-desc">산속에 집을 짓고, 기를 다지고, 단약을 빚는다.</p></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">시설 <small>施設</small></div></div>
+      <div class="panel-body">${facilities}</div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head"><div class="panel-title">연단 <small>鍊丹</small></div><span class="panel-aside">연단실 ${alchemy}급</span></div>
+      <div class="panel-body">${reagents}</div>
+    </div>
+    ${alchemy < 1 ? '<p class="hint" style="margin-top:12px">재료를 조제하려면 연단실을 먼저 지어야 한다.</p>' : ''}
+  </div>`;
+}

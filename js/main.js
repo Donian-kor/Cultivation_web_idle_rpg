@@ -5,6 +5,8 @@ import { computeStats } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
 import { fmt, formatDuration } from './core/util.js';
+import { sfx, setSound, initAudio } from './core/audio.js';
+import { recordMilestones, story } from './systems/logbook.js';
 import {
   mountShell,
   renderTabs,
@@ -36,6 +38,17 @@ import {
   updateRuins,
   renderReincarnation,
 } from './ui/views-world.js';
+import { renderEvents, updateEvents } from './ui/views-events.js';
+import { renderDaily } from './ui/views-daily.js';
+import { renderCave } from './ui/views-cave.js';
+import { renderLogbook } from './ui/views-logbook.js';
+import { renderGraph } from './ui/views-graph.js';
+import { renderShare, cardText, downloadCard } from './ui/views-share.js';
+import { renderSystem } from './ui/views-system.js';
+import { tickEvents, resolveEvent } from './systems/events.js';
+import { tickDaily, claimDaily } from './systems/daily.js';
+import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
+import { sampleGraph } from './systems/graph.js';
 import {
   tickCultivation,
   advanceStar,
@@ -64,6 +77,7 @@ import {
   leaveSect,
   claimMission,
   refreshMissions,
+  rerollMissions,
   duel,
   startRuin,
   ruinChoice,
@@ -89,11 +103,21 @@ const VIEWS = {
   sect: { render: renderSect },
   duel: { render: renderDuel },
   ruins: { render: renderRuins, update: updateRuins },
+  events: { render: renderEvents, update: updateEvents },
+  daily: { render: renderDaily },
+  cave: { render: renderCave },
+  logbook: { render: renderLogbook },
+  graph: { render: renderGraph },
+  share: { render: renderShare },
+  system: { render: renderSystem },
 };
 
 let activeTab = 'cultivate';
 let lastRuinSig = '';
+let lastEventSig = '';
 let lastSave = Date.now();
+let lastActiveAt = Date.now();
+let tickCount = 0;
 
 /* ── 화면 ───────────────────────────────────────── */
 
@@ -149,6 +173,7 @@ function openSettings() {
     <div class="brush-rule"></div>
     <div class="btn-row">
       <button class="btn btn-sm" type="button" data-action="toggle-auto">자동 승급 ${state.settings.autoAdvance ? '끄기' : '켜기'}</button>
+      <button class="btn btn-sm" type="button" data-action="toggle-sound">효과음 ${state.settings.sound ? '끄기' : '켜기'}</button>
       <button class="btn btn-sm" type="button" data-action="export">저장 내보내기</button>
       <button class="btn btn-sm" type="button" data-action="import">저장 불러오기</button>
       <button class="btn btn-sm" type="button" data-action="clear-cache">캐시 초기화</button>
@@ -460,8 +485,9 @@ function handleAction(action, target) {
     }
 
     case 'refresh-missions': {
-      refreshMissions(state, true);
-      toast('새 임무를 받았다.');
+      const res = rerollMissions(state);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`새 임무를 받았다. 영석 ${fmt(res.cost)} 사용.`, 'good');
       renderActiveView();
       break;
     }
@@ -499,6 +525,76 @@ function handleAction(action, target) {
     case 'codex-monster':
       openMonsterCodex(target.dataset.id);
       break;
+
+    case 'event-choice': {
+      const res = resolveEvent(state, Number(target.dataset.index));
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`${res.text} ${res.parts.join(' · ')}`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'daily-claim': {
+      const res = claimDaily(state, target.dataset.key);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`영석 +${fmt(res.stones)} · 도행 +${res.dao}`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'facility-upgrade': {
+      const res = upgradeFacility(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast('동부 시설을 확장했다.', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'reagent-craft': {
+      const res = craftReagent(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast('재료를 조제했다.', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'reagent-use': {
+      const res = useReagent(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(res.text, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'logbook-story': {
+      if (!story(state)) toast('오늘은 이미 충분히 적었다.');
+      else toast('한 줄을 남겼다.', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'share-copy': {
+      const text = cardText(state);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('수련 카드를 복사했다.', 'good')).catch(() => toast('복사하지 못했다.', 'warn'));
+      } else {
+        toast('이 브라우저는 복사를 지원하지 않는다.', 'warn');
+      }
+      break;
+    }
+
+    case 'share-png':
+      downloadCard(state);
+      toast('수련 카드를 저장했다.', 'good');
+      break;
+
+    case 'toggle-sound': {
+      state.settings.sound = !state.settings.sound;
+      setSound(state.settings.sound);
+      if (state.settings.sound) sfx('click');
+      openSettings();
+      break;
+    }
 
     case 'settings':
       openSettings();
@@ -570,7 +666,17 @@ document.addEventListener('click', (event) => {
   if (!target) return;
   const action = target.dataset.action;
   if (action === 'modal-backdrop' && event.target !== target) return;
+  sfx('click');
   handleAction(action, target);
+});
+
+document.getElementById('app')?.addEventListener('input', (event) => {
+  const el = event.target.closest('[data-lab]');
+  if (!el) return;
+  state.labParams = state.labParams || { spiritMult: 1, costMult: 1 };
+  state.labParams[el.dataset.lab] = Number(el.value);
+  const label = document.getElementById(`lab-${el.dataset.lab}`);
+  if (label) label.textContent = `${Number(el.value).toFixed(1)}×`;
 });
 
 document.addEventListener('change', (event) => {
@@ -638,10 +744,15 @@ function gameTick() {
   if (document.hidden) return;
 
   tickCultivation(state, dt);
+  tickDaily(state, dt);
   if (state.settings.autoAdvance) advanceStar(state);
   updateCombat(state, dt);
   tickRuin(state);
-  if (state.settings.autoAdvance) advanceStar(state);
+  tickEvents(state);
+
+  tickCount += 1;
+  if (tickCount % 600 === 0) sampleGraph(state);
+  lastActiveAt = Date.now();
 }
 
 function uiTick() {
@@ -654,6 +765,12 @@ function uiTick() {
   if (sig !== lastRuinSig) {
     lastRuinSig = sig;
     if (activeTab === 'ruins') renderActiveView();
+  }
+
+  const evSig = state.events.pending ? state.events.pending.id : 'none';
+  if (evSig !== lastEventSig) {
+    lastEventSig = evSig;
+    if (activeTab === 'events') renderActiveView();
   }
 }
 
@@ -668,6 +785,8 @@ function autoSave() {
 function boot() {
   mountShell();
   mountLogDock();
+  setSound(state.settings.sound !== false);
+  recordMilestones(state);
 
   setHooks({
     render: renderActiveView,
@@ -719,10 +838,12 @@ function boot() {
 // 화면 복귀 시 경과 시간 정산 (탭 비활성 동안 멈춘 틱 보정)
 function settleReturn(state) {
   const now = Date.now();
-  const gap = now - (state.savedAt || now);
+  // 자동 저장이 savedAt을 계속 갱신하므로 마지막 활성 시각을 따로 사용한다
+  const gap = now - lastActiveAt;
   if (gap < 30 * 1000) return 0;
   const stats = computeStats(state);
   const gain = Math.floor((stats.spiritRate * Math.min(gap, 8 * 3600 * 1000)) / 1000 * 0.6);
+  lastActiveAt = now;
   if (gain <= 0) return 0;
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;

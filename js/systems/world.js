@@ -90,6 +90,25 @@ export function refreshMissions(state, force = false) {
   return true;
 }
 
+// 수동 임무 갱신은 영석과 쿨다운을 소모한다. 무료 무한 리롤을 막는다.
+export const MISSION_REROLL_COST = 120;
+export const MISSION_REROLL_COOLDOWN = 60 * 1000;
+
+export function rerollMissions(state) {
+  const now = Date.now();
+  if (now - (state.sect.lastReroll || 0) < MISSION_REROLL_COOLDOWN) {
+    const wait = Math.ceil((MISSION_REROLL_COOLDOWN - (now - (state.sect.lastReroll || 0))) / 1000);
+    return { ok: false, msg: `${wait}초 후에 다시 임무를 바꿀 수 있다.` };
+  }
+  if (state.player.stones < MISSION_REROLL_COST) {
+    return { ok: false, msg: `영석이 부족하다. ${fmt(MISSION_REROLL_COST - state.player.stones)} 더 필요하다.` };
+  }
+  state.player.stones -= MISSION_REROLL_COST;
+  state.sect.lastReroll = now;
+  refreshMissions(state, true);
+  return { ok: true, cost: MISSION_REROLL_COST };
+}
+
 export function joinSect(state, id) {
   const sect = SECTS.find((s) => s.id === id);
   if (!sect) return { ok: false, msg: '문파를 찾을 수 없다.' };
@@ -183,9 +202,19 @@ export function duelChance(state, duelist) {
   return clamp(p / (p + d * 1.05), 0.04, 0.96);
 }
 
+export const DUEL_COOLDOWN = 20 * 1000;
+
 export function duel(state, id) {
   const d = duelOpponent(state, id);
   if (!d) return { ok: false, msg: '상대를 찾을 수 없다.' };
+  const now = Date.now();
+  state.duel.lastAt = state.duel.lastAt || {};
+  const last = state.duel.lastAt[id] || 0;
+  if (now - last < DUEL_COOLDOWN) {
+    const wait = Math.ceil((DUEL_COOLDOWN - (now - last)) / 1000);
+    return { ok: false, msg: `${wait}초 후에 다시 도전할 수 있다.` };
+  }
+  state.duel.lastAt[id] = now;
   const chance = duelChance(state, d);
   const win = Math.random() < chance;
   const stats = computeStats(state);
@@ -203,7 +232,7 @@ export function duel(state, id) {
   }
 
   state.duel.losses += 1;
-  const loss = Math.round(state.player.stones * 0.02);
+  const loss = Math.round(state.player.stones * 0.05);
   state.player.stones = Math.max(0, state.player.stones - loss);
   pushLog('world', `비무 패배 — ${d.name}에게 졌다. 영석 ${fmt(loss)} 손실.`);
   hooks.render();
@@ -270,7 +299,7 @@ export function ruinChoice(state, choiceIndex) {
   const stats = computeStats(state);
   const ruin = RUINS.find((r) => r.id === active.ruinId);
   const tier = (ruin?.minRealm ?? 0) + 1;
-  const goodOdds = choice.kind === 'gamble' ? 0.55 : choice.kind === 'study' ? 0.72 : 0.95;
+  const goodOdds = choice.kind === 'gamble' ? 0.5 : choice.kind === 'study' ? 0.68 : 0.85;
   const good = Math.random() < goodOdds;
   active.events += 1;
 
@@ -283,7 +312,7 @@ export function ruinChoice(state, choiceIndex) {
       active.gains.stones += stones;
       resultText = `${choice.good} 영석 ${fmt(stones)} 획득.`;
     } else if (roll < 0.85) {
-      const spirit = Math.round(stats.spiritRate * (30 + tier * 20));
+      const spirit = Math.round(stats.spiritRate * (20 + tier * 12));
       state.player.spirit += spirit;
       state.stats.totalSpirit += spirit;
       active.gains.spirit += spirit;
@@ -294,7 +323,7 @@ export function ruinChoice(state, choiceIndex) {
       resultText = `${choice.good} 법보 『${item.name}』 획득.`;
     }
   } else {
-    const dmg = Math.round(stats.maxHp * (0.12 + Math.random() * 0.12));
+    const dmg = Math.round(stats.maxHp * (0.18 + Math.random() * 0.12));
     state.player.hp = Math.max(1, state.player.hp - dmg);
     active.gains.damage += dmg;
     resultText = `${choice.bad || '위험을 무릅썼지만 대가가 있었다.'} 생명 ${fmt(dmg)} 감소.`;
@@ -311,7 +340,7 @@ function finishRuin(state) {
   if (!active) return;
   const ruin = RUINS.find((r) => r.id === active.ruinId);
   const stats = computeStats(state);
-  const reward = Math.round((ruin?.reward || 1) * 60 * (1 + state.player.realm * 0.6) * stats.stoneGain);
+  const reward = Math.round((ruin?.reward || 1) * 45 * (1 + state.player.realm * 0.6) * stats.stoneGain);
   state.player.stones += reward;
   state.ruins.completed += 1;
   state.ruins.history.unshift({ ruinId: active.ruinId, at: Date.now(), reward, gains: active.gains });

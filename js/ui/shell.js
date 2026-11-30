@@ -16,6 +16,13 @@ export const TABS = [
   { id: 'sect', name: '문파', hanja: '門', sub: '문파' },
   { id: 'duel', name: '비무', hanja: '武', sub: '비무' },
   { id: 'ruins', name: '유적', hanja: '墟', sub: '유적' },
+  { id: 'events', name: '기연', hanja: '遇', sub: '기연' },
+  { id: 'daily', name: '오늘', hanja: '課', sub: '오늘의 수련' },
+  { id: 'cave', name: '동부', hanja: '洞', sub: '동부' },
+  { id: 'logbook', name: '기록', hanja: '記', sub: '수련 기록' },
+  { id: 'graph', name: '그래프', hanja: '勢', sub: '성장 그래프' },
+  { id: 'share', name: '카드', hanja: '帖', sub: '수련 카드' },
+  { id: 'system', name: '시스템', hanja: '系', sub: '시스템' },
 ];
 
 const refs = {};
