@@ -1,9 +1,9 @@
-﻿import { esc } from '../../ui/components.js?v=77';
-import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=77';
-import { activePlayer } from '../../core/state.js?v=77';
-import { list } from './logic.js?v=77';
+﻿import { esc } from '../../ui/components.js?v=78';
+import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=78';
+import { activePlayer } from '../../core/state.js?v=78';
+import { list } from './logic.js?v=78';
 
-const REGION_IMG = {
+export const REGION_IMG = {
   'cheongun': 'region_13.jpg',
   'giyeon': 'region_31.jpg',
   'nakpil': 'region_21.jpg',
