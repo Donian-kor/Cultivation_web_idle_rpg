@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=82';
-import { realmById } from '../../data/game.js?v=82';
-import { activePlayer } from '../../core/state.js?v=82';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=82';
+﻿import { esc } from '../../ui/components.js?v=83';
+import { realmById } from '../../data/game.js?v=83';
+import { activePlayer } from '../../core/state.js?v=83';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=83';
 
 const METHOD_ICONS = { 평상: 'cloud', 운기: 'sparkles', 폐관: 'cave', 생사: 'flame' };
 

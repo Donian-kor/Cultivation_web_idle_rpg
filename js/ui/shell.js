@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=82';
-import { realmById, nextRealm } from '../data/game.js?v=82';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=82';
-import { nextCost } from '../features/training/logic.js?v=82';
-import { isUnlocked } from '../features/unlock/logic.js?v=82';
+﻿import { esc, gauge } from './components.js?v=83';
+import { realmById, nextRealm } from '../data/game.js?v=83';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=83';
+import { nextCost } from '../features/training/logic.js?v=83';
+import { isUnlocked } from '../features/unlock/logic.js?v=83';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -16,15 +16,18 @@ function screenButton(ctx, s) {
 export function renderNav(ctx) {
   const groups = ctx.groups || ['기본', '성장', '관계', '기록'];
   const sidebar = groups.map(g => {
-    const items = ctx.screens.filter(s => s.group === g);
+    const items = ctx.screens.filter(s => s.group === g && !s.hub);
     if (!items.length) return '';
     return `<div class="nav-group"><div class="nav-title">${esc(g)}</div>${items.map(s => screenButton(ctx, s)).join('')}</div>`;
   }).join('');
   document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${sidebar}`;
 
-  const primary = ctx.screens.filter(s => s.primary).map(s => screenButton(ctx, s)).join('');
-  const moreActive = !ctx.screens.some(s => s.primary && s.id === ctx.state.screen) ? 'active' : '';
-  document.getElementById('tabbar').innerHTML = `${primary}<button data-action="more-open" class="${moreActive}">더보기</button>`;
+  const hubs = ctx.screens.filter(s => s.hub);
+  const currentScreen = ctx.screens.find(s => s.id === ctx.state.screen);
+  const currentGroup = currentScreen ? currentScreen.group : null;
+  document.getElementById('tabbar').innerHTML = hubs.map(s =>
+    `<button data-action="screen" data-screen="${s.id}" class="${(ctx.state.screen === s.id || s.group === currentGroup) ? 'active' : ''}">${esc(s.icon || '')} ${esc(s.label)}</button>`
+  ).join('');
 }
 
 export function openMore(ctx) {
