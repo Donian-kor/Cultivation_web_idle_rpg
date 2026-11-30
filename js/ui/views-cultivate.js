@@ -42,13 +42,15 @@ export function renderCultivate(state) {
           </div>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-primary" type="button" data-action="cultivate">운기(運氣) <span class="cost">6초 분량</span></button>
+          <button class="btn btn-seal-fill" type="button" data-action="cultivate">운기 <span class="cost">6초 분량</span></button>
           <button class="btn btn-seal" type="button" data-action="advance" id="cv-advance">승급</button>
-          <button class="btn" type="button" data-action="breakthrough" id="cv-break">경지 돌파</button>
-          <button class="btn btn-ghost" type="button" data-action="reincarnate">환생(還生)</button>
+          <button class="btn btn-ghost" type="button" data-action="breakthrough" id="cv-break">경지 돌파</button>
+          <button class="btn btn-ghost" type="button" data-action="reincarnate">환생</button>
         </div>
       </div>
     </div>
+
+    <svg class="brush-line" aria-hidden="true"><use href="#brush-rule"></use></svg>
 
     <div class="cultivate-cols">
       <div class="panel">

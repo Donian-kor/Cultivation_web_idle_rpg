@@ -97,5 +97,5 @@ export function clearLogs() {
 export function toggleDock(collapsed) {
   if (!dockEl) return;
   dockEl.classList.toggle('is-collapsed', collapsed);
-  document.documentElement.style.setProperty('--dock-h', collapsed ? '52px' : '206px');
+  document.documentElement.style.setProperty('--dock-h', collapsed ? '48px' : '120px');
 }
