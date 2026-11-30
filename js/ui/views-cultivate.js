@@ -136,8 +136,6 @@ export function updateCultivate(state) {
 
 /* ── 전투 ────────────────────────────────────────── */
 
-const BOSS_ART = { 1: null, 2: null, 3: null, 4: null, 5: 'img/boss-fox.webp', 6: 'img/boss-fox.webp', 7: 'img/boss-fox.webp', 8: 'img/boss-dragon.webp', 9: 'img/boss-dragon.webp', 10: 'img/boss-dragon.webp' };
-
 export function renderBattle(state) {
   const region = REGIONS[state.progress.region] || REGIONS[0];
   const boss = region.boss;
@@ -264,7 +262,7 @@ export function updateBattle(state) {
 
     const frame = document.getElementById('bt-frame');
     const sigil = document.getElementById('bt-sigil');
-    const art = enemy.img || (C.boss ? BOSS_ART[Math.min(10, REGIONS[state.progress.region].tier)] : null);
+    const art = enemy.img || null;
     const img = frame?.querySelector('img');
     if (art) {
       if (img) {
