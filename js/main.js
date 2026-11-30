@@ -1,36 +1,36 @@
-﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=79';
-import * as storage from './core/save.js?v=79';
-import { startTicker } from './core/tick.js?v=79';
-import { render } from './ui/router.js?v=79';
-import { updateNumbers } from './ui/patch.js?v=79';
-import { toast } from './ui/components.js?v=79';
-import * as shell from './ui/shell.js?v=79';
-import { character, handleImport } from './features/character/index.js?v=79';
-import { training } from './features/training/index.js?v=79';
-import { breakthrough } from './features/breakthrough/index.js?v=79';
-import { battle } from './features/battle/index.js?v=79';
-import { region } from './features/region/index.js?v=79';
-import { REGION_IMG } from './features/region/ui.js?v=79';
-import { growth } from './features/growth/index.js?v=79';
-import { events } from './features/events/index.js?v=79';
-import { cave } from './features/cave/index.js?v=79';
-import { social } from './features/social/index.js?v=79';
-import { rebirth } from './features/rebirth/index.js?v=79';
-import { bond } from './features/bond/index.js?v=79';
-import { arena } from './features/arena/index.js?v=79';
-import { daily } from './features/daily/index.js?v=79';
-import { logbook } from './features/logbook/index.js?v=79';
-import { verify } from './features/verify/index.js?v=79';
-import { system } from './features/system/index.js?v=79';
-import { offline } from './features/offline/index.js?v=79';
-import { graph } from './features/graph/index.js?v=79';
-import { share } from './features/share/index.js?v=79';
-import { lab } from './features/lab/index.js?v=79';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=79';
-import { initAudio, setSound, sfx } from './core/audio.js?v=79';
-import { bump as telemetryBump } from './core/telemetry.js?v=79';
-import { loadContent } from './data/loader.js?v=79';
-import { REGIONS } from './data/game.js?v=79';
+﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=80';
+import * as storage from './core/save.js?v=80';
+import { startTicker } from './core/tick.js?v=80';
+import { render } from './ui/router.js?v=80';
+import { updateNumbers } from './ui/patch.js?v=80';
+import { toast } from './ui/components.js?v=80';
+import * as shell from './ui/shell.js?v=80';
+import { character, handleImport } from './features/character/index.js?v=80';
+import { training } from './features/training/index.js?v=80';
+import { breakthrough } from './features/breakthrough/index.js?v=80';
+import { battle } from './features/battle/index.js?v=80';
+import { region } from './features/region/index.js?v=80';
+import { REGION_IMG } from './features/region/ui.js?v=80';
+import { growth } from './features/growth/index.js?v=80';
+import { events } from './features/events/index.js?v=80';
+import { cave } from './features/cave/index.js?v=80';
+import { social } from './features/social/index.js?v=80';
+import { rebirth } from './features/rebirth/index.js?v=80';
+import { bond } from './features/bond/index.js?v=80';
+import { arena } from './features/arena/index.js?v=80';
+import { daily } from './features/daily/index.js?v=80';
+import { logbook } from './features/logbook/index.js?v=80';
+import { verify } from './features/verify/index.js?v=80';
+import { system } from './features/system/index.js?v=80';
+import { offline } from './features/offline/index.js?v=80';
+import { graph } from './features/graph/index.js?v=80';
+import { share } from './features/share/index.js?v=80';
+import { lab } from './features/lab/index.js?v=80';
+import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=80';
+import { initAudio, setSound, sfx } from './core/audio.js?v=80';
+import { bump as telemetryBump } from './core/telemetry.js?v=80';
+import { loadContent } from './data/loader.js?v=80';
+import { REGIONS } from './data/game.js?v=80';
 
 let appliedRegionKey = '';
 function applyRegionBg() {
@@ -109,7 +109,7 @@ async function boot() {
   const initAudioOnce = () => { initAudio(); window.removeEventListener('pointerdown', initAudioOnce); };
   window.addEventListener('pointerdown', initAudioOnce);
 
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 

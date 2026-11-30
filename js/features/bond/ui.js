@@ -1,6 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=79';
-import { activePlayer } from '../../core/state.js?v=79';
-import { NPCS } from './data.js?v=79';
+﻿import { esc } from '../../ui/components.js?v=80';
+import { activePlayer } from '../../core/state.js?v=80';
+import { NPCS } from './data.js?v=80';
+import { NPC_PORTRAITS } from '../../data/assetMaps.js?v=80';
 
 function stage(count) {
   if (count >= 9) return { label: '전생의 인연', pct: 100 };
@@ -17,7 +18,7 @@ export function render(ctx) {
     const count = rel[n.name] || 0;
     const s = stage(count);
     return `<div class="bond-node ${count ? 'known' : ''}" data-tip="${esc(n.title + ' · ' + n.desc)}">
-      <div class="bond-glyph">${esc(n.name[0])}</div>
+      ${NPC_PORTRAITS[n.name] ? `<img class="bond-portrait" src="${esc(NPC_PORTRAITS[n.name])}" alt="">` : `<div class="bond-glyph">${esc(n.name[0])}</div>`}
       <strong>${esc(n.name)}</strong>
       <div class="bond-stage">${count ? s.label : '미만남'} · ${count}회</div>
       <div class="bar"><i style="width:${s.pct}%"></i></div>
