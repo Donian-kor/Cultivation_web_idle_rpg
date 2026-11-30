@@ -1,7 +1,7 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=93';
-import { REALMS, realmById, stageHP } from '../../data/game.js?v=93';
-import { battleModifiers } from '../growth/logic.js?v=93';
-import { next as random } from '../../core/rng.js?v=93';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=94';
+import { REALMS, realmById, stageHP } from '../../data/game.js?v=94';
+import { battleModifiers } from '../growth/logic.js?v=94';
+import { next as random } from '../../core/rng.js?v=94';
 
 // 플레이어 경지를 기준으로 아래/현재/위 경지의 상대를 만듭니다.
 export function opponents(ctx) {
