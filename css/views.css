@@ -1322,6 +1322,23 @@
   gap: 7px;
 }
 
+.sect-emblem {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.sect-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 52%, transparent 82%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 52%, transparent 82%);
+}
+
 .sect-card .sect-name {
   font-family: var(--serif);
   font-size: 19px;

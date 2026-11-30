@@ -157,6 +157,7 @@ export function renderSect(state) {
   if (!info.joined) {
     const cards = SECTS.map(
       (s) => `<div class="sect-card" style="--sect-color:${s.color}">
+        <div class="sect-emblem"><img src="img/sect/sect_${s.id}.png" alt="${s.name}" loading="lazy" /></div>
         <div class="sect-name">${s.name} <span style="font-size:10px;letter-spacing:.16em;color:var(--ink-ghost)">${s.hanja}</span></div>
         <p class="sect-motto">“${s.motto}”</p>
         <p class="sect-desc">${s.desc}</p>
