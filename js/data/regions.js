@@ -10,14 +10,6 @@ export const BOSS_TRAITS = {
   저주: { desc: '전투 시작 시 플레이어의 공격력을 15% 낮춘다.', color: '#6a4a7a' },
 };
 
-// 지역별 몬스터 초상 — 생성된 이미지가 있는 지역만 매핑한다
-const MONSTER_ART = {
-  r0m0: 'img/monsters/r0_wild_dog.png',
-  r0m1: 'img/monsters/r0_wandering_swordsman.png',
-  r0m2: 'img/monsters/r0_bandit.png',
-  r0b: 'img/monsters/r0_boss_gon.png',
-};
-
 const RAW = [
   {
     name: '청석촌',
@@ -567,7 +559,7 @@ export const REGIONS = RAW.map((raw, index) => {
       def: Math.round(def * 10) / 10,
       spd: 0.72 + tier * 0.02,
       isBoss: false,
-      img: MONSTER_ART[`${region.id}m${mi}`] || null,
+      img: `img/monsters/${region.id}m${mi}.png`,
       stone: Math.round(4 * Math.pow(1.75, tier - 1) * (1 + 0.3 * mi)),
       spirit: Math.round(12 * Math.pow(1.8, tier - 1) * (1 + 0.25 * mi)),
     };
@@ -589,7 +581,7 @@ export const REGIONS = RAW.map((raw, index) => {
     spd: 0.8 + tier * 0.015,
     isBoss: true,
     trait: b.trait,
-    img: MONSTER_ART[`${region.id}b`] || null,
+    img: `img/monsters/${region.id}b.png`,
     stone: Math.round(40 * Math.pow(1.85, tier - 1)),
     spirit: Math.round(120 * Math.pow(1.85, tier - 1)),
   };
