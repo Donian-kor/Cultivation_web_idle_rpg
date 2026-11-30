@@ -12,6 +12,29 @@
   .portrait-grid { gap: 6px; }
 }
 
+/* ===== 허브 (그룹 통합 메뉴) ===== */
+.hub { padding: 4px 2px; }
+.hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.hub-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 10px; text-align: center; cursor: pointer; display: flex;
+  flex-direction: column; align-items: center; gap: 6px; min-height: 80px;
+  transition: border-color .15s, transform .15s;
+}
+.hub-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.hub-card.locked { opacity: .45; cursor: not-allowed; }
+.hub-card-icon { font-size: 26px; }
+.hub-card-label { font-size: 13px; font-weight: 600; color: var(--text); }
+.hub-card-lock { font-size: 10px; color: var(--muted); }
+@media (max-width: 900px) {
+  .hub-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .hub-card { min-height: 64px; padding: 10px 6px; }
+  .hub-card-icon { font-size: 20px; }
+}
+@media (max-width: 480px) {
+  .hub-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
 /* ===== 선로 — 게임 UI 스킨 ===== */
 body {
   background-color: var(--bg);
