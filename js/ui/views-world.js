@@ -2,7 +2,7 @@
 
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS } from '../data/world.js';
-import { PASSIVES } from '../data/realms.js';
+import { PASSIVES, REALMS } from '../data/realms.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, missionState, duelChance } from '../systems/world.js';
@@ -214,7 +214,7 @@ export function renderDuel(state) {
       <span class="duel-rank">${i + 1}</span>
       <div style="min-width:0">
         <div class="duel-name">${d.name} <span style="font-size:10px;color:var(--ink-ghost)">${d.hanja}</span></div>
-        <div class="duel-sub">${d.title} · ${d.realm + 1}경지 ${d.star}성</div>
+        <div class="duel-sub">${d.title} · ${REALMS[d.realm].name} ${d.star}성</div>
       </div>
       <span class="duel-chance">승률 ${pct(chance, 0)}</span>
       <button class="btn btn-sm ${cleared ? '' : 'btn-seal'}" type="button" data-action="duel" data-id="${d.id}">
@@ -293,7 +293,7 @@ export function renderRuins(state) {
       <div class="ruin-meta">
         <span>${r.hanja}</span>
         <span>${r.duration}초</span>
-        <span>${r.minRealm + 1}경지 이상</span>
+        <span>${REALMS[r.minRealm].name} 이상</span>
       </div>
       <button class="btn btn-sm ${locked ? '' : 'btn-seal'}" type="button" data-action="start-ruin" data-id="${r.id}"
         ${locked || active ? 'disabled' : ''}>${locked ? '경지 부족' : '탐험 시작'}</button>
@@ -384,7 +384,7 @@ export function renderReincarnation(state) {
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-head"><h3 class="panel-title">환생 <span>還生</span></h3></div>
       <div class="panel-body">
-        <p class="hint">${ready ? '조건을 갖추었다. 환생하면 즉시 연기의 자리로 돌아간다.' : '도겁 12성에 이르면 환생할 수 있다.'}</p>
+        <p class="hint">${ready ? '조건을 갖추었다. 환생하면 즉시 연기의 자리로 돌아간다.' : '대승 12성에 이르면 환생할 수 있다.'}</p>
         <div class="btn-row" style="margin-top:10px">
           <button class="btn btn-seal" type="button" data-action="do-reincarnate" ${ready ? '' : 'disabled'}>환생한다</button>
         </div>

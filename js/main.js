@@ -1,7 +1,7 @@
 // 선로(仙路) — 부트스트랩 · 게임 루프 · 조작
 
 import { loadState, writeSave, clearSave, exportSave, importSave } from './core/save.js';
-import { computeStats } from './core/state.js';
+import { computeStats, realmLabel } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
 import { fmt, formatDuration } from './core/util.js';
@@ -170,7 +170,7 @@ function openSettings() {
   const stats = computeStats(state);
   const saved = new Date(state.savedAt || Date.now());
   const body = `
-    <div class="kv"><dt>경지</dt><dd class="v">${state.player.realm + 1}경지 ${state.player.star}성</dd></div>
+    <div class="kv"><dt>경지</dt><dd class="v">${realmLabel(state.player.realm).name} ${state.player.star}성</dd></div>
     <div class="kv"><dt>초당 영력</dt><dd class="v">${fmt(stats.spiritRate)}</dd></div>
     <div class="kv"><dt>마지막 저장</dt><dd class="v">${saved.toLocaleTimeString('ko-KR')}</dd></div>
     <div class="kv"><dt>수행 시간</dt><dd class="v">${formatDuration(state.stats.playtime * 1000)}</dd></div>
@@ -219,7 +219,7 @@ function openIntro() {
     body: `
       <p class="hint" style="font-size:12.5px;line-height:1.9">
         영력은 저절로 쌓인다. <b>운기</b>를 눌러 한 번에 크게 끌어올리고, 12성에 이르면 <b>경지 돌파</b>로 다음 경지에 오른다.
-        도겁 12성에 닿으면 <b>환생</b>하여 영구 도행을 쌓을 수 있다.
+        대승 12성에 닿으면 <b>환생</b>하여 영구 도행을 쌓을 수 있다.
       </p>
       <div class="brush-rule"></div>
       <p class="hint" style="font-size:12px;line-height:1.9">

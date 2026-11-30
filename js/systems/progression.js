@@ -1,6 +1,6 @@
 // 수련 · 승급 · 돌파 · 환생
 
-import { MAX_REALM, MAX_STAR, REALMS, PASSIVES } from '../data/realms.js';
+import { MAX_REALM, MAX_STAR, REALMS, PASSIVES, REINCARNATE_REALM } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
 import { ALL_MONSTERS } from '../data/regions.js';
 import {
@@ -70,7 +70,7 @@ export function breakthroughInfo(state) {
 export function doBreakthrough(state) {
   const info = breakthroughInfo(state);
   if (info.isMax) {
-    return { ok: false, msg: '이미 도겁의 끝에 섰다. 이제 환생만이 남았다.' };
+    return { ok: false, msg: '이미 도조의 끝에 섰다. 이제 환생만이 남았다.' };
   }
   if (!info.atTwelve) {
     return { ok: false, msg: '12성에 이르러야 돌파할 수 있다.' };
@@ -128,12 +128,12 @@ export function daoGainFor(state) {
 }
 
 export function canReincarnate(state) {
-  return state.player.realm >= MAX_REALM && state.player.star >= MAX_STAR;
+  return state.player.realm >= REINCARNATE_REALM && state.player.star >= MAX_STAR;
 }
 
 export function reincarnate(state) {
   if (!canReincarnate(state)) {
-    return { ok: false, msg: '도겁 12성에 이르러야 환생할 수 있다.' };
+    return { ok: false, msg: '대승 12성에 이르러야 환생할 수 있다.' };
   }
   const gain = daoGainFor(state);
   state.player.dao += gain;

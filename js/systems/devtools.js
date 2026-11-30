@@ -4,7 +4,7 @@ import { BASE_SPIRIT_RATE, spiritNeed, breakthroughStoneCost } from '../core/sta
 import { REALMS, MAX_REALM, MAX_STAR } from '../data/realms.js';
 
 function rateOf(realm) {
-  return BASE_SPIRIT_RATE * Math.pow(1.18, 12 * realm);
+  return BASE_SPIRIT_RATE * Math.pow(1.198, 12 * realm);
 }
 
 export function simulate({ spiritMult = 1, costMult = 1 } = {}) {
