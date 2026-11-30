@@ -1,11 +1,13 @@
-﻿import * as logic from './logic.js?v=89';
-import * as ui from './ui.js?v=89';
+﻿import * as logic from './logic.js?v=91';
+import * as ui from './ui.js?v=91';
 
 export const battle = {
   id: 'battle',
   screens: ['battle'],
   render: (ctx) => ui.render(ctx),
   tick: (ctx, dt) => logic.tick(ctx, dt),
-  actions: {}
+  actions: {
+    'battle-sub': (ctx, el) => { ctx.state.battleSub = el.dataset.id; ctx.markDirty(); }
+  }
 };
 

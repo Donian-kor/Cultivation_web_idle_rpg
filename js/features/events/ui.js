@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=89';
-import { activeSlot } from '../../core/state.js?v=89';
-import { EVENTS } from './logic.js?v=89';
-import { EVENT_IMAGES } from '../../data/assetMaps.js?v=89';
+﻿import { esc } from '../../ui/components.js?v=91';
+import { activeSlot } from '../../core/state.js?v=91';
+import { EVENTS } from './logic.js?v=91';
+import { EVENT_IMAGES } from '../../data/assetMaps.js?v=91';
 
 export function renderModal(ctx, onChoose) {
   const slot = activeSlot();
