@@ -17,3 +17,6 @@ credentials*.json
 signing.properties
 *_token*
 secret*
+
+# 이미지 백업 — Git에 올리지 않음
+backup/
