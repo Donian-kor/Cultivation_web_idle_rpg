@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=78';
-import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=78';
-import { activePlayer } from '../../core/state.js?v=78';
-import { list } from './logic.js?v=78';
+﻿import { esc } from '../../ui/components.js?v=79';
+import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=79';
+import { activePlayer } from '../../core/state.js?v=79';
+import { list } from './logic.js?v=79';
 
 export const REGION_IMG = {
   'cheongun': 'region_13.jpg',

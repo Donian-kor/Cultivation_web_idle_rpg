@@ -11,8 +11,6 @@ const CORE = [
   './styles/inventory.css',
   './styles/content-ui.css',
   './assets/icon.svg',
-  './assets/bg-xianxia.jpg',
-  './assets/title-mountain.jpg',
   './data/content.json'
 ];
 
