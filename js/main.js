@@ -124,6 +124,17 @@ function renderActiveView() {
   updateTopbar(state);
   renderLedger(state);
   updateLedger(state);
+  // 전투 지역 스트립: 현재 전투 지역이 보이도록 스크롤
+  if (activeTab === 'battle') {
+    requestAnimationFrame(() => {
+      const strip = document.getElementById('bt-regions');
+      const active = strip && strip.querySelector('.region-chip.is-active');
+      if (strip && active) {
+        const left = active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
+        strip.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
+    });
+  }
 }
 
 function switchTab(id, push = true) {
