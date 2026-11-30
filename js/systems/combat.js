@@ -61,19 +61,45 @@ function regionOf(state) {
   return REGIONS[state.progress.region] || REGIONS[0];
 }
 
+// 지역 기준(입장 가능 경지)의 기본 플레이어 스탯 — 현재 장비·공법·환생 보정은 반영하지 않는다.
+// 몬스터는 이 기준에 맞춰 고정되고, 플레이어가 장비·공법으로 강해지면 상대가 쉬워진다.
+function referenceStats(realm) {
+  return {
+    atk: 10 * Math.pow(2.05, realm),
+    maxHp: 130 * Math.pow(2.0, realm),
+    def: 4 * Math.pow(1.95, realm),
+  };
+}
+
+// 지역별 고정 몬스터 수치. 현재 플레이어 능력에는 반응하지 않는다.
+export function enemyStatsForRegion(base, region, { elite = false, boss = false } = {}) {
+  const ref = referenceStats(region.requireRealm);
+  const tier = region.tier || 1;
+  const tierHp = 1 + 0.03 * (tier - 1);
+  const tierAtk = 1 + 0.02 * (tier - 1);
+  const hitsToKill = boss ? 50 : elite ? 24 : 14;
+  const hitsToSurvive = boss ? 6 : elite ? 9 : 12;
+  const rankAtk = boss ? 1.25 : elite ? 1.1 : 1;
+
+  return {
+    maxHp: Math.max(1, Math.round(ref.atk * hitsToKill * tierHp)),
+    atk: Math.round((ref.maxHp / hitsToSurvive + ref.def * 0.45) * rankAtk * tierAtk * 10) / 10,
+    def: base.def,
+  };
+}
+
 function spawnEnemy(state) {
   const region = regionOf(state);
   const kills = state.progress.regionKills[region.id] || 0;
   const elite = kills > 0 && (kills + 1) % 10 === 0;
   const base = region.monsters[Math.floor(Math.random() * region.monsters.length)];
-  const hpMult = elite ? 2.6 : 1;
-  const atkMult = elite ? 1.35 : 1;
+  const scaled = enemyStatsForRegion(base, region, { elite });
 
   C.enemy = {
     ...base,
     name: elite ? `정예 ${base.name}` : base.name,
-    maxHp: Math.round(base.maxHp * hpMult),
-    atk: base.atk * atkMult,
+    maxHp: scaled.maxHp,
+    atk: scaled.atk,
   };
   C.enemyHp = C.enemy.maxHp;
   C.enemyMaxHp = C.enemy.maxHp;
@@ -98,9 +124,10 @@ export function resetCombat(state) {
 export function challengeBoss(state) {
   const region = regionOf(state);
   const boss = region.boss;
-  C.enemy = { ...boss };
-  C.enemyHp = boss.maxHp;
-  C.enemyMaxHp = boss.maxHp;
+  const scaled = enemyStatsForRegion(boss, region, { boss: true });
+  C.enemy = { ...boss, maxHp: scaled.maxHp, atk: scaled.atk };
+  C.enemyHp = scaled.maxHp;
+  C.enemyMaxHp = scaled.maxHp;
   C.boss = true;
   C.elite = false;
   C.trait = boss.trait;

@@ -7,10 +7,10 @@ import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, missionState, duelChance } from '../systems/world.js';
 import { daoGainFor, canReincarnate, passiveCost } from '../systems/progression.js';
-let codexRegionIndex = 0;
+let codexRealmIndex = 0;
 
-export function selectCodexRegion(index) {
-  codexRegionIndex = index;
+export function selectCodexRealm(index) {
+  codexRealmIndex = Math.max(0, Math.min(REALMS.length - 1, index));
 }
 
 /* ── 도감 ────────────────────────────────────────── */
@@ -23,32 +23,49 @@ export function renderCodex(state) {
   const bossKnown = bosses.filter((m) => state.codex.monsters[m.id]).length;
   const cleared = Object.values(state.progress.bossKilled).filter(Boolean).length;
 
-  const region = REGIONS[codexRegionIndex] || REGIONS[0];
-  const entries = ALL_MONSTERS.filter((m) => m.regionId === region.id);
-  const regionKnown = entries.filter((m) => state.codex.monsters[m.id]).length;
-  const regionCleared = !!state.progress.bossKilled[region.id];
+  const realmIndex = Math.min(REALMS.length - 1, codexRealmIndex);
+  const realm = REALMS[realmIndex];
+  const realmRegions = REGIONS.slice(realmIndex * 3, realmIndex * 3 + 3);
+  const realmEntries = ALL_MONSTERS.filter((m) => realmRegions.some((r) => r.id === m.regionId));
+  const realmKnown = realmEntries.filter((m) => state.codex.monsters[m.id]).length;
 
-  // 지역 목록은 한 줄에 나란히 놓고, 가로로 넘겨 본다
-  const regionChips = REGIONS.map((r, i) => {
-    const done = !!state.progress.bossKilled[r.id];
-    return `<button class="region-codex-chip ${i === codexRegionIndex ? 'is-active' : ''} ${done ? 'is-cleared' : ''}"
-      type="button" data-action="codex-region" data-index="${i}" title="${r.name} · ${r.hanja}">
+  // 경지 목록 — 13개 경지를 한 줄에 나열하고 가로로 넘긴다
+  const realmChips = REALMS.map((r, i) => {
+    const group = REGIONS.slice(i * 3, i * 3 + 3);
+    const done = group.filter((x) => state.progress.bossKilled[x.id]).length === group.length && group.length > 0;
+    return `<button class="region-codex-chip ${i === realmIndex ? 'is-active' : ''} ${done ? 'is-cleared' : ''}"
+      type="button" data-action="codex-realm" data-index="${i}" title="${r.name} · ${r.hanja}">
       <span class="rc-idx">${String(i + 1).padStart(2, '0')}</span>
       <span class="rc-name">${r.name}</span>
     </button>`;
   }).join('');
 
-  const cells = entries
-    .map((m) => {
-      const count = state.codex.monsters[m.id] || 0;
-      const on = count > 0;
-      return `<button class="codex-cell ${on ? 'is-known' : 'is-unknown'} ${m.isBoss ? 'is-boss' : ''}" type="button"
-        ${on ? `data-action="codex-monster" data-id="${m.id}"` : 'disabled'}
-        title="${on ? m.name : '아직 만나지 못한 존재'}">
-        <span class="cg">${on ? m.hanja.charAt(0) : '？'}</span>
-        <span class="cn">${on ? m.name : '미지'}</span>
-        ${on ? `<span class="ck">${count}</span>` : ''}
-      </button>`;
+  const regionBlocks = realmRegions
+    .map((region) => {
+      const entries = ALL_MONSTERS.filter((m) => m.regionId === region.id);
+      const regionKnown = entries.filter((m) => state.codex.monsters[m.id]).length;
+      const regionCleared = !!state.progress.bossKilled[region.id];
+      const cells = entries
+        .map((m) => {
+          const count = state.codex.monsters[m.id] || 0;
+          const on = count > 0;
+          return `<button class="codex-cell ${on ? 'is-known' : 'is-unknown'} ${m.isBoss ? 'is-boss' : ''}" type="button"
+            ${on ? `data-action="codex-monster" data-id="${m.id}"` : 'disabled'}
+            title="${on ? `${m.name} · ${m.hanja}` : '아직 만나지 못한 존재'}">
+            <span class="cg-img"><img src="img/monsters/${m.id}.png" alt="" loading="lazy" /></span>
+            <span class="cn">${on ? m.name : '미지'}</span>
+            ${on ? `<span class="ck">${count}</span>` : ''}
+          </button>`;
+        })
+        .join('');
+
+      return `<div class="codex-region-block">
+        <div class="codex-region-head">
+          <span class="cr-name">${region.name} <small>${region.hanja}</small></span>
+          <span class="cr-meta">${regionKnown} / ${entries.length} · ${regionCleared ? '토벌 완료' : `${region.tier}급`}</span>
+        </div>
+        <div class="codex-grid">${cells}</div>
+      </div>`;
     })
     .join('');
 
@@ -77,16 +94,14 @@ export function renderCodex(state) {
       </div>
     </div>
 
-    <div class="region-codex-strip" id="codex-regions">${regionChips}</div>
+    <div class="region-codex-strip" id="codex-regions">${realmChips}</div>
 
     <section class="panel codex-panel">
       <div class="panel-head">
-        <h3 class="panel-title">${region.name} 도감 <span>${region.hanja} 錄</span></h3>
-        <span class="panel-aside">${regionKnown} / ${entries.length} · ${regionCleared ? '토벌 완료' : `${region.tier}급`}</span>
+        <h3 class="panel-title">${realm.name} 도감 <span>${realm.hanja} 錄</span></h3>
+        <span class="panel-aside">3개 지역 · ${realmKnown} / ${realmEntries.length}</span>
       </div>
-      <div class="panel-body">
-        <div class="codex-grid">${cells}</div>
-      </div>
+      <div class="panel-body codex-realms">${regionBlocks}</div>
     </section>
   </div>`;
 }
