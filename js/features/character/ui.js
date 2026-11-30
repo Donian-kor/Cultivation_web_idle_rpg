@@ -1,13 +1,14 @@
-﻿import { esc } from '../../ui/components.js?v=87';
-import { realmById } from '../../data/game.js?v=87';
-import { formatYears } from '../../core/state.js?v=87';
-import { list as snapshotList } from '../../core/snapshot.js?v=87';
-import { load as telemetryLoad } from '../../core/telemetry.js?v=87';
+﻿import { esc } from '../../ui/components.js?v=88';
+import { realmById } from '../../data/game.js?v=88';
+import { formatYears } from '../../core/state.js?v=88';
+import { list as snapshotList } from '../../core/snapshot.js?v=88';
+import { load as telemetryLoad } from '../../core/telemetry.js?v=88';
+import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=88';
 
 export function renderSelect(ctx) {
   const tiles = ctx.state.data.slots.map(s => `
     <div class="slot-tile">
-      <img class="char-portrait" src="./assets/generated/portraits/${esc(s.player.portrait || 'male1')}.svg" alt="${esc(s.name)}" onerror="this.style.display='none'">
+      <img class="char-portrait" src="${esc(HERO_PORTRAITS[s.player.portrait || 'male1'] || HERO_PORTRAITS.male1)}" alt="${esc(s.name)}" onerror="this.style.display='none'">
       <div class="realm-badge">${esc(realmById(s.player.realm).name)} ${s.player.realmStage}성</div>
       <strong class="gold">${esc(s.name)}</strong>
       <div class="muted">수명 ${formatYears(s.player.lifespan)} · 환생 ${s.player.reincarnationCount}회</div>

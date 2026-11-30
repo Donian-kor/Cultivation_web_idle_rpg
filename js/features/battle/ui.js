@@ -1,7 +1,8 @@
-﻿import { activePlayer, formatYears } from '../../core/state.js?v=87';
-import { esc } from '../../ui/components.js?v=87';
-import { realmById, regionById } from '../../data/game.js?v=87';
-import { PORTRAITS } from '../../data/portraits.js?v=87';
+﻿import { activePlayer, formatYears } from '../../core/state.js?v=88';
+import { esc } from '../../ui/components.js?v=88';
+import { realmById, regionById } from '../../data/game.js?v=88';
+import { PORTRAITS } from '../../data/portraits.js?v=88';
+import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=88';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;
@@ -25,7 +26,7 @@ export function render(ctx) {
   return `<h2 style="text-align:center"><img class="ui-icon" src="./assets/icons/sword.svg" alt="">자동 전투 · ${region.name}</h2>
   <div class="arena">
     <div class="combatant hero">
-      <div class="portrait">修</div>
+      <div class="portrait"><img src="${esc(HERO_PORTRAITS[p.portrait] || HERO_PORTRAITS.male1)}" alt="${esc(p.name)}"></div>
       <b>${p.name}</b>
       <div class="muted">${realmById(p.realm).name} ${p.realmStage}성</div>
       ${hpbar(p.hp, p.hpMax, 'hero')}
