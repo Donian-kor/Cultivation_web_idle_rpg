@@ -835,6 +835,27 @@
   margin-top: 18px;
 }
 
+/* ── 기연 모달 (전투 중 랜덤) ───────────────────── */
+
+.event-modal {
+  border-color: rgba(163, 51, 39, 0.4);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(163, 51, 39, 0.12);
+}
+
+.event-countdown {
+  margin-top: 16px;
+}
+
+.event-countdown .bar-fill {
+  background: linear-gradient(90deg, var(--cinnabar), var(--gold));
+}
+
+.event-countdown .hint {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 11px;
+}
+
 /* ── 토스트 ──────────────────────────────────────── */
 
 .toast-root {

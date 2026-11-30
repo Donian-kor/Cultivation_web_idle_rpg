@@ -5,13 +5,68 @@ import { REALMS, MAX_STAR, ELEMENTS, ELEMENT_KEYS } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 
+// 메인 메뉴와 하위 메뉴. 메인을 펼치면 하위 항목이 나타나고,
+// 하위 항목을 고르면 그 콘텐츠만 작업 영역에 보인다(세로 스크롤 제거).
 export const TABS = [
-  { id: 'cultivate', name: '수련', hanja: '修', sub: '수련 · 일일 · 그래프' },
-  { id: 'battle', name: '전투', hanja: '戰', sub: '전투 · 비무 · 유적' },
-  { id: 'growth', name: '성장', hanja: '長', sub: '공법 · 법술 · 법보 · 동부' },
-  { id: 'world', name: '세계', hanja: '世', sub: '도감 · 인연 · 문파 · 기연' },
-  { id: 'archive', name: '기록', hanja: '錄', sub: '일지 · 카드 · 시스템' },
+  {
+    id: 'cultivate', name: '수련', hanja: '修',
+    subs: [
+      { id: 'cultivate', name: '수련' },
+      { id: 'daily', name: '오늘의 수련' },
+      { id: 'graph', name: '그래프' },
+    ],
+  },
+  {
+    id: 'battle', name: '전투', hanja: '戰',
+    subs: [
+      { id: 'battle', name: '전투' },
+      { id: 'duel', name: '비무' },
+      { id: 'ruins', name: '유적' },
+      { id: 'daily-dungeon', name: '일일던전' },
+      { id: 'daily-boss', name: '일일보스' },
+    ],
+  },
+  {
+    id: 'growth', name: '성장', hanja: '長',
+    subs: [
+      { id: 'gongfa', name: '공법' },
+      { id: 'spells', name: '법술' },
+      { id: 'artifacts', name: '법보' },
+      { id: 'cave', name: '동부' },
+      { id: 'alchemy', name: '연단' },
+      { id: 'bonds', name: '인연' },
+      { id: 'sect', name: '문파' },
+    ],
+  },
+  {
+    id: 'world', name: '세계', hanja: '世',
+    subs: [
+      { id: 'codex', name: '도감' },
+    ],
+  },
+  {
+    id: 'archive', name: '기록', hanja: '錄',
+    subs: [
+      { id: 'logbook', name: '일지' },
+      { id: 'share', name: '카드' },
+      { id: 'system', name: '시스템' },
+    ],
+  },
 ];
+
+// 하위 메뉴 id → 메인 메뉴 id
+export const SUB_TO_MAIN = (() => {
+  const map = {};
+  for (const t of TABS) for (const s of t.subs) map[s.id] = t.id;
+  return map;
+})();
+
+// 메인 메뉴 id → 기본(첫) 하위 메뉴 id
+export const MAIN_DEFAULT = (() => {
+  const map = {};
+  for (const t of TABS) map[t.id] = t.subs[0].id;
+  return map;
+})();
 
 const refs = {};
 
@@ -24,10 +79,22 @@ export function mountShell() {
   refs.toastRoot = document.getElementById('toast-root');
 
   refs.tabrail.innerHTML = `<div class="tabrail-title">선로의 갈래 · 道</div>${TABS.map(
-    (t) => `<button class="tab" type="button" data-action="tab" data-tab="${t.id}" aria-label="${t.name}">
-      <span class="tab-hanja">${t.hanja}</span>
-      <span class="tab-name">${t.name}</span>
-    </button>`,
+    (t) => `<div class="tab-group" data-group="${t.id}">
+      <button class="tab" type="button" data-action="tab" data-tab="${t.id}" aria-label="${t.name}">
+        <span class="tab-hanja">${t.hanja}</span>
+        <span class="tab-name">${t.name}</span>
+        <span class="tab-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="tab-subs" role="menu">
+        ${t.subs
+          .map(
+            (s) => `<button class="tab-sub" type="button" data-action="subtab" data-tab="${s.id}" data-main="${t.id}" role="menuitem">
+              <span class="tab-sub-dot" aria-hidden="true"></span>${s.name}
+            </button>`,
+          )
+          .join('')}
+      </div>
+    </div>`,
   ).join('')}`;
 
   refs.resources.innerHTML = `
@@ -50,12 +117,21 @@ export function mountShell() {
   `;
 }
 
-export function renderTabs(activeId) {
-  refs.tabrail?.querySelectorAll('.tab').forEach((btn) => {
-    const on = btn.dataset.tab === activeId;
-    btn.classList.toggle('is-active', on);
-    if (on) btn.setAttribute('aria-current', 'page');
-    else btn.removeAttribute('aria-current');
+export function renderTabs(activeMain, activeSub) {
+  refs.tabrail?.querySelectorAll('.tab-group').forEach((group) => {
+    const mainOn = group.dataset.group === activeMain;
+    group.classList.toggle('is-open', mainOn);
+    group.querySelectorAll('.tab').forEach((btn) => {
+      btn.classList.toggle('is-active', mainOn);
+      if (mainOn) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+    group.querySelectorAll('.tab-sub').forEach((btn) => {
+      const on = btn.dataset.tab === activeSub;
+      btn.classList.toggle('is-active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
   });
 }
 

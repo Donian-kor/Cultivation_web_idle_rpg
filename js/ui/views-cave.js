@@ -1,4 +1,5 @@
-// 동부 화면 — 시설 확장과 연단 재료
+// 동부(洞府) 화면 — 시설 확장
+// 연단(鍊丹) 화면 — 재료 조제와 복용 (동부에서 분리)
 
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 import { facilityCost, craftCost } from '../systems/cave.js';
@@ -17,6 +18,16 @@ export function renderCave(state) {
     </div>`;
   }).join('');
 
+  return `<div class="view" data-view="cave">
+    <div class="view-head"><h2 class="view-title">동부 <small>洞府</small></h2><p class="view-desc">산속에 집을 짓고, 기를 다진다. 시설을 확장하면 수련이 깊어진다.</p></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">시설 <small>施設</small></div></div>
+      <div class="panel-body">${facilities}</div>
+    </div>
+  </div>`;
+}
+
+export function renderAlchemy(state) {
   const alchemy = state.cave.facilities.yeondan || 0;
   const reagents = REAGENTS.map((r) => {
     const have = state.cave.reagents[r.id] || 0;
@@ -33,16 +44,12 @@ export function renderCave(state) {
     </div>`;
   }).join('');
 
-  return `<div class="view" data-view="cave">
-    <div class="view-head"><h2 class="view-title">동부 <small>洞府</small></h2><p class="view-desc">산속에 집을 짓고, 기를 다지고, 단약을 빚는다.</p></div>
+  return `<div class="view" data-view="alchemy">
+    <div class="view-head"><h2 class="view-title">연단 <small>鍊丹</small></h2><p class="view-desc">단약을 빚어 기를 돕는다. 연단실이 높을수록 조제 비용이 줄어든다.</p></div>
     <div class="panel">
-      <div class="panel-head"><div class="panel-title">시설 <small>施設</small></div></div>
-      <div class="panel-body">${facilities}</div>
-    </div>
-    <div class="panel" style="margin-top:16px">
       <div class="panel-head"><div class="panel-title">연단 <small>鍊丹</small></div><span class="panel-aside">연단실 ${alchemy}급</span></div>
       <div class="panel-body">${reagents}</div>
     </div>
-    ${alchemy < 1 ? '<p class="hint" style="margin-top:12px">재료를 조제하려면 연단실을 먼저 지어야 한다.</p>' : ''}
+    ${alchemy < 1 ? '<p class="hint" style="margin-top:12px">재료를 조제하려면 동부의 연단실을 먼저 지어야 한다.</p>' : ''}
   </div>`;
 }

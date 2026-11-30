@@ -1,79 +1,63 @@
-// 비슷한 화면을 하나의 탭 안에 합친 통합 뷰
-// 기존 렌더/업데이트 함수를 재사용하므로 각 화면의 동작은 그대로 유지된다.
+// 메뉴 하위 항목별 화면 렌더러/업dater
+// 각 하위 항목은 하나의 콘텐츠만 보여준다(세로로 길게 쌓지 않는다).
 
 import { renderCultivate, updateCultivate, renderBattle, updateBattle } from './views-cultivate.js';
 import { renderGongfa, renderSpells, renderArtifacts } from './views-growth.js';
-import {
-  renderCodex,
-  renderBonds,
-  renderSect,
-  renderDuel,
-  renderRuins,
-  updateRuins,
-} from './views-world.js';
-import { renderEvents, updateEvents } from './views-events.js';
+import { renderCodex, renderBonds, renderSect, renderDuel, renderRuins, updateRuins } from './views-world.js';
 import { renderDaily } from './views-daily.js';
-import { renderCave } from './views-cave.js';
+import { renderCave, renderAlchemy } from './views-cave.js';
 import { renderLogbook } from './views-logbook.js';
 import { renderGraph } from './views-graph.js';
 import { renderShare } from './views-share.js';
 import { renderSystem } from './views-system.js';
 
-function section(key, html) {
-  return `<section class="view-section" data-section="${key}">${html}</section>`;
-}
-
-export function renderTraining(state) {
-  return `<div class="view" data-view="cultivate">
-    ${section('cultivate', renderCultivate(state))}
-    ${section('daily', renderDaily(state))}
-    ${section('graph', renderGraph(state))}
+function placeholder(title, hanja, desc) {
+  return `<div class="view" data-view="placeholder">
+    <div class="view-head">
+      <h1 class="view-title">${title} <small>${hanja}</small></h1>
+      <p class="view-desc">${desc}</p>
+    </div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="empty"><span class="seal">待</span><br />아직 준비 중인 길이다. 뒷날에 열릴 것이다.</div>
+      </div>
+    </div>
   </div>`;
 }
 
-export function updateTraining(state) {
-  updateCultivate(state);
+const RENDERERS = {
+  cultivate: renderCultivate,
+  daily: renderDaily,
+  graph: renderGraph,
+  battle: renderBattle,
+  duel: renderDuel,
+  ruins: renderRuins,
+  'daily-dungeon': () => placeholder('일일던전', '日一秘境', '날마다 새로 열리는 비밀의 던전.'),
+  'daily-boss': () => placeholder('일일보스', '日一討伐', '날마다 모습을 드러내는 요괴.'),
+  gongfa: renderGongfa,
+  spells: renderSpells,
+  artifacts: renderArtifacts,
+  cave: renderCave,
+  alchemy: renderAlchemy,
+  bonds: renderBonds,
+  sect: renderSect,
+  codex: renderCodex,
+  logbook: renderLogbook,
+  share: renderShare,
+  system: renderSystem,
+};
+
+const UPDATERS = {
+  cultivate: updateCultivate,
+  battle: updateBattle,
+  ruins: updateRuins,
+};
+
+export function renderSubView(subId, state) {
+  const fn = RENDERERS[subId] || RENDERERS.cultivate;
+  return fn(state);
 }
 
-export function renderCombat(state) {
-  return `<div class="view" data-view="battle">
-    ${section('battle', renderBattle(state))}
-    ${section('duel', renderDuel(state))}
-    ${section('ruins', renderRuins(state))}
-  </div>`;
-}
-
-export function updateCombat(state) {
-  updateBattle(state);
-  updateRuins(state);
-}
-
-export function renderGrowth(state) {
-  return `<div class="view" data-view="growth">
-    ${section('gongfa', renderGongfa(state))}
-    ${section('spells', renderSpells(state))}
-    ${section('artifacts', renderArtifacts(state))}
-    ${section('cave', renderCave(state))}
-  </div>`;
-}
-
-export function renderWorld(state) {
-  return `<div class="view" data-view="world">
-    ${section('codex', renderCodex(state))}
-    ${section('bonds', renderBonds(state))}
-    ${section('sect', renderSect(state))}
-    ${section('events', renderEvents(state))}
-  </div>`;
-}
-
-export function updateWorld(state) {
-  updateEvents(state);
-}
-
-export function renderArchive(state) {
-  return `<div class="view" data-view="archive">
-    ${section('logbook', renderLogbook(state))}
-    ${section('share', renderShare(state))}
-    ${section('system', renderSystem(state))}
-  </div>`;
+export function updateSubView(subId, state) {
+  UPDATERS[subId]?.(state);
 }
