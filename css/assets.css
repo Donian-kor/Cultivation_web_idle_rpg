@@ -1,6 +1,7 @@
-/* 생성된 UI 에셋 적용 — 기존 스타일 위에 마지막으로 덮어쓴다 */
+/* 생성된 UI 에셋 — 한지 배경과 자연스럽게 어울리는 작은 장식만 적용한다.
+   패널·버튼·모달·장부처럼 큰 영역의 배경은 에셋에 굽힌 흰 여백이 드러나므로 사용하지 않는다. */
 
-/* ── 셸 ─────────────────────────────────────────── */
+/* ── 자원 칩 · 탭 (얇은 테두리만) ───────────────── */
 .res {
   background-image: url('../img/ui/shell/resource_chip_stone_140x48.png');
   background-size: 100% 100%;
@@ -24,11 +25,6 @@
 }
 .tab.is-active {
   background-image: url('../img/ui/shell/tab_btn_active_72x64.png');
-}
-.ledger {
-  background-image: url('../img/ui/shell/ledger_bg_320x720.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
 }
 .log-filter {
   background-image: url('../img/ui/button/log_filter_normal_72x28.png');
@@ -56,71 +52,7 @@
   height: 12px;
 }
 
-/* ── 패널 · 버튼 ────────────────────────────────── */
-.panel-head {
-  background-image: url('../img/ui/shell/panel_head_600x48.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.btn {
-  background-image: url('../img/ui/button/btn_ghost_normal_120x36.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-color: transparent;
-}
-.btn:hover:not(:disabled) {
-  background-image: url('../img/ui/button/btn_ghost_hover_120x36.png');
-}
-.btn:active:not(:disabled) {
-  background-image: url('../img/ui/button/btn_ghost_pressed_120x36.png');
-}
-.btn:disabled {
-  background-image: url('../img/ui/button/btn_ghost_disabled_120x36.png');
-}
-.btn-primary {
-  background-image: url('../img/ui/button/btn_primary_normal_180x44.png');
-}
-.btn-primary:hover:not(:disabled) {
-  background-image: url('../img/ui/button/btn_primary_hover_180x44.png');
-}
-.btn-primary:active:not(:disabled) {
-  background-image: url('../img/ui/button/btn_primary_pressed_180x44.png');
-}
-.btn-primary:disabled {
-  background-image: url('../img/ui/button/btn_primary_disabled_180x44.png');
-}
-.btn-seal {
-  background-image: url('../img/ui/button/btn_seal_normal_140x40.png');
-}
-.btn-seal:hover:not(:disabled) {
-  background-image: url('../img/ui/button/btn_seal_hover_140x40.png');
-}
-.btn-seal:active:not(:disabled) {
-  background-image: url('../img/ui/button/btn_seal_pressed_140x40.png');
-}
-.btn-seal:disabled {
-  background-image: url('../img/ui/button/btn_seal_disabled_140x40.png');
-}
-.btn-sm {
-  background-image: url('../img/ui/button/btn_sm_normal_96x30.png');
-}
-.btn-sm:hover:not(:disabled) {
-  background-image: url('../img/ui/button/btn_sm_hover_96x30.png');
-}
-.btn-sm:disabled {
-  background-image: url('../img/ui/button/btn_sm_disabled_96x30.png');
-}
-.icon-btn {
-  background-image: url('../img/ui/button/btn_icon_normal_40x40.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-color: transparent;
-}
-.icon-btn:hover {
-  background-image: url('../img/ui/button/btn_icon_hover_40x40.png');
-}
-
-/* ── 게이지 ─────────────────────────────────────── */
+/* ── 게이지 · 수치 ──────────────────────────────── */
 .bar {
   background-image: url('../img/ui/gauge/bar_track_320x12.png');
   background-size: 100% 100%;
@@ -169,7 +101,7 @@
   background-image: url('../img/ui/gauge/rank_step_on_24x24.png');
 }
 
-/* ── 인장 · 오행 ────────────────────────────────── */
+/* ── 인장 · 오행 문양 ──────────────────────────── */
 .seal {
   background-image: url('../img/ui/seal/seal_64x64.png');
   background-size: 100% 100%;
@@ -190,41 +122,7 @@
 .element-btn[data-el='화'] { background-image: url('../img/ui/seal/element_hwa_48x48.png'); }
 .element-btn[data-el='토'] { background-image: url('../img/ui/seal/element_to_48x48.png'); }
 
-/* ── 인벤토리 ───────────────────────────────────── */
-.inv-cell {
-  background-image: url('../img/ui/inventory/cell_empty_64x64.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.inv-cell.has-item {
-  background-image: url('../img/ui/inventory/cell_item_normal_64x64.png');
-}
-.inv-cell.is-selected {
-  background-image: url('../img/ui/inventory/cell_item_selected_64x64.png');
-}
-.equip-slot {
-  background-image: url('../img/ui/inventory/equip_slot_empty_120x72.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.equip-slot.is-filled {
-  background-image: url('../img/ui/inventory/equip_slot_filled_120x72.png');
-}
-.item-detail {
-  background-image: url('../img/ui/inventory/item_detail_frame_64x64.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.item-glyph-lg {
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.item-glyph-lg[data-slot='weapon'] { background-image: url('../img/ui/inventory/slot_glyph_weapon_48x48.png'); }
-.item-glyph-lg[data-slot='armor'] { background-image: url('../img/ui/inventory/slot_glyph_armor_48x48.png'); }
-.item-glyph-lg[data-slot='talisman'] { background-image: url('../img/ui/inventory/slot_glyph_talisman_48x48.png'); }
-.item-glyph-lg[data-slot='jade'] { background-image: url('../img/ui/inventory/slot_glyph_jade_48x48.png'); }
-
-/* ── 전투 ───────────────────────────────────────── */
+/* ── 전투 소형 요소 ────────────────────────────── */
 .enemy-frame {
   background-image: url('../img/ui/battle/enemy_frame_normal_168x168.png');
   background-size: 100% 100%;
@@ -241,18 +139,6 @@
 .spell-slot.is-ready {
   background-image: url('../img/ui/battle/spell_slot_ready_72x72.png');
 }
-.region-chip {
-  background-image: url('../img/ui/battle/region_chip_normal_120x56.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-color: transparent;
-}
-.region-chip.is-active {
-  background-image: url('../img/ui/battle/region_chip_active_120x56.png');
-}
-.region-chip.is-locked {
-  background-image: url('../img/ui/battle/region_chip_locked_120x56.png');
-}
 .feed-line.is-me {
   background-image: url('../img/ui/battle/feed_line_me_600x28.png');
   background-size: 100% 100%;
@@ -267,93 +153,4 @@
   background-image: url('../img/ui/battle/feed_line_neutral_600x28.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
-}
-.spell-card {
-  background-image: url('../img/ui/battle/skill_card_normal_160x120.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.spell-card.is-locked {
-  background-image: url('../img/ui/battle/skill_card_locked_160x120.png');
-}
-
-/* ── 카드 ───────────────────────────────────────── */
-.section-head {
-  background-image: url('../img/ui/cards/section_head_600x56.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.codex-cell {
-  background-image: url('../img/ui/cards/codex_cell_known_72x72.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.codex-cell.is-unknown {
-  background-image: url('../img/ui/cards/codex_cell_unknown_72x72.png');
-}
-.codex-cell.is-boss.is-known {
-  background-image: url('../img/ui/cards/codex_cell_boss_72x72.png');
-}
-.bond-card {
-  background-image: url('../img/ui/cards/bond_card_240x160.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.sect-card {
-  background-image: url('../img/ui/cards/sect_card_280x180.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.duel-row,
-.quest-row {
-  background-image: url('../img/ui/cards/duel_row_normal_600x64.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.duel-row.is-cleared,
-.quest-row.is-done {
-  background-image: url('../img/ui/cards/duel_row_cleared_600x64.png');
-}
-.ruin-card {
-  background-image: url('../img/ui/cards/ruin_card_260x140.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.ruin-card.is-locked {
-  background-image: url('../img/ui/cards/ruin_card_260x140.png');
-}
-.event-choice {
-  background-image: url('../img/ui/cards/event_choice_560x56.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-color: transparent;
-}
-.share-preview {
-  background-image: url('../img/ui/cards/share_frame_800x600.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-
-/* ── 모달 · 토스트 ─────────────────────────────── */
-.modal {
-  background-image: url('../img/ui/modal/frame_64x64.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.modal-close {
-  background-image: url('../img/ui/modal/close_btn_normal_32x32.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-color: transparent;
-}
-.modal-close:hover {
-  background-image: url('../img/ui/modal/close_btn_hover_32x32.png');
-}
-.toast {
-  background-image: url('../img/ui/modal/toast_good_320x48.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.toast.is-warn {
-  background-image: url('../img/ui/modal/toast_warn_320x48.png');
 }
