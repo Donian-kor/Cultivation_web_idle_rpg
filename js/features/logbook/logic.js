@@ -1,7 +1,7 @@
-﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=94';
-import { next as rngNext } from '../../core/rng.js?v=94';
-import { realmById } from '../../data/game.js?v=94';
-import { LOG_TEMPLATES, buildStory } from './templates.js?v=94';
+﻿import { activeSlot, addLog, markDirty } from '../../core/state.js?v=95';
+import { next as rngNext } from '../../core/rng.js?v=95';
+import { realmById } from '../../data/game.js?v=95';
+import { LOG_TEMPLATES, buildStory } from './templates.js?v=95';
 
 export function ensure(ctx) {
   const slot = activeSlot();
