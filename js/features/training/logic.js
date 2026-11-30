@@ -1,8 +1,8 @@
-﻿import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=98';
-import { realmById, baseSpiritPerSec } from '../../data/game.js?v=98';
-import { next as random } from '../../core/rng.js?v=98';
-import { trainingBonus } from '../growth/logic.js?v=98';
-import { record } from '../logbook/logic.js?v=98';
+﻿import { activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=99';
+import { realmById, baseSpiritPerSec } from '../../data/game.js?v=99';
+import { next as random } from '../../core/rng.js?v=99';
+import { trainingBonus } from '../growth/logic.js?v=99';
+import { record } from '../logbook/logic.js?v=99';
 
 export const METHODS = [
   {
@@ -53,9 +53,18 @@ export function nextCost(player) {
   return Math.round(realm.initialHP * 20 * Math.pow(1.5, player.realmStage - 1));
 }
 
+const METHOD_ALIASES = {
+  평상: '평상', 평상수련: '평상', normal: '평상',
+  운기: '운기', 운기수련: '운기', unggi: '운기',
+  폐관: '폐관', 폐관수련: '폐관',
+  생사: '생사', 생사수련: '생사'
+};
+
 export function setMethod(ctx, id) {
   const p = activePlayer();
-  if (!p || !METHODS.some(m => m.id === id)) return { ok: false, reason: '알 수 없는 방식' };
+  const key = METHOD_ALIASES[String(id == null ? '' : id).trim()] || String(id == null ? '' : id).trim();
+  if (!p || !METHODS.some(m => m.id === key)) return { ok: false, reason: '알 수 없는 방식' };
+  id = key;
 
   if (id === '생사') {
     if (p.saengsaUntil && p.saengsaUntil > Date.now()) return { ok: false, reason: '이미 생사수련 중입니다.' };
