@@ -80,7 +80,7 @@ const RAW = [
     name: '폭포수렴',
     hanja: '瀑布水簾',
     element: '금',
-    bg: 'desert',
+    bg: 'celestial',
     desc: '천 장 높이에서 물이 쏟아진다. 그 뒤에 동굴이 있다는 말이 있다.',
     monsters: [
       { name: '물안개 어룡', hanja: '霧魚龍', lore: '폭포를 거슬러 오르다 용이 되려는 중이다.' },
@@ -93,7 +93,7 @@ const RAW = [
     name: '홍엽림',
     hanja: '紅葉林',
     element: '목',
-    bg: 'mountain',
+    bg: 'bamboo',
     desc: '사철 단풍이 지지 않는다. 낙엽이 쌓인 자리에서 발자국이 사라진다.',
     monsters: [
       { name: '홍엽 나비', hanja: '紅葉蝶', lore: '날개가 낙엽과 같다. 물면 살갗이 탄다.' },
@@ -106,7 +106,7 @@ const RAW = [
     name: '고목동굴',
     hanja: '古木洞窟',
     element: '수',
-    bg: 'mountain',
+    bg: 'snow',
     desc: '천 년 된 나무뿌리가 굴을 만들었다. 뿌리는 아직 살아 있다.',
     monsters: [
       { name: '뿌리 촉수', hanja: '根鬚', lore: '땅속에서 솟아 발목을 감는다.' },
@@ -119,7 +119,7 @@ const RAW = [
     name: '단하절벽',
     hanja: '丹霞絶壁',
     element: '화',
-    bg: 'desert',
+    bg: 'volcano',
     desc: '붉은 사암이 층층이 쌓여 불꽃처럼 보인다. 정오에는 절벽이 실제로 뜨겁다.',
     monsters: [
       { name: '절벽 독수리', hanja: '崖鷹', lore: '둥지에 뼈만 남아 있다.' },
@@ -132,7 +132,7 @@ const RAW = [
     name: '사막유적',
     hanja: '沙漠遺跡',
     element: '토',
-    bg: 'desert',
+    bg: 'mountain',
     desc: '모래에 반쯤 묻힌 왕국. 이름은 지워졌고 금은 남았다.',
     monsters: [
       { name: '모래 해골', hanja: '沙骸', lore: '바람이 뼈를 깎아 만든 형상.' },
@@ -210,7 +210,7 @@ const RAW = [
     name: '백골평원',
     hanja: '白骨平原',
     element: '금',
-    bg: 'desert',
+    bg: 'celestial',
     desc: '옛 전장. 뼈가 흙보다 많아 풀 한 포기 나지 않는다.',
     monsters: [
       { name: '백골 병사', hanja: '白骨兵', lore: '창을 든 채로 서 있다. 아직 명령을 기다린다.' },
@@ -223,7 +223,7 @@ const RAW = [
     name: '요괴시장',
     hanja: '妖怪市場',
     element: '목',
-    bg: 'mountain',
+    bg: 'bamboo',
     desc: '해가 지면 등불이 켜지고, 사람 아닌 것들이 값을 흥정한다.',
     monsters: [
       { name: '탈 쓴 상인', hanja: '假面商', lore: '탈 아래에 얼굴이 없다.' },
@@ -236,7 +236,7 @@ const RAW = [
     name: '혈월림',
     hanja: '血月林',
     element: '수',
-    bg: 'mountain',
+    bg: 'snow',
     desc: '달이 붉은 밤, 나무껍질이 핏빛으로 젖는다.',
     monsters: [
       { name: '혈월 박쥐', hanja: '血月蝠', lore: '달빛을 피로 바꾼다.' },
@@ -249,7 +249,7 @@ const RAW = [
     name: '망혼습지',
     hanja: '亡魂濕地',
     element: '화',
-    bg: 'desert',
+    bg: 'volcano',
     desc: '죽은 자의 속삭임이 물 위로 떠다닌다. 이름을 부르면 대답하지 마라.',
     monsters: [
       { name: '망혼 등불', hanja: '亡魂燈', lore: '하나씩 꺼질 때마다 누군가 죽는다.' },
@@ -262,7 +262,7 @@ const RAW = [
     name: '뇌전고원',
     hanja: '雷電高原',
     element: '토',
-    bg: 'desert',
+    bg: 'mountain',
     desc: '구름이 낮게 깔리고, 번개가 땅을 때릴 때마다 풀이 검게 탄다.',
     monsters: [
       { name: '뇌전 매', hanja: '雷電鷹', lore: '날갯짓에 천둥이 따른다.' },
@@ -340,7 +340,7 @@ const RAW = [
     name: '용암심연',
     hanja: '熔岩深淵',
     element: '금',
-    bg: 'desert',
+    bg: 'celestial',
     desc: '땅 밑에서 강이 끓는다. 강의 이름은 아무도 붙이지 않았다.',
     monsters: [
       { name: '용암 응어리', hanja: '熔巖塊', lore: '굳으려다 실패한 불.' },
@@ -353,7 +353,7 @@ const RAW = [
     name: '흑룡소굴',
     hanja: '黑龍巢窟',
     element: '목',
-    bg: 'mountain',
+    bg: 'bamboo',
     desc: '용의 뼈가 산을 이루었다. 뼈 사이에서 아직 숨소리가 난다.',
     monsters: [
       { name: '흑린 비늘', hanja: '黑鱗', lore: '떨어진 비늘이 스스로 날카로워진다.' },
@@ -366,7 +366,7 @@ const RAW = [
     name: '귀곡',
     hanja: '鬼谷',
     element: '수',
-    bg: 'mountain',
+    bg: 'snow',
     desc: '곡을 하면 귀신이 따라 부른다. 곡이 끝나면 한 사람이 사라진다.',
     monsters: [
       { name: '곡하는 귀', hanja: '哭鬼', lore: '우는 소리가 곡조가 된다.' },
@@ -379,7 +379,7 @@ const RAW = [
     name: '선계폐허',
     hanja: '仙界廢墟',
     element: '화',
-    bg: 'desert',
+    bg: 'volcano',
     desc: '하늘의 도시가 무너져 구름에 걸려 있다. 계단은 허공에서 끊긴다.',
     monsters: [
       { name: '폐허 수호기', hanja: '廢墟守機', lore: '주인이 사라져도 명령을 기다린다.' },
@@ -392,7 +392,7 @@ const RAW = [
     name: '무한회랑',
     hanja: '無限回廊',
     element: '토',
-    bg: 'desert',
+    bg: 'mountain',
     desc: '끝나지 않는 복도. 뒤로 걸어도 앞으로 걸어도 같은 문이 나온다.',
     monsters: [
       { name: '회랑의 그림자', hanja: '回廊影', lore: '당신보다 반 걸음 먼저 걷는다.' },
@@ -470,7 +470,7 @@ const RAW = [
     name: '혼돈의 제단',
     hanja: '混沌祭壇',
     element: '금',
-    bg: 'desert',
+    bg: 'celestial',
     desc: '질서가 녹아내린다. 제단 위에서는 위도 아래도 없고, 시간도 한 방향으로 흐르지 않는다.',
     monsters: [
       { name: '혼돈 덩어리', hanja: '混沌塊', lore: '형체가 계속 바뀐다.' },
@@ -483,7 +483,7 @@ const RAW = [
     name: '선인묘역',
     hanja: '仙人墓域',
     element: '목',
-    bg: 'mountain',
+    bg: 'bamboo',
     desc: '도를 이룬 자들의 무덤. 비석에는 이름 대신 깨달음의 한 구절만 남았다.',
     monsters: [
       { name: '묘역 수호귀', hanja: '墓域鬼', lore: '무덤을 지키라는 명을 아직 지킨다.' },
@@ -496,7 +496,7 @@ const RAW = [
     name: '천외천',
     hanja: '天外天',
     element: '수',
-    bg: 'mountain',
+    bg: 'snow',
     desc: '하늘 밖의 하늘. 이곳에서는 아래를 보아도 땅이 보이지 않는다.',
     monsters: [
       { name: '천외의 성수', hanja: '天外星獸', lore: '별을 먹고 자란 짐승.' },
@@ -509,7 +509,7 @@ const RAW = [
     name: '도의 끝',
     hanja: '道之終',
     element: '화',
-    bg: 'desert',
+    bg: 'volcano',
     desc: '길이 끝나는 곳. 끝에 서면 비로소 길이 하나가 아니었음을 안다.',
     monsters: [
       { name: '도의 파편', hanja: '道片', lore: '깨달음의 조각이 칼이 되었다.' },
