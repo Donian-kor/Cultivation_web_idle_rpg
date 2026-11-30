@@ -1,5 +1,5 @@
-﻿import { createSlot, createPlayer, activeSlot, markDirty, addLog } from '../../core/state.js?v=96';
-import { MAX_SLOTS } from '../../core/constants.js?v=96';
+﻿import { createSlot, createPlayer, activeSlot, markDirty, addLog } from '../../core/state.js?v=98';
+import { MAX_SLOTS } from '../../core/constants.js?v=98';
 
 export function create(ctx, name, portrait) {
   if (ctx.state.data.slots.length >= MAX_SLOTS) return null;

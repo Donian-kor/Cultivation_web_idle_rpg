@@ -318,16 +318,16 @@ body {
 #title-screen.hidden { opacity: 0; pointer-events: none; }
 #title-screen .title-mark { display: none; }
 #title-screen .title-logo {
-  font-size: 18px; font-weight: 700; letter-spacing: .45em; color: var(--gold);
-  text-shadow: 0 0 10px rgba(244,213,138,.85), 0 0 24px rgba(244,213,138,.45), 0 2px 6px rgba(0,0,0,.9);
-  margin-bottom: 2px;
+  font-size: 54px; font-weight: 900; letter-spacing: .28em; color: var(--gold);
+  text-shadow: 0 0 14px rgba(244,213,138,.9), 0 0 34px rgba(244,213,138,.5), 0 3px 10px rgba(0,0,0,.95);
+  margin-bottom: 4px; line-height: 1.2;
 }
 .title-inner { text-align: center; }
-.title-sub { color: var(--muted); margin:6px 0 24px; text-shadow:0 2px 8px rgba(0,0,0,.9); }
+.title-sub { color: var(--muted); margin:2px 0 10px; text-shadow:0 2px 8px rgba(0,0,0,.9); }
 .title-mark { font-size: 42px; color: var(--gold); opacity:.8; animation:titleGlow 6s ease-in-out infinite; }
-.title-start { display:block; margin:26px auto 10px; padding:16px 54px; font-size:18px; font-weight:800; letter-spacing:.1em; }
+.title-start { display:block; margin:14px auto 8px; padding:16px 54px; font-size:18px; font-weight:800; letter-spacing:.1em; }
 .title-manage { display:block; margin:0 auto; padding:10px 30px; }
-.title-hint { margin-top:18px; font-size:11px; color:var(--muted); }
+.title-hint { margin-top:12px; font-size:11px; color:var(--muted); }
 
 .battle-exit { display:block; margin:16px auto 0; }
 
