@@ -24,44 +24,54 @@
     <link rel="stylesheet" href="css/views.css" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="#cultivate" aria-label="선로 수련 화면">
-        <img class="brand-mark" src="img/title.webp" alt="선로 仙路" width="46" height="62" />
-        <span class="brand-text">
-          <span class="brand-title">선로</span>
-          <span class="brand-sub">仙路 · 선협 방치록</span>
-        </span>
-      </a>
-      <div class="resources" id="resource-bar" aria-live="off"></div>
-      <div class="top-actions">
-        <button class="icon-btn" id="btn-reincarnate" type="button" data-action="reincarnate" title="환생" aria-label="환생">輪</button>
-        <button class="icon-btn" id="btn-settings" type="button" data-action="settings" title="설정" aria-label="설정">設</button>
-      </div>
-    </header>
+    <!-- 재사용 붓선: CSS .brush-rule과 같은 경로를 컴포넌트로도 제공 -->
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden">
+      <symbol id="brush-rule" viewBox="0 0 400 12" preserveAspectRatio="none">
+        <path d="M2 7c40-4 90 3 130 1s70-6 110-3 80 6 156 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" />
+      </symbol>
+    </svg>
 
-    <main class="stage">
-      <nav class="tabrail" id="tabrail" aria-label="주요 화면"></nav>
-      <section class="workspace" id="workspace" aria-live="polite"></section>
-      <aside class="ledger" id="ledger" aria-label="수련 장부"></aside>
-    </main>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#cultivate" aria-label="선로 수련 화면">
+          <img class="brand-mark" src="img/title.webp" alt="선로 仙路" width="34" height="46" />
+          <span class="brand-text">
+            <span class="brand-title">선로</span>
+            <span class="brand-sub">仙路 · 선협 방치록</span>
+          </span>
+        </a>
+        <div class="resources" id="resource-bar" aria-live="off"></div>
+        <div class="top-actions">
+          <button class="icon-btn ledger-toggle" id="btn-ledger" type="button" title="장부" aria-label="장부 열기">帳</button>
+          <button class="icon-btn" id="btn-reincarnate" type="button" data-action="reincarnate" title="환생" aria-label="환생">輪</button>
+          <button class="icon-btn" id="btn-settings" type="button" data-action="settings" title="설정" aria-label="설정">設</button>
+        </div>
+      </header>
 
-    <footer class="logdock" id="logdock">
-      <div class="logdock-head">
-        <h2 class="logdock-title">기록창 <span>記錄窓</span></h2>
-        <div class="logdock-filters" id="log-filters">
-          <button class="log-filter is-active" type="button" data-log-filter="all">전체</button>
-          <button class="log-filter" type="button" data-log-filter="battle">전투</button>
-          <button class="log-filter" type="button" data-log-filter="cultivate">수련</button>
-          <button class="log-filter" type="button" data-log-filter="loot">획득</button>
-          <button class="log-filter" type="button" data-log-filter="world">세계</button>
+      <main class="stage">
+        <nav class="tabrail" id="tabrail" aria-label="주요 화면"></nav>
+        <section class="workspace" id="workspace" aria-live="polite"></section>
+        <aside class="ledger" id="ledger" aria-label="수련 장부"></aside>
+      </main>
+
+      <footer class="logdock" id="logdock">
+        <div class="logdock-head">
+          <h2 class="logdock-title">기록 <span>記錄</span></h2>
+          <div class="logdock-filters" id="log-filters">
+            <button class="log-filter is-active" type="button" data-log-filter="all">전체</button>
+            <button class="log-filter" type="button" data-log-filter="battle">전투</button>
+            <button class="log-filter" type="button" data-log-filter="cultivate">수련</button>
+            <button class="log-filter" type="button" data-log-filter="loot">획득</button>
+            <button class="log-filter" type="button" data-log-filter="world">세계</button>
+          </div>
+          <div class="logdock-actions">
+            <button class="dock-btn" type="button" id="log-clear">비우기</button>
+            <button class="dock-btn" type="button" id="log-toggle">접기</button>
+          </div>
         </div>
-        <div class="logdock-actions">
-          <button class="dock-btn" type="button" id="log-clear">비우기</button>
-          <button class="dock-btn" type="button" id="log-toggle">접기</button>
-        </div>
-      </div>
-      <ul class="log-list" id="log-list"></ul>
-    </footer>
+        <ul class="log-list" id="log-list"></ul>
+      </footer>
+    </div>
 
     <div class="toast-root" id="toast-root" aria-live="polite"></div>
     <div id="modal-root"></div>

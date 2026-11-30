@@ -1,4 +1,4 @@
-/* 선로(仙路) — 화면별 배치 */
+/* 선로(仙路) — 화면별 배치: 그림은 배경, 글은 장부 */
 
 /* ── 공통 머리 ───────────────────────────────────── */
 
@@ -6,12 +6,12 @@
   display: flex;
   align-items: flex-end;
   gap: 14px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .view-title {
   font-family: var(--serif);
-  font-size: 25px;
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.12em;
   line-height: 1.2;
@@ -19,8 +19,8 @@
 
 .view-title small {
   display: block;
-  font-size: 10px;
-  letter-spacing: 0.32em;
+  font-size: 9px;
+  letter-spacing: 0.3em;
   color: var(--ink-ghost);
   margin-top: 2px;
 }
@@ -37,7 +37,7 @@
 /* 한 탭 안에 합쳐진 화면 구획 */
 .view-section + .view-section {
   margin-top: 24px;
-  padding-top: 20px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -49,16 +49,18 @@
   font-size: 20px;
 }
 
-/* ── 수련 화면 ───────────────────────────────────── */
+/* ── 수련 화면: 작업공간 전체에 hero ─────────────── */
+
+.view[data-view='cultivate'] {
+  max-width: none;
+  padding: 0;
+}
 
 .hero {
   position: relative;
-  min-height: 330px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  height: clamp(380px, calc(100dvh - var(--topbar-h) - var(--dock-h) - 40px), 680px);
   overflow: hidden;
   background: var(--paper-3);
-  box-shadow: var(--shadow);
 }
 
 .hero-img {
@@ -67,71 +69,63 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 62%;
-  filter: saturate(0.94) contrast(1.02);
+  object-position: center 46%;
+  filter: saturate(0.9) contrast(1.02);
   animation: mistDrift 48s ease-in-out infinite alternate;
 }
 
 @keyframes mistDrift {
   from {
-    transform: scale(1.02) translateX(-0.6%);
+    transform: scale(1.02) translateX(-0.5%);
   }
   to {
-    transform: scale(1.06) translateX(0.6%);
+    transform: scale(1.06) translateX(0.5%);
   }
 }
 
+/* 아래는 한지색으로 녹인다 */
 .hero-veil {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(243, 236, 221, 0.18) 0%, rgba(243, 236, 221, 0) 34%, rgba(243, 236, 221, 0.86) 78%, var(--paper) 100%),
-    linear-gradient(90deg, rgba(28, 26, 23, 0.14), transparent 45%);
+    linear-gradient(180deg, rgba(243, 236, 221, 0.16) 0%, rgba(243, 236, 221, 0) 30%, rgba(243, 236, 221, 0.82) 76%, var(--paper) 100%),
+    linear-gradient(90deg, rgba(28, 26, 23, 0.1), transparent 42%);
 }
 
 .hero-body {
   position: relative;
   z-index: 1;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 330px;
-  padding: 22px 26px 22px;
+  padding: 24px 32px 28px;
 }
 
 .hero-top {
   position: absolute;
   top: 18px;
-  left: 24px;
-  right: 24px;
+  left: 28px;
+  right: 28px;
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
 
-.hero-seal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  color: var(--paper);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
-}
-
 .hero-seal .seal {
   color: #f7eee0;
   border-color: rgba(247, 238, 224, 0.85);
-  background: rgba(163, 51, 39, 0.55);
+  background: rgba(163, 51, 39, 0.52);
 }
 
 .hero-quote {
   margin-left: auto;
-  max-width: 300px;
+  max-width: 320px;
   text-align: right;
   font-family: var(--serif);
   font-size: 12.5px;
   line-height: 1.9;
-  color: rgba(28, 26, 23, 0.72);
+  color: rgba(28, 26, 23, 0.78);
   letter-spacing: 0.06em;
   text-shadow: 0 1px 8px rgba(243, 236, 221, 0.9);
   word-break: keep-all;
@@ -146,7 +140,7 @@
 
 .hero-realm-name {
   font-family: var(--serif);
-  font-size: clamp(38px, 6vw, 58px);
+  font-size: clamp(36px, 4.4vw, 48px);
   line-height: 1;
   letter-spacing: 0.1em;
   color: var(--ink);
@@ -154,16 +148,16 @@
 
 .hero-realm-hanja {
   font-family: var(--serif);
-  font-size: 14px;
-  letter-spacing: 0.4em;
+  font-size: 13px;
+  letter-spacing: 0.34em;
   color: var(--ink-faint);
 }
 
 .hero-realm-epithet {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-soft);
   letter-spacing: 0.08em;
-  text-shadow: 0 1px 10px rgba(243, 236, 221, 0.85);
+  text-shadow: 0 1px 10px rgba(243, 236, 221, 0.9);
 }
 
 .hero-stars {
@@ -174,10 +168,9 @@
 }
 
 .hero-star {
-  width: 20px;
-  height: 6px;
-  border-radius: 1px;
-  background: rgba(28, 26, 23, 0.14);
+  width: 18px;
+  height: 4px;
+  background: rgba(28, 26, 23, 0.16);
   transition: 0.3s var(--ease);
 }
 
@@ -186,35 +179,39 @@
 }
 
 .hero-progress {
-  max-width: 560px;
+  max-width: 520px;
 }
 
 .hero-progress .bar {
-  height: 10px;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(28, 26, 23, 0.14);
+  height: 3px;
+  background: rgba(28, 26, 23, 0.2);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
 }
 
 .cultivate-cols {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 14px;
-  margin-top: 14px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 0 32px 36px;
+}
+
+.cultivate-cols > .panel + .panel {
+  border-left: 1px solid var(--line-soft);
+  padding-left: 24px;
 }
 
 .quote-block {
-  padding: 14px 16px;
-  border-left: 2px solid var(--cinnabar);
-  background: rgba(163, 51, 39, 0.045);
+  padding: 2px 0 2px 12px;
+  border-left: 1px solid var(--cinnabar);
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.9;
   color: var(--ink-soft);
   word-break: keep-all;
@@ -222,9 +219,9 @@
 
 .quote-block .who {
   display: block;
-  margin-top: 6px;
+  margin-top: 5px;
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.1em;
   color: var(--ink-ghost);
 }
@@ -237,21 +234,22 @@
 
 .element-btn {
   flex: 1 1 0;
-  min-width: 44px;
-  padding: 6px 2px;
+  min-width: 40px;
+  padding: 4px 2px;
   text-align: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: 2px;
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--el-color, var(--ink-soft));
+  background: transparent;
   transition: 0.18s var(--ease);
 }
 
 .element-btn small {
   display: block;
   font-family: var(--sans);
-  font-size: 9px;
+  font-size: 8.5px;
   color: var(--ink-ghost);
 }
 
@@ -261,28 +259,37 @@
 
 .element-btn.is-active {
   border-color: var(--el-color, var(--ink));
-  background: color-mix(in srgb, var(--el-color, #777) 12%, transparent);
+  color: var(--el-color, var(--ink));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--el-color, #777) 40%, transparent);
 }
 
-/* ── 전투 화면 ───────────────────────────────────── */
+/* ── 전투 화면: 풍경 전면 배경 ───────────────────── */
+
+.view[data-view='battle'] {
+  max-width: none;
+  padding: 0;
+}
+
+.view[data-view='battle'] .view-head {
+  padding: 18px 28px 8px;
+  margin-bottom: 0;
+}
 
 .region-strip {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   overflow-x: auto;
-  padding: 2px 2px 10px;
+  padding: 2px 28px 10px;
   scrollbar-width: thin;
   scroll-snap-type: x proximity;
 }
 
 .region-chip {
   flex: 0 0 auto;
-  min-width: 92px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.3);
+  min-width: 76px;
+  padding: 5px 9px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
   text-align: left;
   transition: 0.18s var(--ease);
   scroll-snap-align: start;
@@ -290,7 +297,7 @@
 
 .region-chip .idx {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 8.5px;
   color: var(--ink-ghost);
 }
 
@@ -304,18 +311,16 @@
 }
 
 .region-chip .el {
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--ink-ghost);
 }
 
 .region-chip:hover:not(.is-locked) {
-  border-color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.66);
+  border-bottom-color: var(--ink);
 }
 
 .region-chip.is-active {
-  border-color: var(--cinnabar);
-  background: var(--cinnabar-soft);
+  border-bottom-color: var(--cinnabar);
 }
 
 .region-chip.is-active .nm {
@@ -323,15 +328,17 @@
 }
 
 .region-chip.is-locked {
-  opacity: 0.42;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
 .battle-scene {
   position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  height: clamp(300px, calc(100dvh - 300px), 470px);
   overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
   background: var(--paper-3);
 }
 
@@ -341,7 +348,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.92;
+  object-position: center 40%;
   filter: saturate(0.9);
 }
 
@@ -349,42 +356,38 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(243, 236, 221, 0.1), rgba(243, 236, 221, 0.55) 55%, rgba(243, 236, 221, 0.95) 100%),
-    linear-gradient(90deg, rgba(28, 26, 23, 0.1), transparent 40%);
+    linear-gradient(180deg, rgba(243, 236, 221, 0.12), rgba(243, 236, 221, 0.5) 62%, rgba(243, 236, 221, 0.94) 100%),
+    linear-gradient(90deg, rgba(28, 26, 23, 0.08), transparent 38%);
 }
 
 .scene-inner {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 18px;
-  padding: 18px 20px 20px;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px 28px 24px;
   align-items: end;
-  min-height: 232px;
+  min-height: 100%;
 }
 
+/* 좌상 적 초상 — 얇은 먹선 액자 */
 .enemy-frame {
   position: relative;
-  width: 168px;
-  height: 168px;
-  border: 1px solid rgba(28, 26, 23, 0.24);
-  background:
-    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.72), rgba(243, 236, 221, 0.28) 72%),
-    repeating-linear-gradient(45deg, rgba(28, 26, 23, 0.035) 0 2px, transparent 2px 5px),
-    var(--paper-3);
+  width: 140px;
+  height: 140px;
+  align-self: start;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-2);
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: inset 0 0 0 6px rgba(243, 236, 221, 0.4);
+  box-shadow: none;
 }
 
 .enemy-frame::after {
-  content: '';
-  position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(28, 26, 23, 0.1);
-  pointer-events: none;
+  display: none;
 }
 
 .enemy-frame img {
@@ -396,20 +399,20 @@
 
 .enemy-sigil {
   font-family: var(--serif);
-  font-size: 96px;
-  color: rgba(28, 26, 23, 0.12);
+  font-size: 72px;
+  color: rgba(28, 26, 23, 0.16);
   line-height: 1;
 }
 
 .enemy-frame.is-boss {
   border-color: var(--cinnabar);
-  box-shadow: 0 0 0 3px rgba(163, 51, 39, 0.12);
+  box-shadow: 0 0 0 2px var(--cinnabar-soft);
 }
 
 .enemy-meta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -427,19 +430,19 @@
 }
 
 .enemy-hanja {
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.2em;
   color: var(--ink-ghost);
 }
 
 .enemy-title {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--cinnabar);
   letter-spacing: 0.06em;
 }
 
 .enemy-lore {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-soft);
   line-height: 1.7;
   word-break: keep-all;
@@ -450,58 +453,69 @@
   content: '아직 기록이 없다 — 첫 일격을 기다린다.';
   display: block;
   padding: 18px 4px;
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--ink-ghost);
 }
 
 .enemy-hp-row {
-  margin-top: 4px;
+  margin-top: 3px;
+  max-width: 460px;
 }
 
 .combat-cols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 26px;
+  padding: 0 28px 24px;
   margin-top: 14px;
+}
+
+.combat-cols > .panel + .panel {
+  border-left: 1px solid var(--line-soft);
+  padding-left: 26px;
 }
 
 .vitals {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
+/* 하단 좌측 법술 슬롯 — 원형 인장 */
 .spell-slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-  gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .spell-slot {
   position: relative;
-  padding: 6px 6px 7px;
+  width: 56px;
+  height: 56px;
+  padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.3);
-  text-align: left;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
   overflow: hidden;
+  background: transparent;
 }
 
 .spell-slot .sp-name {
   font-family: var(--serif);
-  font-size: 11.5px;
-  line-height: 1.3;
-  display: block;
+  font-size: 10px;
+  line-height: 1.25;
 }
 
 .spell-slot .sp-el {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--el-color, var(--ink-ghost));
 }
 
 .spell-slot.is-ready {
-  border-color: rgba(63, 95, 82, 0.4);
+  border-color: rgba(63, 95, 82, 0.55);
 }
 
 .spell-slot .sp-cd {
@@ -520,12 +534,15 @@
   transition: transform 0.2s linear;
 }
 
-/* ── 성장 화면 ───────────────────────────────────── */
+.view[data-view='battle'] > .panel {
+  margin: 0 28px 28px;
+}
+
+/* ── 성장 / 법보 ─────────────────────────────────── */
 
 .tech-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .tech-row {
@@ -533,20 +550,17 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.32);
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
   transition: 0.18s var(--ease);
 }
 
-.tech-row:hover {
-  background: rgba(255, 255, 255, 0.55);
-}
-
 .tech-row.is-main {
-  border-color: rgba(163, 51, 39, 0.42);
-  background: linear-gradient(90deg, rgba(163, 51, 39, 0.06), rgba(255, 255, 255, 0.4));
+  border-left: 1px solid var(--cinnabar);
+  padding-left: 12px;
 }
 
 .tech-name {
@@ -563,13 +577,13 @@
 }
 
 .tech-name .hj {
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.18em;
   color: var(--ink-ghost);
 }
 
 .tech-desc {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-faint);
   margin-top: 3px;
   line-height: 1.65;
@@ -578,7 +592,7 @@
 
 .tech-effect {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--jade);
   margin-top: 4px;
 }
@@ -587,17 +601,17 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 5px;
 }
 
 .level-pips {
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
 
 .level-pip {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border: 1px solid rgba(63, 95, 82, 0.35);
   border-radius: 1px;
 }
@@ -609,23 +623,24 @@
 
 .spell-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px 22px;
 }
 
 .spell-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 13px 14px 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.34);
+  gap: 5px;
+  padding: 10px 0 12px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
 }
 
 .spell-card.is-locked {
-  opacity: 0.62;
+  opacity: 0.55;
 }
 
 .spell-card::before {
@@ -634,7 +649,7 @@
   left: 0;
   top: 12px;
   bottom: 12px;
-  width: 2px;
+  width: 1px;
   background: var(--el-color, var(--ink-ghost));
   opacity: 0.5;
 }
@@ -643,6 +658,7 @@
   display: flex;
   align-items: baseline;
   gap: 7px;
+  flex-wrap: wrap;
 }
 
 .spell-head .nm {
@@ -651,13 +667,13 @@
 }
 
 .spell-head .hj {
-  font-size: 9.5px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   color: var(--ink-ghost);
 }
 
 .spell-desc {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-faint);
   line-height: 1.65;
   word-break: keep-all;
@@ -667,7 +683,7 @@
   display: flex;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--ink-ghost);
 }
 
@@ -676,24 +692,65 @@
   margin-top: 2px;
 }
 
-/* ── 도감 ────────────────────────────────────────── */
+/* 법보: 얇은 격자 + 우측 두루마리 */
+.artifacts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+}
+
+.artifacts-grid {
+  min-width: 0;
+}
+
+.detail-scroll {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 836px;
+  overflow-y: auto;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.detail-scroll-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.detail-scroll-head span {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--ink-ghost);
+}
+
+/* ── 도감 · 목록: 붓줄로 구분된 행 ───────────────── */
 
 .codex-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 18px;
+  margin-bottom: 18px;
 }
 
 .codex-stat {
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.34);
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .codex-stat .label {
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   color: var(--ink-ghost);
 }
@@ -706,33 +763,44 @@
 
 .codex-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 3px;
 }
 
 .codex-cell {
   position: relative;
-  padding: 8px 6px 7px;
+  padding: 8px 5px 7px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.2);
+  background: transparent;
   text-align: center;
   transition: 0.18s var(--ease);
 }
 
 .codex-cell.is-known {
-  border-color: rgba(63, 95, 82, 0.35);
-  background: rgba(63, 95, 82, 0.07);
+  border-color: rgba(63, 95, 82, 0.32);
   cursor: pointer;
 }
 
 .codex-cell.is-known:hover {
-  background: rgba(63, 95, 82, 0.14);
+  background: rgba(63, 95, 82, 0.06);
 }
 
 .codex-cell.is-boss.is-known {
-  border-color: rgba(163, 51, 39, 0.4);
-  background: rgba(163, 51, 39, 0.07);
+  border-color: rgba(163, 51, 39, 0.36);
+}
+
+/* 완료·보스는 작은 주사 점 하나 */
+.codex-cell.is-boss.is-known::after,
+.region-codex-row.is-cleared::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cinnabar);
+  position: absolute;
+  top: 4px;
+  right: 4px;
 }
 
 .codex-cell .cg {
@@ -765,7 +833,7 @@
 
 .codex-cell .ck {
   position: absolute;
-  top: 2px;
+  bottom: 2px;
   right: 3px;
   font-family: var(--mono);
   font-size: 8px;
@@ -775,18 +843,20 @@
 .region-codex-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 5px;
+  gap: 0 20px;
 }
 
 .region-codex-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 9px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
   font-size: 11.5px;
-  background: rgba(255, 255, 255, 0.2);
 }
 
 .region-codex-row .nm {
@@ -796,36 +866,38 @@
 
 .region-codex-row .st {
   margin-left: auto;
+  padding-right: 8px;
   font-size: 10px;
   color: var(--ink-ghost);
-}
-
-.region-codex-row.is-cleared {
-  border-color: rgba(163, 51, 39, 0.32);
-  background: rgba(163, 51, 39, 0.05);
 }
 
 .region-codex-row.is-cleared .st {
   color: var(--cinnabar);
 }
 
-/* ── 인연 ────────────────────────────────────────── */
+.region-codex-row.is-cleared::after {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ── 인연 · 문파 · 비무 · 유적 · 환생 ─────────────── */
 
 .bond-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-  gap: 10px;
+  gap: 14px 24px;
 }
 
 .bond-card {
   position: relative;
-  padding: 14px 15px 13px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.32);
+  padding: 10px 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .bond-head {
@@ -835,17 +907,16 @@
 }
 
 .bond-seal {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
   font-family: var(--serif);
   font-size: 16px;
   color: var(--cinnabar);
   border: 1px solid rgba(163, 51, 39, 0.4);
-  border-radius: 2px;
-  background: rgba(163, 51, 39, 0.06);
-  transform: rotate(-2deg);
+  border-radius: 50%;
+  background: transparent;
   flex: 0 0 auto;
 }
 
@@ -856,22 +927,22 @@
 }
 
 .bond-title {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-faint);
 }
 
 .bond-level {
   margin-left: auto;
   font-family: var(--serif);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--cinnabar);
   border: 1px solid rgba(163, 51, 39, 0.3);
-  padding: 1px 7px;
-  border-radius: 10px;
+  padding: 0 6px;
+  border-radius: 1px;
 }
 
 .bond-desc {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-faint);
   line-height: 1.7;
   word-break: keep-all;
@@ -883,32 +954,31 @@
   line-height: 1.8;
   color: var(--ink-soft);
   padding-left: 10px;
-  border-left: 2px solid rgba(163, 51, 39, 0.25);
+  border-left: 1px solid rgba(163, 51, 39, 0.3);
   word-break: keep-all;
 }
 
 .bond-bonus {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--jade);
 }
-
-/* ── 문파 ────────────────────────────────────────── */
 
 .sect-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
+  gap: 14px 24px;
 }
 
 .sect-card {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.3);
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .sect-card .sect-name {
@@ -918,15 +988,9 @@
   color: var(--sect-color, var(--ink));
 }
 
-.sect-card .sect-motto {
-  font-family: var(--serif);
-  font-size: 11.5px;
-  color: var(--ink-faint);
-  line-height: 1.7;
-  word-break: keep-all;
-}
-
+.sect-card .sect-motto,
 .sect-card .sect-desc {
+  font-family: var(--serif);
   font-size: 11.5px;
   color: var(--ink-faint);
   line-height: 1.7;
@@ -937,10 +1001,11 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.5), rgba(228, 217, 195, 0.35));
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   margin-bottom: 14px;
 }
 
@@ -958,11 +1023,11 @@
 
 .rank-step {
   flex: 1 1 0;
-  padding: 4px 2px;
+  padding: 3px 2px;
   text-align: center;
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--ink-ghost);
-  border-bottom: 2px solid rgba(28, 26, 23, 0.1);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .rank-step.is-on {
@@ -973,22 +1038,21 @@
 .mission-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .mission-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.26);
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
 }
 
-.mission-row.is-done {
-  border-color: rgba(63, 95, 82, 0.3);
-  background: rgba(63, 95, 82, 0.06);
+.mission-row.is-done .mission-text {
+  color: var(--jade);
 }
 
 .mission-text {
@@ -998,16 +1062,13 @@
 
 .mission-progress {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-faint);
 }
-
-/* ── 비무 ────────────────────────────────────────── */
 
 .duel-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
 }
 
 .duel-row {
@@ -1015,15 +1076,17 @@
   grid-template-columns: 28px minmax(0, 1fr) 90px auto;
   align-items: center;
   gap: 12px;
-  padding: 9px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.26);
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
 }
 
-.duel-row.is-cleared {
-  border-color: rgba(163, 51, 39, 0.28);
-  background: rgba(163, 51, 39, 0.045);
+.duel-row.is-cleared .duel-rank::after {
+  content: '·';
+  color: var(--cinnabar);
+  margin-left: 2px;
 }
 
 .duel-rank {
@@ -1039,7 +1102,7 @@
 }
 
 .duel-sub {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-faint);
 }
 
@@ -1050,26 +1113,25 @@
   text-align: right;
 }
 
-/* ── 유적 ────────────────────────────────────────── */
-
 .ruin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
-  gap: 10px;
+  gap: 14px 24px;
 }
 
 .ruin-card {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 14px 15px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.3);
+  gap: 6px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .ruin-card.is-locked {
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 .ruin-name {
@@ -1079,7 +1141,7 @@
 }
 
 .ruin-desc {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-faint);
   line-height: 1.7;
   word-break: keep-all;
@@ -1089,15 +1151,16 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-ghost);
 }
 
 .ruin-active {
-  border: 1px solid rgba(163, 51, 39, 0.4);
-  border-radius: 2px;
-  padding: 16px;
-  background: linear-gradient(150deg, rgba(163, 51, 39, 0.07), rgba(255, 255, 255, 0.4));
+  border: 0;
+  border-left: 1px solid var(--cinnabar);
+  border-radius: 0;
+  padding: 8px 0 10px 16px;
+  background: transparent;
   margin-bottom: 16px;
 }
 
@@ -1110,10 +1173,11 @@
 
 .ruin-event {
   margin-top: 12px;
-  padding: 14px 16px;
-  border: 1px solid rgba(28, 26, 23, 0.22);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.55);
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
   animation: viewIn 0.35s var(--ease);
 }
 
@@ -1141,27 +1205,26 @@
 .ruin-log {
   margin-top: 10px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-faint);
   line-height: 1.9;
 }
 
-/* ── 환생 ────────────────────────────────────────── */
-
 .passive-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 8px;
+  gap: 0 24px;
 }
 
 .passive-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.26);
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
 }
 
 .passive-info {
@@ -1178,7 +1241,7 @@
 }
 
 .passive-name .hj {
-  font-size: 9.5px;
+  font-size: 9px;
   letter-spacing: 0.14em;
   color: var(--ink-ghost);
 }
@@ -1191,7 +1254,7 @@
 
 .passive-lv {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--jade);
 }
 
@@ -1199,12 +1262,11 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 18px;
-  border: 1px solid rgba(163, 51, 39, 0.32);
-  border-radius: 2px;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(163, 51, 39, 0.12), transparent 60%),
-    rgba(255, 255, 255, 0.4);
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   margin-bottom: 14px;
 }
 
@@ -1213,109 +1275,6 @@
   font-size: 32px;
   color: var(--cinnabar);
   line-height: 1.1;
-}
-
-@media (max-width: 880px) {
-  .cultivate-cols,
-  .combat-cols {
-    grid-template-columns: 1fr;
-  }
-
-  .hero,
-  .hero-body {
-    min-height: 280px;
-  }
-
-  .scene-inner {
-    grid-template-columns: 110px minmax(0, 1fr);
-    min-height: 190px;
-    gap: 12px;
-  }
-
-  .enemy-frame {
-    width: 110px;
-    height: 110px;
-  }
-
-  .codex-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .inv-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .equip-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .duel-row {
-    grid-template-columns: 22px minmax(0, 1fr) auto;
-  }
-
-  .duel-chance {
-    display: none;
-  }
-
-  .view-title {
-    font-size: 20px;
-  }
-
-  .hero-realm-name {
-    font-size: 34px;
-  }
-
-  .hero-quote {
-    display: none;
-  }
-}
-
-/* ── 좁은 화면 보정 ─────────────────────────────── */
-
-@media (max-width: 560px) {
-  .hero-veil {
-    background:
-      linear-gradient(180deg, rgba(243, 236, 221, 0.24), rgba(243, 236, 221, 0.74) 52%, var(--paper) 86%),
-      linear-gradient(90deg, rgba(28, 26, 23, 0.08), transparent 55%);
-  }
-
-  .hero-realm {
-    gap: 8px;
-  }
-
-  .hero-realm-epithet {
-    flex-basis: 100%;
-  }
-
-  .scene-veil {
-    background:
-      linear-gradient(180deg, rgba(243, 236, 221, 0.3), rgba(243, 236, 221, 0.88) 46%, rgba(243, 236, 221, 0.98) 100%),
-      linear-gradient(90deg, rgba(28, 26, 23, 0.06), transparent 50%);
-  }
-
-  .scene-inner {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 14px 14px 16px;
-    min-height: 0;
-  }
-
-  .enemy-frame {
-    width: 96px;
-    height: 96px;
-  }
-
-  .enemy-sigil {
-    font-size: 56px;
-  }
-
-  .enemy-name {
-    font-size: 19px;
-  }
-
-  .enemy-lore {
-    font-size: 11px;
-  }
 }
 
 /* ── 기연 · 오늘의 수련 · 동부 ───────────────────── */
@@ -1330,16 +1289,17 @@
 
 .event-choices {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .event-choice {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
   text-align: left;
-  padding: 12px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
 }
 
 .event-choice-label {
@@ -1348,7 +1308,7 @@
 }
 
 .event-choice-reward {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-faint);
 }
 
@@ -1358,7 +1318,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -1389,7 +1349,7 @@
 }
 
 .quest-reward {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--gold);
   margin-top: 4px;
 }
@@ -1400,11 +1360,12 @@
 
 .tag {
   display: inline-block;
-  padding: 3px 10px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 1px;
+  font-size: 10.5px;
   color: var(--ink-faint);
+  background: transparent;
 }
 
 .tag.is-done {
@@ -1412,7 +1373,7 @@
   color: var(--jade);
 }
 
-/* ── 수련 기록 · 그래프 · 카드 · 시스템 ─────────── */
+/* ── 수련 기록 · 그래프 · 카드 · 시스템 ──────────── */
 
 .logbook-life {
   margin-bottom: 20px;
@@ -1437,6 +1398,7 @@
   display: flex;
   gap: 12px;
   padding: 5px 0;
+  border-bottom: 1px solid var(--line-soft);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1451,13 +1413,17 @@
   width: 100%;
   height: 180px;
   display: block;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .share-preview {
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  background: var(--paper-2);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 20px;
 }
 
 .share-seal {
@@ -1470,10 +1436,12 @@
   font-family: var(--serif);
   font-size: 44px;
   line-height: 1;
+  border-radius: 2px;
 }
 
 .share-body {
   padding-top: 4px;
+  flex: 1 1 auto;
 }
 
 .share-title {
@@ -1511,7 +1479,130 @@
   accent-color: var(--cinnabar);
 }
 
-@media (max-width: 720px) {
+/* ── 반응형 ──────────────────────────────────────── */
+
+@media (max-width: 880px) {
+  .hero {
+    height: clamp(380px, 68dvh, 560px);
+  }
+
+  .hero-body {
+    padding: 20px 18px 24px;
+  }
+
+  .hero-top {
+    left: 18px;
+    right: 18px;
+  }
+
+  .cultivate-cols,
+  .combat-cols,
+  .artifacts-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 0 14px 30px;
+  }
+
+  .cultivate-cols > .panel + .panel,
+  .combat-cols > .panel + .panel {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .detail-scroll {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-left: 14px;
+  }
+
+  .view[data-view='battle'] .view-head,
+  .region-strip {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .battle-scene {
+    height: clamp(300px, 52dvh, 420px);
+  }
+
+  .enemy-frame {
+    width: 105px;
+    height: 105px;
+  }
+
+  .codex-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .inv-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .equip-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .duel-row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+
+  .duel-chance {
+    display: none;
+  }
+
+  .view-title {
+    font-size: 24px;
+  }
+
+  .hero-quote {
+    display: none;
+  }
+}
+
+/* ── 좁은 화면 보정 ─────────────────────────────── */
+
+@media (max-width: 560px) {
+  .hero-veil {
+    background:
+      linear-gradient(180deg, rgba(243, 236, 221, 0.22), rgba(243, 236, 221, 0.74) 52%, var(--paper) 88%),
+      linear-gradient(90deg, rgba(28, 26, 23, 0.08), transparent 55%);
+  }
+
+  .hero-realm {
+    gap: 8px;
+  }
+
+  .hero-realm-epithet {
+    flex-basis: 100%;
+  }
+
+  .scene-veil {
+    background:
+      linear-gradient(180deg, rgba(243, 236, 221, 0.28), rgba(243, 236, 221, 0.86) 48%, rgba(243, 236, 221, 0.98) 100%),
+      linear-gradient(90deg, rgba(28, 26, 23, 0.06), transparent 50%);
+  }
+
+  .scene-inner {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px 14px 16px;
+    align-items: start;
+  }
+
+  .enemy-frame {
+    width: 92px;
+    height: 92px;
+  }
+
+  .enemy-sigil {
+    font-size: 52px;
+  }
+
+  .enemy-name {
+    font-size: 19px;
+  }
+
   .quest-row,
   .facility-row {
     flex-direction: column;
@@ -1522,4 +1613,135 @@
   .share-preview {
     flex-direction: column;
   }
+}
+
+/* ── 가독성 보정: 1600×1024에서 작은 글자를 읽기 쉽게 ── */
+
+body {
+  font-size: 15px;
+}
+
+.brand-sub {
+  font-size: 10px;
+}
+
+.res-label {
+  font-size: 11px;
+}
+
+.res-value {
+  font-size: 15px;
+}
+
+.tab-hanja {
+  font-size: 23px;
+}
+
+.tab-name,
+.tab-sub {
+  font-size: 11px;
+}
+
+.view-desc {
+  font-size: 12.5px;
+}
+
+.view-title small {
+  font-size: 10px;
+}
+
+.panel-title {
+  font-size: 16px;
+}
+
+.panel-title span {
+  font-size: 10.5px;
+}
+
+.panel-aside,
+.hint {
+  font-size: 12.5px;
+}
+
+.kv,
+.kv .v {
+  font-size: 13px;
+}
+
+.bar-meta,
+.bar-caption {
+  font-size: 11.5px;
+}
+
+.bar-meta .value {
+  font-size: 12px;
+}
+
+.btn {
+  font-size: 13px;
+}
+
+.btn-sm {
+  font-size: 12px;
+}
+
+.chip {
+  font-size: 11px;
+}
+
+.log-list {
+  font-size: 12px;
+}
+
+.log-time {
+  font-size: 11px;
+}
+
+.log-tag {
+  font-size: 10px;
+}
+
+.log-filter {
+  font-size: 11.5px;
+}
+
+.dock-btn {
+  font-size: 11px;
+}
+
+.ledger-head {
+  font-size: 13.5px;
+}
+
+.ledger-head span {
+  font-size: 10px;
+}
+
+.realm-name {
+  font-size: 30px;
+}
+
+.realm-hanja {
+  font-size: 11px;
+}
+
+.hero-realm-name {
+  font-size: clamp(40px, 4.4vw, 52px);
+}
+
+.hero-quote {
+  font-size: 13.5px;
+}
+
+.tech-desc,
+.codex-cell .cn {
+  font-size: 12px;
+}
+
+.enemy-name {
+  font-size: 24px;
+}
+
+.spell-slot .sp-name {
+  font-size: 11px;
 }

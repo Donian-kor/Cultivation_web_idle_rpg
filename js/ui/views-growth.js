@@ -294,12 +294,8 @@ export function renderArtifacts(state) {
       <p class="view-desc">무기·법의·부적·옥패 네 부위. 격자 한 칸이 곧 하나의 인연이다.</p>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h3 class="panel-title">장착 <span>佩戴</span></h3>
-        <span class="panel-aside">클릭하면 해제된다</span>
-      </div>
-      <div class="panel-body">
+    <div class="artifacts-layout">
+      <section class="artifacts-grid" aria-label="법보 보관함">
         <div class="equip-row">${equipCells}</div>
         <div class="inv-toolbar">
           <span class="inv-count">보관함 ${inv.length} / 40</span>
@@ -308,20 +304,14 @@ export function renderArtifacts(state) {
           </div>
         </div>
         <div class="inv-grid">${cells.join('')}</div>
-      </div>
-    </div>
-
-    <div class="cultivate-cols" style="margin-top:14px">
-      <div class="panel">
-        <div class="panel-head"><h3 class="panel-title">상세 <span>鑑定</span></h3></div>
-        <div class="panel-body">${detail}</div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3 class="panel-title">단약 상점 <span>丹藥</span></h3></div>
-        <div class="panel-body">
-          <div class="mission-list">${shop}</div>
-        </div>
-      </div>
+      </section>
+      <aside class="detail-scroll" aria-label="법보 상세">
+        <div class="detail-scroll-head">감정 <span>鑑定</span></div>
+        ${detail}
+        <svg class="brush-line" aria-hidden="true"><use href="#brush-rule"></use></svg>
+        <div class="detail-scroll-head">단약 상점 <span>丹藥</span></div>
+        <div class="mission-list">${shop}</div>
+      </aside>
     </div>
   </div>`;
 }

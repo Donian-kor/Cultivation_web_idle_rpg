@@ -822,6 +822,11 @@ function mountLogDock() {
     toggleDock(collapsed);
     e.currentTarget.textContent = collapsed ? '펼치기' : '접기';
   });
+
+  // 좁은 화면에서는 장부를 접어 두고 필요할 때만 덮어쓴다
+  document.getElementById('btn-ledger')?.addEventListener('click', () => {
+    document.body.classList.toggle('ledger-open');
+  });
 }
 
 /* ── 루프 ───────────────────────────────────────── */

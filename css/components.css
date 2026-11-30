@@ -1,60 +1,52 @@
-/* 선로(仙路) — 공용 컴포넌트 */
+/* 선로(仙路) — 공용 컴포넌트: 얇은 먹선과 주사 한 점 */
 
-/* ── 패널 ────────────────────────────────────────── */
+/* ── 패널: 사각 배경 없이 구획선만 ───────────────── */
 
 .panel {
   position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16)),
-    var(--paper-2);
-  box-shadow: var(--shadow);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .panel::after {
-  content: '';
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 14px;
-  height: 14px;
-  border-top: 1px solid rgba(28, 26, 23, 0.28);
-  border-right: 1px solid rgba(28, 26, 23, 0.28);
-  pointer-events: none;
+  display: none;
 }
 
 .panel-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
-  padding: 11px 16px 9px;
+  padding: 10px 0 8px;
   border-bottom: 1px solid var(--line-soft);
 }
 
 .panel-title {
-  font-family: var(--serif);
-  font-size: 14.5px;
-  letter-spacing: 0.06em;
   display: flex;
   align-items: baseline;
   gap: 7px;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 }
 
 .panel-title span {
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
   color: var(--ink-ghost);
 }
 
 .panel-head .panel-aside {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-faint);
 }
 
 .panel-body {
-  padding: 14px 16px 16px;
+  padding: 13px 0 18px;
 }
 
 .section-head {
@@ -66,13 +58,13 @@
 
 .section-head h2 {
   font-family: var(--serif);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 400;
   letter-spacing: 0.08em;
 }
 
 .section-head .hanja {
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.2em;
   color: var(--ink-ghost);
 }
@@ -84,7 +76,7 @@
   background: linear-gradient(90deg, var(--line), transparent);
 }
 
-/* ── 버튼 ────────────────────────────────────────── */
+/* ── 버튼: 기본은 글자 링크, 강조만 주사 도장 ────── */
 
 .btn {
   position: relative;
@@ -92,66 +84,75 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
-  font-size: 12.5px;
-  letter-spacing: 0.04em;
+  padding: 5px 9px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
   color: var(--ink-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 0;
+  background: transparent;
   transition: 0.18s var(--ease);
   white-space: nowrap;
 }
 
 .btn:hover:not(:disabled) {
   color: var(--ink);
-  border-color: rgba(28, 26, 23, 0.36);
-  background: rgba(255, 255, 255, 0.78);
-  transform: translateY(-1px);
+  border-bottom-color: var(--ink);
+  background: rgba(28, 26, 23, 0.035);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(1px);
 }
 
 .btn:disabled {
-  opacity: 0.42;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
+/* 승급·확정 같은 한 번의 강조 */
+.btn-seal-fill,
 .btn-primary {
   color: var(--paper);
-  border-color: var(--ink);
-  background: linear-gradient(180deg, #2c2822, #1c1a17);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 8px 18px -14px rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--cinnabar);
+  border-radius: 2px;
+  background: var(--cinnabar);
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 6px 16px;
+  transform: rotate(-1deg);
+  box-shadow: var(--shadow);
 }
 
+.btn-seal-fill:hover:not(:disabled),
 .btn-primary:hover:not(:disabled) {
   color: #fff;
-  background: linear-gradient(180deg, #3a342c, #221f1a);
-  border-color: #000;
+  background: var(--cinnabar-deep);
+  border-color: var(--cinnabar-deep);
+  transform: rotate(-1deg) translateY(-1px);
 }
 
 .btn-seal {
   color: var(--cinnabar);
   border-color: rgba(163, 51, 39, 0.5);
-  background: var(--cinnabar-soft);
 }
 
 .btn-seal:hover:not(:disabled) {
-  color: #fff;
-  background: var(--cinnabar);
-  border-color: var(--cinnabar-deep);
+  color: var(--cinnabar-deep);
+  border-color: var(--cinnabar);
+  background: var(--cinnabar-soft);
 }
 
 .btn-ghost {
-  border-color: transparent;
-  background: transparent;
+  border-bottom-color: transparent;
+  color: var(--ink-faint);
 }
 
 .btn-sm {
-  padding: 4px 10px;
-  font-size: 11.5px;
+  padding: 3px 8px;
+  font-size: 11px;
 }
 
 .btn-wide {
@@ -161,61 +162,62 @@
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 
 .btn .cost {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-faint);
 }
 
+.btn-seal-fill .cost,
 .btn-primary .cost,
 .btn-seal:hover .cost {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* ── 진행 바 ─────────────────────────────────────── */
+/* ── 진행 바: 가는 먹줄 ──────────────────────────── */
 
 .bar {
   position: relative;
-  height: 9px;
-  border-radius: 2px;
-  background: rgba(28, 26, 23, 0.09);
-  box-shadow: inset 0 1px 2px rgba(28, 26, 23, 0.12);
+  height: 4px;
+  background: rgba(28, 26, 23, 0.1);
+  border-radius: 0;
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
   width: 0%;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #4c6f5f, #6f9182);
+  background: var(--ink);
+  border-radius: 0;
   transition: width 0.3s linear;
 }
 
 .bar.is-spirit .bar-fill {
-  background: linear-gradient(90deg, #3f5f52, #7fa08f);
+  background: var(--ink);
 }
 
 .bar.is-hp .bar-fill {
-  background: linear-gradient(90deg, #8c2f26, #b9553f);
+  background: #6b2a22;
 }
 
 .bar.is-enemy .bar-fill {
-  background: linear-gradient(90deg, #6c2a22, #a33327);
+  background: var(--cinnabar);
 }
 
 .bar.is-qi .bar-fill {
-  background: linear-gradient(90deg, #3d5d78, #6f90ab);
+  background: var(--jade);
 }
 
 .bar.is-gold .bar-fill {
-  background: linear-gradient(90deg, #8a6a2f, #c3a05c);
+  background: var(--gold);
 }
 
 .bar.is-thin {
-  height: 5px;
+  height: 3px;
 }
 
 .bar-meta {
@@ -223,23 +225,24 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-faint);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .bar-meta .value {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-soft);
 }
 
 .bar-caption {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-faint);
   margin-top: 4px;
+  font-family: var(--mono);
 }
 
 /* ── 인장 ────────────────────────────────────────── */
@@ -247,29 +250,26 @@
 .seal {
   display: inline-grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   font-family: var(--serif);
   font-size: 12px;
   color: var(--cinnabar);
-  border: 1.5px solid var(--cinnabar);
-  border-radius: 2px;
+  border: 1px solid var(--cinnabar);
+  border-radius: 50%;
   transform: rotate(-3deg);
-  letter-spacing: 0;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .seal-lg {
-  width: 44px;
-  height: 44px;
-  font-size: 16px;
-  border-width: 2px;
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
 }
 
 .seal-fill {
   color: var(--paper);
   background: var(--cinnabar);
-  border-color: var(--cinnabar);
 }
 
 /* ── 칩 · 태그 ───────────────────────────────────── */
@@ -278,41 +278,38 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px;
-  font-size: 10.5px;
+  padding: 0 5px;
+  font-size: 10px;
   line-height: 1.7;
   color: var(--ink-soft);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--line-soft);
+  border-radius: 1px;
+  background: transparent;
   white-space: nowrap;
 }
 
 .chip.is-element {
   color: var(--el-color, var(--ink-soft));
   border-color: color-mix(in srgb, var(--el-color, #777) 40%, transparent);
-  background: color-mix(in srgb, var(--el-color, #777) 9%, transparent);
 }
 
 .chip.is-cinnabar {
   color: var(--cinnabar);
-  border-color: rgba(163, 51, 39, 0.35);
-  background: var(--cinnabar-soft);
+  border-color: rgba(163, 51, 39, 0.38);
 }
 
 .chip.is-jade {
   color: var(--jade);
-  border-color: rgba(63, 95, 82, 0.3);
-  background: var(--jade-soft);
+  border-color: rgba(63, 95, 82, 0.34);
 }
 
 .tag-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
-/* ── 스탯 표 ─────────────────────────────────────── */
+/* ── 장부의 줄 ───────────────────────────────────── */
 
 .kv {
   display: flex;
@@ -320,7 +317,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 5px 0;
-  border-bottom: 1px dotted rgba(28, 26, 23, 0.14);
+  border-bottom: 1px solid var(--line-soft);
   font-size: 12px;
 }
 
@@ -338,9 +335,10 @@
 
 .kv .v {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .kv .v small {
@@ -354,8 +352,6 @@
   color: var(--jade);
 }
 
-/* ── 장부 카드 ───────────────────────────────────── */
-
 .ledger-block {
   margin-bottom: 20px;
 }
@@ -364,44 +360,44 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding-bottom: 6px;
-  margin-bottom: 8px;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
   border-bottom: 1px solid var(--line);
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
 }
 
 .ledger-head span {
-  font-size: 9.5px;
+  font-size: 9px;
   letter-spacing: 0.18em;
   color: var(--ink-ghost);
 }
 
 .realm-card {
-  padding: 12px 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(228, 217, 195, 0.4));
+  padding: 6px 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
   text-align: center;
 }
 
 .realm-name {
   font-family: var(--serif);
-  font-size: 25px;
-  letter-spacing: 0.2em;
+  font-size: 28px;
+  letter-spacing: 0.18em;
   line-height: 1.3;
 }
 
 .realm-hanja {
-  font-size: 10.5px;
-  letter-spacing: 0.34em;
+  font-size: 10px;
+  letter-spacing: 0.3em;
   color: var(--ink-ghost);
 }
 
 .realm-epithet {
-  margin-top: 6px;
-  font-size: 11px;
+  margin-top: 4px;
+  font-size: 10.5px;
   color: var(--ink-faint);
 }
 
@@ -409,13 +405,13 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 9px;
 }
 
 .pip {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   border: 1px solid rgba(163, 51, 39, 0.4);
   background: transparent;
@@ -425,29 +421,28 @@
 .pip.is-on {
   background: var(--cinnabar);
   border-color: var(--cinnabar);
-  box-shadow: 0 0 0 2px rgba(163, 51, 39, 0.1);
 }
 
-/* ── 격자 인벤토리 ───────────────────────────────── */
+/* ── 격자 인벤토리: 칸 배경 없이 선만 ────────────── */
 
 .inv-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .inv-count {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-faint);
 }
 
 .inv-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
 }
 
 .inv-cell {
@@ -455,31 +450,24 @@
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(28, 26, 23, 0.14);
+  border: 1px solid var(--line-soft);
   border-radius: 2px;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)),
-    rgba(255, 255, 255, 0.22);
+  background: transparent;
   transition: 0.16s var(--ease);
   overflow: hidden;
 }
 
 .inv-cell.is-empty {
-  background-image:
-    linear-gradient(45deg, transparent 47%, rgba(28, 26, 23, 0.06) 48%, rgba(28, 26, 23, 0.06) 52%, transparent 53%);
+  border-color: var(--line-soft);
 }
 
 .inv-cell.has-item {
   cursor: pointer;
-  border-color: color-mix(in srgb, var(--rarity, #8d8679) 55%, transparent);
-  background:
-    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rarity, #8d8679) 18%, transparent), transparent 70%),
-    rgba(255, 255, 255, 0.4);
+  border-color: color-mix(in srgb, var(--rarity, #8d8679) 48%, transparent);
 }
 
 .inv-cell.has-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.8);
+  transform: translateY(-1px);
   border-color: var(--rarity, #8d8679);
 }
 
@@ -494,9 +482,8 @@
 
 .inv-glyph {
   font-family: var(--serif);
-  font-size: clamp(14px, 2.2vw, 19px);
+  font-size: clamp(14px, 2vw, 19px);
   color: var(--rarity, var(--ink-soft));
-  opacity: 0.92;
   line-height: 1;
 }
 
@@ -509,44 +496,45 @@
   color: var(--ink-soft);
 }
 
+/* 선택 칸만 주사 1px 테두리 */
 .inv-cell.is-selected {
-  outline: 2px solid var(--cinnabar);
-  outline-offset: -2px;
+  outline: none;
+  border: 1px solid var(--cinnabar);
+  box-shadow: inset 0 0 0 1px var(--cinnabar);
 }
 
 .equip-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .equip-slot {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 8px 9px;
-  border: 1px dashed rgba(28, 26, 23, 0.24);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.24);
+  padding: 7px 7px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   text-align: left;
-  min-height: 62px;
+  min-height: 58px;
   transition: 0.18s var(--ease);
 }
 
 .equip-slot:hover {
-  border-color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.5);
+  border-bottom-color: var(--ink);
 }
 
 .equip-slot.is-filled {
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--rarity, #8d8679) 50%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--rarity, #8d8679) 60%, transparent);
 }
 
 .equip-slot .slot-label {
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
+  font-size: 9px;
+  letter-spacing: 0.12em;
   color: var(--ink-ghost);
 }
 
@@ -560,68 +548,70 @@
 
 .equip-slot .slot-stat {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--ink-faint);
 }
 
-/* ── 아이템 상세 ─────────────────────────────────── */
+/* ── 아이템 상세: 두루마리 ───────────────────────── */
 
 .item-detail {
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.36);
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .item-detail-head {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding-bottom: 10px;
+  padding-bottom: 9px;
   border-bottom: 1px solid var(--line-soft);
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .item-glyph-lg {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 20px;
   color: var(--rarity, var(--ink-soft));
-  border: 1px solid color-mix(in srgb, var(--rarity, #8d8679) 45%, transparent);
-  background: color-mix(in srgb, var(--rarity, #8d8679) 8%, transparent);
+  border: 1px solid var(--line);
   border-radius: 2px;
+  background: transparent;
 }
 
 .item-name {
   font-family: var(--serif);
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--rarity, var(--ink));
   letter-spacing: 0.02em;
 }
 
 .item-sub {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-faint);
 }
 
-/* ── 전투 피드 ───────────────────────────────────── */
+/* ── 전투 피드: 좌우 구분 ────────────────────────── */
 
 .feed {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  height: 168px;
+  gap: 1px;
+  height: 150px;
   overflow-y: auto;
-  padding: 8px 10px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: rgba(28, 26, 23, 0.035);
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
   font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.75;
+  font-size: 10.5px;
+  line-height: 1.7;
   scrollbar-width: thin;
 }
 
@@ -639,7 +629,7 @@
 .feed-line i {
   font-style: normal;
   color: var(--jade);
-  font-size: 9.5px;
+  font-size: 9px;
 }
 
 @keyframes feedIn {
@@ -653,10 +643,7 @@
   }
 }
 
-.feed-line.is-crit {
-  color: var(--cinnabar);
-}
-
+.feed-line.is-crit,
 .feed-line.is-crit b {
   color: var(--cinnabar);
 }
@@ -695,20 +682,19 @@
   color: var(--gold);
 }
 
-/* 내 공격은 왼쪽, 적의 공격은 오른쪽에 붙여 구분한다 */
 .feed-line.is-me {
   align-self: flex-start;
-  max-width: 90%;
-  padding-left: 8px;
-  border-left: 2px solid var(--jade);
+  max-width: 88%;
+  padding-left: 7px;
+  border-left: 1px solid var(--jade);
   text-align: left;
 }
 
 .feed-line.is-enemy {
   align-self: flex-end;
-  max-width: 90%;
-  padding-right: 8px;
-  border-right: 2px solid var(--cinnabar);
+  max-width: 88%;
+  padding-right: 7px;
+  border-right: 1px solid var(--cinnabar);
   text-align: right;
 }
 
@@ -722,9 +708,9 @@
 .feed-legend {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   padding: 0 2px;
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.06em;
   color: var(--ink-ghost);
 }
@@ -737,7 +723,7 @@
   color: var(--cinnabar);
 }
 
-/* ── 모달 ────────────────────────────────────────── */
+/* ── 모달: 종이 한 장 ────────────────────────────── */
 
 .modal-backdrop {
   position: fixed;
@@ -746,8 +732,8 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(28, 26, 23, 0.42);
-  backdrop-filter: blur(3px);
+  background: rgba(28, 26, 23, 0.38);
+  backdrop-filter: blur(2px);
   animation: fadeIn 0.24s var(--ease);
 }
 
@@ -765,20 +751,18 @@
   width: min(560px, 100%);
   max-height: 86dvh;
   overflow-y: auto;
-  padding: 22px 24px 24px;
-  border: 1px solid rgba(28, 26, 23, 0.3);
+  padding: 22px 26px 26px;
+  border: 1px solid rgba(28, 26, 23, 0.28);
   border-radius: 2px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1)),
-    var(--paper);
-  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+  background: var(--paper);
+  box-shadow: 0 20px 50px -38px rgba(0, 0, 0, 0.85);
   animation: modalIn 0.32s var(--ease);
 }
 
 @keyframes modalIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -790,14 +774,14 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
+  padding-bottom: 11px;
+  margin-bottom: 13px;
   border-bottom: 1px solid var(--line);
 }
 
 .modal-title {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 20px;
   letter-spacing: 0.08em;
 }
 
@@ -809,19 +793,19 @@
 
 .modal-close {
   margin-left: auto;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 2px;
-  font-size: 13px;
+  border-radius: 50%;
+  font-size: 11px;
   color: var(--ink-faint);
 }
 
 .modal-close:hover {
-  color: var(--ink);
-  border-color: var(--ink-soft);
+  color: var(--cinnabar);
+  border-color: var(--cinnabar);
 }
 
 .modal-body {
@@ -835,11 +819,8 @@
   margin-top: 18px;
 }
 
-/* ── 기연 모달 (전투 중 랜덤) ───────────────────── */
-
 .event-modal {
   border-color: rgba(163, 51, 39, 0.4);
-  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(163, 51, 39, 0.12);
 }
 
 .event-countdown {
@@ -847,7 +828,7 @@
 }
 
 .event-countdown .bar-fill {
-  background: linear-gradient(90deg, var(--cinnabar), var(--gold));
+  background: var(--cinnabar);
 }
 
 .event-countdown .hint {
@@ -862,7 +843,7 @@
   position: fixed;
   z-index: 60;
   left: 50%;
-  bottom: calc(var(--dock-h) + 20px);
+  bottom: calc(var(--dock-h) + 14px);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -872,12 +853,12 @@
 }
 
 .toast {
-  padding: 7px 16px;
-  font-size: 12px;
+  padding: 5px 14px;
+  font-size: 11.5px;
   color: var(--paper);
-  background: rgba(28, 26, 23, 0.92);
-  border-radius: 2px;
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  background: rgba(28, 26, 23, 0.9);
+  border-radius: 1px;
+  box-shadow: var(--shadow);
   animation: toastIn 0.3s var(--ease);
 }
 
@@ -900,26 +881,33 @@
   }
 }
 
-/* ── 붓 구분선 ───────────────────────────────────── */
+/* ── 붓 구분선 (재사용) ──────────────────────────── */
 
 .brush-rule {
-  height: 12px;
-  margin: 18px 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7c40-4 90 3 130 1s70-6 110-3 80 6 156 0' stroke='%231c1a17' stroke-opacity='.28' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  height: 10px;
+  margin: 16px 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7c40-4 90 3 130 1s70-6 110-3 80 6 156 0' stroke='%231c1a17' stroke-opacity='.3' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  opacity: 0.9;
+}
+
+.brush-line {
+  display: block;
+  width: 100%;
+  height: 10px;
+  color: var(--ink);
+  opacity: 0.42;
 }
 
 /* ── 빈 상태 ─────────────────────────────────────── */
 
 .empty {
-  padding: 26px 16px;
+  padding: 20px 12px;
   text-align: center;
   font-size: 12px;
   color: var(--ink-faint);
-  border: 1px dashed var(--line);
-  border-radius: 2px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
   line-height: 1.8;
 }
 

@@ -81,9 +81,9 @@ export function mountShell() {
   refs.tabrail.innerHTML = `<div class="tabrail-title">선로의 갈래 · 道</div>${TABS.map(
     (t) => `<div class="tab-group" data-group="${t.id}">
       <button class="tab" type="button" data-action="tab" data-tab="${t.id}" aria-label="${t.name}">
+        <span class="tab-dot" aria-hidden="true"></span>
         <span class="tab-hanja">${t.hanja}</span>
         <span class="tab-name">${t.name}</span>
-        <span class="tab-caret" aria-hidden="true">▾</span>
       </button>
       <div class="tab-subs" role="menu">
         ${t.subs
@@ -99,20 +99,20 @@ export function mountShell() {
 
   refs.resources.innerHTML = `
     <div class="res is-spirit">
-      <span class="res-label">영력 · 靈力</span>
-      <span class="res-value" id="res-spirit">0</span>
+      <span class="res-seal" aria-hidden="true">靈</span>
+      <span class="res-text"><span class="res-label">영력</span><span class="res-value" id="res-spirit">0</span></span>
     </div>
     <div class="res">
-      <span class="res-label">초당 영력</span>
-      <span class="res-value" id="res-rate">0<small>/초</small></span>
+      <span class="res-seal" aria-hidden="true">息</span>
+      <span class="res-text"><span class="res-label">초당 영력</span><span class="res-value" id="res-rate">0<small>/초</small></span></span>
     </div>
     <div class="res">
-      <span class="res-label">영석 · 靈石</span>
-      <span class="res-value" id="res-stones">0</span>
+      <span class="res-seal" aria-hidden="true">石</span>
+      <span class="res-text"><span class="res-label">영석</span><span class="res-value" id="res-stones">0</span></span>
     </div>
     <div class="res is-dao">
-      <span class="res-label">도행 · 道行</span>
-      <span class="res-value" id="res-dao">0</span>
+      <span class="res-seal" aria-hidden="true">道</span>
+      <span class="res-text"><span class="res-label">도행</span><span class="res-value" id="res-dao">0</span></span>
     </div>
   `;
 }
