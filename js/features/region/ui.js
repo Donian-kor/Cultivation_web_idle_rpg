@@ -1,7 +1,49 @@
-﻿import { esc } from '../../ui/components.js?v=76';
-import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=76';
-import { activePlayer } from '../../core/state.js?v=76';
-import { list } from './logic.js?v=76';
+﻿import { esc } from '../../ui/components.js?v=77';
+import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=77';
+import { activePlayer } from '../../core/state.js?v=77';
+import { list } from './logic.js?v=77';
+
+const REGION_IMG = {
+  'cheongun': 'region_13.jpg',
+  'giyeon': 'region_31.jpg',
+  'nakpil': 'region_21.jpg',
+  'muyeong': 'region_05.jpg',
+  'hoeun': 'region_06.jpg',
+  'handam': 'region_08.jpg',
+  'hyeollyeon': 'region_34.jpg',
+  'geomnu': 'region_16.jpg',
+  'jeokyeon': 'region_00.jpg',
+  'taeheo': 'region_22.jpg',
+  'cheongmyeong': 'region_20.jpg',
+  'manri': 'region_12.jpg',
+  'seonhapji': 'region_32.jpg',
+  'hwashin': 'region_19.jpg',
+  'dosim': 'region_24.jpg',
+  'yeonheo1': 'region_04.jpg',
+  'yeonheo2': 'region_30.jpg',
+  'yeonheo3': 'region_07.jpg',
+  'habche1': 'region_37.jpg',
+  'habche2': 'region_01.jpg',
+  'habche3': 'region_38.jpg',
+  'daeseung1': 'region_23.jpg',
+  'daeseung2': 'region_33.jpg',
+  'daeseung3': 'region_15.jpg',
+  'cheonun': 'region_11.jpg',
+  'hwanggeum': 'region_27.jpg',
+  'myeonghwa': 'region_28.jpg',
+  'geumseon': 'region_39.jpg',
+  'baekseok': 'region_29.jpg',
+  'cheonryeong': 'region_26.jpg',
+  'taeul': 'region_14.jpg',
+  'wolbit': 'region_18.jpg',
+  'jikwang': 'region_03.jpg',
+  'daera': 'region_02.jpg',
+  'mujik': 'region_36.jpg',
+  'seonghwa': 'region_10.jpg',
+  'dojo': 'region_17.jpg',
+  'cheonha': 'region_09.jpg',
+  'jeonha': 'region_35.jpg',
+};
 
 let openRealm = null;
 
@@ -24,10 +66,9 @@ export function render(ctx) {
       const dps = p ? p.atk * Math.max(0.1, p.atkSpeed || 1) * 100 / (100 + mob.def) : 1;
       const ttk = Math.ceil(mob.hp / Math.max(0.01, dps));
       const stateLabel = r.current ? '현재 지역' : r.unlocked ? '이동 가능' : `${realmById(r.realm).name} ${r.minStage}성 필요`;
-      const imgIdx = REGIONS.findIndex(r2 => r2.id === r.id);
-      const imgNum = String(Math.max(0, imgIdx) % 40).padStart(2, '0');
+      const imgFile = REGION_IMG[r.id] || 'region_00.jpg';
       return `<div class="region-entry ${r.unlocked ? '' : 'locked'} ${r.current ? 'current' : ''}"
-        style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/regions/region_${imgNum}.jpg');background-size:cover;background-position:center">
+        style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/regions/${imgFile}');background-size:cover;background-position:center">
         <div class="row" style="justify-content:space-between">
           <strong class="${r.current ? 'gold' : ''}"><img class="ui-icon sm" src="./assets/icons/${r.icon}.svg" alt="">${esc(r.name)}</strong>
           <span class="muted">${stateLabel}</span>

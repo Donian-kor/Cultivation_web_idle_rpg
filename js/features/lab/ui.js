@@ -1,4 +1,4 @@
-﻿import { simulate } from './logic.js?v=76';
+﻿import { simulate } from './logic.js?v=77';
 
 export function render(ctx) {
   const p = ctx.state.labParams || { spiritMult: 1, costMult: 1, hpMult: 1 };

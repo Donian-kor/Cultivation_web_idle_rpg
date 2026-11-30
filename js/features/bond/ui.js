@@ -1,6 +1,6 @@
-﻿import { esc } from '../../ui/components.js?v=76';
-import { activePlayer } from '../../core/state.js?v=76';
-import { NPCS } from './data.js?v=76';
+﻿import { esc } from '../../ui/components.js?v=77';
+import { activePlayer } from '../../core/state.js?v=77';
+import { NPCS } from './data.js?v=77';
 
 function stage(count) {
   if (count >= 9) return { label: '전생의 인연', pct: 100 };
