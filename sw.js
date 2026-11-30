@@ -47,7 +47,6 @@ const PRECACHE = [
   './img/hero.webp',
   './img/bg-mountain.webp',
   './img/bg-bamboo.webp',
-  './img/bg-desert.webp',
   './img/bg-snow.webp',
   './img/bg-celestial.webp',
   './img/bg-volcano.webp',
