@@ -1432,7 +1432,7 @@
 
 .duel-portrait {
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1446,8 +1446,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: 6px;
-  object-fit: contain;
+  padding: 0;
+  object-fit: cover;
   object-position: center bottom;
   filter: contrast(1.06) saturate(0.95) drop-shadow(0 8px 6px rgba(0, 0, 0, 0.25));
 }
