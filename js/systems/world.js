@@ -5,7 +5,7 @@ import { computeStats } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt, rand, clamp } from '../core/util.js';
-import { addItem, dropArtifact } from './economy.js';
+import { addItem, dropArtifact, DROP_RATE_SCALE } from './economy.js';
 
 /* ── 인연 ───────────────────────────────────────────── */
 
@@ -311,7 +311,7 @@ export function ruinChoice(state, choiceIndex) {
       state.player.stones += stones;
       active.gains.stones += stones;
       resultText = `${choice.good} 영석 ${fmt(stones)} 획득.`;
-    } else if (roll < 0.85) {
+    } else if (roll < 1 - 0.15 * DROP_RATE_SCALE) {
       const spirit = Math.round(stats.spiritRate * (20 + tier * 12));
       state.player.spirit += spirit;
       state.stats.totalSpirit += spirit;

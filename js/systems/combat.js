@@ -246,10 +246,18 @@ function onEnemyDeath(state, stats) {
     state.progress.bossKilled[enemy.regionId] = true;
     state.stats.bossKills = (state.stats.bossKills || 0) + 1;
     const region = regionOf(state);
+    const next = REGIONS[region.index + 1];
     if (state.progress.unlocked < region.index + 2 && region.index + 2 <= REGIONS.length) {
       state.progress.unlocked = region.index + 2;
-      const next = REGIONS[region.index + 1];
       if (next) pushLog('world', `새로운 길이 열렸다 — ${next.name}(${next.hanja}).`);
+    }
+    // 보스를 쓰러뜨리면 다음 지역으로 곧바로 이동한다
+    if (next) {
+      state.progress.region = next.index;
+      state.progress.streak = 0;
+      pushLog('world', `${next.name}(${next.hanja})으로 옮겨갔다.`);
+      feedLine(`${next.name}으로 이동`, 'info', 'me');
+      hooks.render();
     }
     pushLog('battle', `『${enemy.name}』 토벌 완료.`);
     C.boss = false;
