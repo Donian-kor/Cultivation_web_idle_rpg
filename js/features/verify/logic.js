@@ -1,6 +1,6 @@
-﻿import { createPlayer, recalcStats } from '../../core/state.js?v=80';
-import { realmById, nextRealm, regionById, monsterForRegion, REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=80';
-import { rate, nextCost } from '../training/logic.js?v=80';
+﻿import { createPlayer, recalcStats } from '../../core/state.js?v=81';
+import { realmById, nextRealm, regionById, monsterForRegion, REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=81';
+import { rate, nextCost } from '../training/logic.js?v=81';
 
 const TARGET = { to9: 19703, firstBukgi: 35703, to12: 68398 };
 
