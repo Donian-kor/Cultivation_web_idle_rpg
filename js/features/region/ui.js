@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=70';
-import { realmById, monsterForRegion, regionById, REALMS } from '../../data/game.js?v=70';
-import { activePlayer } from '../../core/state.js?v=70';
-import { list } from './logic.js?v=70';
+﻿import { esc } from '../../ui/components.js?v=71';
+import { realmById, monsterForRegion, regionById, REALMS } from '../../data/game.js?v=71';
+import { activePlayer } from '../../core/state.js?v=71';
+import { list } from './logic.js?v=71';
 
 let openRealm = null;
 
@@ -23,11 +23,11 @@ export function render(ctx) {
       const mob = monsterForRegion(regionById(r.id));
       const dps = p ? p.atk * Math.max(0.1, p.atkSpeed || 1) * 100 / (100 + mob.def) : 1;
       const ttk = Math.ceil(mob.hp / Math.max(0.01, dps));
-      const count = g.items.length;
-      const bandPos = count > 1 ? (i / (count - 1) * 100).toFixed(2) : 0;
       const stateLabel = r.current ? '현재 지역' : r.unlocked ? '이동 가능' : `${realmById(r.realm).name} ${r.minStage}성 필요`;
+      const imgIdx = REGIONS.findIndex(r2 => r2.id === r.id);
+      const imgNum = String(Math.max(0, imgIdx) % 17).padStart(2, '0');
       return `<div class="region-entry ${r.unlocked ? '' : 'locked'} ${r.current ? 'current' : ''}"
-        style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/realms/${r.realm}.jpg');background-size:cover,100% ${count * 100}%;background-position:center,0 ${bandPos}%">
+        style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/regions/region_${imgNum}.jpg');background-size:cover;background-position:center">
         <div class="row" style="justify-content:space-between">
           <strong class="${r.current ? 'gold' : ''}"><img class="ui-icon sm" src="./assets/icons/${r.icon}.svg" alt="">${esc(r.name)}</strong>
           <span class="muted">${stateLabel}</span>
