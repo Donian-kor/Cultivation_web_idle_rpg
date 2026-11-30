@@ -383,8 +383,9 @@
 
 .battle-scene {
   position: relative;
-  flex: 1 1 52%;
-  min-height: 200px;
+  /* 보스 패널 제거 후 남은 공간을 배경이 차지하지 않도록 높이 고정 */
+  flex: 0 0 auto;
+  height: 320px;
   overflow: hidden;
   border: 0;
   border-top: 1px solid var(--line);
@@ -617,7 +618,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 22px;
-  flex: 0 1 32%;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
   padding: 8px 28px 8px;
@@ -919,18 +920,77 @@
   margin-bottom: 12px;
 }
 
-.codex-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 22px;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
+/* 지역 목록 — 한 줄에 나열하고 가로로 넘긴다 */
+.region-codex-strip {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+  scrollbar-width: thin;
+}
+
+.region-codex-chip {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 76px;
+  padding: 5px 9px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  transition: 0.18s var(--ease);
+}
+
+.region-codex-chip .rc-idx {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--ink-ghost);
+}
+
+.region-codex-chip .rc-name {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.region-codex-chip:hover {
+  border-bottom-color: var(--line);
+}
+
+.region-codex-chip.is-active {
+  border-bottom-color: var(--cinnabar);
+}
+
+.region-codex-chip.is-active .rc-name {
+  color: var(--cinnabar);
+}
+
+.region-codex-chip.is-cleared::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cinnabar);
 }
 
 .codex-panel {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
 }
@@ -963,15 +1023,16 @@
 
 .codex-grid {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(160px, auto);
+  align-content: center;
+  gap: 6px;
   height: 100%;
 }
 
 .codex-cell {
   position: relative;
-  padding: 4px 3px;
+  padding: 14px 6px 12px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: transparent;
@@ -993,21 +1054,20 @@
 }
 
 /* 완료·보스는 작은 주사 점 하나 */
-.codex-cell.is-boss.is-known::after,
-.region-codex-row.is-cleared::after {
+.codex-cell.is-boss.is-known::after {
   content: '';
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--cinnabar);
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 8px;
+  right: 8px;
 }
 
 .codex-cell .cg {
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 26px;
   color: var(--ink-ghost);
   line-height: 1.3;
 }
@@ -1021,7 +1081,7 @@
 }
 
 .codex-cell .cn {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-soft);
   line-height: 1.35;
   margin-top: 2px;
@@ -1040,47 +1100,6 @@
   font-family: var(--mono);
   font-size: 8px;
   color: var(--ink-ghost);
-}
-
-.region-codex-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  height: 100%;
-}
-
-.region-codex-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 2px;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  border-radius: 0;
-  background: transparent;
-  font-size: 11.5px;
-}
-
-.region-codex-row .nm {
-  font-family: var(--serif);
-  font-size: 12.5px;
-}
-
-.region-codex-row .st {
-  margin-left: auto;
-  padding-right: 8px;
-  font-size: 10px;
-  color: var(--ink-ghost);
-}
-
-.region-codex-row.is-cleared .st {
-  color: var(--cinnabar);
-}
-
-.region-codex-row.is-cleared::after {
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 /* ── 인연 · 문파 · 비무 · 유적 · 환생 ─────────────── */
@@ -1269,51 +1288,84 @@
   color: var(--ink-faint);
 }
 
+/* 비무 상대 카드 — 나중에 초상 이미지를 그 자리에 넣는다 */
 .duel-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-content: start;
 }
 
-.duel-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 90px auto;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
+.duel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 8px 10px;
   border: 0;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }
 
-.duel-row.is-cleared .duel-rank::after {
-  content: '·';
-  color: var(--cinnabar);
-  margin-left: 2px;
+.duel-card.is-cleared .duel-portrait {
+  border-color: rgba(163, 51, 39, 0.4);
 }
 
-.duel-rank {
+.duel-portrait {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(228, 217, 195, 0.4));
+}
+
+.duel-sigil {
   font-family: var(--serif);
-  font-size: 13px;
-  color: var(--ink-ghost);
-  text-align: center;
+  font-size: 42px;
+  line-height: 1;
+  color: rgba(28, 26, 23, 0.3);
+}
+
+.duel-next {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 0 5px;
+  font-size: 9px;
+  color: var(--cinnabar);
+  border: 1px solid rgba(163, 51, 39, 0.4);
+  border-radius: 1px;
+}
+
+.duel-card-info {
+  min-width: 0;
 }
 
 .duel-name {
   font-family: var(--serif);
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .duel-sub {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--ink-faint);
+}
+
+.duel-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
 }
 
 .duel-chance {
   font-family: var(--mono);
   font-size: 11px;
   color: var(--jade);
-  text-align: right;
 }
 
 .ruin-grid {
@@ -1719,8 +1771,7 @@
 
   .cultivate-cols,
   .combat-cols,
-  .artifacts-layout,
-  .codex-layout {
+  .artifacts-layout {
     grid-template-columns: 1fr;
     gap: 18px;
     flex: 0 0 auto;
@@ -1764,7 +1815,7 @@
 
   .battle-scene {
     flex: 0 0 auto;
-    height: clamp(300px, 52dvh, 420px);
+    height: clamp(260px, 52dvh, 320px);
   }
 
   .enemy-frame {
@@ -1777,8 +1828,8 @@
   }
 
   .codex-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(140px, auto);
     height: auto;
   }
 
@@ -1796,12 +1847,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .duel-row {
-    grid-template-columns: 22px minmax(0, 1fr) auto;
-  }
-
-  .duel-chance {
-    display: none;
+  .duel-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .view-title {
@@ -2025,8 +2072,7 @@ body {
   }
 
   .battle-scene {
-    flex: 1 1 auto;
-    min-height: 210px;
+    height: 260px;
   }
 
   .scene-inner {
@@ -2048,7 +2094,7 @@ body {
   }
 
   .combat-cols {
-    flex: 0 0 150px;
+    flex: 1 1 auto;
     padding: 6px 28px 6px;
     margin-top: 6px;
   }
@@ -2082,11 +2128,36 @@ body {
   .enemy-meta .tag-row {
     display: none;
   }
+
+  .combat-cols .panel-head {
+    padding: 4px 0;
+  }
+
+  .combat-cols .panel-body {
+    padding: 4px 0 6px;
+  }
+
+  .combat-cols .vitals {
+    gap: 4px;
+  }
+
+  .combat-cols .brush-rule {
+    margin: 2px 0 !important;
+  }
+
+  .spell-slot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .spell-slot .sp-name {
+    font-size: 9px;
+  }
 }
 
 @media (max-height: 760px) and (min-width: 881px) {
   .battle-scene {
-    min-height: 190px;
+    height: 190px;
   }
 
   .enemy-frame {
@@ -2095,7 +2166,7 @@ body {
   }
 
   .combat-cols {
-    flex: 0 0 130px;
+    flex: 1 1 auto;
   }
 
   .feed {
