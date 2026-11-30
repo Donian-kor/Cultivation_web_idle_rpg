@@ -4,7 +4,7 @@ import { BASE_SPIRIT_RATE, spiritNeed, breakthroughStoneCost } from '../core/sta
 import { REALMS, MAX_REALM, MAX_STAR } from '../data/realms.js';
 
 function rateOf(realm) {
-  return BASE_SPIRIT_RATE * Math.pow(1.21, 12 * realm);
+  return BASE_SPIRIT_RATE * Math.pow(1.18, 12 * realm);
 }
 
 export function simulate({ spiritMult = 1, costMult = 1 } = {}) {
@@ -27,17 +27,21 @@ export function simulate({ spiritMult = 1, costMult = 1 } = {}) {
   return rows;
 }
 
+function hoursText(hours) {
+  return hours < 1 ? `${(hours * 60).toFixed(0)}분` : `${hours.toFixed(1)}시간`;
+}
+
 export function verifyBalance() {
   const rows = simulate();
-  const first = rows[1]?.hours ?? 0;
+  const first = rows[0]?.hours ?? 0;
   const full = rows[MAX_REALM]?.hours ?? 0;
   return {
     rows,
     first,
     full,
     checks: [
-      { label: '첫 돌파까지 30분 이내', ok: first <= 0.5, value: `${first.toFixed(1)}시간` },
-      { label: '전체 여정 2시간 이내', ok: full <= 2, value: `${full.toFixed(1)}시간` },
+      { label: '첫 돌파까지 10분 이내', ok: first <= 10 / 60, value: hoursText(first) },
+      { label: '전체 여정 8시간 이내', ok: full <= 8, value: hoursText(full) },
       { label: '경지별 소요 시간이 단조 증가', ok: rows.every((row, i) => i === 0 || row.hours >= rows[i - 1].hours), value: `${rows.length}구간` },
     ],
   };
