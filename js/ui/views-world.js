@@ -119,7 +119,7 @@ export function renderBonds(state) {
 
     return `<div class="bond-card">
       <div class="bond-head">
-        <div class="bond-seal">${npc.hanja.charAt(0)}</div>
+        <div class="bond-portrait"><img src="img/npc/bond_${npc.id}.png" alt="${npc.name}" loading="lazy" /></div>
         <div>
           <div class="bond-name">${npc.name} <span style="font-size:10px;letter-spacing:.14em;color:var(--ink-ghost)">${npc.hanja}</span></div>
           <div class="bond-title">${npc.title}</div>
@@ -226,6 +226,9 @@ export function renderSect(state) {
 
 /* ── 비무 ────────────────────────────────────────── */
 
+// d29(금의)만 샘플 검증 때 만든 파일명을 그대로 쓴다.
+const duelArt = (id) => `img/npc/${id === 'd29' ? 'duel_geumui' : `duel_${id}`}.png`;
+
 export function renderDuel(state) {
   // 현재 경지는 1성·6성·12성에 가까운 상대를 각각 한 명씩(최대 3명),
   // 바로 위 경지의 상대를 한 명 더 보여준다.
@@ -248,8 +251,8 @@ export function renderDuel(state) {
           const chance = duelChance(state, d);
           const cleared = state.duel.cleared.includes(d.id);
           return `<article class="duel-card ${cleared ? 'is-cleared' : ''}">
-            <div class="duel-portrait" aria-hidden="true">
-              <span class="duel-sigil">${d.hanja.charAt(0)}</span>
+            <div class="duel-portrait">
+              <img class="duel-img" src="${duelArt(d.id)}" alt="${d.name}" loading="lazy" />
               ${higher && d.id === higher.id ? '<span class="duel-next">상위 경지</span>' : ''}
             </div>
             <div class="duel-card-info">

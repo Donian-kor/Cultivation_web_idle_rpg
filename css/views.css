@@ -1221,18 +1221,24 @@
   gap: 10px;
 }
 
-.bond-seal {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  font-family: var(--serif);
-  font-size: 16px;
-  color: var(--cinnabar);
+.bond-portrait {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  overflow: hidden;
   border: 1px solid rgba(163, 51, 39, 0.4);
   border-radius: 50%;
-  background: transparent;
-  flex: 0 0 auto;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(228, 217, 195, 0.35));
+}
+
+.bond-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(2.1);
+  transform-origin: 50% 18%;
+  filter: contrast(1.05) saturate(0.95);
 }
 
 .bond-name {
@@ -1415,11 +1421,15 @@
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(228, 217, 195, 0.4));
 }
 
-.duel-sigil {
-  font-family: var(--serif);
-  font-size: 42px;
-  line-height: 1;
-  color: rgba(28, 26, 23, 0.3);
+.duel-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: contrast(1.06) saturate(0.95) drop-shadow(0 8px 6px rgba(0, 0, 0, 0.25));
 }
 
 .duel-next {
