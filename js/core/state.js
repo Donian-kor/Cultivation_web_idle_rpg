@@ -1,118 +1,211 @@
-﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=99';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=99';
+// 게임 상태 생성과 파생 스탯 계산
 
-export const state = {
-  data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
-  screen: 'select',
-  dirty: true,
-  tickCount: 0,
-  enemy: null,
-  logFilter: '전체',
-  lastPlayerHit: null,
-  lastEnemyHit: null,
-  combatLog: [],
-  activity: '수련',
-  regionId: 'cheongun'
-};
+import { REALMS, MAX_REALM, MAX_STAR, PASSIVES } from '../data/realms.js';
+import { GONGFA, SPELLS } from '../data/techniques.js';
+import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
+import { itemStatsTotal } from '../data/items.js';
 
-export function createPlayer(name, portrait) {
-  const realm = realmById('yeongi');
-  const hp = stageHP(realm, 1);
-  const life = realm.lifespanYears * 365;
-  return {
-    name: name || '무명',
-    portrait: portrait || 'male1',
-    realm: realm.id, realmStage: 1, maxStage: 1,
-    hp, hpMax: hp,
-    spirit: 0, spiritMax: spiritCap('yeongi', 1),
-    atk: Math.round(hp / 10 * 100) / 100,
-    def: Math.round(hp / 100 * 100) / 100,
-    mentalPower: 10, accuracy: 100, evasion: 20,
-    critRate: 0.05, critDamage: 1.5, atkSpeed: 1,
-    karma: 0, dao: 0, reincarnationCount: 0, merit: 0, fame: 0,
-    aptitude: '중품', aptitudeElement: '무',
-    technique: null, spells: [], divineAbilities: [], treasures: [],
-    companion: null, caveHouse: {},
-    innerBonusRealm: null, innerLegacyItem: null,
-    lifespan: life, lifespanMax: life,
-    stones: 0, method: '평상', goal: '돌파',
-    bloodElixir: 0, saengsaUntil: 0,
-    technique: 'cheongun', techniques: ['cheongun'], spells: [], strategy: '균형', treasureLevel: 0,
-    treasureId: 'cheongnyeonggeom', treasures: [{ id: 'cheongnyeonggeom', level: 0 }],
-    inventory: {},
-    reagents: { 응축단: 0, 정화령: 0, 원만단: 0 },
-    cave: { 영맥: 0, 수련실: 0, 연단실: 0 },
-    sect: null, bestiary: {}, companion: null,
-    boons: { atk: 0, def: 0, spirit: 0 },
-    expedition: null, lastExpedition: null, pendingEvent: null,
-    daoPassive: { training: 0, breakthrough: 0 },
-    relationships: {},
-    tribulationPending: null,
-    resist: { ice: 0, poison: 0, bleed: 0 },
-    status: null
-  };
-}
+export const SAVE_VERSION = 3;
+export const BASE_SPIRIT_RATE = 18;
 
-export function createSlot(name, portrait) {
+export function createInitialState() {
+  const gongfaLevels = {};
+  for (const g of GONGFA) gongfaLevels[g.id] = 0;
+  gongfaLevels.cheongun = 1;
+
+  const spellLevels = {};
+  for (const s of SPELLS) spellLevels[s.id] = 0;
+  spellLevels.yeomgu = 1;
+
+  const passiveLevels = {};
+  for (const p of PASSIVES) passiveLevels[p.id] = 0;
+
+  const bonds = {};
+  for (const b of BONDS) bonds[b.id] = { exp: 0, level: 0, lastTalk: 0 };
+
   const now = Date.now();
   return {
-    id: 'slot_' + now.toString(36) + Math.floor(Math.random() * 1000).toString(36),
-    name: name || '무명',
+    version: SAVE_VERSION,
     createdAt: now,
-    lastTick: now,
-    rngSeed: now >>> 0,
-    pityCount: 0,
-    regionId: 'cheongun',
-    history: [],
-    logBuffer: [],
-    offlineCapHours: OFFLINE_DEFAULT_HOURS,
-    entitlements: { offlineCapHours: OFFLINE_DEFAULT_HOURS, purchasedAt: null, couponKey: null },
-    player: createPlayer(name, portrait)
+    savedAt: now,
+    player: {
+      name: '무명',
+      realm: 0,
+      star: 1,
+      spirit: 0,
+      stones: 120,
+      hp: 0,
+      qi: 100,
+      element: '화',
+      dao: 0,
+      reincarnations: 0,
+      gongfa: { levels: gongfaLevels, main: 'cheongun' },
+      spells: { levels: spellLevels },
+      passives: passiveLevels,
+      buffs: { atk: 0, atkUntil: 0 },
+    },
+    progress: {
+      region: 0,
+      unlocked: 1,
+      kills: 0,
+      regionKills: {},
+      bossKilled: {},
+      streak: 0,
+      eliteCounter: 0,
+    },
+    inventory: [],
+    equipment: { weapon: null, armor: null, talisman: null, jade: null },
+    codex: { monsters: {}, regions: {} },
+    bonds,
+    sect: { id: null, contribution: 0, rank: 0, missions: [], lastRefresh: 0, missionSeq: 0 },
+    duel: { wins: 0, losses: 0, rank: 0, cleared: [] },
+    ruins: { completed: 0, active: null, history: [] },
+    stats: {
+      totalSpirit: 0,
+      totalKills: 0,
+      playtime: 0,
+      bossKills: 0,
+      clicks: 0,
+      deaths: 0,
+    },
+    log: [],
+    settings: { logFilter: 'all', compact: false, autoAdvance: true },
+    flags: { intro: false, offlineReport: null },
   };
 }
 
-export function activeSlot() {
-  return state.data.slots.find(s => s.id === state.data.activeSlotId) || null;
+export function spiritNeed(realm, star) {
+  return Math.floor(60 * Math.pow(1.22, 12 * realm + star - 1));
 }
 
-export function activePlayer() {
-  const slot = activeSlot();
-  return slot ? slot.player : null;
+export function breakthroughStoneCost(realm) {
+  return Math.floor(80 * Math.pow(2.4, realm));
 }
 
-export function markDirty() {
-  state.dirty = true;
+export function realmLabel(realm) {
+  return REALMS[Math.min(MAX_REALM, realm)];
 }
 
-export function setScreen(name) {
-  state.screen = name;
-  if (name === 'train') state.activity = '수련';
-  else if (name === 'battle' || name === 'region') state.activity = '전투';
-  else state.activity = '대기';
-  markDirty();
+export function sectRankOf(contribution) {
+  let rank = 0;
+  for (let i = 0; i < SECT_RANKS.length; i += 1) {
+    if (contribution >= SECT_RANKS[i].need) rank = i;
+  }
+  return rank;
 }
 
-export function addLog(message, type = '기타') {
-  const slot = activeSlot();
-  if (!slot) return;
-  const t = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-  slot.logBuffer.push({ time: t, text: message, type });
-  if (slot.logBuffer.length > MAX_LOG) slot.logBuffer.splice(0, slot.logBuffer.length - MAX_LOG);
+// 장비·공법·인연·문파·도행을 모두 합산한 최종 스탯
+export function computeStats(state) {
+  const p = state.player;
+  const r = Math.min(MAX_REALM, p.realm);
+  const s = Math.min(MAX_STAR, p.star);
+
+  const base = {
+    atk: 10 * Math.pow(2.05, r) * (1 + 0.14 * (s - 1)),
+    maxHp: 130 * Math.pow(2.0, r) * (1 + 0.12 * (s - 1)),
+    def: 4 * Math.pow(1.95, r) * (1 + 0.1 * (s - 1)),
+    spd: 1.0 + 0.015 * r + 0.004 * (s - 1),
+    crit: 0.05 + 0.008 * r,
+    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.22, 12 * r) * (1 + 0.02 * (s - 1)),
+    stoneGain: 1,
+    elementDmg: 0,
+  };
+
+  // 장비 고정치
+  let flatAtk = 0;
+  let flatDef = 0;
+  let flatHp = 0;
+  let flatCrit = 0;
+  for (const slot of Object.keys(state.equipment)) {
+    const item = state.equipment[slot];
+    if (!item) continue;
+    const st = itemStatsTotal(item);
+    flatAtk += st.atk || 0;
+    flatDef += st.def || 0;
+    flatHp += st.maxHp || 0;
+    flatCrit += st.crit || 0;
+  }
+
+  // 비율 보정
+  const bonus = {
+    atk: 0,
+    def: 0,
+    maxHp: 0,
+    spd: 0,
+    crit: 0,
+    spiritRate: 0,
+    stoneGain: 0,
+    elementDmg: 0,
+  };
+
+  // 공법: 주공법 100%, 나머지 30%
+  for (const g of GONGFA) {
+    const lv = p.gongfa.levels[g.id] || 0;
+    if (!lv) continue;
+    const ratio = p.gongfa.main === g.id ? 1 : 0.3;
+    bonus[g.stat] += g.per * lv * ratio;
+  }
+
+  // 도행 패시브
+  for (const ps of PASSIVES) {
+    const lv = p.passives[ps.id] || 0;
+    if (!lv) continue;
+    bonus[ps.stat] += ps.per * lv;
+  }
+
+  // 인연
+  for (const b of BONDS) {
+    const bond = state.bonds[b.id];
+    if (!bond || !bond.level) continue;
+    bonus[b.stat] += b.per * bond.level;
+  }
+
+  // 문파
+  if (state.sect.id) {
+    const sect = SECTS.find((x) => x.id === state.sect.id);
+    if (sect) {
+      const rank = sectRankOf(state.sect.contribution);
+      bonus[sect.stat] += sect.per * (1 + rank);
+    }
+  }
+
+  // 장비 비율 옵션
+  for (const slot of Object.keys(state.equipment)) {
+    const item = state.equipment[slot];
+    if (!item) continue;
+    const st = itemStatsTotal(item);
+    bonus.spiritRate += st.spiritRate || 0;
+    bonus.stoneGain += st.stoneGain || 0;
+    bonus.elementDmg += st.elementDmg || 0;
+  }
+
+  const stats = {
+    atk: (base.atk + flatAtk) * (1 + bonus.atk),
+    def: (base.def + flatDef) * (1 + bonus.def),
+    maxHp: (base.maxHp + flatHp) * (1 + bonus.maxHp),
+    spd: base.spd * (1 + bonus.spd),
+    crit: Math.min(0.75, base.crit + flatCrit + bonus.crit),
+    spiritRate: base.spiritRate * (1 + bonus.spiritRate),
+    stoneGain: base.stoneGain + bonus.stoneGain,
+    elementDmg: bonus.elementDmg,
+    bonus,
+  };
+
+  // 환생할수록 영력의 흐름이 깊어진다
+  stats.spiritRate *= 1 + 0.08 * (p.reincarnations || 0);
+
+  return stats;
 }
 
-export function recalcStats(player) {
-  const realm = realmById(player.realm);
-  const hp = stageHP(realm, player.realmStage);
-  player.maxStage = Math.max(player.maxStage || 1, player.realmStage);
-  player.hpMax = Math.round(hp * 100) / 100;
-  player.hp = player.hpMax;
-  player.atk = Math.round(hp / 10 * 100) / 100;
-  player.def = Math.round(hp / 100 * 100) / 100;
-  player.spiritMax = spiritCap(player.realm, player.realmStage);
+export function currentSpiritNeed(state) {
+  return spiritNeed(state.player.realm, state.player.star);
 }
 
-export function formatYears(days) {
-  if (!Number.isFinite(days)) return '무한';
-  return (days / 365).toFixed(0) + '년';
+export function totalPower(state) {
+  const s = computeStats(state);
+  return Math.round(s.atk * 2 + s.maxHp * 0.2 + s.def * 3);
 }
 
+export function defaultBond() {
+  return { exp: 0, level: 0, lastTalk: 0 };
+}

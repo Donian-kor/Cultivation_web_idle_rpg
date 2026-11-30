@@ -1,49 +1,75 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>선로(仙路) — 텍스트 Idle RPG</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0b1020">
-<link rel="stylesheet" href="./styles/fonts.css?v=99">
-<link rel="stylesheet" href="./styles/tokens.css?v=99">
-<link rel="stylesheet" href="./styles/base.css?v=99">
-<link rel="stylesheet" href="./styles/layout.css?v=99">
-<link rel="stylesheet" href="./styles/game.css?v=99">
-<link rel="stylesheet" href="./styles/inventory.css?v=99">
-<link rel="stylesheet" href="./styles/content-ui.css?v=99">
-<link rel="stylesheet" href="./styles/compact.css?v=99">
-</head>
-<body>
-<div class="ambient"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>선로(仙路) — 선협 방치록</title>
+    <meta
+      name="description"
+      content="수련으로 영력을 모아 12성에 오르고, 경지를 돌파하고, 환생하여 도행을 쌓는 한국어 텍스트 선협 방치 RPG. 39개 지역, 117종 몬스터와 39 보스."
+    />
+    <meta name="theme-color" content="#f3ecdd" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:title" content="선로(仙路) — 선협 방치록" />
+    <meta property="og:description" content="먹 한 자루로 39개 지역을 걷는, 조용하지만 끝없는 성장." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" as="image" href="img/hero.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/views.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#cultivate" aria-label="선로 수련 화면">
+        <img class="brand-mark" src="img/title.webp" alt="선로 仙路" width="46" height="62" />
+        <span class="brand-text">
+          <span class="brand-title">선로</span>
+          <span class="brand-sub">仙路 · 선협 방치록</span>
+        </span>
+      </a>
+      <div class="resources" id="resource-bar" aria-live="off"></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-reincarnate" type="button" title="환생" aria-label="환생">輪</button>
+        <button class="icon-btn" id="btn-settings" type="button" title="설정" aria-label="설정">設</button>
+      </div>
+    </header>
 
-<div id="title-screen">
-  <div class="title-inner">
-    <div class="title-mark"><img src="./assets/icons/sparkles.svg" alt="" width="52" height="52"></div>
-    <div class="title-logo">선 로</div>
-    <div class="title-sub">끝없는 수련, 장생을 향한 길</div>
-    <button class="btn primary title-start" id="title-start">수련 시작</button>
-    <button class="btn title-manage" id="title-manage">캐릭터 관리</button>
-    <div class="title-hint">클릭하면 이 화면이 사라집니다</div>
-  </div>
-</div>
+    <main class="stage">
+      <nav class="tabrail" id="tabrail" aria-label="주요 화면"></nav>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+      <aside class="ledger" id="ledger" aria-label="수련 장부"></aside>
+    </main>
 
-<div id="app">
-  <aside id="sidebar"></aside>
-  <main id="screen"></main>
-  <section id="log-panel" aria-live="polite"></section>
-  <nav id="tabbar"></nav>
-  <div id="actionbar"></div>
-  <div id="modal-root"></div>
-  <input id="import-file" type="file" accept="application/json,.json" hidden>
-</div>
-<script type="module" src="./js/main.js?v=99"></script>
-</body>
+    <footer class="logdock" id="logdock">
+      <div class="logdock-head">
+        <h2 class="logdock-title">기록창 <span>記錄窓</span></h2>
+        <div class="logdock-filters" id="log-filters">
+          <button class="log-filter is-active" type="button" data-log-filter="all">전체</button>
+          <button class="log-filter" type="button" data-log-filter="battle">전투</button>
+          <button class="log-filter" type="button" data-log-filter="cultivate">수련</button>
+          <button class="log-filter" type="button" data-log-filter="loot">획득</button>
+          <button class="log-filter" type="button" data-log-filter="world">세계</button>
+        </div>
+        <div class="logdock-actions">
+          <button class="dock-btn" type="button" id="log-clear">비우기</button>
+          <button class="dock-btn" type="button" id="log-toggle">접기</button>
+        </div>
+      </div>
+      <ul class="log-list" id="log-list"></ul>
+    </footer>
+
+    <div class="toast-root" id="toast-root" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <noscript>
+      <p style="padding: 24px; font-family: serif">선로를 걷기 위해서는 자바스크립트가 필요합니다.</p>
+    </noscript>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
 </html>
-
-
-
-
-
-

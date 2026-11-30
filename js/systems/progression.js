@@ -1,0 +1,203 @@
+// 수련 · 승급 · 돌파 · 환생
+
+import { MAX_REALM, MAX_STAR, REALMS, PASSIVES } from '../data/realms.js';
+import { REGIONS } from '../data/regions.js';
+import { ALL_MONSTERS } from '../data/regions.js';
+import {
+  computeStats,
+  spiritNeed,
+  breakthroughStoneCost,
+  currentSpiritNeed,
+} from '../core/state.js';
+import { pushLog } from '../core/log.js';
+import { hooks } from '../core/runtime.js';
+import { fmt } from '../core/util.js';
+
+const clickCooldown = new WeakMap();
+
+export function tickCultivation(state, dt) {
+  const stats = computeStats(state);
+  const gain = stats.spiritRate * dt;
+  state.player.spirit += gain;
+  state.stats.totalSpirit += gain;
+  state.stats.playtime += dt;
+
+  // 기 회복
+  state.player.qi = Math.min(100, state.player.qi + 9 * dt);
+
+  // 생명 자연 회복 (전투 중이 아닐 때는 combat이 담당)
+  if (state.player.hp < stats.maxHp) {
+    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.02 * dt);
+  }
+
+  return gain;
+}
+
+export function advanceStar(state) {
+  let steps = 0;
+  const before = computeStats(state).maxHp;
+  while (state.player.star < MAX_STAR) {
+    const need = spiritNeed(state.player.realm, state.player.star);
+    if (state.player.spirit < need) break;
+    state.player.spirit -= need;
+    state.player.star += 1;
+    steps += 1;
+  }
+  if (steps > 0) {
+    const after = computeStats(state).maxHp;
+    state.player.hp = Math.min(after, state.player.hp + Math.max(0, after - before));
+    if (state.player.star === MAX_STAR) {
+      pushLog('cultivate', `${MAX_STAR}성에 이르렀다. 경지 돌파의 문이 열렸다.`);
+    } else if (state.player.star % 4 === 1 || steps > 3) {
+      pushLog('cultivate', `${state.player.star}성으로 승급했다.`);
+    }
+    hooks.renderStats();
+  }
+  return steps;
+}
+
+export function breakthroughInfo(state) {
+  const realm = state.player.realm;
+  const isMax = realm >= MAX_REALM;
+  const need = spiritNeed(realm, MAX_STAR);
+  const stone = breakthroughStoneCost(realm);
+  return {
+    isMax,
+    atTwelve: state.player.star >= MAX_STAR,
+    need,
+    stone,
+    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need && state.player.stones >= stone,
+    nextRealm: isMax ? null : REALMS[realm + 1],
+  };
+}
+
+export function doBreakthrough(state) {
+  const info = breakthroughInfo(state);
+  if (info.isMax) {
+    return { ok: false, msg: '이미 도겁의 끝에 섰다. 이제 환생만이 남았다.' };
+  }
+  if (!info.atTwelve) {
+    return { ok: false, msg: '12성에 이르러야 돌파할 수 있다.' };
+  }
+  if (state.player.spirit < info.need) {
+    return { ok: false, msg: `영력이 부족하다. ${fmt(info.need - state.player.spirit)} 더 필요하다.` };
+  }
+  if (state.player.stones < info.stone) {
+    return { ok: false, msg: `영석이 부족하다. ${fmt(info.stone - state.player.stones)} 더 필요하다.` };
+  }
+
+  state.player.spirit -= info.need;
+  state.player.stones -= info.stone;
+  state.player.realm += 1;
+  state.player.star = 1;
+  const stats = computeStats(state);
+  state.player.hp = stats.maxHp;
+  state.player.qi = 100;
+  pushLog('cultivate', `경지 돌파 — ${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja})에 올랐다.`);
+  hooks.render();
+  return { ok: true, realm: state.player.realm };
+}
+
+export function cultivateClick(state) {
+  const now = Date.now();
+  const last = clickCooldown.get(state) || 0;
+  if (now - last < 2600) {
+    return { ok: false, wait: 2600 - (now - last) };
+  }
+  clickCooldown.set(state, now);
+  const stats = computeStats(state);
+  const gain = stats.spiritRate * 6;
+  state.player.spirit += gain;
+  state.stats.totalSpirit += gain;
+  state.stats.clicks += 1;
+  state.progress.cultivateClicks = (state.progress.cultivateClicks || 0) + 1;
+  pushLog('cultivate', `운기(運氣) — 영력 ${fmt(gain)}을 끌어올렸다.`);
+  return { ok: true, gain };
+}
+
+export function clearedRegionCount(state) {
+  return Object.values(state.progress.bossKilled).filter(Boolean).length;
+}
+
+export function codexCount(state) {
+  return Object.keys(state.codex.monsters).length;
+}
+
+export function daoGainFor(state) {
+  const cleared = clearedRegionCount(state);
+  const codex = codexCount(state);
+  const bosses = state.stats.bossKills || 0;
+  return Math.floor(30 + state.player.realm * 25 + state.player.star * 2 + cleared * 6 + codex / 2 + bosses * 3);
+}
+
+export function canReincarnate(state) {
+  return state.player.realm >= MAX_REALM && state.player.star >= MAX_STAR;
+}
+
+export function reincarnate(state) {
+  if (!canReincarnate(state)) {
+    return { ok: false, msg: '도겁 12성에 이르러야 환생할 수 있다.' };
+  }
+  const gain = daoGainFor(state);
+  state.player.dao += gain;
+  state.player.reincarnations += 1;
+  state.player.realm = 0;
+  state.player.star = 1;
+  state.player.spirit = 0;
+  state.player.stones = Math.floor(state.player.stones * 0.1);
+  state.player.qi = 100;
+  const stats = computeStats(state);
+  state.player.hp = stats.maxHp;
+  state.progress.region = 0;
+  state.progress.streak = 0;
+  pushLog('system', `환생(還生) — 도행 ${fmt(gain)}을 얻고 다시 연기의 자리로 돌아왔다.`);
+  hooks.render();
+  return { ok: true, gain };
+}
+
+export function passiveCost(state, passive) {
+  const lv = state.player.passives[passive.id] || 0;
+  return Math.floor(passive.baseCost * Math.pow(passive.growth, lv));
+}
+
+export function buyPassive(state, passiveId) {
+  const passive = PASSIVES.find((p) => p.id === passiveId);
+  if (!passive) return { ok: false, msg: '알 수 없는 패시브다.' };
+  const lv = state.player.passives[passive.id] || 0;
+  if (lv >= passive.max) return { ok: false, msg: '이미 최고 단계다.' };
+  const cost = passiveCost(state, passive);
+  if (state.player.dao < cost) return { ok: false, msg: `도행이 부족하다. ${fmt(cost - state.player.dao)} 더 필요하다.` };
+  state.player.dao -= cost;
+  state.player.passives[passive.id] = lv + 1;
+  pushLog('system', `도행 패시브 「${passive.name}」 ${lv + 1}단계.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function regionUnlockRequirement(index) {
+  const region = REGIONS[index];
+  if (!region) return null;
+  return region.requireRealm;
+}
+
+export function canEnterRegion(state, index) {
+  if (index >= state.progress.unlocked) return false;
+  const region = REGIONS[index];
+  return state.player.realm >= region.requireRealm;
+}
+
+export function setRegion(state, index) {
+  if (!canEnterRegion(state, index)) return false;
+  state.progress.region = index;
+  state.progress.streak = 0;
+  pushLog('world', `${REGIONS[index].name}에 들어섰다.`);
+  hooks.render();
+  return true;
+}
+
+export function spiritProgress(state) {
+  const need = currentSpiritNeed(state);
+  return Math.min(1, state.player.spirit / need);
+}
+
+export { ALL_MONSTERS };

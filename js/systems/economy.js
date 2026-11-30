@@ -1,0 +1,216 @@
+// 드롭 · 인벤토리 · 장비 · 강화 · 단약
+
+import { REGIONS } from '../data/regions.js';
+import { computeStats } from '../core/state.js';
+import {
+  RARITIES,
+  PILLS,
+  SLOTS,
+  makeArtifact,
+  makePill,
+  rollRarity,
+  itemSellPrice,
+  enhanceCost,
+  itemStatsTotal,
+} from '../data/items.js';
+import { pushLog } from '../core/log.js';
+import { hooks } from '../core/runtime.js';
+import { fmt } from '../core/util.js';
+
+export const INVENTORY_CAP = 40;
+
+export function inventoryCount(state) {
+  return state.inventory.length;
+}
+
+export function addItem(state, item) {
+  if (state.inventory.length >= INVENTORY_CAP) {
+    // 가장 값싼 물건을 자동 판매
+    let cheapestIndex = -1;
+    let cheapest = Infinity;
+    state.inventory.forEach((it, i) => {
+      const price = itemSellPrice(it);
+      if (price < cheapest) {
+        cheapest = price;
+        cheapestIndex = i;
+      }
+    });
+    if (cheapestIndex >= 0) {
+      const sold = state.inventory.splice(cheapestIndex, 1)[0];
+      state.player.stones += cheapest;
+      pushLog('loot', `보관함이 가득 차 『${sold.name || PILLS[sold.pillId]?.name || '물건'}』 자동 판매 — 영석 ${fmt(cheapest)}.`);
+    }
+  }
+  state.inventory.push(item);
+  hooks.renderStats();
+  return item;
+}
+
+export function dropArtifact(state, tier, luck = 0) {
+  const rarity = rollRarity(luck);
+  const item = makeArtifact(tier, rarity);
+  addItem(state, item);
+  return item;
+}
+
+export function grantKillRewards(state, enemy, { boss = false, elite = false } = {}) {
+  const region = REGIONS.find((r) => r.id === enemy.regionId) || REGIONS[0];
+  const stats = computeStats(state);
+  const base = 4 * Math.pow(2.6, region.tier - 1) * (1 + 0.3 * (enemy.index || 0));
+  let stones = Math.round(base * (boss ? 9 : 1) * (elite ? 2.2 : 1) * stats.stoneGain);
+  stones = Math.max(1, stones);
+  state.player.stones += stones;
+
+  let item = null;
+  let pill = null;
+
+  const itemChance = boss ? 1 : elite ? 0.5 : 0.16;
+  if (Math.random() < itemChance) {
+    const luck = boss ? 0.3 : elite ? 0.12 : 0;
+    item = dropArtifact(state, region.tier, luck);
+  }
+  if (boss && Math.random() < 0.7) {
+    dropArtifact(state, region.tier, 0.35);
+  }
+
+  const pillChance = boss ? 0.6 : elite ? 0.18 : 0.06;
+  if (Math.random() < pillChance) {
+    const ids = Object.keys(PILLS);
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    addItem(state, makePill(id, 1));
+    pill = PILLS[id].name;
+  }
+
+  return { stones, item, pill };
+}
+
+export function equipItem(state, uid) {
+  const index = state.inventory.findIndex((it) => it.uid === uid);
+  if (index < 0) return { ok: false, msg: '물건을 찾을 수 없다.' };
+  const item = state.inventory[index];
+  if (item.type !== 'artifact') return { ok: false, msg: '장착할 수 없는 물건이다.' };
+
+  state.inventory.splice(index, 1);
+  const prev = state.equipment[item.slot];
+  state.equipment[item.slot] = item;
+  if (prev) state.inventory.push(prev);
+
+  const slotName = SLOTS.find((s) => s.id === item.slot)?.name || '부위';
+  pushLog('loot', `${slotName}에 『${item.name}』 장착.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function unequipItem(state, slot) {
+  const item = state.equipment[slot];
+  if (!item) return { ok: false, msg: '장착된 물건이 없다.' };
+  if (state.inventory.length >= INVENTORY_CAP) return { ok: false, msg: '보관함이 가득 찼다.' };
+  state.equipment[slot] = null;
+  state.inventory.push(item);
+  pushLog('loot', `『${item.name}』 해제.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function sellItem(state, uid) {
+  const index = state.inventory.findIndex((it) => it.uid === uid);
+  if (index < 0) return { ok: false, msg: '물건을 찾을 수 없다.' };
+  const item = state.inventory[index];
+  const price = itemSellPrice(item);
+  state.inventory.splice(index, 1);
+  state.player.stones += price;
+  const name = item.type === 'pill' ? PILLS[item.pillId]?.name : item.name;
+  pushLog('loot', `『${name}』 판매 — 영석 ${fmt(price)}.`);
+  hooks.render();
+  return { ok: true, price };
+}
+
+export function enhanceItem(state, uid) {
+  const item = state.inventory.find((it) => it.uid === uid) || Object.values(state.equipment).find((it) => it && it.uid === uid);
+  if (!item || item.type !== 'artifact') return { ok: false, msg: '강화할 수 없는 물건이다.' };
+  if (item.enhance >= 10) return { ok: false, msg: '더는 강화할 수 없다.' };
+  const cost = enhanceCost(item);
+  if (state.player.stones < cost) return { ok: false, msg: `영석이 부족하다. ${fmt(cost - state.player.stones)} 더 필요하다.` };
+  state.player.stones -= cost;
+  item.enhance += 1;
+  pushLog('loot', `『${item.name}』 ${item.enhance}강 단련.`);
+  hooks.render();
+  return { ok: true, cost };
+}
+
+export function usePill(state, uid) {
+  const index = state.inventory.findIndex((it) => it.uid === uid);
+  if (index < 0) return { ok: false, msg: '단약이 없다.' };
+  const item = state.inventory[index];
+  if (item.type !== 'pill') return { ok: false, msg: '단약이 아니다.' };
+  const pill = PILLS[item.pillId];
+  const stats = computeStats(state);
+
+  if (item.pillId === 'hoegi') {
+    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.45);
+  } else if (item.pillId === 'chukgi') {
+    const gain = Math.round(stats.spiritRate * 90);
+    state.player.spirit += gain;
+    state.stats.totalSpirit += gain;
+  } else if (item.pillId === 'paegi') {
+    state.player.buffs.atkUntil = Date.now() + 10 * 60 * 1000;
+  }
+
+  item.qty -= 1;
+  if (item.qty <= 0) state.inventory.splice(index, 1);
+  pushLog('cultivate', `${pill.name} 복용.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function buyPill(state, pillId) {
+  const pill = PILLS[pillId];
+  if (!pill) return { ok: false, msg: '알 수 없는 단약이다.' };
+  const price = Math.round(pill.price * (1 + state.player.realm * 0.9));
+  if (state.player.stones < price) return { ok: false, msg: '영석이 부족하다.' };
+  state.player.stones -= price;
+  addItem(state, makePill(pillId, 1));
+  pushLog('loot', `${pill.name} 구매 — 영석 ${fmt(price)}.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function autoSellDuplicates(state) {
+  const seen = new Map();
+  let total = 0;
+  const keep = [];
+  for (const item of state.inventory) {
+    if (item.type !== 'artifact') {
+      keep.push(item);
+      continue;
+    }
+    const key = `${item.slot}-${item.rarity}-${item.name}`;
+    if (seen.has(key)) {
+      total += itemSellPrice(item);
+    } else {
+      seen.set(key, true);
+      keep.push(item);
+    }
+  }
+  state.inventory = keep;
+  state.player.stones += total;
+  if (total > 0) pushLog('loot', `중복 법보를 정리해 ${fmt(total)} 영석을 얻었다.`);
+  hooks.render();
+  return total;
+}
+
+export function compareItem(item) {
+  if (!item) return '';
+  const st = itemStatsTotal(item);
+  const labels = { atk: '공격', def: '방어', maxHp: '생명', crit: '치명', spiritRate: '영력', stoneGain: '영석', elementDmg: '오행' };
+  return Object.entries(st)
+    .map(([k, v]) => {
+      if (k === 'crit' || k === 'spiritRate' || k === 'stoneGain' || k === 'elementDmg') {
+        return `${labels[k]} +${(v * 100).toFixed(1)}%`;
+      }
+      return `${labels[k]} +${fmt(v)}`;
+    })
+    .join(' · ');
+}
+
+export { RARITIES, PILLS, SLOTS, itemSellPrice, enhanceCost, itemStatsTotal };
