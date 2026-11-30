@@ -194,31 +194,36 @@ export function renderSect(state) {
     .join('');
 
   return `
-  <div class="view" data-view="sect">
-    <div class="view-head">
-      <h1 class="view-title">문파 <small>門派 · SECT</small></h1>
-      <p class="view-desc">${info.sect.motto}</p>
-    </div>
-
-    <div class="sect-banner" style="--sect-color:${info.sect.color}">
-      <div class="seal seal-lg">${info.sect.hanja.charAt(0)}</div>
-      <div style="flex:1 1 auto;min-width:0">
-        <div class="sect-name" style="color:${info.sect.color}">${info.sect.name}</div>
-        <div class="hint">${SECT_RANKS[info.rank].name} · 공헌도 ${fmt(info.contribution)}${info.next ? ` · 다음 계급까지 ${fmt(nextNeed)}` : ' · 최고 계급'}</div>
-        <div class="rank-track">${rankSteps}</div>
+  <div class="view is-joined sect-${info.sect.id}" data-view="sect">
+    <div class="sect-bg" style="background-image:url('img/sect/scene_${info.sect.id}.png')"></div>
+    <div class="sect-top-scrim">
+      <div class="view-head">
+        <h1 class="view-title">문파 <small>門派 · SECT</small></h1>
+        <p class="view-desc">${info.sect.motto}</p>
       </div>
-      <button class="btn btn-sm btn-ghost" type="button" data-action="leave-sect">탈문</button>
+
+      <div class="sect-banner" style="--sect-color:${info.sect.color}">
+        <div class="seal seal-lg">${info.sect.hanja.charAt(0)}</div>
+        <div style="flex:1 1 auto;min-width:0">
+          <div class="sect-name" style="color:${info.sect.color}">${info.sect.name}</div>
+          <div class="hint">${SECT_RANKS[info.rank].name} · 공헌도 ${fmt(info.contribution)}${info.next ? ` · 다음 계급까지 ${fmt(nextNeed)}` : ' · 최고 계급'}</div>
+          <div class="rank-track">${rankSteps}</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" type="button" data-action="leave-sect">탈문</button>
+      </div>
     </div>
 
     <div class="panel">
-      <div class="panel-head">
-        <h3 class="panel-title">문파 임무 <span>門派任務</span></h3>
-        <span class="panel-aside">${Math.max(0, Math.ceil((MISSION_REFRESH_MS - (Date.now() - state.sect.lastRefresh)) / 60000))}분 후 갱신</span>
-      </div>
-      <div class="panel-body">
-        <div class="mission-list">${missions}</div>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn btn-sm" type="button" data-action="refresh-missions">임무 새로 받기</button>
+      <div class="sect-mission-scrim">
+        <div class="panel-head">
+          <h3 class="panel-title">문파 임무 <span>門派任務</span></h3>
+          <span class="panel-aside">${Math.max(0, Math.ceil((MISSION_REFRESH_MS - (Date.now() - state.sect.lastRefresh)) / 60000))}분 후 갱신</span>
+        </div>
+        <div class="panel-body">
+          <div class="mission-list">${missions}</div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn btn-sm" type="button" data-action="refresh-missions">임무 새로 받기</button>
+          </div>
         </div>
       </div>
     </div>
