@@ -118,8 +118,8 @@ export function renderBonds(state) {
     const statLabel = { atk: '공격', spiritRate: '영력', maxHp: '생명', crit: '치명', def: '방어', stoneGain: '영석' }[npc.stat];
 
     return `<div class="bond-card">
+      <div class="bond-portrait"><img src="img/npc/bond_${npc.id}.png" alt="${npc.name}" loading="lazy" /></div>
       <div class="bond-head">
-        <div class="bond-portrait"><img src="img/npc/bond_${npc.id}.png" alt="${npc.name}" loading="lazy" /></div>
         <div>
           <div class="bond-name">${npc.name} <span style="font-size:10px;letter-spacing:.14em;color:var(--ink-ghost)">${npc.hanja}</span></div>
           <div class="bond-title">${npc.title}</div>
