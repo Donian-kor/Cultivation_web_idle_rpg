@@ -695,6 +695,48 @@
   color: var(--gold);
 }
 
+/* 내 공격은 왼쪽, 적의 공격은 오른쪽에 붙여 구분한다 */
+.feed-line.is-me {
+  align-self: flex-start;
+  max-width: 90%;
+  padding-left: 8px;
+  border-left: 2px solid var(--jade);
+  text-align: left;
+}
+
+.feed-line.is-enemy {
+  align-self: flex-end;
+  max-width: 90%;
+  padding-right: 8px;
+  border-right: 2px solid var(--cinnabar);
+  text-align: right;
+}
+
+.feed-line.is-neutral {
+  align-self: center;
+  max-width: 100%;
+  text-align: center;
+  color: var(--ink-ghost);
+}
+
+.feed-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 0 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-ghost);
+}
+
+.feed-legend .is-me {
+  color: var(--jade);
+}
+
+.feed-legend .is-enemy {
+  color: var(--cinnabar);
+}
+
 /* ── 모달 ────────────────────────────────────────── */
 
 .modal-backdrop {
