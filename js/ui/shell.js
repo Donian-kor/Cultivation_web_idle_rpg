@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=85';
-import { realmById, nextRealm } from '../data/game.js?v=85';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=85';
-import { nextCost } from '../features/training/logic.js?v=85';
-import { isUnlocked } from '../features/unlock/logic.js?v=85';
+﻿import { esc, gauge } from './components.js?v=86';
+import { realmById, nextRealm } from '../data/game.js?v=86';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=86';
+import { nextCost } from '../features/training/logic.js?v=86';
+import { isUnlocked } from '../features/unlock/logic.js?v=86';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -32,6 +32,7 @@ export function renderNav(ctx) {
   }).join('');
   document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${sidebar}`;
 
+  const hubs = ctx.screens.filter(s => s.hub);
   const currentScreen = ctx.screens.find(s => s.id === ctx.state.screen);
   const currentGroup = currentScreen ? currentScreen.group : null;
   document.getElementById('tabbar').innerHTML = hubs.map(s =>

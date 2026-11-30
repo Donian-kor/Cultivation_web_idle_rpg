@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=85';
-import * as ui from './ui.js?v=85';
-import { toast } from '../../ui/components.js?v=85';
+﻿import * as logic from './logic.js?v=86';
+import * as ui from './ui.js?v=86';
+import { toast } from '../../ui/components.js?v=86';
 
 export const daily = {
   id: 'daily',
