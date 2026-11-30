@@ -1,10 +1,10 @@
-﻿import { esc } from '../../ui/components.js?v=87';
-import { realmById } from '../../data/game.js?v=87';
-import { activePlayer } from '../../core/state.js?v=87';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=87';
-import * as dailyUi from '../daily/ui.js?v=87';
-import * as logbookUi from '../logbook/ui.js?v=87';
-import * as shareUi from '../share/ui.js?v=87';
+﻿import { esc } from '../../ui/components.js?v=88';
+import { realmById } from '../../data/game.js?v=88';
+import { activePlayer } from '../../core/state.js?v=88';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=88';
+import * as dailyUi from '../daily/ui.js?v=88';
+import * as logbookUi from '../logbook/ui.js?v=88';
+import * as shareUi from '../share/ui.js?v=88';
 
 const METHOD_ICONS = { 평상: 'cloud', 운기: 'sparkles', 폐관: 'cave', 생사: 'flame' };
 
@@ -45,7 +45,7 @@ export function render(ctx) {
     ...(saengsaLeft ? [['생사 잔여', `${saengsaLeft}분`]] : [])
   ].map(([k, v]) => `<span class="train-stat"><span>${k}</span><b>${v}</b></span>`).join('');
 
-  return `<div class="panel train-compact">
+  return chipBar + `<div class="panel train-compact">
     <div class="panel-title"><img class="ui-icon sm" src="./assets/icons/sparkles.svg" alt="">수련 · ${esc(realmById(p.realm).name)} ${p.realmStage}성 <span class="muted">${esc(methodInfo(p).desc)}</span></div>
     <div class="train-head">
       <div class="train-rate">
