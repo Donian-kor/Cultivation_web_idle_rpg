@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=73';
-import { activePlayer } from '../../core/state.js?v=73';
-import { SECTS, codexComplete } from './logic.js?v=73';
-import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=73';
+﻿import { esc } from '../../ui/components.js?v=74';
+import { activePlayer } from '../../core/state.js?v=74';
+import { SECTS, codexComplete } from './logic.js?v=74';
+import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=74';
 
 export function renderSect(ctx) {
   const p = activePlayer();
