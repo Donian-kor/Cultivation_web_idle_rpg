@@ -1,9 +1,9 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=91';
-import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=91';
-import { treasureById, TREASURES } from '../../data/treasures.js?v=91';
-import { itemById, ITEMS } from '../../data/items.js?v=91';
-import { sectEffect } from '../social/logic.js?v=91';
-import { codexPassives } from '../../data/codexBonuses.js?v=91';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=92';
+import { techniqueById, spellsByIds, STRATEGIES, SPELLS } from '../../data/arts.js?v=92';
+import { treasureById, TREASURES } from '../../data/treasures.js?v=92';
+import { itemById, ITEMS } from '../../data/items.js?v=92';
+import { sectEffect } from '../social/logic.js?v=92';
+import { codexPassives } from '../../data/codexBonuses.js?v=92';
 
 export function trainingBonus(player) {
   if (!player) return 0;

@@ -1,9 +1,9 @@
-﻿import { activePlayer, formatYears } from '../../core/state.js?v=91';
-import { esc } from '../../ui/components.js?v=91';
-import { realmById, regionById } from '../../data/game.js?v=91';
-import { PORTRAITS } from '../../data/portraits.js?v=91';
-import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=91';
-import * as arenaUi from '../arena/ui.js?v=91';
+﻿import { activePlayer, formatYears } from '../../core/state.js?v=92';
+import { esc } from '../../ui/components.js?v=92';
+import { realmById, regionById } from '../../data/game.js?v=92';
+import { PORTRAITS } from '../../data/portraits.js?v=92';
+import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=92';
+import * as arenaUi from '../arena/ui.js?v=92';
 
 function hpbar(cur, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, cur / max * 100)) : 0;

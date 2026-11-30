@@ -1,6 +1,7 @@
-﻿import * as logic from './logic.js?v=91';
-import * as ui from './ui.js?v=91';
-import { toast } from '../../ui/components.js?v=91';
+﻿import * as logic from './logic.js?v=92';
+import * as ui from './ui.js?v=92';
+import * as bondUi from '../bond/ui.js?v=92';
+import { toast } from '../../ui/components.js?v=92';
 
 export const social = {
   id: 'social',
