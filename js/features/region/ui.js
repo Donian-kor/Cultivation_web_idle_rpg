@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=72';
-import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=72';
-import { activePlayer } from '../../core/state.js?v=72';
-import { list } from './logic.js?v=72';
+﻿import { esc } from '../../ui/components.js?v=73';
+import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=73';
+import { activePlayer } from '../../core/state.js?v=73';
+import { list } from './logic.js?v=73';
 
 let openRealm = null;
 
@@ -25,7 +25,7 @@ export function render(ctx) {
       const ttk = Math.ceil(mob.hp / Math.max(0.01, dps));
       const stateLabel = r.current ? '현재 지역' : r.unlocked ? '이동 가능' : `${realmById(r.realm).name} ${r.minStage}성 필요`;
       const imgIdx = REGIONS.findIndex(r2 => r2.id === r.id);
-      const imgNum = String(Math.max(0, imgIdx) % 17).padStart(2, '0');
+      const imgNum = String(Math.max(0, imgIdx) % 20).padStart(2, '0');
       return `<div class="region-entry ${r.unlocked ? '' : 'locked'} ${r.current ? 'current' : ''}"
         style="background-image:linear-gradient(90deg,rgba(12,20,38,.88),rgba(12,20,38,.55)),url('./assets/generated/regions/region_${imgNum}.jpg');background-size:cover;background-position:center">
         <div class="row" style="justify-content:space-between">
