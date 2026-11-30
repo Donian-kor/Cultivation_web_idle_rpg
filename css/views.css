@@ -1355,6 +1355,97 @@
   word-break: keep-all;
 }
 
+.view.is-joined {
+  position: relative;
+  isolation: isolate;
+}
+
+.view.is-joined > .sect-top-scrim,
+.view.is-joined > .panel {
+  position: relative;
+  z-index: 1;
+}
+
+.sect-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center 32%;
+  background-repeat: no-repeat;
+}
+
+.sect-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(243, 236, 221, 0.65);
+}
+
+.view.is-joined > .panel {
+  border-top: 0;
+}
+
+.sect-mission-scrim .panel-head {
+  padding: 2px 0 6px;
+}
+
+.sect-mission-scrim .panel-body {
+  padding: 8px 0 4px;
+}
+
+.sect-mission-scrim {
+  padding: 0;
+}
+
+.sect-top-scrim {
+  margin-bottom: 14px;
+}
+
+.sect-top-scrim .view-head {
+  margin-bottom: 8px;
+}
+
+.sect-top-scrim .sect-banner {
+  margin-bottom: 0;
+}
+
+/* 가입 화면: 전경 위 글씨 대비 (전경을 연하게 통일 → 검정 글씨) */
+.view.is-joined {
+  --sect-text: #0d0b09;
+  --sect-text-soft: #2b2721;
+  --sect-halo: rgba(243, 236, 221, 0.95);
+  --sect-halo-soft: rgba(243, 236, 221, 0.9);
+}
+
+.view.is-joined .view-title,
+.view.is-joined .panel-title {
+  color: var(--sect-text);
+  text-shadow: 0 1px 2px var(--sect-halo), 0 0 8px var(--sect-halo);
+}
+
+.view.is-joined .view-desc,
+.view.is-joined .hint,
+.view.is-joined .panel-aside,
+.view.is-joined .mission-progress {
+  color: var(--sect-text-soft);
+  text-shadow: 0 1px 2px var(--sect-halo-soft);
+}
+
+.view.is-joined .sect-name {
+  text-shadow: 0 1px 2px var(--sect-halo), 0 0 8px var(--sect-halo);
+}
+
+.view.is-joined .mission-text {
+  color: var(--sect-text);
+  text-shadow: 0 1px 2px var(--sect-halo-soft);
+}
+
+.view.is-joined .rank-step {
+  color: var(--sect-text-soft);
+  text-shadow: 0 1px 2px var(--sect-halo-soft);
+}
+
 .sect-banner {
   display: flex;
   align-items: center;
