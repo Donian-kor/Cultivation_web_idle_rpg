@@ -40,8 +40,9 @@ export function getCombatState() {
   return C;
 }
 
-export function feedLine(text, kind = 'info') {
-  C.feed.push({ text, kind, t: Date.now() });
+// side: 'me' = 내가 한 행동, 'enemy' = 적이 한 행동, '' = 중립 기록
+export function feedLine(text, kind = 'info', side = '') {
+  C.feed.push({ text, kind, side, t: Date.now() });
   if (C.feed.length > FEED_LIMIT) C.feed.splice(0, C.feed.length - FEED_LIMIT);
   hooks.renderCombat();
 }
@@ -112,7 +113,7 @@ export function challengeBoss(state) {
     pushLog('battle', `『${boss.name}』의 저주가 내려온다. 공격력이 15% 낮아졌다.`);
   }
   pushLog('battle', `『${boss.name}』 앞에 섰다. — ${boss.title}`);
-  feedLine(`${boss.name} 등장 — ${boss.title}`, 'boss');
+  feedLine(`${boss.name} 등장 — ${boss.title}`, 'boss', 'enemy');
   hooks.renderCombat();
   return true;
 }
@@ -133,7 +134,7 @@ function playerAttack(state, stats) {
   const isCrit = Math.random() < critChance;
 
   if (C.trait === '분신' && Math.random() < 0.25) {
-    feedLine(`${enemy.name} — 잔상이 흐려졌다.`, 'dodge');
+    feedLine(`${enemy.name} — 잔상이 흐려졌다.`, 'dodge', 'enemy');
     return;
   }
 
@@ -155,6 +156,7 @@ function playerAttack(state, stats) {
       ? `치명타! ${enemy.name}에게 <b>${fmt(final)}</b> 피해${elTag}`
       : `${enemy.name}에게 <b>${fmt(final)}</b> 피해${elTag}`,
     isCrit ? 'crit' : 'hit',
+    'me',
   );
 
   if (C.enemyHp <= 0) {
@@ -166,7 +168,7 @@ function enemyAttack(state, stats) {
   const enemy = C.enemy;
   if (!enemy) return;
   if (Date.now() < C.stunUntil) {
-    feedLine(`${enemy.name} — 몸이 굳어 있다.`, 'info');
+    feedLine(`${enemy.name} — 몸이 굳어 있다.`, 'info', 'enemy');
     return;
   }
 
@@ -185,7 +187,7 @@ function enemyAttack(state, stats) {
     C.enemyHp = Math.min(C.enemyMaxHp, C.enemyHp + final * 0.3);
   }
 
-  feedLine(`${enemy.name}의 일격 — <b>${fmt(final)}</b> 피해`, 'hurt');
+  feedLine(`${enemy.name}의 일격 — <b>${fmt(final)}</b> 피해`, 'hurt', 'enemy');
 
   if (state.player.hp <= 0) {
     onPlayerDeath(state);
@@ -226,18 +228,18 @@ function onEnemyDeath(state, stats) {
   state.codex.monsters[enemy.id] += 1;
 
   const rewards = grantKillRewards(state, enemy, { boss: wasBoss, elite: wasElite });
-  feedLine(`${enemy.name} 처치 — 영석 ${fmt(rewards.stones)}`, 'kill');
+  feedLine(`${enemy.name} 처치 — 영석 ${fmt(rewards.stones)}`, 'kill', 'me');
 
   const spiritDrop = Math.round(spiritNeed(state.player.realm, state.player.star) * (wasBoss ? 0.12 : 0.018));
   state.player.spirit += spiritDrop;
   state.stats.totalSpirit += spiritDrop;
 
   if (rewards.item) {
-    feedLine(`법보 획득 — ${rewards.item.name}`, 'loot');
+    feedLine(`법보 획득 — ${rewards.item.name}`, 'loot', 'me');
     pushLog('loot', `법보 『${rewards.item.name}』 획득.`);
   }
   if (rewards.pill) {
-    feedLine(`단약 획득 — ${rewards.pill}`, 'loot');
+    feedLine(`단약 획득 — ${rewards.pill}`, 'loot', 'me');
   }
 
   if (wasBoss) {
@@ -293,14 +295,14 @@ function castSpell(state, stats) {
       }
       total = Math.round(total);
       C.enemyHp -= total;
-      feedLine(`${spell.name}! ${enemy.name}에게 <b>${fmt(total)}</b> 피해`, 'spell');
+      feedLine(`${spell.name}! ${enemy.name}에게 <b>${fmt(total)}</b> 피해`, 'spell', 'me');
       if (spell.slow) C.slowUntil = now + 6000;
       if (spell.stun) C.stunUntil = now + spell.stun * 1000;
       if (C.enemyHp <= 0) onEnemyDeath(state, stats);
     } else if (spell.type === 'heal') {
       const heal = Math.round(stats.maxHp * spell.power * lvMul);
       state.player.hp = Math.min(stats.maxHp, state.player.hp + heal);
-      feedLine(`${spell.name} — 생명 <b>${fmt(heal)}</b> 회복`, 'heal');
+      feedLine(`${spell.name} — 생명 <b>${fmt(heal)}</b> 회복`, 'heal', 'me');
     } else if (spell.type === 'buff') {
       if (spell.id === 'muyeong') {
         C.buffs.spd = spell.power;
@@ -309,10 +311,10 @@ function castSpell(state, stats) {
         C.buffs.def = spell.power;
         C.buffs.defUntil = now + spell.duration * 1000;
       }
-      feedLine(`${spell.name} — 기운이 감돈다.`, 'buff');
+      feedLine(`${spell.name} — 기운이 감돈다.`, 'buff', 'me');
     } else if (spell.type === 'dot') {
       C.dots.push({ until: now + spell.duration * 1000, per: stats.atk * spell.power * lvMul, next: now + 1000 });
-      feedLine(`${spell.name} — 불씨가 붙었다.`, 'spell');
+      feedLine(`${spell.name} — 불씨가 붙었다.`, 'spell', 'me');
     }
     return;
   }
@@ -326,7 +328,7 @@ function tickDots(state) {
       dot.next = now + 1000;
       const dmg = Math.round(dot.per);
       C.enemyHp -= dmg;
-      feedLine(`불꽃이 타오른다 — <b>${fmt(dmg)}</b> 피해`, 'spell');
+      feedLine(`불꽃이 타오른다 — <b>${fmt(dmg)}</b> 피해`, 'spell', 'me');
       if (C.enemyHp <= 0) {
         onEnemyDeath(state, computeStats(state));
         return;
@@ -401,7 +403,7 @@ export function usePillInCombat(state, pillId) {
   if (pillId === 'hoegi') {
     const stats = computeStats(state);
     state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.45);
-    feedLine('회기단을 삼켰다. 상처가 아문다.', 'heal');
+    feedLine('회기단을 삼켰다. 상처가 아문다.', 'heal', 'me');
     return true;
   }
   return false;

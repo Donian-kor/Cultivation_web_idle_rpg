@@ -213,6 +213,7 @@ export function renderBattle(state) {
           <span class="panel-aside" id="bt-streak">연속 ${state.progress.streak}</span>
         </div>
         <div class="panel-body" style="padding:10px 12px 12px">
+          <div class="feed-legend"><span class="is-me">나의 공격 · 我</span><span class="is-enemy">적의 공격 · 敵</span></div>
           <div class="feed" id="bt-feed"></div>
         </div>
       </div>
@@ -333,7 +334,10 @@ export function updateBattle(state) {
     if (sig !== lastFeedSig) {
       lastFeedSig = sig;
       feed.innerHTML = C.feed
-        .map((line) => `<div class="feed-line is-${line.kind}">${line.text}</div>`)
+        .map(
+          (line) =>
+            `<div class="feed-line is-${line.kind} is-${line.side || 'neutral'}">${line.text}</div>`,
+        )
         .join('');
       feed.scrollTop = feed.scrollHeight;
     }
