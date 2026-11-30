@@ -1,9 +1,9 @@
-﻿import { esc, gauge } from './components.js?v=93';
-import { realmById, nextRealm } from '../data/game.js?v=93';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=93';
-import { nextCost } from '../features/training/logic.js?v=93';
-import { isUnlocked } from '../features/unlock/logic.js?v=93';
-import { HERO_PORTRAITS } from '../data/assetMaps.js?v=93';
+﻿import { esc, gauge } from './components.js?v=94';
+import { realmById, nextRealm } from '../data/game.js?v=94';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=94';
+import { nextCost } from '../features/training/logic.js?v=94';
+import { isUnlocked } from '../features/unlock/logic.js?v=94';
+import { HERO_PORTRAITS } from '../data/assetMaps.js?v=94';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -16,7 +16,7 @@ function screenButton(ctx, s) {
 }
 
 export function renderNav(ctx) {
-  const groups = ctx.groups || ['기본', '성장', '관계', '기록', '시스템'];
+  const groups = ctx.groups || ['기본', '성장', '관리'];
   // 기본으로 현재 화면이 속한 그룹을 펼칩니다.
   if (!ctx.state.openGroup) {
     const cur = ctx.screens.find(s => s.id === ctx.state.screen);

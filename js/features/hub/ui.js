@@ -1,21 +1,17 @@
-import { esc } from '../../ui/components.js?v=93';
-import { activePlayer } from '../../core/state.js?v=93';
-import { isUnlocked } from '../unlock/logic.js?v=93';
+import { esc } from '../../ui/components.js?v=94';
+import { activePlayer } from '../../core/state.js?v=94';
+import { isUnlocked } from '../unlock/logic.js?v=94';
 
 const HUB_TO_GROUP = {
   'hub-basic': '기본',
   'hub-growth': '성장',
-  'hub-relation': '관계',
-  'hub-record': '기록',
-  'hub-system': '시스템'
+  'hub-manage': '관리'
 };
 
 const GROUP_META = {
   '기본': { icon: '⚔️', desc: '수련·전투·지역·돌파' },
   '성장': { icon: '📈', desc: '공법·법술·법보·동부·유적' },
-  '관계': { icon: '🤝', desc: '문파·도감·인연·비무' },
-  '기록': { icon: '📜', desc: '수련·카드·오프라인·환생·설정' },
-  '시스템': { icon: '⚙️', desc: '시스템·캐릭터' }
+  '관리': { icon: '⚙️', desc: '문파·인연·도감·비무·오프라인·환생·설정·시스템·캐릭터' }
 };
 
 export function groupOfScreen(screenId) {

@@ -1,10 +1,10 @@
-﻿import { esc } from '../../ui/components.js?v=93';
-import { realmById } from '../../data/game.js?v=93';
-import { activePlayer } from '../../core/state.js?v=93';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=93';
-import * as dailyUi from '../daily/ui.js?v=93';
-import * as logbookUi from '../logbook/ui.js?v=93';
-import * as shareUi from '../share/ui.js?v=93';
+﻿import { esc } from '../../ui/components.js?v=94';
+import { realmById } from '../../data/game.js?v=94';
+import { activePlayer } from '../../core/state.js?v=94';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=94';
+import * as dailyUi from '../daily/ui.js?v=94';
+import * as logbookUi from '../logbook/ui.js?v=94';
+import * as shareUi from '../share/ui.js?v=94';
 
 const METHOD_ICONS = { 평상: 'cloud', 운기: 'sparkles', 폐관: 'cave', 생사: 'flame' };
 

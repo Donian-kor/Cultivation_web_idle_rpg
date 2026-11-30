@@ -1,37 +1,37 @@
-﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=93';
-import * as storage from './core/save.js?v=93';
-import { startTicker } from './core/tick.js?v=93';
-import { render } from './ui/router.js?v=93';
-import { updateNumbers } from './ui/patch.js?v=93';
-import { toast } from './ui/components.js?v=93';
-import * as shell from './ui/shell.js?v=93';
-import { character, handleImport } from './features/character/index.js?v=93';
-import { training } from './features/training/index.js?v=93';
-import { breakthrough } from './features/breakthrough/index.js?v=93';
-import { battle } from './features/battle/index.js?v=93';
-import { region } from './features/region/index.js?v=93';
-import { REGION_IMG } from './features/region/ui.js?v=93';
-import { growth } from './features/growth/index.js?v=93';
-import { events } from './features/events/index.js?v=93';
-import { cave } from './features/cave/index.js?v=93';
-import { social } from './features/social/index.js?v=93';
-import { rebirth } from './features/rebirth/index.js?v=93';
-import { bond } from './features/bond/index.js?v=93';
-import { arena } from './features/arena/index.js?v=93';
-import { daily } from './features/daily/index.js?v=93';
-import { logbook } from './features/logbook/index.js?v=93';
-import { verify } from './features/verify/index.js?v=93';
-import { system } from './features/system/index.js?v=93';
-import { hub } from './features/hub/index.js?v=93';
-import { offline } from './features/offline/index.js?v=93';
-import { graph } from './features/graph/index.js?v=93';
-import { share } from './features/share/index.js?v=93';
-import { lab } from './features/lab/index.js?v=93';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=93';
-import { initAudio, setSound, sfx } from './core/audio.js?v=93';
-import { bump as telemetryBump } from './core/telemetry.js?v=93';
-import { loadContent } from './data/loader.js?v=93';
-import { REGIONS } from './data/game.js?v=93';
+﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=94';
+import * as storage from './core/save.js?v=94';
+import { startTicker } from './core/tick.js?v=94';
+import { render } from './ui/router.js?v=94';
+import { updateNumbers } from './ui/patch.js?v=94';
+import { toast } from './ui/components.js?v=94';
+import * as shell from './ui/shell.js?v=94';
+import { character, handleImport } from './features/character/index.js?v=94';
+import { training } from './features/training/index.js?v=94';
+import { breakthrough } from './features/breakthrough/index.js?v=94';
+import { battle } from './features/battle/index.js?v=94';
+import { region } from './features/region/index.js?v=94';
+import { REGION_IMG } from './features/region/ui.js?v=94';
+import { growth } from './features/growth/index.js?v=94';
+import { events } from './features/events/index.js?v=94';
+import { cave } from './features/cave/index.js?v=94';
+import { social } from './features/social/index.js?v=94';
+import { rebirth } from './features/rebirth/index.js?v=94';
+import { bond } from './features/bond/index.js?v=94';
+import { arena } from './features/arena/index.js?v=94';
+import { daily } from './features/daily/index.js?v=94';
+import { logbook } from './features/logbook/index.js?v=94';
+import { verify } from './features/verify/index.js?v=94';
+import { system } from './features/system/index.js?v=94';
+import { hub } from './features/hub/index.js?v=94';
+import { offline } from './features/offline/index.js?v=94';
+import { graph } from './features/graph/index.js?v=94';
+import { share } from './features/share/index.js?v=94';
+import { lab } from './features/lab/index.js?v=94';
+import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=94';
+import { initAudio, setSound, sfx } from './core/audio.js?v=94';
+import { bump as telemetryBump } from './core/telemetry.js?v=94';
+import { loadContent } from './data/loader.js?v=94';
+import { REGIONS } from './data/game.js?v=94';
 
 let appliedRegionKey = '';
 function applyRegionBg() {
@@ -60,26 +60,24 @@ const screens = [
   { id: 'treasure', label: '법보', group: '성장' },
   { id: 'cave', label: '동부', group: '성장' },
   { id: 'relic', label: '유적', group: '성장' },
-  { id: 'sect', label: '문파', group: '관계' },
-  { id: 'codex', label: '도감', group: '관계', hidden: true },
-  { id: 'bond', label: '인연', group: '관계', hidden: true },
-  { id: 'arena', label: '비무', group: '관계', hidden: true },
-  { id: 'daily', label: '오늘의 수련', group: '기록', hidden: true },
-  { id: 'logbook', label: '수련 기록', group: '기록', hidden: true },
-  { id: 'share', label: '수련 카드', group: '기록', hidden: true },
-  { id: 'offline', label: '오프라인', group: '기록' },
-  { id: 'rebirth', label: '환생', group: '기록', hidden: true },
-  { id: 'settings', label: '설정', group: '기록' },
-  { id: 'system', label: '시스템', group: '시스템', hidden: true },
-  { id: 'select', label: '캐릭터', group: '시스템' },
+  { id: 'sect', label: '문파', group: '관리' },
+  { id: 'codex', label: '도감', group: '관리', hidden: true },
+  { id: 'bond', label: '인연', group: '관리', hidden: true },
+  { id: 'arena', label: '비무', group: '관리', hidden: true },
+  { id: 'daily', label: '오늘의 수련', group: '관리', hidden: true },
+  { id: 'logbook', label: '수련 기록', group: '관리', hidden: true },
+  { id: 'share', label: '수련 카드', group: '관리', hidden: true },
+  { id: 'offline', label: '오프라인', group: '관리' },
+  { id: 'rebirth', label: '환생', group: '관리', hidden: true },
+  { id: 'settings', label: '설정', group: '관리' },
+  { id: 'system', label: '시스템', group: '관리', hidden: true },
+  { id: 'select', label: '캐릭터', group: '관리' },
   { id: 'hub-basic', label: '기본', group: '기본', primary: true, hub: true, icon: '⚔️' },
   { id: 'hub-growth', label: '성장', group: '성장', primary: true, hub: true, icon: '📈' },
-  { id: 'hub-relation', label: '관계', group: '관계', primary: true, hub: true, icon: '🤝' },
-  { id: 'hub-record', label: '기록', group: '기록', primary: true, hub: true, icon: '📜' },
-  { id: 'hub-system', label: '시스템', group: '시스템', primary: true, hub: true, icon: '⚙️' }
+  { id: 'hub-manage', label: '관리', group: '관리', primary: true, hub: true, icon: '⚙️' }
 ];
 
-const GROUPS = ['기본', '성장', '관계', '기록', '시스템'];
+const GROUPS = ['기본', '성장', '관리'];
 
 const ctx = {
   state,

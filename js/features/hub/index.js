@@ -1,9 +1,9 @@
-import * as ui from './ui.js?v=93';
-import { isUnlocked } from '../unlock/logic.js?v=93';
+import * as ui from './ui.js?v=94';
+import { isUnlocked } from '../unlock/logic.js?v=94';
 
 export const hub = {
   id: 'hub',
-  screens: ['hub-basic', 'hub-growth', 'hub-relation', 'hub-record', 'hub-system'],
+  screens: ['hub-basic', 'hub-growth', 'hub-manage'],
   render(ctx) {
     return ui.render(ctx);
   }

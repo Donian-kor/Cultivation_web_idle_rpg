@@ -1,9 +1,9 @@
-﻿import { esc } from '../../ui/components.js?v=93';
-import { activePlayer } from '../../core/state.js?v=93';
-import { SECTS, codexComplete } from './logic.js?v=93';
-import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=93';
-import { SECT_EMBLEMS } from '../../data/assetMaps.js?v=93';
-import * as bondUi from '../bond/ui.js?v=93';
+﻿import { esc } from '../../ui/components.js?v=94';
+import { activePlayer } from '../../core/state.js?v=94';
+import { SECTS, codexComplete } from './logic.js?v=94';
+import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=94';
+import { SECT_EMBLEMS } from '../../data/assetMaps.js?v=94';
+import * as bondUi from '../bond/ui.js?v=94';
 
 export function renderSect(ctx) {
   const p = activePlayer();
