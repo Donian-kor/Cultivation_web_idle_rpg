@@ -12,6 +12,7 @@ import {
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
+import { record } from './logbook.js';
 
 const clickCooldown = new WeakMap();
 
@@ -22,13 +23,8 @@ export function tickCultivation(state, dt) {
   state.stats.totalSpirit += gain;
   state.stats.playtime += dt;
 
-  // 기 회복
+  // 기 회복 — 생명 회복은 전투가 끝났을 때 combat에서만 처리한다
   state.player.qi = Math.min(100, state.player.qi + 9 * dt);
-
-  // 생명 자연 회복 (전투 중이 아닐 때는 combat이 담당)
-  if (state.player.hp < stats.maxHp) {
-    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.02 * dt);
-  }
 
   return gain;
 }
@@ -94,6 +90,7 @@ export function doBreakthrough(state) {
   state.player.hp = stats.maxHp;
   state.player.qi = 100;
   pushLog('cultivate', `경지 돌파 — ${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja})에 올랐다.`);
+  record(state, `breakthrough-${state.player.realm}-${state.player.reincarnations}`, `${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja}) 경지를 열었다.`);
   hooks.render();
   return { ok: true, realm: state.player.realm };
 }
@@ -151,6 +148,7 @@ export function reincarnate(state) {
   state.progress.region = 0;
   state.progress.streak = 0;
   pushLog('system', `환생(還生) — 도행 ${fmt(gain)}을 얻고 다시 연기의 자리로 돌아왔다.`);
+  record(state, `reincarnate-${state.player.reincarnations - 1}`, `한 생을 마치고 도행 ${fmt(gain)}을 품고 다시 태어났다.`);
   hooks.render();
   return { ok: true, gain };
 }
