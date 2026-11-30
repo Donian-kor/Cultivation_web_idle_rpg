@@ -1,6 +1,6 @@
-﻿import { activePlayer } from '../../core/state.js?v=79';
-import { realmById } from '../../data/game.js?v=79';
-import { opponents, predict } from './logic.js?v=79';
+﻿import { activePlayer } from '../../core/state.js?v=80';
+import { realmById } from '../../data/game.js?v=80';
+import { opponents, predict } from './logic.js?v=80';
 
 export function render(ctx) {
   const p = activePlayer();

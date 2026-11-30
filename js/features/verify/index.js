@@ -1,4 +1,4 @@
-﻿import * as ui from './ui.js?v=79';
+﻿import * as ui from './ui.js?v=80';
 
 export const verify = {
   id: 'verify',

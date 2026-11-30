@@ -1,7 +1,8 @@
-﻿import { esc } from '../../ui/components.js?v=79';
-import { activePlayer } from '../../core/state.js?v=79';
-import { SECTS, codexComplete } from './logic.js?v=79';
-import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=79';
+﻿import { esc } from '../../ui/components.js?v=80';
+import { activePlayer } from '../../core/state.js?v=80';
+import { SECTS, codexComplete } from './logic.js?v=80';
+import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=80';
+import { SECT_EMBLEMS } from '../../data/assetMaps.js?v=80';
 
 export function renderSect(ctx) {
   const p = activePlayer();
@@ -13,7 +14,7 @@ export function renderSect(ctx) {
     const active = p.sect === s.id;
     const pct = locked ? Math.min(100, fame / Math.max(1, s.fame) * 100) : 100;
     return `<div class="ladder-node ${active ? 'active' : ''} ${locked ? 'locked' : ''}">
-      <div class="ladder-rank">${i + 1}</div>
+      ${SECT_EMBLEMS[s.id] ? `<img class="ladder-emblem" src="${esc(SECT_EMBLEMS[s.id])}" alt="">` : `<div class="ladder-rank">${i + 1}</div>`}
       <div class="ladder-main">
         <strong>${esc(s.id)} ${active ? '· 소속 중' : ''}</strong>
         <span class="muted">${esc(s.desc)}</span>
