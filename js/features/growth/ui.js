@@ -1,10 +1,10 @@
-﻿import { esc } from '../../ui/components.js?v=78';
-import { activePlayer } from '../../core/state.js?v=78';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=78';
-import { TREASURES, treasureById } from '../../data/treasures.js?v=78';
-import { ITEMS } from '../../data/items.js?v=78';
-import { treasureCost, getTreasureLevel } from './logic.js?v=78';
-import { ART_EFFECTS, TREASURE_ICONS, ITEM_ICONS } from '../../data/assetMaps.js?v=78';
+﻿import { esc } from '../../ui/components.js?v=79';
+import { activePlayer } from '../../core/state.js?v=79';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=79';
+import { TREASURES, treasureById } from '../../data/treasures.js?v=79';
+import { ITEMS } from '../../data/items.js?v=79';
+import { treasureCost, getTreasureLevel } from './logic.js?v=79';
+import { ART_EFFECTS, TREASURE_ICONS, ITEM_ICONS } from '../../data/assetMaps.js?v=79';
 
 const GLYPH = {
   불: '火', 화: '火', 수: '水', 빙: '氷', 풍: '風', 바람: '風', 금: '金', 토: '土', 땅: '土', 목: '木', 나무: '木', 뇌: '雷', 혈: '血'
@@ -50,7 +50,7 @@ export function renderSkills(ctx) {
     const on = equipped.includes(s.id);
     const full = !on && equipped.length >= 2;
     const tip = `${s.name} · ${s.rarity} · ${s.element}\n${s.desc}\n계수 ×${s.coeff} · 영력 ${s.cost} · 재사용 ${s.cooldown}초\n${on ? '클릭해서 해제' : full ? '장착 칸이 가득 찼습니다' : '클릭해서 장착'}`;
-    return slot({ id: s.id, name: s.name, rarity: s.rarity, glyphText: glyph(s.name, s.element), badge: on ? '장착' : '', tip, action: 'toggle-spell', equipped: on, locked: full });
+    return slot({ id: s.id, name: s.name, rarity: s.rarity, glyphText: glyph(s.name, s.element), image: ART_EFFECTS[s.name], badge: on ? '장착' : '', tip, action: 'toggle-spell', equipped: on, locked: full });
   }).join('');
 
   return `<h2>법술 · 신통</h2>
@@ -74,13 +74,13 @@ export function renderTreasure(ctx) {
     const own = owned.find(o => o.id === t.id);
     const on = p.treasureId === t.id;
     const tip = `${t.name} · ${t.family} · ${t.rarity} · 티어 ${t.tier}\n${t.desc}\n기본 공격 +${Math.round((t.atkPct || 0) * 100)}% · 강화 +${Math.round(((own && own.level) || 0) * 5)}%\n${own ? '클릭해서 장착' : '아직 획득하지 못했다'}`;
-    return slot({ id: t.id, name: t.name, rarity: t.rarity, glyphText: glyph(t.name, t.family), badge: on ? '장착' : own ? '+' + (own.level || 0) : '미획득', tip, action: 'equip-treasure', equipped: on, locked: !own });
+    return slot({ id: t.id, name: t.name, rarity: t.rarity, glyphText: glyph(t.name, t.family), image: TREASURE_ICONS[t.name], badge: on ? '장착' : own ? '+' + (own.level || 0) : '미획득', tip, action: 'equip-treasure', equipped: on, locked: !own });
   }).join('');
 
   const itemSlots = ITEMS.map(it => {
     const count = inv[it.id] || 0;
     const tip = `${it.name} · ${it.category} · ${it.rarity}\n${it.desc || ''}\n보유 ${count}개${it.use ? '\n클릭해서 사용' : '\n재료'}`;
-    return slot({ id: it.id, name: it.name, rarity: it.rarity, glyphText: glyph(it.name, it.category), badge: '×' + count, tip, action: it.use ? 'use-item' : 'none', locked: !it.use || count < 1, extraClass: count ? '' : 'locked' });
+    return slot({ id: it.id, name: it.name, rarity: it.rarity, glyphText: glyph(it.name, it.category), image: ITEM_ICONS[it.name], badge: '×' + count, tip, action: it.use ? 'use-item' : 'none', locked: !it.use || count < 1, extraClass: count ? '' : 'locked' });
   }).join('');
 
   return `<h2>법보 · 아이템</h2>
