@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=86';
-import * as ui from './ui.js?v=86';
-import { toast, gameBanner } from '../../ui/components.js?v=86';
+﻿import * as logic from './logic.js?v=87';
+import * as ui from './ui.js?v=87';
+import { toast, gameBanner } from '../../ui/components.js?v=87';
 
 export const training = {
   id: 'training',
@@ -8,6 +8,7 @@ export const training = {
   render: (ctx) => ui.render(ctx),
   tick: (ctx, dt) => logic.tick(ctx, dt),
   actions: {
+    'train-sub': (ctx, el) => { ctx.state.trainSub = el.dataset.id; ctx.markDirty(); },
     'method': (ctx, el) => {
       const r = logic.setMethod(ctx, el.dataset.id);
       if (r && r.ok === false) toast(r.reason);

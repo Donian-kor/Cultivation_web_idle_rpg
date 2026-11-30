@@ -1,13 +1,30 @@
-﻿import { esc } from '../../ui/components.js?v=86';
-import { realmById } from '../../data/game.js?v=86';
-import { activePlayer } from '../../core/state.js?v=86';
-import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=86';
+﻿import { esc } from '../../ui/components.js?v=87';
+import { realmById } from '../../data/game.js?v=87';
+import { activePlayer } from '../../core/state.js?v=87';
+import { METHODS, rate, nextCost, methodInfo, stoneMultiplier } from './logic.js?v=87';
+import * as dailyUi from '../daily/ui.js?v=87';
+import * as logbookUi from '../logbook/ui.js?v=87';
+import * as shareUi from '../share/ui.js?v=87';
 
 const METHOD_ICONS = { 평상: 'cloud', 운기: 'sparkles', 폐관: 'cave', 생사: 'flame' };
+
+const SUBS = [
+  { id: 'train', label: '수련' },
+  { id: 'daily', label: '오늘의 수련' },
+  { id: 'logbook', label: '수련 기록' },
+  { id: 'share', label: '수련 카드' }
+];
 
 export function render(ctx) {
   const p = activePlayer();
   if (!p) return '<div class="card">캐릭터를 먼저 선택해 주세요.</div>';
+  if (!ctx.state.trainSub) ctx.state.trainSub = 'train';
+  const sub = ctx.state.trainSub;
+  const chips = SUBS.map(s => `<button class="sub-chip ${sub === s.id ? 'active' : ''}" data-action="train-sub" data-id="${s.id}">${s.label}</button>`).join('');
+  const chipBar = `<div class="sub-chip-bar">${chips}</div>`;
+  if (sub === 'daily') return chipBar + dailyUi.render(ctx);
+  if (sub === 'logbook') return chipBar + logbookUi.render(ctx);
+  if (sub === 'share') return chipBar + shareUi.render(ctx);
   const cost = nextCost(p);
   const perSec = rate(p);
   const eta = cost > p.spirit && perSec > 0 ? Math.ceil((cost - p.spirit) / perSec) : 0;

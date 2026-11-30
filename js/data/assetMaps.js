@@ -154,3 +154,10 @@ export const EVENT_IMAGES = {
   "영시관의 통찰": "./assets/generated/events/event-35.jpg",
 };
 
+
+export const HERO_PORTRAITS = {
+  "male1": "./assets/generated/heroes/male-1.jpg",
+  "male2": "./assets/generated/heroes/male-2.jpg",
+  "female1": "./assets/generated/heroes/female-1.jpg",
+  "female2": "./assets/generated/heroes/female-2.jpg"
+};

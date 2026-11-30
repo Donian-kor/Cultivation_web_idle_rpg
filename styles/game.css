@@ -35,6 +35,11 @@
   .hub-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* ===== 수련 서브칩 ===== */
+.sub-chip-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.sub-chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.sub-chip.active { border-color: var(--gold); color: var(--gold); background: rgba(230,195,112,.12); }
+
 /* ===== 선로 — 게임 UI 스킨 ===== */
 body {
   background-color: var(--bg);
