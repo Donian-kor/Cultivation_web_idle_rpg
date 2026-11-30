@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=83';
-import { realmById, nextRealm } from '../data/game.js?v=83';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=83';
-import { nextCost } from '../features/training/logic.js?v=83';
-import { isUnlocked } from '../features/unlock/logic.js?v=83';
+﻿import { esc, gauge } from './components.js?v=84';
+import { realmById, nextRealm } from '../data/game.js?v=84';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=84';
+import { nextCost } from '../features/training/logic.js?v=84';
+import { isUnlocked } from '../features/unlock/logic.js?v=84';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -10,19 +10,16 @@ function screenButton(ctx, s) {
   const unlocked = isUnlocked(activePlayer(), s.id);
   const activeScreen = SYSTEM_SCREENS.includes(ctx.state.screen) ? 'system' : ctx.state.screen;
   const active = activeScreen === s.id ? 'active' : '';
-  return `<button data-action="screen" data-screen="${s.id}" class="${active}" ${unlocked ? '' : 'disabled title="아직 해금되지 않음"'}>${unlocked ? esc(s.label) : '🔒 ' + esc(s.label)}</button>`;
+  const icon = s.icon ? esc(s.icon) + ' ' : '';
+  return `<button data-action="screen" data-screen="${s.id}" class="${active}" ${unlocked ? '' : 'disabled title="아직 해금되지 않음"'}>${unlocked ? icon + esc(s.label) : '🔒 ' + esc(s.label)}</button>`;
 }
 
 export function renderNav(ctx) {
   const groups = ctx.groups || ['기본', '성장', '관계', '기록'];
-  const sidebar = groups.map(g => {
-    const items = ctx.screens.filter(s => s.group === g && !s.hub);
-    if (!items.length) return '';
-    return `<div class="nav-group"><div class="nav-title">${esc(g)}</div>${items.map(s => screenButton(ctx, s)).join('')}</div>`;
-  }).join('');
+  const hubs = ctx.screens.filter(s => s.hub);
+  const sidebar = `<div class="nav-group"><div class="nav-title">메뉴</div>${hubs.map(s => screenButton(ctx, s)).join('')}</div>`;
   document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${sidebar}`;
 
-  const hubs = ctx.screens.filter(s => s.hub);
   const currentScreen = ctx.screens.find(s => s.id === ctx.state.screen);
   const currentGroup = currentScreen ? currentScreen.group : null;
   document.getElementById('tabbar').innerHTML = hubs.map(s =>

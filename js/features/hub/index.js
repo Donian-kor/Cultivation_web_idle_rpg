@@ -1,5 +1,5 @@
-import * as ui from './ui.js?v=83';
-import { isUnlocked } from '../unlock/logic.js?v=83';
+import * as ui from './ui.js?v=84';
+import { isUnlocked } from '../unlock/logic.js?v=84';
 
 export const hub = {
   id: 'hub',
