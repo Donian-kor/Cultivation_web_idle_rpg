@@ -250,7 +250,7 @@ function handleAction(action, target) {
       if (!res.ok) toast(`${(res.wait / 1000).toFixed(1)}초 후 다시 운기할 수 있다.`);
       else toast(`영력 +${fmt(res.gain)}`, 'good');
       refreshStats();
-      if (activeTab === 'cultivate') updateCultivate(state);
+      if (activeTab === 'cultivate') updateTraining(state);
       break;
     }
 
@@ -317,7 +317,7 @@ function handleAction(action, target) {
     case 'challenge-boss': {
       challengeBoss(state);
       if (activeTab !== 'battle') switchTab('battle');
-      else updateBattle(state);
+      else updateCombatView(state);
       toast('보스와 마주 섰다.', 'warn');
       break;
     }
