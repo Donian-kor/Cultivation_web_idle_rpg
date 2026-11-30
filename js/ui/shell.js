@@ -95,7 +95,7 @@ export function renderLedger(state) {
     <div class="ledger-block">
       <div class="realm-card">
         <div class="realm-name">${realm.name}</div>
-        <div class="realm-hanja">${realm.hanja} · 제${p.realm + 1}경지</div>
+        <div class="realm-hanja">${realm.hanja} · ${realm.name}</div>
         <div class="realm-epithet">${realm.epithet}</div>
         <div class="star-pips" id="lg-pips">${pips}</div>
         <div class="bar is-spirit" style="margin-top:12px"><div class="bar-fill" id="lg-bar" style="width:0%"></div></div>

@@ -9,6 +9,7 @@ import { hooks } from '../core/runtime.js';
 import { rand, fmt } from '../core/util.js';
 import { grantKillRewards } from './economy.js';
 import { onDailyKill } from './daily.js';
+import { canEnterRegion } from './progression.js';
 
 const FEED_LIMIT = 40;
 
@@ -251,13 +252,16 @@ function onEnemyDeath(state, stats) {
       state.progress.unlocked = region.index + 2;
       if (next) pushLog('world', `새로운 길이 열렸다 — ${next.name}(${next.hanja}).`);
     }
-    // 보스를 쓰러뜨리면 다음 지역으로 곧바로 이동한다
-    if (next) {
+    // 보스를 쓰러뜨리면 다음 지역으로 곧바로 이동한다 (단, 진입 가능한 지역만)
+    if (next && canEnterRegion(state, next.index)) {
       state.progress.region = next.index;
       state.progress.streak = 0;
       pushLog('world', `${next.name}(${next.hanja})으로 옮겨갔다.`);
       feedLine(`${next.name}으로 이동`, 'info', 'me');
       hooks.render();
+    } else if (next) {
+      pushLog('world', `${next.name}(${next.hanja})은(는) 아직 진입할 수 없다. 현재 지역에 머문다.`);
+      feedLine('다음 지역 진입 조건 미달 — 현재 지역에 머문다', 'info', 'me');
     }
     pushLog('battle', `『${enemy.name}』 토벌 완료.`);
     C.boss = false;

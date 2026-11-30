@@ -26,7 +26,7 @@ export function renderCultivate(state) {
       <div class="hero-body">
         <div class="hero-top">
           <div class="hero-seal"><span class="seal seal-lg">仙</span></div>
-          <div class="hero-quote">“${realm.motto}”<br /><span style="font-family:var(--sans);font-size:10px;letter-spacing:.16em;color:var(--ink-ghost)">${realm.hanja} · 제${p.realm + 1}경지</span></div>
+          <div class="hero-quote">“${realm.motto}”<br /><span style="font-family:var(--sans);font-size:10px;letter-spacing:.16em;color:var(--ink-ghost)">${realm.hanja} · ${realm.name}</span></div>
         </div>
         <div class="hero-realm">
           <span class="hero-realm-name" id="cv-realm">${realm.name}</span>
@@ -65,7 +65,7 @@ export function renderCultivate(state) {
             <div class="kv"><dt>환생 시 도행</dt><dd class="v is-bonus">${fmt(daoGainFor(state))}</dd></div>
           </dl>
           <div class="quote-block">
-            ${next ? `다음 경지는 <b>${next.name}(${next.hanja})</b> — ${next.epithet}.<br />${next.desc}` : '이미 도겁의 끝에 섰다. 이제 환생하여 도행을 쌓을 수 있다.'}
+            ${next ? `다음 경지는 <b>${next.name}(${next.hanja})</b> — ${next.epithet}.<br />${next.desc}` : '이미 도조의 끝에 섰다. 이제 환생하여 도행을 쌓을 수 있다.'}
             <span class="who">— 수행록</span>
           </div>
         </div>
@@ -90,7 +90,7 @@ export function renderCultivate(state) {
             <div class="kv"><dt>환생</dt><dd class="v">${p.reincarnations}회 · 도행 ${fmt(p.dao)}</dd></div>
             <div class="kv"><dt>수행 시간</dt><dd class="v">${Math.floor(state.stats.playtime / 60)}분</dd></div>
           </dl>
-          ${canReincarnate(state) ? '<p class="hint cinnabar" style="margin-top:10px">도겁 12성에 이르렀다. 환생하여 영구 도행을 쌓을 수 있다.</p>' : ''}
+          ${canReincarnate(state) ? '<p class="hint cinnabar" style="margin-top:10px">대승 12성에 이르렀다. 환생하여 영구 도행을 쌓을 수 있다.</p>' : ''}
         </div>
       </div>
     </div>
@@ -128,7 +128,7 @@ export function updateCultivate(state) {
   if (breakBtn) {
     const info = p.star >= MAX_STAR && p.realm < MAX_REALM;
     breakBtn.disabled = !(info && p.spirit >= spiritNeed(p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm));
-    breakBtn.textContent = p.realm >= MAX_REALM ? '도겁의 끝' : p.star >= MAX_STAR ? '경지 돌파' : '12성 필요';
+    breakBtn.textContent = p.realm >= MAX_REALM ? '도조의 끝' : p.star >= MAX_STAR ? '경지 돌파' : '12성 필요';
   }
 }
 

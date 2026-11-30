@@ -1,5 +1,5 @@
 // 39개 지역 · 117종 몬스터 · 39종 보스
-// 각 지역은 3종의 몬스터와 1종의 보스를 가진다.
+// 13개 경지에 3개 지역씩 배치한다.
 
 export const BOSS_TRAITS = {
   광폭: { desc: '생명이 40% 이하가 되면 공격력이 60% 상승한다.', color: '#a33327' },
@@ -520,23 +520,39 @@ const RAW = [
   },
 ];
 
-const BG_KEYS = ['mountain', 'bamboo', 'desert', 'snow', 'celestial', 'volcano'];
+// 하계 8경지 → 비승 → 선계 5경지 순으로 배경이 점진적으로 바뀐다
+const REALM_BG = [
+  'mountain',  // 연기
+  'bamboo',    // 축기
+  'desert',    // 금단
+  'snow',      // 원영
+  'swamp',     // 화신
+  'volcano',   // 연허
+  'volcano',   // 합체
+  'cloud',     // 대승 — 비승 직전
+  'celestial', // 진선
+  'celestial', // 금선
+  'celestial', // 태을선
+  'celestial', // 대라선
+  'celestial', // 도조
+];
 
 function tierOf(index) {
-  return Math.min(9, Math.floor(index / 4)) + 1;
+  return Math.floor(index / 3) + 1;
 }
 
 export const REGIONS = RAW.map((raw, index) => {
   const tier = tierOf(index);
+  const realmIndex = Math.min(REALM_BG.length - 1, tier - 1);
   const region = {
     id: `r${index}`,
     index,
     tier,
-    requireRealm: Math.min(8, tier - 1),
+    requireRealm: realmIndex,
     name: raw.name,
     hanja: raw.hanja,
     element: raw.element,
-    bg: BG_KEYS.includes(raw.bg) ? raw.bg : 'mountain',
+    bg: REALM_BG[realmIndex],
     desc: raw.desc,
     monsters: [],
     boss: null,

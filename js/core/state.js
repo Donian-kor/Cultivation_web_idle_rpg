@@ -91,7 +91,7 @@ export function spiritNeed(realm, star) {
 }
 
 export function breakthroughStoneCost(realm) {
-  return Math.floor(80 * Math.pow(2.4, realm));
+  return Math.floor(80 * Math.pow(2.1, realm));
 }
 
 export function realmLabel(realm) {
@@ -119,8 +119,8 @@ export function computeStats(state) {
     spd: 1.0 + 0.015 * r + 0.004 * (s - 1),
     crit: 0.05 + 0.008 * r,
     // 영력 소요량(1.22)보다 성장 배율을 낮춰 경지가 오를수록 여정이 길어진다
-    // 기준: 1경지 약 5분, 9경지까지 약 6시간 (운기 상시 약 2.5시간)
-    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.18, 12 * r) * (1 + 0.02 * (s - 1)),
+    // 13경지 기준 총 소요 시간 약 6시간이 되도록 배율을 맞췄다
+    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.198, 12 * r) * (1 + 0.02 * (s - 1)),
     stoneGain: 1,
     elementDmg: 0,
   };
