@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=98';
-import { activePlayer } from '../../core/state.js?v=98';
-import { NPCS } from './data.js?v=98';
-import { NPC_PORTRAITS } from '../../data/assetMaps.js?v=98';
+﻿import { esc } from '../../ui/components.js?v=99';
+import { activePlayer } from '../../core/state.js?v=99';
+import { NPCS } from './data.js?v=99';
+import { NPC_PORTRAITS } from '../../data/assetMaps.js?v=99';
 
 function stage(count) {
   if (count >= 9) return { label: '전생의 인연', pct: 100 };

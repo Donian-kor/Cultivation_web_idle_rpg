@@ -1,6 +1,6 @@
-﻿import { activePlayer } from '../../core/state.js?v=98';
-import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=98';
-import { facilityCost, craftPrice } from './logic.js?v=98';
+﻿import { activePlayer } from '../../core/state.js?v=99';
+import { REGIONS, regionById, regionUnlocked } from '../../data/game.js?v=99';
+import { facilityCost, craftPrice } from './logic.js?v=99';
 
 const FACILITIES = [
   { key: '영맥', icon: 'mountain', effect: '수련 효율 +5%/급' },
