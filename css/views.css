@@ -1206,22 +1206,31 @@
 
 /* ── 인연 · 문파 · 비무 · 유적 · 환생 ─────────────── */
 
+/* 인연 카드는 한 줄로 깔고 좌우로 넘긴다 */
 .bond-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-  gap: 14px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 0 2px 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
 }
 
 .bond-card {
   position: relative;
-  padding: 10px 0 12px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
+  flex: 0 0 clamp(240px, 26vw, 300px);
+  scroll-snap-align: start;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.28), rgba(228, 217, 195, 0.22));
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .bond-head {
@@ -1232,22 +1241,24 @@
 
 .bond-portrait {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   flex: 0 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(163, 51, 39, 0.4);
-  border-radius: 50%;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(228, 217, 195, 0.35));
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(228, 217, 195, 0.4));
 }
 
 .bond-portrait img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scale(2.1);
-  transform-origin: 50% 18%;
-  filter: contrast(1.05) saturate(0.95);
+  padding: 6px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: contrast(1.05) saturate(0.95) drop-shadow(0 8px 6px rgba(0, 0, 0, 0.22));
 }
 
 .bond-name {
@@ -1396,7 +1407,7 @@
   color: var(--ink-faint);
 }
 
-/* 비무 상대 카드 — 나중에 초상 이미지를 그 자리에 넣는다 */
+/* 비무 상대 카드 */
 .duel-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1421,7 +1432,7 @@
 
 .duel-portrait {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
   overflow: hidden;

@@ -68,7 +68,7 @@ import { ALL_MONSTERS, REGIONS } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
 
-const { state, offline, fresh } = loadState();
+let { state, offline, fresh } = loadState();
 initLog(state);
 
 // 예전 해시 주소가 그대로 동작하도록 하위 메뉴 id로 연결한다
@@ -788,10 +788,13 @@ document.addEventListener('change', (event) => {
   reader.onload = () => {
     try {
       const next = importSave(String(reader.result));
-      writeSave(next);
+      // 새로고침 전 pagehide/beforeunload가 옛 state를 덮어쓰지 않도록 메모리 상태도 교체한다
+      state = next;
+      writeSave(state);
       toast('저장을 불러왔다. 새로고침한다.', 'good');
       setTimeout(() => location.reload(), 600);
     } catch (err) {
+      console.warn('저장 불러오기 실패', err);
       toast('불러오지 못했다. 파일을 확인하라.', 'warn');
     }
   };

@@ -122,7 +122,8 @@ export function exportSave(state) {
 }
 
 export function importSave(text) {
-  const parsed = JSON.parse(text);
+  // 다른 편집기에서 저장한 파일의 BOM(﻿) 제거
+  const parsed = JSON.parse(String(text).replace(/^\uFEFF/, ''));
   if (!parsed || typeof parsed !== 'object' || !parsed.player) {
     throw new Error('선로의 저장 파일이 아닙니다.');
   }
