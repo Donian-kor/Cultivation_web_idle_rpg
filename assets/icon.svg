@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0b1020"/>
-  <circle cx="256" cy="256" r="176" fill="none" stroke="#e6c370" stroke-width="10" opacity="0.8"/>
-  <path d="M120 300c40-56 100-64 152-24 32-56 112-64 152-8 52-32 112 0 120 48" fill="none" stroke="#8fe6df" stroke-width="16" stroke-linecap="round"/>
-  <path d="M150 350c56-32 120-32 176 0" fill="none" stroke="#e6c370" stroke-width="12" stroke-linecap="round"/>
-  <text x="256" y="220" font-size="96" font-weight="700" text-anchor="middle" fill="#f4d58a" font-family="sans-serif">仙</text>
-</svg>
