@@ -1,8 +1,8 @@
-﻿import { esc, gauge } from './components.js?v=86';
-import { realmById, nextRealm } from '../data/game.js?v=86';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=86';
-import { nextCost } from '../features/training/logic.js?v=86';
-import { isUnlocked } from '../features/unlock/logic.js?v=86';
+﻿import { esc, gauge } from './components.js?v=87';
+import { realmById, nextRealm } from '../data/game.js?v=87';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=87';
+import { nextCost } from '../features/training/logic.js?v=87';
+import { isUnlocked } from '../features/unlock/logic.js?v=87';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -22,7 +22,7 @@ export function renderNav(ctx) {
     ctx.state.openGroup = cur ? cur.group : groups[0];
   }
   const sidebar = groups.map(g => {
-    const items = ctx.screens.filter(s => s.group === g && !s.hub);
+    const items = ctx.screens.filter(s => s.group === g && !s.hub && !s.hidden);
     if (!items.length) return '';
     const opened = ctx.state.openGroup === g;
     return `<div class="nav-group">

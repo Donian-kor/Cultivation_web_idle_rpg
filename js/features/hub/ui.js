@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=86';
-import { activePlayer } from '../../core/state.js?v=86';
-import { isUnlocked } from '../unlock/logic.js?v=86';
+import { esc } from '../../ui/components.js?v=87';
+import { activePlayer } from '../../core/state.js?v=87';
+import { isUnlocked } from '../unlock/logic.js?v=87';
 
 const HUB_TO_GROUP = {
   'hub-basic': '기본',
@@ -25,7 +25,7 @@ export function groupOfScreen(screenId) {
 export function render(ctx) {
   const group = groupOfScreen(ctx.state.screen);
   const meta = GROUP_META[group] || { icon: '📁', desc: '' };
-  const screens = (ctx.screens || []).filter(s => s.group === group && !s.hub);
+  const screens = (ctx.screens || []).filter(s => s.group === group && !s.hub && !s.hidden);
   const player = activePlayer();
   const cards = screens.map(s => {
     const unlocked = isUnlocked(player, s.id);
