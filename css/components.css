@@ -893,8 +893,10 @@
 
 .brush-line {
   display: block;
+  flex: 0 0 auto;
   width: 100%;
   height: 10px;
+  margin: 4px 0;
   color: var(--ink);
   opacity: 0.42;
 }
@@ -913,4 +915,42 @@
 
 .empty .seal {
   margin-bottom: 8px;
+}
+
+/* ── 페이지 넘김 ─────────────────────────────────── */
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 7px 0 2px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.pager-btn {
+  min-width: 54px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  transition: 0.18s var(--ease);
+}
+
+.pager-btn:hover:not(:disabled) {
+  color: var(--cinnabar);
+  border-color: var(--cinnabar);
+}
+
+.pager-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.pager-info {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
 }

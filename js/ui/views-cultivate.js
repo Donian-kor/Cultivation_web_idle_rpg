@@ -140,9 +140,7 @@ const BOSS_ART = { 1: null, 2: null, 3: null, 4: null, 5: 'img/boss-fox.webp', 6
 
 export function renderBattle(state) {
   const region = REGIONS[state.progress.region] || REGIONS[0];
-  const stats = computeStats(state);
   const boss = region.boss;
-  const killed = !!state.progress.bossKilled[region.id];
 
   const chips = REGIONS.map((r, i) => {
     const locked = i >= state.progress.unlocked || state.player.realm < r.requireRealm;
@@ -167,6 +165,8 @@ export function renderBattle(state) {
     <div class="battle-scene" id="bt-scene" style="--scene:url('img/bg-${region.bg}.webp')">
       <img class="scene-img" src="img/bg-${region.bg}.webp" alt="" />
       <div class="scene-veil"></div>
+      <button class="btn btn-seal scene-boss-btn" type="button" data-action="challenge-boss"
+        title="${boss.name} · ${boss.title}">보스에게 도전</button>
       <div class="scene-inner">
         <div class="enemy-frame" id="bt-frame">
           <span class="enemy-sigil" id="bt-sigil">${ELEMENTS[region.element].hanja}</span>
@@ -217,30 +217,6 @@ export function renderBattle(state) {
         <div class="panel-body" style="padding:10px 12px 12px">
           <div class="feed-legend"><span class="is-me">나의 공격 · 我</span><span class="is-enemy">적의 공격 · 敵</span></div>
           <div class="feed" id="bt-feed"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel" style="margin-top:14px">
-      <div class="panel-head">
-        <h3 class="panel-title">지역 보스 <span>討伐</span></h3>
-        <span class="panel-aside">${killed ? '토벌 완료' : '미토벌'}</span>
-      </div>
-      <div class="panel-body">
-        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-          <div style="flex:1 1 260px;min-width:0">
-            <div class="tech-name">
-              <span class="nm">${boss.name}</span>
-              <span class="hj">${boss.hanja}</span>
-              <span class="chip is-cinnabar">${boss.trait}</span>
-            </div>
-            <p class="tech-desc">${boss.title} — ${boss.lore}</p>
-            <p class="tech-effect">${BOSS_TRAITS[boss.trait].desc}</p>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-seal" type="button" data-action="challenge-boss">보스에게 도전</button>
-            <button class="btn" type="button" data-action="tab" data-tab="ruins">유적으로</button>
-          </div>
         </div>
       </div>
     </div>
