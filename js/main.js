@@ -21,6 +21,7 @@ import {
   MAIN_DEFAULT,
 } from './ui/shell.js';
 import { renderSubView, updateSubView } from './ui/views-combined.js';
+import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked } from './ui/views-growth.js';
 import { renderReincarnation } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
@@ -333,6 +334,11 @@ function showEventModal(event) {
 
 function handleAction(action, target) {
   switch (action) {
+    case 'page':
+      setPage(target.dataset.key, Number(target.dataset.page));
+      renderActiveView();
+      break;
+
     case 'tab':
       switchTab(target.dataset.tab);
       break;

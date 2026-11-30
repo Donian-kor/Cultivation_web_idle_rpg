@@ -12,7 +12,7 @@ export const TABS = [
     id: 'cultivate', name: '수련', hanja: '修',
     subs: [
       { id: 'cultivate', name: '수련' },
-      { id: 'daily', name: '오늘의 수련' },
+      { id: 'daily', name: '일일 수련' },
       { id: 'graph', name: '그래프' },
     ],
   },

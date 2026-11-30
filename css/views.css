@@ -6,7 +6,36 @@
   display: flex;
   align-items: flex-end;
   gap: 14px;
-  margin-bottom: 18px;
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+/* 한 화면 안에서 패널이 남은 높이를 채운다 */
+.view > .panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view > .panel .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-head {
+  flex: 0 0 auto;
+  padding: 8px 0 6px;
+}
+
+.panel-body {
+  padding: 8px 0 10px;
+}
+
+.kv {
+  padding: 3px 0;
 }
 
 .view-title {
@@ -52,13 +81,13 @@
 /* ── 수련 화면: 작업공간 전체에 hero ─────────────── */
 
 .view[data-view='cultivate'] {
-  max-width: none;
   padding: 0;
 }
 
 .hero {
   position: relative;
-  height: clamp(380px, calc(100dvh - var(--topbar-h) - var(--dock-h) - 40px), 680px);
+  flex: 1 1 56%;
+  min-height: 0;
   overflow: hidden;
   background: var(--paper-3);
 }
@@ -120,14 +149,17 @@
 
 .hero-quote {
   margin-left: auto;
-  max-width: 320px;
+  max-width: 340px;
   text-align: right;
+  padding: 6px 14px 7px;
+  border-radius: 2px;
+  /* 짙은 나뭇가지 위에서도 읽히도록 한지색으로 흐려 감춘다 */
+  background: linear-gradient(90deg, rgba(243, 236, 221, 0.55), rgba(243, 236, 221, 0.9) 14%, rgba(243, 236, 221, 0.94));
   font-family: var(--serif);
   font-size: 12.5px;
   line-height: 1.9;
-  color: rgba(28, 26, 23, 0.78);
+  color: var(--ink);
   letter-spacing: 0.06em;
-  text-shadow: 0 1px 8px rgba(243, 236, 221, 0.9);
   word-break: keep-all;
 }
 
@@ -198,8 +230,24 @@
 .cultivate-cols {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 24px;
-  padding: 0 32px 36px;
+  gap: 22px;
+  flex: 0 1 42%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 28px 12px;
+}
+
+.cultivate-cols .panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cultivate-cols .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .cultivate-cols > .panel + .panel {
@@ -266,20 +314,21 @@
 /* ── 전투 화면: 풍경 전면 배경 ───────────────────── */
 
 .view[data-view='battle'] {
-  max-width: none;
   padding: 0;
 }
 
 .view[data-view='battle'] .view-head {
-  padding: 18px 28px 8px;
+  padding: 12px 28px 6px;
   margin-bottom: 0;
 }
 
 .region-strip {
   display: flex;
   gap: 4px;
+  flex: 0 0 auto;
   overflow-x: auto;
-  padding: 2px 28px 10px;
+  overflow-y: hidden;
+  padding: 0 28px 8px;
   scrollbar-width: thin;
   scroll-snap-type: x proximity;
 }
@@ -334,7 +383,8 @@
 
 .battle-scene {
   position: relative;
-  height: clamp(300px, calc(100dvh - 300px), 470px);
+  flex: 1 1 52%;
+  min-height: 200px;
   overflow: hidden;
   border: 0;
   border-top: 1px solid var(--line);
@@ -360,30 +410,110 @@
     linear-gradient(90deg, rgba(28, 26, 23, 0.08), transparent 38%);
 }
 
+/* 배경 우상단 보스 도전 버튼 — 주사 도장이 번쩍인다 */
+.scene-boss-btn {
+  position: absolute;
+  top: 12px;
+  right: 28px;
+  z-index: 2;
+  padding: 7px 16px;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--paper);
+  background: var(--cinnabar);
+  border: 1px solid var(--cinnabar-deep);
+  border-radius: 2px;
+  transform: rotate(-2deg);
+  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.8);
+  animation: sealBreath 2.8s ease-in-out infinite;
+}
+
+.scene-boss-btn::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(163, 51, 39, 0.55);
+  border-radius: 3px;
+  pointer-events: none;
+  animation: sealRipple 2.8s ease-out infinite;
+}
+
+.scene-boss-btn::after {
+  content: '討';
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--paper);
+  background: var(--cinnabar-deep);
+  border-radius: 50%;
+  transform: rotate(8deg);
+}
+
+@keyframes sealBreath {
+  0%,
+  100% {
+    box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.8), 0 0 0 0 rgba(163, 51, 39, 0.32);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.85), 0 0 0 7px rgba(163, 51, 39, 0.14);
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes sealRipple {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.94);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+.scene-boss-btn.btn:hover:not(:disabled) {
+  color: #fff;
+  background: var(--cinnabar-deep);
+  border-color: var(--cinnabar-deep);
+  transform: rotate(-2deg) scale(1.09);
+  box-shadow: 0 0 0 9px rgba(163, 51, 39, 0.16), 0 8px 22px -8px rgba(0, 0, 0, 0.9);
+  animation: none;
+}
+
+/* 적 초상·이름·체력바를 가로로 묶어 배경 정중앙에 둔다 */
 .scene-inner {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 24px;
-  padding: 20px 28px 24px;
-  align-items: end;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 12px 28px;
   min-height: 100%;
 }
 
-/* 좌상 적 초상 — 얇은 먹선 액자 */
 .enemy-frame {
   position: relative;
-  width: 140px;
-  height: 140px;
-  align-self: start;
+  flex: 0 0 auto;
+  width: 200px;
+  height: 200px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--paper-2);
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: none;
+  box-shadow: 0 6px 18px -14px rgba(28, 26, 23, 0.7);
 }
 
 .enemy-frame::after {
@@ -394,12 +524,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mix-blend-mode: multiply;
+  filter: contrast(1.06) saturate(0.95);
 }
 
 .enemy-sigil {
   font-family: var(--serif);
-  font-size: 72px;
+  font-size: 96px;
   color: rgba(28, 26, 23, 0.16);
   line-height: 1;
 }
@@ -412,39 +542,49 @@
 .enemy-meta {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  min-width: 0;
+  align-items: flex-start;
+  gap: 4px;
+  width: min(460px, 100%);
+  padding: 8px 20px 10px;
+  border-radius: 3px;
+  /* 배경 무늬에 묻히지 않도록 한지색 후광을 깐다 */
+  background: radial-gradient(ellipse at left center, rgba(243, 236, 221, 0.94) 0%, rgba(243, 236, 221, 0.82) 62%, rgba(243, 236, 221, 0) 100%);
 }
 
 .enemy-name-row {
   display: flex;
   align-items: baseline;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
 }
 
 .enemy-name {
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 28px;
   letter-spacing: 0.06em;
+  text-shadow: 0 1px 8px rgba(243, 236, 221, 0.95);
 }
 
 .enemy-hanja {
   font-size: 10px;
   letter-spacing: 0.2em;
   color: var(--ink-ghost);
+  text-shadow: 0 1px 6px rgba(243, 236, 221, 0.95);
 }
 
 .enemy-title {
   font-size: 10.5px;
   color: var(--cinnabar);
   letter-spacing: 0.06em;
+  text-shadow: 0 1px 6px rgba(243, 236, 221, 0.95);
 }
 
 .enemy-lore {
   font-size: 11px;
   color: var(--ink-soft);
   line-height: 1.7;
+  text-align: left;
   word-break: keep-all;
   text-shadow: 0 1px 10px rgba(243, 236, 221, 0.9);
 }
@@ -459,16 +599,42 @@
 }
 
 .enemy-hp-row {
-  margin-top: 3px;
-  max-width: 460px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 2px;
+}
+
+.enemy-hp-row .bar {
+  height: 5px;
+  background: rgba(28, 26, 23, 0.2);
+}
+
+.scene-inner .tag-row {
+  justify-content: flex-start;
 }
 
 .combat-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 26px;
-  padding: 0 28px 24px;
-  margin-top: 14px;
+  gap: 22px;
+  flex: 0 1 32%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 28px 8px;
+  margin-top: 8px;
+}
+
+.combat-cols .panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.combat-cols .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .combat-cols > .panel + .panel {
@@ -534,15 +700,13 @@
   transition: transform 0.2s linear;
 }
 
-.view[data-view='battle'] > .panel {
-  margin: 0 28px 28px;
-}
-
 /* ── 성장 / 법보 ─────────────────────────────────── */
 
 .tech-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  align-content: start;
 }
 
 .tech-row {
@@ -623,8 +787,9 @@
 
 .spell-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 12px 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 22px;
+  align-content: start;
 }
 
 .spell-card {
@@ -697,21 +862,33 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 28px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .artifacts-grid {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.inv-grid {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  height: min(46dvh, 420px);
+}
+
+.inv-cell {
+  aspect-ratio: auto;
 }
 
 .detail-scroll {
-  position: sticky;
-  top: 0;
-  align-self: start;
-  max-height: 836px;
-  overflow-y: auto;
+  min-height: 0;
+  overflow: hidden;
   padding-left: 20px;
   border-left: 1px solid var(--line);
-  scrollbar-width: thin;
 }
 
 .detail-scroll-head {
@@ -738,7 +915,30 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  margin-bottom: 18px;
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+.codex-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.codex-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.codex-panel .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .codex-stat {
@@ -763,13 +963,15 @@
 
 .codex-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   gap: 3px;
+  height: 100%;
 }
 
 .codex-cell {
   position: relative;
-  padding: 8px 5px 7px;
+  padding: 4px 3px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: transparent;
@@ -841,9 +1043,10 @@
 }
 
 .region-codex-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
 }
 
 .region-codex-row {
@@ -1396,11 +1599,19 @@
 
 .logbook-entry {
   display: flex;
+  align-items: baseline;
   gap: 12px;
-  padding: 5px 0;
+  padding: 6px 0;
   border-bottom: 1px solid var(--line-soft);
   font-size: 13px;
   line-height: 1.7;
+}
+
+.logbook-life-tag {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--cinnabar);
 }
 
 .logbook-entry .mono {
@@ -1483,7 +1694,18 @@
 
 @media (max-width: 880px) {
   .hero {
+    flex: 0 0 auto;
     height: clamp(380px, 68dvh, 560px);
+  }
+
+  /* 모바일에서는 페이지 전체가 스크롤되므로 패널 안쪽은 열어 둔다 */
+  .view > .panel,
+  .view > .panel .panel-body,
+  .codex-panel,
+  .codex-panel .panel-body,
+  .artifacts-layout,
+  .artifacts-grid {
+    overflow: visible;
   }
 
   .hero-body {
@@ -1497,10 +1719,21 @@
 
   .cultivate-cols,
   .combat-cols,
-  .artifacts-layout {
+  .artifacts-layout,
+  .codex-layout {
     grid-template-columns: 1fr;
     gap: 18px;
+    flex: 0 0 auto;
+    overflow: visible;
     padding: 0 14px 30px;
+  }
+
+  .tech-list {
+    grid-template-columns: 1fr;
+  }
+
+  .spell-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cultivate-cols > .panel + .panel,
@@ -1522,7 +1755,15 @@
     padding-right: 14px;
   }
 
+  /* 지역 칩이 부모 폭을 밀어넓히지 않도록 */
+  .region-strip {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .battle-scene {
+    flex: 0 0 auto;
     height: clamp(300px, 52dvh, 420px);
   }
 
@@ -1535,8 +1776,20 @@
     grid-template-columns: 1fr;
   }
 
+  .codex-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: none;
+    height: auto;
+  }
+
   .inv-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: none;
+    height: auto;
+  }
+
+  .inv-cell {
+    aspect-ratio: 1;
   }
 
   .equip-row {
@@ -1583,11 +1836,16 @@
       linear-gradient(90deg, rgba(28, 26, 23, 0.06), transparent 50%);
   }
 
+  /* 좁은 폰에서는 가로 묶음이 화면을 넘치지 않게 세로로 접는다 */
   .scene-inner {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 14px 14px 16px;
-    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 14px;
+  }
+
+  .enemy-meta {
+    width: min(340px, 100%);
+    padding: 5px 12px;
   }
 
   .enemy-frame {
@@ -1739,9 +1997,108 @@ body {
 }
 
 .enemy-name {
-  font-size: 24px;
+  font-size: 28px;
 }
 
 .spell-slot .sp-name {
   font-size: 11px;
+}
+
+/* ── 짧은 창: 전투 화면이 납작해지지 않게 ────────── */
+
+@media (max-height: 900px) and (min-width: 881px) {
+  .view[data-view='battle'] .view-head {
+    padding-top: 8px;
+    padding-bottom: 4px;
+  }
+
+  .view[data-view='battle'] .view-title {
+    font-size: 24px;
+  }
+
+  .region-strip {
+    padding-bottom: 4px;
+  }
+
+  .region-chip {
+    padding: 3px 8px 4px;
+  }
+
+  .battle-scene {
+    flex: 1 1 auto;
+    min-height: 210px;
+  }
+
+  .scene-inner {
+    gap: 14px;
+    padding: 8px 28px;
+  }
+
+  .enemy-frame {
+    width: 150px;
+    height: 150px;
+  }
+
+  .enemy-sigil {
+    font-size: 78px;
+  }
+
+  .enemy-name {
+    font-size: 24px;
+  }
+
+  .combat-cols {
+    flex: 0 0 150px;
+    padding: 6px 28px 6px;
+    margin-top: 6px;
+  }
+
+  .feed {
+    height: 80px;
+  }
+
+  .spell-slot {
+    width: 46px;
+    height: 46px;
+  }
+
+}
+
+@media (max-height: 820px) and (min-width: 881px) {
+  .enemy-frame {
+    width: 122px;
+    height: 122px;
+  }
+
+  .enemy-sigil {
+    font-size: 64px;
+  }
+
+  .enemy-name {
+    font-size: 22px;
+  }
+
+  .enemy-lore,
+  .enemy-meta .tag-row {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 881px) {
+  .battle-scene {
+    min-height: 190px;
+  }
+
+  .enemy-frame {
+    width: 104px;
+    height: 104px;
+  }
+
+  .combat-cols {
+    flex: 0 0 130px;
+  }
+
+  .feed {
+    height: 62px;
+  }
 }

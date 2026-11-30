@@ -7,6 +7,7 @@ import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, missionState, duelChance } from '../systems/world.js';
 import { daoGainFor, canReincarnate, passiveCost } from '../systems/progression.js';
+import { pageSlice, pagerHtml } from './pager.js';
 
 /* ── 도감 ────────────────────────────────────────── */
 
@@ -18,26 +19,30 @@ export function renderCodex(state) {
   const bossKnown = bosses.filter((m) => state.codex.monsters[m.id]).length;
   const cleared = Object.values(state.progress.bossKilled).filter(Boolean).length;
 
-  const cells = ALL_MONSTERS.map((m) => {
-    const count = state.codex.monsters[m.id] || 0;
-    const on = count > 0;
-    return `<button class="codex-cell ${on ? 'is-known' : 'is-unknown'} ${m.isBoss ? 'is-boss' : ''}" type="button"
-      ${on ? `data-action="codex-monster" data-id="${m.id}"` : 'disabled'}
-      title="${on ? m.name : '아직 만나지 못한 존재'}">
-      <span class="cg">${on ? m.hanja.charAt(0) : '？'}</span>
-      <span class="cn">${on ? m.name : '미지'}</span>
-      ${on ? `<span class="ck">${count}</span>` : ''}
-    </button>`;
-  }).join('');
+  const cells = pageSlice('codex-monsters', ALL_MONSTERS, 80)
+    .map((m) => {
+      const count = state.codex.monsters[m.id] || 0;
+      const on = count > 0;
+      return `<button class="codex-cell ${on ? 'is-known' : 'is-unknown'} ${m.isBoss ? 'is-boss' : ''}" type="button"
+        ${on ? `data-action="codex-monster" data-id="${m.id}"` : 'disabled'}
+        title="${on ? m.name : '아직 만나지 못한 존재'}">
+        <span class="cg">${on ? m.hanja.charAt(0) : '？'}</span>
+        <span class="cn">${on ? m.name : '미지'}</span>
+        ${on ? `<span class="ck">${count}</span>` : ''}
+      </button>`;
+    })
+    .join('');
 
-  const regionRows = REGIONS.map((r) => {
-    const isCleared = !!state.progress.bossKilled[r.id];
-    return `<div class="region-codex-row ${isCleared ? 'is-cleared' : ''}">
-      <span class="nm">${r.name}</span>
-      <span style="font-size:10px;color:var(--ink-ghost)">${r.hanja}</span>
-      <span class="st">${isCleared ? '토벌' : `${r.tier}급`}</span>
-    </div>`;
-  }).join('');
+  const regionRows = pageSlice('codex-regions', REGIONS, 12)
+    .map((r) => {
+      const isCleared = !!state.progress.bossKilled[r.id];
+      return `<div class="region-codex-row ${isCleared ? 'is-cleared' : ''}">
+        <span class="nm">${r.name}</span>
+        <span style="font-size:10px;color:var(--ink-ghost)">${r.hanja}</span>
+        <span class="st">${isCleared ? '토벌' : `${r.tier}급`}</span>
+      </div>`;
+    })
+    .join('');
 
   return `
   <div class="view" data-view="codex">
@@ -64,24 +69,28 @@ export function renderCodex(state) {
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h3 class="panel-title">요괴록 <span>妖怪錄</span></h3>
-        <span class="panel-aside">붉은 테두리는 보스</span>
-      </div>
-      <div class="panel-body">
-        <div class="codex-grid">${cells}</div>
-      </div>
-    </div>
+    <div class="codex-layout">
+      <section class="panel codex-panel">
+        <div class="panel-head">
+          <h3 class="panel-title">요괴록 <span>妖怪錄</span></h3>
+          <span class="panel-aside">붉은 테두리는 보스</span>
+        </div>
+        <div class="panel-body">
+          <div class="codex-grid">${cells}</div>
+        </div>
+        ${pagerHtml('codex-monsters', Math.ceil(ALL_MONSTERS.length / 80), '요괴')}
+      </section>
 
-    <div class="panel" style="margin-top:14px">
-      <div class="panel-head">
-        <h3 class="panel-title">지역록 <span>地域錄</span></h3>
-        <span class="panel-aside">${REGIONS.length}개 지역</span>
-      </div>
-      <div class="panel-body">
-        <div class="region-codex-list">${regionRows}</div>
-      </div>
+      <section class="panel codex-panel">
+        <div class="panel-head">
+          <h3 class="panel-title">지역록 <span>地域錄</span></h3>
+          <span class="panel-aside">${REGIONS.length}개 지역</span>
+        </div>
+        <div class="panel-body">
+          <div class="region-codex-list">${regionRows}</div>
+        </div>
+        ${pagerHtml('codex-regions', Math.ceil(REGIONS.length / 12), '지역')}
+      </section>
     </div>
   </div>`;
 }
