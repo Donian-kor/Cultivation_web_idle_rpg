@@ -1,7 +1,7 @@
-﻿import { esc } from '../../ui/components.js?v=74';
-import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=74';
-import { activePlayer } from '../../core/state.js?v=74';
-import { list } from './logic.js?v=74';
+﻿import { esc } from '../../ui/components.js?v=75';
+import { realmById, monsterForRegion, regionById, REALMS, REGIONS } from '../../data/game.js?v=75';
+import { activePlayer } from '../../core/state.js?v=75';
+import { list } from './logic.js?v=75';
 
 let openRealm = null;
 
@@ -54,7 +54,7 @@ export function render(ctx) {
 
   return `<h2>지역 이동</h2>
     <p class="muted">경지를 선택하면 해당 경지의 지역이 펼쳐집니다. 위험할수록 몬스터가 강하고 영석 보상이 큽니다.</p>
-    ${body}`;
+    <div class="region-groups">${body}</div>`;
 }
 
 export function toggleGroup(id) {
