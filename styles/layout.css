@@ -70,7 +70,7 @@
   }
   #tabbar button { flex: 0 0 62px; padding: 4px 1px; background: none; border: none; color: var(--muted); font-size: 10px; }
   #tabbar button.active { color: var(--gold); background: rgba(230,195,112,.12); }
-  .region-group-body { grid-template-columns: 1fr; }
+  .region-groups { grid-template-columns: 1fr; }
   .region-entry .btn { max-width: 100%; }
   .card { padding: 10px 12px; }
   .row { gap: 6px; }

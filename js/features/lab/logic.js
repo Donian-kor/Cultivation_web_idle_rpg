@@ -1,4 +1,4 @@
-﻿import { REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=74';
+﻿import { REALMS, stageCost, baseSpiritPerSec } from '../../data/game.js?v=75';
 
 export function simulate({ spiritMult = 1, costMult = 1, hpMult = 1 } = {}) {
   const rows = [];

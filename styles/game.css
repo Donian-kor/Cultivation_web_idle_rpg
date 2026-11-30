@@ -310,7 +310,8 @@ body.title-mode #actionbar { display:none; }
 .region-group-head:hover { color: var(--gold); }
 .region-group-head .muted { font-size: 11px; }
 .region-chevron { color: var(--gold); font-size: 14px; }
-.region-group-body { padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.region-group-body { padding: 8px; display: grid; gap: 8px; }
+.region-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .region-entry {
   padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
   background-size: cover; background-position: center; display: grid; gap: 6px;
