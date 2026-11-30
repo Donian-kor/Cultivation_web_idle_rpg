@@ -19,6 +19,9 @@ import { fmt } from '../core/util.js';
 
 export const INVENTORY_CAP = 40;
 
+// 모든 전리품 드랍 확률에 곱하는 배율 (기존 대비 1/50)
+export const DROP_RATE_SCALE = 1 / 50;
+
 export function inventoryCount(state) {
   return state.inventory.length;
 }
@@ -64,16 +67,16 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
   let item = null;
   let pill = null;
 
-  const itemChance = boss ? 1 : elite ? 0.5 : 0.16;
+  const itemChance = (boss ? 1 : elite ? 0.5 : 0.16) * DROP_RATE_SCALE;
   if (Math.random() < itemChance) {
     const luck = boss ? 0.3 : elite ? 0.12 : 0;
     item = dropArtifact(state, region.tier, luck);
   }
-  if (boss && Math.random() < 0.7) {
+  if (boss && Math.random() < 0.7 * DROP_RATE_SCALE) {
     dropArtifact(state, region.tier, 0.35);
   }
 
-  const pillChance = boss ? 0.6 : elite ? 0.18 : 0.06;
+  const pillChance = (boss ? 0.6 : elite ? 0.18 : 0.06) * DROP_RATE_SCALE;
   if (Math.random() < pillChance) {
     const ids = Object.keys(PILLS);
     const id = ids[Math.floor(Math.random() * ids.length)];
