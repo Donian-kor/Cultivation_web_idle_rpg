@@ -278,14 +278,20 @@ export function updateBattle(state) {
 
     const frame = document.getElementById('bt-frame');
     const sigil = document.getElementById('bt-sigil');
-    const art = C.boss ? BOSS_ART[Math.min(10, REGIONS[state.progress.region].tier)] : null;
-    if (art && !frame.querySelector('img')) {
-      frame.innerHTML = `<img src="${art}" alt="${enemy.name}" />`;
-      frame.classList.add('is-boss');
-    } else if (!art && frame.querySelector('img')) {
+    const art = enemy.img || (C.boss ? BOSS_ART[Math.min(10, REGIONS[state.progress.region].tier)] : null);
+    const img = frame?.querySelector('img');
+    if (art) {
+      if (img) {
+        if (img.getAttribute('src') !== art) img.setAttribute('src', art);
+        img.alt = enemy.name;
+      } else if (frame) {
+        frame.innerHTML = `<img src="${art}" alt="${enemy.name}" />`;
+      }
+      frame?.classList.toggle('is-boss', !!C.boss);
+    } else if (img) {
       frame.innerHTML = `<span class="enemy-sigil" id="bt-sigil">${ELEMENTS[enemy.element].hanja}</span>`;
       frame.classList.remove('is-boss');
-    } else if (!art && sigil) {
+    } else if (sigil) {
       sigil.textContent = ELEMENTS[enemy.element].hanja;
     }
 
