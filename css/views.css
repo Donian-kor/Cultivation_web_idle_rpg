@@ -400,7 +400,9 @@
   height: 100%;
   object-fit: cover;
   object-position: center 40%;
-  filter: saturate(0.9);
+  /* 배경을 살짝 흐려 몬스터 실루엣이 더 또렷하게 읽히도록 */
+  filter: saturate(0.9) blur(2px);
+  transform: scale(1.04);
 }
 
 .scene-veil {
@@ -506,16 +508,19 @@
 .enemy-frame {
   position: relative;
   flex: 0 0 auto;
-  width: 240px;
-  height: 240px;
-  border: 1px solid var(--line);
+  /* 배경 세로 높이(320px - 상하 패딩 24px)에 꽉 차게 */
+  width: 296px;
+  height: 296px;
+  /* 몬스터 컷아웃이 배경에 자연스럽게 붙도록 테두리 자체를 제거 */
+  border: 0;
   border-radius: 2px;
   /* 투명 몬스터 PNG가 배경 테마 위에 바로 놓이도록 종이 배경 제거 */
   background: transparent;
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: 0 6px 18px -14px rgba(28, 26, 23, 0.7);
+  /* 테두리·그림자 모두 제거 — 프레임 경계가 보이지 않게 */
+  box-shadow: none;
 }
 
 .enemy-frame::after {
@@ -531,14 +536,15 @@
 
 .enemy-sigil {
   font-family: var(--serif);
-  font-size: 115px;
+  font-size: 142px;
   color: rgba(28, 26, 23, 0.16);
   line-height: 1;
 }
 
+/* 보스도 프레임 테두리는 투명하게 — 등급은 우측 UI 색으로 구분 */
 .enemy-frame.is-boss {
-  border-color: var(--cinnabar);
-  box-shadow: 0 0 0 2px var(--cinnabar-soft);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .enemy-meta {
@@ -548,9 +554,26 @@
   gap: 4px;
   width: min(460px, 100%);
   padding: 8px 20px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
   border-radius: 3px;
   /* 배경 무늬에 묻히지 않도록 한지색 후광을 깐다 */
   background: radial-gradient(ellipse at left center, rgba(243, 236, 221, 0.94) 0%, rgba(243, 236, 221, 0.82) 62%, rgba(243, 236, 221, 0) 100%);
+}
+
+/* 몬스터 등급별 우측 UI 테두리 색 — 보스=주사, 정예=금, 일반=먹 */
+.enemy-meta.is-boss {
+  border-color: var(--cinnabar);
+  box-shadow: 0 0 0 1px var(--cinnabar-soft);
+}
+
+.enemy-meta.is-elite {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(168, 130, 60, 0.14);
+}
+
+.enemy-meta.is-normal {
+  border-color: var(--line);
 }
 
 .enemy-name-row {
@@ -2082,8 +2105,8 @@ body {
   }
 
   .enemy-frame {
-    width: 180px;
-    height: 180px;
+    width: 244px;
+    height: 244px;
   }
 
   .enemy-sigil {
@@ -2113,12 +2136,12 @@ body {
 
 @media (max-height: 820px) and (min-width: 881px) {
   .enemy-frame {
-    width: 146px;
-    height: 146px;
+    width: 244px;
+    height: 244px;
   }
 
   .enemy-sigil {
-    font-size: 77px;
+    font-size: 142px;
   }
 
   .enemy-name {
@@ -2162,8 +2185,12 @@ body {
   }
 
   .enemy-frame {
-    width: 125px;
-    height: 125px;
+    width: 174px;
+    height: 174px;
+  }
+
+  .enemy-sigil {
+    font-size: 100px;
   }
 
   .combat-cols {
