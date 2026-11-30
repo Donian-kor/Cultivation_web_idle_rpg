@@ -1,4 +1,4 @@
-﻿import { replay } from './logic.js?v=81';
+﻿import { replay } from './logic.js?v=82';
 
 function checks(r) {
   return [

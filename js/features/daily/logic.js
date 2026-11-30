@@ -1,5 +1,5 @@
-﻿import { activeSlot, activePlayer, addLog, markDirty } from '../../core/state.js?v=81';
-import { rate } from '../training/logic.js?v=81';
+﻿import { activeSlot, activePlayer, addLog, markDirty } from '../../core/state.js?v=82';
+import { rate } from '../training/logic.js?v=82';
 
 export const SPIRIT_GOAL = 50000;
 export const EVENT_GOAL = 1;

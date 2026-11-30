@@ -1,9 +1,9 @@
-﻿import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=81';
-import { REALMS, realmById } from '../../data/game.js?v=81';
-import { next as random } from '../../core/rng.js?v=81';
-import { record } from '../logbook/logic.js?v=81';
-import { take as snapshotTake } from '../../core/snapshot.js?v=81';
-import { bump as telBump } from '../../core/telemetry.js?v=81';
+﻿import { activePlayer, activeSlot, createPlayer, addLog, markDirty } from '../../core/state.js?v=82';
+import { REALMS, realmById } from '../../data/game.js?v=82';
+import { next as random } from '../../core/rng.js?v=82';
+import { record } from '../logbook/logic.js?v=82';
+import { take as snapshotTake } from '../../core/snapshot.js?v=82';
+import { bump as telBump } from '../../core/telemetry.js?v=82';
 
 export function daoGain(p) {
   const realmIndex = REALMS.findIndex(r => r.id === p.realm);
