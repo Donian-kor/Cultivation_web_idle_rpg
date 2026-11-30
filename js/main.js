@@ -23,7 +23,7 @@ import {
 import { renderSubView, updateSubView } from './ui/views-combined.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked } from './ui/views-growth.js';
-import { renderReincarnation, selectCodexRegion } from './ui/views-world.js';
+import { renderReincarnation, selectCodexRealm } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { reagentById } from './data/cave.js';
@@ -40,7 +40,7 @@ import {
   canEnterRegion,
   setRegion,
 } from './systems/progression.js';
-import { updateCombat, challengeBoss, resetCombat, getCombatState } from './systems/combat.js';
+import { updateCombat, challengeBoss, resetCombat, getCombatState, enemyStatsForRegion } from './systems/combat.js';
 import {
   equipItem,
   unequipItem,
@@ -186,14 +186,16 @@ function openMonsterCodex(id) {
   if (!m) return;
   const region = REGIONS.find((r) => r.id === m.regionId);
   const kills = state.codex.monsters[id] || 0;
+  const stats = enemyStatsForRegion(m, region, { boss: m.isBoss });
   openModal({
     title: `${m.name} <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${m.hanja}</span>`,
     sub: `${region?.name || ''} · ${m.isBoss ? `보스 · ${m.title}` : '요괴'} · 처치 ${kills}회`,
     body: `
       <p class="hint" style="margin-bottom:12px">${m.lore}</p>
-      <div class="kv"><dt>생명</dt><dd class="v">${fmt(m.maxHp)}</dd></div>
-      <div class="kv"><dt>공격</dt><dd class="v">${fmt(m.atk)}</dd></div>
-      <div class="kv"><dt>방어</dt><dd class="v">${fmt(m.def)}</dd></div>
+      <p class="hint" style="margin-bottom:12px">전투 수치는 지역 기준으로 고정됩니다. 장비·공법·환생으로 강해지면 상대가 쉬워집니다.</p>
+      <div class="kv"><dt>생명</dt><dd class="v">${fmt(stats.maxHp)}</dd></div>
+      <div class="kv"><dt>공격</dt><dd class="v">${fmt(stats.atk)}</dd></div>
+      <div class="kv"><dt>방어</dt><dd class="v">${fmt(stats.def)}</dd></div>
       <div class="kv"><dt>오행</dt><dd class="v">${m.element}</dd></div>
       ${m.isBoss ? `<div class="kv"><dt>특성</dt><dd class="v">${m.trait}</dd></div>` : ''}
     `,
@@ -619,8 +621,8 @@ function handleAction(action, target) {
       break;
     }
 
-    case 'codex-region':
-      selectCodexRegion(Number(target.dataset.index));
+    case 'codex-realm':
+      selectCodexRealm(Number(target.dataset.index));
       renderActiveView();
       break;
 
