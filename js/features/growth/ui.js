@@ -1,10 +1,10 @@
-﻿import { esc } from '../../ui/components.js?v=95';
-import { activePlayer } from '../../core/state.js?v=95';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=95';
-import { TREASURES, treasureById } from '../../data/treasures.js?v=95';
-import { ITEMS } from '../../data/items.js?v=95';
-import { treasureCost, getTreasureLevel } from './logic.js?v=95';
-import { ART_EFFECTS, TREASURE_ICONS, ITEM_ICONS } from '../../data/assetMaps.js?v=95';
+﻿import { esc } from '../../ui/components.js?v=96';
+import { activePlayer } from '../../core/state.js?v=96';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=96';
+import { TREASURES, treasureById } from '../../data/treasures.js?v=96';
+import { ITEMS } from '../../data/items.js?v=96';
+import { treasureCost, getTreasureLevel } from './logic.js?v=96';
+import { ART_EFFECTS, TREASURE_ICONS, ITEM_ICONS } from '../../data/assetMaps.js?v=96';
 
 const GLYPH = {
   불: '火', 화: '火', 수: '水', 빙: '氷', 풍: '風', 바람: '風', 금: '金', 토: '土', 땅: '土', 목: '木', 나무: '木', 뇌: '雷', 혈: '血'

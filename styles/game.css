@@ -310,13 +310,18 @@ body {
   position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: 88px;
   background:
-    linear-gradient(rgba(9,15,28,.22), rgba(9,15,28,.66)),
+    linear-gradient(to bottom, rgba(9,15,28,.05) 0%, rgba(9,15,28,.02) 42%, rgba(9,15,28,.62) 100%),
     url('../assets/generated/title-art.jpg') center/cover no-repeat,
     #0b1222;
   transition: opacity .35s ease;
 }
 #title-screen.hidden { opacity: 0; pointer-events: none; }
-#title-screen .title-logo, #title-screen .title-mark { display: none; }
+#title-screen .title-mark { display: none; }
+#title-screen .title-logo {
+  font-size: 18px; font-weight: 700; letter-spacing: .45em; color: var(--gold);
+  text-shadow: 0 0 10px rgba(244,213,138,.85), 0 0 24px rgba(244,213,138,.45), 0 2px 6px rgba(0,0,0,.9);
+  margin-bottom: 2px;
+}
 .title-inner { text-align: center; }
 .title-sub { color: var(--muted); margin:6px 0 24px; text-shadow:0 2px 8px rgba(0,0,0,.9); }
 .title-mark { font-size: 42px; color: var(--gold); opacity:.8; animation:titleGlow 6s ease-in-out infinite; }

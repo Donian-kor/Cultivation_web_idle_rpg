@@ -1,4 +1,4 @@
-﻿import * as rebirthUi from '../rebirth/ui.js?v=95';
+﻿import * as rebirthUi from '../rebirth/ui.js?v=96';
 
 const OFFLINE_SUBS = [
   { id: 'offline', label: '오프라인' },
