@@ -1,10 +1,10 @@
-﻿import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=75';
-import { realmById, nextRealm } from '../../data/game.js?v=75';
-import { setSeed, next as random } from '../../core/rng.js?v=75';
-import { breakthroughPenalty } from '../training/logic.js?v=75';
-import { maybeTribulation } from '../rebirth/logic.js?v=75';
-import { record, story } from '../logbook/logic.js?v=75';
-import { bump as telBump } from '../../core/telemetry.js?v=75';
+﻿import { activeSlot, activePlayer, recalcStats, markDirty, addLog } from '../../core/state.js?v=76';
+import { realmById, nextRealm } from '../../data/game.js?v=76';
+import { setSeed, next as random } from '../../core/rng.js?v=76';
+import { breakthroughPenalty } from '../training/logic.js?v=76';
+import { maybeTribulation } from '../rebirth/logic.js?v=76';
+import { record, story } from '../logbook/logic.js?v=76';
+import { bump as telBump } from '../../core/telemetry.js?v=76';
 
 const PITY_BONUS = [0, 0, 0.08, 0.18, 0.30, 1];
 
