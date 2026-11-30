@@ -1,6 +1,6 @@
-import { esc } from '../../ui/components.js?v=96';
-import { activePlayer } from '../../core/state.js?v=96';
-import { isUnlocked } from '../unlock/logic.js?v=96';
+import { esc } from '../../ui/components.js?v=98';
+import { activePlayer } from '../../core/state.js?v=98';
+import { isUnlocked } from '../unlock/logic.js?v=98';
 
 const HUB_TO_GROUP = {
   'hub-basic': '기본',
