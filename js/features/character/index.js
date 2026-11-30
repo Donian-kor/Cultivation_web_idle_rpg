@@ -1,23 +1,37 @@
-﻿import * as logic from './logic.js?v=89';
-import * as io from './io.js?v=89';
-import * as ui from './ui.js?v=89';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=89';
-import { activeSlot } from '../../core/state.js?v=89';
-import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=89';
-import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=89';
-import { savePrefs } from '../../core/prefs.js?v=89';
-import { setSound } from '../../core/audio.js?v=89';
-import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=89';
+﻿import * as logic from './logic.js?v=91';
+import * as io from './io.js?v=91';
+import * as ui from './ui.js?v=91';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=91';
+import { activeSlot } from '../../core/state.js?v=91';
+import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=91';
+import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=91';
+import { savePrefs } from '../../core/prefs.js?v=91';
+import { setSound } from '../../core/audio.js?v=91';
+import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=91';
 
 export const character = {
   id: 'character',
   screens: ['select', 'settings'],
 
   render(ctx) {
-    return ctx.state.screen === 'settings' ? ui.renderSettings(ctx) : ui.renderSelect(ctx);
+    if (ctx.state.screen === 'settings') {
+      if (!ctx.state.settingsSub) ctx.state.settingsSub = 'settings';
+      const sub = ctx.state.settingsSub;
+      const chips = `<div class="sub-chip-bar">
+        <button class="sub-chip ${sub === 'settings' ? 'active' : ''}" data-action="settings-sub" data-id="settings">설정</button>
+        <button class="sub-chip ${sub === 'system' ? 'active' : ''}" data-action="settings-sub" data-id="system">시스템</button>
+      </div>`;
+      if (sub === 'system') {
+        const sys = ctx.modules.find(m => m.id === 'system');
+        return chips + (sys && sys.render ? sys.render(ctx) : '');
+      }
+      return chips + ui.renderSettings(ctx);
+    }
+    return ui.renderSelect(ctx);
   },
 
   actions: {
+    'settings-sub': (ctx, el) => { ctx.state.settingsSub = el.dataset.id; ctx.markDirty(); },
     'char-new': (ctx) => {
       const root = document.getElementById('modal-root');
       const portraits = [

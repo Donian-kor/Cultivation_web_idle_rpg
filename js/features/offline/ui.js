@@ -1,7 +1,19 @@
-﻿export function render(ctx) {
+﻿import * as rebirthUi from '../rebirth/ui.js?v=91';
+
+const OFFLINE_SUBS = [
+  { id: 'offline', label: '오프라인' },
+  { id: 'rebirth', label: '환생' }
+];
+
+export function render(ctx) {
+  if (!ctx.state.offlineSub) ctx.state.offlineSub = 'offline';
+  const sub = ctx.state.offlineSub;
+  const chips = OFFLINE_SUBS.map(s => `<button class="sub-chip ${sub === s.id ? 'active' : ''}" data-action="offline-sub" data-id="${s.id}">${s.label}</button>`).join('');
+  const chipBar = `<div class="sub-chip-bar">${chips}</div>`;
+  if (sub === 'rebirth') return chipBar + rebirthUi.render(ctx);
   const s = ctx.state.lastOffline;
-  if (!s) return '<div class="card">아직 오프라인 정산 기록이 없습니다.</div>';
-  return `<h2>오프라인 수련</h2>
+  if (!s) return chipBar + '<div class="card">아직 오프라인 정산 기록이 없습니다.</div>';
+  return chipBar + `<h2>오프라인 수련</h2>
     <div class="panel">
       <div class="panel-title">정산 요약</div>
       <div class="metric-grid">

@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=89';
-import * as ui from './ui.js?v=89';
-import { toast } from '../../ui/components.js?v=89';
+﻿import * as logic from './logic.js?v=91';
+import * as ui from './ui.js?v=91';
+import { toast } from '../../ui/components.js?v=91';
 
 export const offline = {
   id: 'offline',
@@ -14,6 +14,8 @@ export const offline = {
     }
     return result;
   },
-  actions: {}
+  actions: {
+    'offline-sub': (ctx, el) => { ctx.state.offlineSub = el.dataset.id; ctx.markDirty(); }
+  }
 };
 
