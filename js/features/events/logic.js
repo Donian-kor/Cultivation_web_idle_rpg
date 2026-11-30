@@ -1,10 +1,10 @@
-﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=88';
-import { next as random } from '../../core/rng.js?v=88';
-import { techniqueById } from '../../data/arts.js?v=88';
-import { onEvent } from '../daily/logic.js?v=88';
-import { record } from '../logbook/logic.js?v=88';
-import { EVENTS } from './data.js?v=88';
-import { NPCS } from '../bond/data.js?v=88';
+﻿import { activePlayer, activeSlot, addLog, markDirty } from '../../core/state.js?v=89';
+import { next as random } from '../../core/rng.js?v=89';
+import { techniqueById } from '../../data/arts.js?v=89';
+import { onEvent } from '../daily/logic.js?v=89';
+import { record } from '../logbook/logic.js?v=89';
+import { EVENTS } from './data.js?v=89';
+import { NPCS } from '../bond/data.js?v=89';
 
 export { EVENTS };
 

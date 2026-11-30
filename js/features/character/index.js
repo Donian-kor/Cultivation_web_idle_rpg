@@ -1,12 +1,13 @@
-﻿import * as logic from './logic.js?v=88';
-import * as io from './io.js?v=88';
-import * as ui from './ui.js?v=88';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=88';
-import { activeSlot } from '../../core/state.js?v=88';
-import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=88';
-import { savePrefs } from '../../core/prefs.js?v=88';
-import { setSound } from '../../core/audio.js?v=88';
-import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=88';
+﻿import * as logic from './logic.js?v=89';
+import * as io from './io.js?v=89';
+import * as ui from './ui.js?v=89';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=89';
+import { activeSlot } from '../../core/state.js?v=89';
+import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=89';
+import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=89';
+import { savePrefs } from '../../core/prefs.js?v=89';
+import { setSound } from '../../core/audio.js?v=89';
+import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=89';
 
 export const character = {
   id: 'character',
@@ -34,7 +35,7 @@ export const character = {
         <div class="panel-title" style="margin-top:10px">초상화 선택</div>
         <div class="portrait-grid" id="portrait-grid">
           ${portraits.map(p => `<button type="button" class="portrait-tile ${p.id === selected ? 'selected' : ''}" data-portrait="${p.id}">
-            <img src="./assets/generated/portraits/${p.id}.svg" alt="${p.label}">
+            <img src="${HERO_PORTRAITS[p.id]}" alt="${p.label}">
             <span>${p.label}</span>
           </button>`).join('')}
         </div>
