@@ -1,6 +1,6 @@
-﻿import * as logic from './logic.js?v=77';
-import * as ui from './ui.js?v=77';
-import { toast } from '../../ui/components.js?v=77';
+﻿import * as logic from './logic.js?v=78';
+import * as ui from './ui.js?v=78';
+import { toast } from '../../ui/components.js?v=78';
 
 export const cave = {
   id: 'cave',

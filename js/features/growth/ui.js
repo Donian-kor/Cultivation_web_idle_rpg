@@ -1,9 +1,10 @@
-﻿import { esc } from '../../ui/components.js?v=77';
-import { activePlayer } from '../../core/state.js?v=77';
-import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=77';
-import { TREASURES, treasureById } from '../../data/treasures.js?v=77';
-import { ITEMS } from '../../data/items.js?v=77';
-import { treasureCost, getTreasureLevel } from './logic.js?v=77';
+﻿import { esc } from '../../ui/components.js?v=78';
+import { activePlayer } from '../../core/state.js?v=78';
+import { TECHNIQUES, SPELLS, STRATEGIES } from '../../data/arts.js?v=78';
+import { TREASURES, treasureById } from '../../data/treasures.js?v=78';
+import { ITEMS } from '../../data/items.js?v=78';
+import { treasureCost, getTreasureLevel } from './logic.js?v=78';
+import { ART_EFFECTS, TREASURE_ICONS, ITEM_ICONS } from '../../data/assetMaps.js?v=78';
 
 const GLYPH = {
   불: '火', 화: '火', 수: '水', 빙: '氷', 풍: '風', 바람: '風', 금: '金', 토: '土', 땅: '土', 목: '木', 나무: '木', 뇌: '雷', 혈: '血'
@@ -13,13 +14,13 @@ function glyph(name, element) {
   return GLYPH[element] || GLYPH[name[0]] || name[0] || '✦';
 }
 
-function slot({ id, name, rarity, glyphText, badge, tip, action, equipped, locked, extraClass }) {
+function slot({ id, name, rarity, glyphText, badge, tip, action, equipped, locked, extraClass, image }) {
   return `<button type="button" class="inv-slot ${equipped ? 'equipped' : ''} ${locked ? 'locked' : ''} ${extraClass || ''}"
     data-rarity="${esc(rarity || '일반')}"
     data-action="${action}" data-id="${esc(id)}"
     data-tip="${esc(tip)}" ${locked ? 'disabled' : ''}>
     ${badge ? `<span class="badge">${esc(badge)}</span>` : ''}
-    <span class="glyph">${esc(glyphText)}</span>
+    ${image ? `<img class="slot-img" src="${esc(image)}" alt="">` : `<span class="glyph">${esc(glyphText)}</span>`}
     <span class="name">${esc(name)}</span>
   </button>`;
 }
@@ -32,7 +33,7 @@ export function renderArts(ctx) {
     const has = owned.includes(t.id);
     const equipped = p.technique === t.id;
     const tip = `${t.name} · ${t.rarity} · ${t.element}\n${t.desc}\n수련 +${Math.round((t.training || 0) * 100)}% · 공격 +${Math.round((t.atk || 0) * 100)}% · 방어 +${Math.round((t.def || 0) * 100)}%\n${has ? '클릭해서 장착' : '기연에서 획득 가능'}`;
-    return slot({ id: t.id, name: t.name, rarity: t.rarity, glyphText: glyph(t.name, t.element), badge: equipped ? '장착' : has ? '보유' : '미획득', tip, action: 'equip-art', equipped, locked: !has });
+    return slot({ id: t.id, name: t.name, rarity: t.rarity, glyphText: glyph(t.name, t.element), image: ART_EFFECTS[t.name], badge: equipped ? '장착' : has ? '보유' : '미획득', tip, action: 'equip-art', equipped, locked: !has });
   }).join('');
 
   return `<h2>공법</h2>

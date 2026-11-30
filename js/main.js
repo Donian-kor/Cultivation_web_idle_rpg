@@ -1,35 +1,36 @@
-﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=77';
-import * as storage from './core/save.js?v=77';
-import { startTicker } from './core/tick.js?v=77';
-import { render } from './ui/router.js?v=77';
-import { updateNumbers } from './ui/patch.js?v=77';
-import { toast } from './ui/components.js?v=77';
-import * as shell from './ui/shell.js?v=77';
-import { character, handleImport } from './features/character/index.js?v=77';
-import { training } from './features/training/index.js?v=77';
-import { breakthrough } from './features/breakthrough/index.js?v=77';
-import { battle } from './features/battle/index.js?v=77';
-import { region } from './features/region/index.js?v=77';
-import { growth } from './features/growth/index.js?v=77';
-import { events } from './features/events/index.js?v=77';
-import { cave } from './features/cave/index.js?v=77';
-import { social } from './features/social/index.js?v=77';
-import { rebirth } from './features/rebirth/index.js?v=77';
-import { bond } from './features/bond/index.js?v=77';
-import { arena } from './features/arena/index.js?v=77';
-import { daily } from './features/daily/index.js?v=77';
-import { logbook } from './features/logbook/index.js?v=77';
-import { verify } from './features/verify/index.js?v=77';
-import { system } from './features/system/index.js?v=77';
-import { offline } from './features/offline/index.js?v=77';
-import { graph } from './features/graph/index.js?v=77';
-import { share } from './features/share/index.js?v=77';
-import { lab } from './features/lab/index.js?v=77';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=77';
-import { initAudio, setSound, sfx } from './core/audio.js?v=77';
-import { bump as telemetryBump } from './core/telemetry.js?v=77';
-import { loadContent } from './data/loader.js?v=77';
-import { REGIONS } from './data/game.js?v=77';
+﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=78';
+import * as storage from './core/save.js?v=78';
+import { startTicker } from './core/tick.js?v=78';
+import { render } from './ui/router.js?v=78';
+import { updateNumbers } from './ui/patch.js?v=78';
+import { toast } from './ui/components.js?v=78';
+import * as shell from './ui/shell.js?v=78';
+import { character, handleImport } from './features/character/index.js?v=78';
+import { training } from './features/training/index.js?v=78';
+import { breakthrough } from './features/breakthrough/index.js?v=78';
+import { battle } from './features/battle/index.js?v=78';
+import { region } from './features/region/index.js?v=78';
+import { REGION_IMG } from './features/region/ui.js?v=78';
+import { growth } from './features/growth/index.js?v=78';
+import { events } from './features/events/index.js?v=78';
+import { cave } from './features/cave/index.js?v=78';
+import { social } from './features/social/index.js?v=78';
+import { rebirth } from './features/rebirth/index.js?v=78';
+import { bond } from './features/bond/index.js?v=78';
+import { arena } from './features/arena/index.js?v=78';
+import { daily } from './features/daily/index.js?v=78';
+import { logbook } from './features/logbook/index.js?v=78';
+import { verify } from './features/verify/index.js?v=78';
+import { system } from './features/system/index.js?v=78';
+import { offline } from './features/offline/index.js?v=78';
+import { graph } from './features/graph/index.js?v=78';
+import { share } from './features/share/index.js?v=78';
+import { lab } from './features/lab/index.js?v=78';
+import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=78';
+import { initAudio, setSound, sfx } from './core/audio.js?v=78';
+import { bump as telemetryBump } from './core/telemetry.js?v=78';
+import { loadContent } from './data/loader.js?v=78';
+import { REGIONS } from './data/game.js?v=78';
 
 let appliedRegionKey = '';
 function applyRegionBg() {
@@ -39,14 +40,11 @@ function applyRegionBg() {
   if (appliedRegionKey === key) return;
   appliedRegionKey = key;
 
-  // 한 경지의 배경 1장을 지역 수만큼 세로로 나눠, 각 지역이 그 장면의 한 단을 표시합니다.
-  const realmRegions = REGIONS.filter(r => r.realm === region.realm);
-  const count = realmRegions.length;
-  const index = realmRegions.findIndex(r => r.id === region.id);
-  const percent = count > 1 ? (index / (count - 1) * 100).toFixed(2) : 0;
-  document.body.style.setProperty('--region-bg', `url('/assets/generated/realms/${region.realm}.jpg')`);
-  document.body.style.setProperty('--region-bg-size', `100% ${count * 100}%`);
-  document.body.style.setProperty('--region-bg-pos', `0 ${percent}%`);
+  // 지역별 개별 배경 이미지를 적용합니다.
+  const imgFile = REGION_IMG[region.id] || 'region_00.jpg';
+  document.body.style.setProperty('--region-bg', `url('/assets/generated/regions/${imgFile}')`);
+  document.body.style.setProperty('--region-bg-size', 'cover');
+  document.body.style.setProperty('--region-bg-pos', 'center');
 }
 
 const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, daily, logbook, share, offline, system, graph, lab, verify];
