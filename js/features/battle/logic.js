@@ -1,11 +1,11 @@
-﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=92';
-import { regionById, monsterForRegion } from '../../data/game.js?v=92';
-import { next as random, range } from '../../core/rng.js?v=92';
-import { stoneMultiplier } from '../training/logic.js?v=92';
-import { battleModifiers } from '../growth/logic.js?v=92';
-import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=92';
-import { bump as telBump } from '../../core/telemetry.js?v=92';
-import { ITEMS } from '../../data/items.js?v=92';
+﻿import { activePlayer, addLog, markDirty } from '../../core/state.js?v=93';
+import { regionById, monsterForRegion } from '../../data/game.js?v=93';
+import { next as random, range } from '../../core/rng.js?v=93';
+import { stoneMultiplier } from '../training/logic.js?v=93';
+import { battleModifiers } from '../growth/logic.js?v=93';
+import { onMonsterEncounter, onMonsterDefeat, codexComplete } from '../social/logic.js?v=93';
+import { bump as telBump } from '../../core/telemetry.js?v=93';
+import { ITEMS } from '../../data/items.js?v=93';
 
 function karmaBonus(p) {
   const karma = Math.max(-200, Math.min(200, p.karma || 0));

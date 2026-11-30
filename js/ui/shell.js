@@ -1,8 +1,9 @@
-﻿import { esc, gauge } from './components.js?v=92';
-import { realmById, nextRealm } from '../data/game.js?v=92';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=92';
-import { nextCost } from '../features/training/logic.js?v=92';
-import { isUnlocked } from '../features/unlock/logic.js?v=92';
+﻿import { esc, gauge } from './components.js?v=93';
+import { realmById, nextRealm } from '../data/game.js?v=93';
+import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=93';
+import { nextCost } from '../features/training/logic.js?v=93';
+import { isUnlocked } from '../features/unlock/logic.js?v=93';
+import { HERO_PORTRAITS } from '../data/assetMaps.js?v=93';
 
 const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
 
@@ -78,7 +79,7 @@ export function renderStatus(ctx) {
   return `<div class="hud">
     <div class="hud-top">
       <div style="display:flex;align-items:center;gap:8px">
-        <img class="char-portrait" src="./assets/generated/portraits/${esc(p.portrait || 'male1')}.svg" alt="" onerror="this.style.display='none'">
+        <img class="char-portrait" src="${esc(HERO_PORTRAITS[p.portrait || 'male1'] || HERO_PORTRAITS.male1)}" alt="" onerror="this.style.display='none'">
         <div>
         <div class="realm-badge">${esc(slot.name)} · ${esc(realmById(p.realm).name)} ${p.realmStage}성</div>
         <div class="idle-mark"><i></i>${activity}</div>

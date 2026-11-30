@@ -1,6 +1,6 @@
-﻿import { esc } from '../../ui/components.js?v=92';
-import { activePlayer } from '../../core/state.js?v=92';
-import { ensure, complete, SPIRIT_GOAL, EVENT_GOAL, REWARD } from './logic.js?v=92';
+﻿import { esc } from '../../ui/components.js?v=93';
+import { activePlayer } from '../../core/state.js?v=93';
+import { ensure, complete, SPIRIT_GOAL, EVENT_GOAL, REWARD } from './logic.js?v=93';
 
 export function render(ctx) {
   const p = activePlayer();
