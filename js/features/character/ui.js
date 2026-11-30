@@ -1,12 +1,13 @@
-﻿import { esc } from '../../ui/components.js?v=81';
-import { realmById } from '../../data/game.js?v=81';
-import { formatYears } from '../../core/state.js?v=81';
-import { list as snapshotList } from '../../core/snapshot.js?v=81';
-import { load as telemetryLoad } from '../../core/telemetry.js?v=81';
+﻿import { esc } from '../../ui/components.js?v=82';
+import { realmById } from '../../data/game.js?v=82';
+import { formatYears } from '../../core/state.js?v=82';
+import { list as snapshotList } from '../../core/snapshot.js?v=82';
+import { load as telemetryLoad } from '../../core/telemetry.js?v=82';
 
 export function renderSelect(ctx) {
   const tiles = ctx.state.data.slots.map(s => `
     <div class="slot-tile">
+      <img class="char-portrait" src="./assets/generated/portraits/${esc(s.player.portrait || 'male1')}.svg" alt="${esc(s.name)}" onerror="this.style.display='none'">
       <div class="realm-badge">${esc(realmById(s.player.realm).name)} ${s.player.realmStage}성</div>
       <strong class="gold">${esc(s.name)}</strong>
       <div class="muted">수명 ${formatYears(s.player.lifespan)} · 환생 ${s.player.reincarnationCount}회</div>

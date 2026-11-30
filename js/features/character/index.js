@@ -1,12 +1,12 @@
-﻿import * as logic from './logic.js?v=81';
-import * as io from './io.js?v=81';
-import * as ui from './ui.js?v=81';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=81';
-import { activeSlot } from '../../core/state.js?v=81';
-import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=81';
-import { savePrefs } from '../../core/prefs.js?v=81';
-import { setSound } from '../../core/audio.js?v=81';
-import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=81';
+﻿import * as logic from './logic.js?v=82';
+import * as io from './io.js?v=82';
+import * as ui from './ui.js?v=82';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=82';
+import { activeSlot } from '../../core/state.js?v=82';
+import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=82';
+import { savePrefs } from '../../core/prefs.js?v=82';
+import { setSound } from '../../core/audio.js?v=82';
+import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=82';
 
 export const character = {
   id: 'character',
@@ -17,11 +17,48 @@ export const character = {
   },
 
   actions: {
-    'char-new': (ctx) => promptDialog('새 수련자', '무명', name => {
-      const slot = logic.create(ctx, name);
-      if (slot) { ctx.setScreen('train'); toast(`${name}의 수련이 시작되었다.`); }
-      else alert('캐릭터는 최대 8명까지 만들 수 있습니다.');
-    }),
+    'char-new': (ctx) => {
+      const root = document.getElementById('modal-root');
+      const portraits = [
+        { id: 'male1', label: '남자 1' },
+        { id: 'male2', label: '남자 2' },
+        { id: 'female1', label: '여자 1' },
+        { id: 'female2', label: '여자 2' }
+      ];
+      let selected = 'male1';
+      root.innerHTML = `<div class="modal-back"><div class="modal" style="width:min(520px,94vw)">
+        <h2>새 수련자</h2>
+        <div class="row" style="margin:8px 0">
+          <label style="flex:1">이름 <input id="new-name" type="text" value="무명" style="width:100%;padding:6px 8px;margin-top:4px"></label>
+        </div>
+        <div class="panel-title" style="margin-top:10px">초상화 선택</div>
+        <div class="portrait-grid" id="portrait-grid">
+          ${portraits.map(p => `<button type="button" class="portrait-tile ${p.id === selected ? 'selected' : ''}" data-portrait="${p.id}">
+            <img src="./assets/generated/portraits/${p.id}.svg" alt="${p.label}">
+            <span>${p.label}</span>
+          </button>`).join('')}
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn" id="char-new-cancel">취소</button>
+          <button class="btn primary" id="char-new-ok">시작</button>
+        </div>
+      </div></div>`;
+      const grid = root.querySelector('#portrait-grid');
+      grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.portrait-tile');
+        if (!btn) return;
+        selected = btn.dataset.portrait;
+        grid.querySelectorAll('.portrait-tile').forEach(b => b.classList.toggle('selected', b.dataset.portrait === selected));
+      });
+      root.querySelector('#char-new-cancel').onclick = () => { root.innerHTML = ''; };
+      root.querySelector('#char-new-ok').onclick = () => {
+        const name = root.querySelector('#new-name').value.trim() || '무명';
+        const slot = logic.create(ctx, name, selected);
+        root.innerHTML = '';
+        if (slot) { ctx.setScreen('train'); toast(`${name}의 수련이 시작되었다.`); }
+        else alert('캐릭터는 최대 8명까지 만들 수 있습니다.');
+      };
+    },
     'char-select': (ctx, el) => {
       if (logic.select(ctx, el.dataset.id)) {
         const offline = ctx.modules.find(m => m.id === 'offline');

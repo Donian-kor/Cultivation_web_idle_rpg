@@ -1,9 +1,9 @@
-﻿import { createSlot, createPlayer, activeSlot, markDirty, addLog } from '../../core/state.js?v=81';
-import { MAX_SLOTS } from '../../core/constants.js?v=81';
+﻿import { createSlot, createPlayer, activeSlot, markDirty, addLog } from '../../core/state.js?v=82';
+import { MAX_SLOTS } from '../../core/constants.js?v=82';
 
-export function create(ctx, name) {
+export function create(ctx, name, portrait) {
   if (ctx.state.data.slots.length >= MAX_SLOTS) return null;
-  const slot = createSlot(name);
+  const slot = createSlot(name, portrait);
   ctx.state.data.slots.push(slot);
   ctx.state.data.activeSlotId = slot.id;
   addLog(`새 수련자 ${slot.name}이(가) 수련을 시작했다.`);

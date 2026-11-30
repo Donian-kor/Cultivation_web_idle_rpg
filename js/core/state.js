@@ -1,5 +1,5 @@
-﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=81';
-import { realmById, stageHP, spiritCap } from '../data/game.js?v=81';
+﻿import { SAVE_VERSION, MAX_LOG, OFFLINE_DEFAULT_HOURS } from './constants.js?v=82';
+import { realmById, stageHP, spiritCap } from '../data/game.js?v=82';
 
 export const state = {
   data: { version: SAVE_VERSION, activeSlotId: null, slots: [] },
@@ -15,12 +15,13 @@ export const state = {
   regionId: 'cheongun'
 };
 
-export function createPlayer(name) {
+export function createPlayer(name, portrait) {
   const realm = realmById('yeongi');
   const hp = stageHP(realm, 1);
   const life = realm.lifespanYears * 365;
   return {
     name: name || '무명',
+    portrait: portrait || 'male1',
     realm: realm.id, realmStage: 1, maxStage: 1,
     hp, hpMax: hp,
     spirit: 0, spiritMax: spiritCap('yeongi', 1),
@@ -52,7 +53,7 @@ export function createPlayer(name) {
   };
 }
 
-export function createSlot(name) {
+export function createSlot(name, portrait) {
   const now = Date.now();
   return {
     id: 'slot_' + now.toString(36) + Math.floor(Math.random() * 1000).toString(36),
@@ -66,7 +67,7 @@ export function createSlot(name) {
     logBuffer: [],
     offlineCapHours: OFFLINE_DEFAULT_HOURS,
     entitlements: { offlineCapHours: OFFLINE_DEFAULT_HOURS, purchasedAt: null, couponKey: null },
-    player: createPlayer(name)
+    player: createPlayer(name, portrait)
   };
 }
 
