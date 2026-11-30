@@ -1,13 +1,13 @@
-﻿import * as logic from './logic.js?v=95';
-import * as io from './io.js?v=95';
-import * as ui from './ui.js?v=95';
-import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=95';
-import { activeSlot } from '../../core/state.js?v=95';
-import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=95';
-import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=95';
-import { savePrefs } from '../../core/prefs.js?v=95';
-import { setSound } from '../../core/audio.js?v=95';
-import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=95';
+﻿import * as logic from './logic.js?v=96';
+import * as io from './io.js?v=96';
+import * as ui from './ui.js?v=96';
+import { confirmDialog, promptDialog, toast } from '../../ui/components.js?v=96';
+import { activeSlot } from '../../core/state.js?v=96';
+import { take as snapshotTake, restore as snapshotRestore } from '../../core/snapshot.js?v=96';
+import { HERO_PORTRAITS } from '../../data/assetMaps.js?v=96';
+import { savePrefs } from '../../core/prefs.js?v=96';
+import { setSound } from '../../core/audio.js?v=96';
+import { exportJSON as telemetryExport } from '../../core/telemetry.js?v=96';
 
 export const character = {
   id: 'character',
