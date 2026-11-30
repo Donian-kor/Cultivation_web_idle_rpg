@@ -1,37 +1,37 @@
-﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=84';
-import * as storage from './core/save.js?v=84';
-import { startTicker } from './core/tick.js?v=84';
-import { render } from './ui/router.js?v=84';
-import { updateNumbers } from './ui/patch.js?v=84';
-import { toast } from './ui/components.js?v=84';
-import * as shell from './ui/shell.js?v=84';
-import { character, handleImport } from './features/character/index.js?v=84';
-import { training } from './features/training/index.js?v=84';
-import { breakthrough } from './features/breakthrough/index.js?v=84';
-import { battle } from './features/battle/index.js?v=84';
-import { region } from './features/region/index.js?v=84';
-import { REGION_IMG } from './features/region/ui.js?v=84';
-import { growth } from './features/growth/index.js?v=84';
-import { events } from './features/events/index.js?v=84';
-import { cave } from './features/cave/index.js?v=84';
-import { social } from './features/social/index.js?v=84';
-import { rebirth } from './features/rebirth/index.js?v=84';
-import { bond } from './features/bond/index.js?v=84';
-import { arena } from './features/arena/index.js?v=84';
-import { daily } from './features/daily/index.js?v=84';
-import { logbook } from './features/logbook/index.js?v=84';
-import { verify } from './features/verify/index.js?v=84';
-import { system } from './features/system/index.js?v=84';
-import { hub } from './features/hub/index.js?v=84';
-import { offline } from './features/offline/index.js?v=84';
-import { graph } from './features/graph/index.js?v=84';
-import { share } from './features/share/index.js?v=84';
-import { lab } from './features/lab/index.js?v=84';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=84';
-import { initAudio, setSound, sfx } from './core/audio.js?v=84';
-import { bump as telemetryBump } from './core/telemetry.js?v=84';
-import { loadContent } from './data/loader.js?v=84';
-import { REGIONS } from './data/game.js?v=84';
+﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=85';
+import * as storage from './core/save.js?v=85';
+import { startTicker } from './core/tick.js?v=85';
+import { render } from './ui/router.js?v=85';
+import { updateNumbers } from './ui/patch.js?v=85';
+import { toast } from './ui/components.js?v=85';
+import * as shell from './ui/shell.js?v=85';
+import { character, handleImport } from './features/character/index.js?v=85';
+import { training } from './features/training/index.js?v=85';
+import { breakthrough } from './features/breakthrough/index.js?v=85';
+import { battle } from './features/battle/index.js?v=85';
+import { region } from './features/region/index.js?v=85';
+import { REGION_IMG } from './features/region/ui.js?v=85';
+import { growth } from './features/growth/index.js?v=85';
+import { events } from './features/events/index.js?v=85';
+import { cave } from './features/cave/index.js?v=85';
+import { social } from './features/social/index.js?v=85';
+import { rebirth } from './features/rebirth/index.js?v=85';
+import { bond } from './features/bond/index.js?v=85';
+import { arena } from './features/arena/index.js?v=85';
+import { daily } from './features/daily/index.js?v=85';
+import { logbook } from './features/logbook/index.js?v=85';
+import { verify } from './features/verify/index.js?v=85';
+import { system } from './features/system/index.js?v=85';
+import { hub } from './features/hub/index.js?v=85';
+import { offline } from './features/offline/index.js?v=85';
+import { graph } from './features/graph/index.js?v=85';
+import { share } from './features/share/index.js?v=85';
+import { lab } from './features/lab/index.js?v=85';
+import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=85';
+import { initAudio, setSound, sfx } from './core/audio.js?v=85';
+import { bump as telemetryBump } from './core/telemetry.js?v=85';
+import { loadContent } from './data/loader.js?v=85';
+import { REGIONS } from './data/game.js?v=85';
 
 let appliedRegionKey = '';
 function applyRegionBg() {
@@ -150,7 +150,7 @@ async function boot() {
       setScreen(el.dataset.screen);
       return;
     }
-    if (action === 'more-open') { shell.openMore(ctx); return; }
+    if (action === 'group-toggle') { ctx.state.openGroup = (ctx.state.openGroup === el.dataset.group) ? null : el.dataset.group; render(ctx); return; }
     if (action === 'log-filter') { state.logFilter = el.dataset.filter; markDirty(); return; }
     if (action === 'log-toggle') {
       const panel = document.getElementById('log-panel');
