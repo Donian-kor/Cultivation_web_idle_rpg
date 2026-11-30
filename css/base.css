@@ -356,6 +356,90 @@ img {
   border-radius: 8px;
 }
 
+/* ── 아코디언 하위 메뉴 ──────────────────────────── */
+
+.tab-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.tab {
+  width: 100%;
+}
+
+.tab-caret {
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--ink-ghost);
+  transition: transform 0.24s var(--ease);
+}
+
+.tab-group.is-open .tab-caret {
+  transform: rotate(180deg);
+  color: var(--cinnabar);
+}
+
+.tab-subs {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px;
+  padding-left: 14px;
+  overflow: hidden;
+}
+
+.tab-group.is-open .tab-subs {
+  display: flex;
+  animation: subIn 0.24s var(--ease);
+}
+
+@keyframes subIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tab-sub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px 5px 10px;
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  text-align: left;
+  transition: 0.16s var(--ease);
+}
+
+.tab-sub-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: 0.16s var(--ease);
+  flex: 0 0 auto;
+}
+
+.tab-sub:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.tab-sub.is-active {
+  color: var(--cinnabar);
+  background: var(--cinnabar-soft);
+}
+
+.tab-sub.is-active .tab-sub-dot {
+  background: var(--cinnabar);
+}
+
 /* ── 작업 영역 ───────────────────────────────────── */
 
 .workspace {
@@ -619,7 +703,7 @@ img {
 
 @media (max-width: 1120px) {
   .stage {
-    grid-template-columns: 64px minmax(0, 1fr) 250px;
+    grid-template-columns: 92px minmax(0, 1fr) 250px;
   }
 
   .tabrail {
@@ -638,6 +722,25 @@ img {
   }
 
   .tab-hanja {
+    display: none;
+  }
+
+  .tab-caret {
+    display: none;
+  }
+
+  .tab-subs {
+    padding-left: 0;
+  }
+
+  .tab-sub {
+    justify-content: center;
+    padding: 4px 2px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+
+  .tab-sub-dot {
     display: none;
   }
 
@@ -701,9 +804,9 @@ img {
     top: 62px;
     z-index: 3;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 2px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: visible;
     padding: 6px 10px;
     border-right: none;
     border-bottom: 1px solid var(--line-soft);
@@ -711,8 +814,13 @@ img {
     backdrop-filter: blur(6px);
   }
 
+  .tab-group {
+    flex: 0 0 auto;
+  }
+
   .tab {
     flex: 0 0 auto;
+    width: auto;
     flex-direction: row;
     padding: 6px 10px;
     gap: 4px;
@@ -720,6 +828,10 @@ img {
 
   .tab-hanja {
     display: inline;
+  }
+
+  .tab-subs {
+    margin-bottom: 0;
   }
 
   .workspace {

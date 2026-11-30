@@ -12,6 +12,25 @@ import { onDailyEvent } from './daily.js';
 export const EVENT_INTERVAL = 4 * 60 * 1000;
 export const EVENT_COOLDOWN = 90 * 1000;
 
+// 전투 중 0.02% 확률로 기연을 띄운다.
+export const BATTLE_EVENT_CHANCE = 0.0002;
+
+// 전투 화면에서 매 틱 호출된다. 당첨되면 기연을 예약하고 그 사건을 돌려준다.
+// (모달은 호출하는 쪽에서 띄운다.)
+export function rollBattleEvent(state) {
+  const box = state.events;
+  if (box.pending) return null;
+  if (Date.now() < (box.cooldownUntil || 0)) return null;
+  if (Math.random() >= BATTLE_EVENT_CHANCE) return null;
+  const realm = state.player.realm;
+  const pool = EVENTS.filter((e) => realm >= e.minRealm && realm <= e.maxRealm);
+  if (!pool.length) return null;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  box.pending = { id: picked.id, since: Date.now() };
+  pushLog('world', `기연 — ${picked.title}(${picked.hanja})`);
+  return picked;
+}
+
 function schedule(state) {
   state.events.nextAt = Date.now() + EVENT_INTERVAL * (0.8 + Math.random() * 0.4);
 }

@@ -17,21 +17,15 @@ import {
   openModal,
   closeModal,
   toast,
+  SUB_TO_MAIN,
+  MAIN_DEFAULT,
 } from './ui/shell.js';
-import {
-  renderTraining,
-  updateTraining,
-  renderCombat,
-  updateCombat as updateCombatView,
-  renderGrowth,
-  renderWorld,
-  updateWorld,
-  renderArchive,
-} from './ui/views-combined.js';
+import { renderSubView, updateSubView } from './ui/views-combined.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked } from './ui/views-growth.js';
 import { renderReincarnation } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
-import { tickEvents, resolveEvent } from './systems/events.js';
+import { rollBattleEvent, resolveEvent } from './systems/events.js';
+import { reagentById } from './data/cave.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
 import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
 import { sampleGraph } from './systems/graph.js';
@@ -76,40 +70,33 @@ import { PILLS } from './data/items.js';
 const { state, offline, fresh } = loadState();
 initLog(state);
 
-const VIEWS = {
-  cultivate: { render: renderTraining, update: updateTraining },
-  battle: { render: renderCombat, update: updateCombatView },
-  growth: { render: renderGrowth },
-  world: { render: renderWorld, update: updateWorld },
-  archive: { render: renderArchive },
+// 예전 해시 주소가 그대로 동작하도록 하위 메뉴 id로 연결한다
+const SUB_ALIAS = {
+  daily: 'daily',
+  graph: 'graph',
+  duel: 'duel',
+  ruins: 'ruins',
+  gongfa: 'gongfa',
+  spells: 'spells',
+  artifacts: 'artifacts',
+  cave: 'cave',
+  codex: 'codex',
+  bonds: 'bonds',
+  sect: 'sect',
+  events: 'battle',
+  logbook: 'logbook',
+  share: 'share',
+  system: 'system',
 };
 
-// 예전 해시 주소가 그대로 동작하도록 합쳐진 화면으로 연결한다
-const TAB_ALIAS = {
-  daily: 'cultivate',
-  graph: 'cultivate',
-  duel: 'battle',
-  ruins: 'battle',
-  gongfa: 'growth',
-  spells: 'growth',
-  artifacts: 'growth',
-  cave: 'growth',
-  codex: 'world',
-  bonds: 'world',
-  sect: 'world',
-  events: 'world',
-  logbook: 'archive',
-  share: 'archive',
-  system: 'archive',
-};
-
-function resolveTab(id) {
-  return VIEWS[id] ? id : TAB_ALIAS[id] || 'cultivate';
+function resolveSub(id) {
+  if (MAIN_DEFAULT[id]) return MAIN_DEFAULT[id];
+  return SUB_ALIAS[id] || (SUB_TO_MAIN[id] ? id : 'cultivate');
 }
 
-let activeTab = 'cultivate';
+let activeMain = 'cultivate';
+let activeSub = 'cultivate';
 let lastRuinSig = '';
-let lastEventSig = '';
 let lastSave = Date.now();
 let lastActiveAt = Date.now();
 let tickCount = 0;
@@ -117,15 +104,14 @@ let tickCount = 0;
 /* ── 화면 ───────────────────────────────────────── */
 
 function renderActiveView() {
-  const view = VIEWS[activeTab] || VIEWS.cultivate;
-  setWorkspace(view.render(state));
-  view.update?.(state);
-  renderTabs(activeTab);
+  setWorkspace(renderSubView(activeSub, state));
+  updateSubView(activeSub, state);
+  renderTabs(activeMain, activeSub);
   updateTopbar(state);
   renderLedger(state);
   updateLedger(state);
   // 전투 지역 스트립: 현재 전투 지역이 보이도록 스크롤
-  if (activeTab === 'battle') {
+  if (activeSub === 'battle') {
     requestAnimationFrame(() => {
       const strip = document.getElementById('bt-regions');
       const active = strip && strip.querySelector('.region-chip.is-active');
@@ -137,9 +123,10 @@ function renderActiveView() {
   }
 }
 
-function switchTab(id, push = true) {
-  const target = resolveTab(id);
-  activeTab = target;
+function switchTab(subId, push = true) {
+  const target = resolveSub(subId);
+  activeSub = target;
+  activeMain = SUB_TO_MAIN[target] || 'cultivate';
   if (push && location.hash !== `#${target}`) {
     history.replaceState(null, '', `#${target}`);
   }
@@ -152,7 +139,7 @@ function refreshStats() {
 }
 
 function refreshCombat() {
-  if (activeTab === 'battle') updateCombatView(state);
+  if (activeSub === 'battle') updateSubView('battle', state);
 }
 
 /* ── 모달 ───────────────────────────────────────── */
@@ -248,11 +235,109 @@ function openOfflineReport(report) {
   });
 }
 
-/* ── 이벤트 ─────────────────────────────────────── */
+/* ── 기연 모달 (전투 중 0.02% 확률) ─────────────── */
+
+const EVENT_MODAL_MS = 5000;
+let eventTimerId = null;
+
+function eventChoiceEnabled(state, choice) {
+  if (!choice.cost?.reagent) return true;
+  return (state.cave.reagents[choice.cost.reagent] || 0) >= 1;
+}
+
+function closeEventModal() {
+  if (eventTimerId) {
+    clearInterval(eventTimerId);
+    eventTimerId = null;
+  }
+  const root = document.getElementById('modal-root');
+  if (root) root.innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+function resolveEventChoice(index) {
+  const res = resolveEvent(state, index);
+  if (!res.ok) toast(res.msg, 'warn');
+  else toast(`${res.text} ${res.parts.length ? res.parts.join(' · ') : ''}`, 'good');
+  closeEventModal();
+  renderActiveView();
+}
+
+function showEventModal(event) {
+  closeEventModal();
+  const choices = event.choices
+    .map((c, i) => {
+      const need = c.cost?.reagent ? reagentById(c.cost.reagent)?.name : null;
+      const enabled = eventChoiceEnabled(state, c);
+      const reward = c.reward || {};
+      const parts = [];
+      if (reward.stones) parts.push(`영석 ${fmt(reward.stones)}`);
+      if (reward.spiritScale) parts.push(`영력 ${reward.spiritScale}초 분량`);
+      if (reward.dao) parts.push(`도행 ${reward.dao}`);
+      if (reward.qi) parts.push('기 회복');
+      if (reward.hp) parts.push(reward.hp > 0 ? '생명 회복' : '생명 감소');
+      if (reward.reagent) parts.push(`${reagentById(reward.reagent)?.name || '재료'} 획득`);
+      if (reward.contribution) parts.push(`공헌도 ${reward.contribution}`);
+      return `<button class="btn event-choice" type="button" data-action="event-choice" data-index="${i}"${enabled ? '' : ' disabled'}>
+        <span class="event-choice-label">${c.label}</span>
+        <span class="event-choice-reward">${parts.join(' · ') || '없음'}${need ? ` · ${need} 1개 필요` : ''}</span>
+      </button>`;
+    })
+    .join('');
+
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop event-backdrop';
+  wrap.innerHTML = `
+    <div class="modal event-modal" role="dialog" aria-modal="true" aria-label="기연">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">${event.title} <small style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${event.hanja}</small></div>
+          <div class="modal-sub">기연 · 奇緣 — 길 위에서 마주친 인연</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="event-desc">${event.desc}</p>
+        <div class="event-choices">${choices}</div>
+        <div class="event-countdown">
+          <div class="bar is-thin"><div class="bar-fill" id="event-cd-bar" style="width:100%"></div></div>
+          <p class="hint" id="event-cd-text">5초 안에 선택하지 않으면 무작위로 정해진다.</p>
+        </div>
+      </div>
+    </div>`;
+  root.append(wrap);
+  document.body.style.overflow = 'hidden';
+
+  const start = Date.now();
+  eventTimerId = setInterval(() => {
+    const left = EVENT_MODAL_MS - (Date.now() - start);
+    const bar = document.getElementById('event-cd-bar');
+    if (bar) bar.style.width = `${Math.max(0, (left / EVENT_MODAL_MS) * 100)}%`;
+    if (left <= 0) {
+      if (eventTimerId) {
+        clearInterval(eventTimerId);
+        eventTimerId = null;
+      }
+      // 선택 가능한 항목 중 무작위로 고른다(없으면 첫째)
+      const enabledIdx = event.choices
+        .map((c, i) => ({ c, i }))
+        .filter(({ c }) => eventChoiceEnabled(state, c))
+        .map(({ i }) => i);
+      const pool = enabledIdx.length ? enabledIdx : [0];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      resolveEventChoice(pick);
+    }
+  }, 100);
+}
 
 function handleAction(action, target) {
   switch (action) {
     case 'tab':
+      switchTab(target.dataset.tab);
+      break;
+
+    case 'subtab':
       switchTab(target.dataset.tab);
       break;
 
@@ -261,7 +346,7 @@ function handleAction(action, target) {
       if (!res.ok) toast(`${(res.wait / 1000).toFixed(1)}초 후 다시 운기할 수 있다.`);
       else toast(`영력 +${fmt(res.gain)}`, 'good');
       refreshStats();
-      if (activeTab === 'cultivate') updateTraining(state);
+      if (activeSub === 'cultivate') updateSubView('cultivate', state);
       break;
     }
 
@@ -327,8 +412,8 @@ function handleAction(action, target) {
 
     case 'challenge-boss': {
       challengeBoss(state);
-      if (activeTab !== 'battle') switchTab('battle');
-      else updateCombatView(state);
+      if (activeSub !== 'battle') switchTab('battle');
+      else updateSubView('battle', state);
       toast('보스와 마주 섰다.', 'warn');
       break;
     }
@@ -533,10 +618,7 @@ function handleAction(action, target) {
       break;
 
     case 'event-choice': {
-      const res = resolveEvent(state, Number(target.dataset.index));
-      if (!res.ok) toast(res.msg, 'warn');
-      else toast(`${res.text} ${res.parts.join(' · ')}`, 'good');
-      renderActiveView();
+      resolveEventChoice(Number(target.dataset.index));
       break;
     }
 
@@ -704,12 +786,15 @@ document.addEventListener('change', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeModal();
+  if (event.key !== 'Escape') return;
+  // 기연 모달은 선택해야 닫히므로 Escape로 닫지 않는다(5초 뒤 자동 선택).
+  if (eventTimerId) return;
+  closeModal();
 });
 
 window.addEventListener('hashchange', () => {
-  const target = resolveTab(location.hash.replace('#', ''));
-  if (target !== activeTab) switchTab(target, false);
+  const target = resolveSub(location.hash.replace('#', ''));
+  if (target !== activeSub) switchTab(target, false);
 });
 
 /* ── 기록창 ─────────────────────────────────────── */
@@ -754,7 +839,12 @@ function gameTick() {
   if (state.settings.autoAdvance) advanceStar(state);
   updateCombat(state, dt);
   tickRuin(state);
-  tickEvents(state);
+
+  // 전투 화면에서만 0.02% 확률로 기연을 띄운다.
+  if (activeSub === 'battle' && !eventTimerId) {
+    const ev = rollBattleEvent(state);
+    if (ev) showEventModal(ev);
+  }
 
   tickCount += 1;
   if (tickCount % 600 === 0) sampleGraph(state);
@@ -764,19 +854,13 @@ function gameTick() {
 function uiTick() {
   if (document.hidden) return;
   refreshStats();
-  VIEWS[activeTab]?.update?.(state);
+  updateSubView(activeSub, state);
 
   const active = state.ruins.active;
   const sig = active ? `${active.ruinId}:${active.pending ? 'p' : 'n'}:${active.events}` : 'none';
   if (sig !== lastRuinSig) {
     lastRuinSig = sig;
-    if (activeTab === 'battle') renderActiveView();
-  }
-
-  const evSig = state.events.pending ? state.events.pending.id : 'none';
-  if (evSig !== lastEventSig) {
-    lastEventSig = evSig;
-    if (activeTab === 'world') renderActiveView();
+    if (activeSub === 'ruins') renderActiveView();
   }
 }
 
@@ -806,7 +890,8 @@ function boot() {
   if (state.player.hp > stats.maxHp) state.player.hp = stats.maxHp;
 
   const hashTab = location.hash.replace('#', '');
-  activeTab = resolveTab(hashTab);
+  activeSub = resolveSub(hashTab);
+  activeMain = SUB_TO_MAIN[activeSub] || 'cultivate';
   renderActiveView();
   resetCombat(state);
 
