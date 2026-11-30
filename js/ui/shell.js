@@ -1,127 +1,219 @@
-﻿import { esc, gauge } from './components.js?v=99';
-import { realmById, nextRealm } from '../data/game.js?v=99';
-import { activeSlot, activePlayer, formatYears } from '../core/state.js?v=99';
-import { nextCost } from '../features/training/logic.js?v=99';
-import { isUnlocked } from '../features/unlock/logic.js?v=99';
-import { HERO_PORTRAITS } from '../data/assetMaps.js?v=99';
+// 화면 껍데기: 탭, 자원 바, 장부, 모달, 토스트
 
-const SYSTEM_SCREENS = ['graph', 'lab', 'verify'];
+import { computeStats, spiritNeed } from '../core/state.js';
+import { REALMS, MAX_STAR, ELEMENTS, ELEMENT_KEYS } from '../data/realms.js';
+import { REGIONS } from '../data/regions.js';
+import { fmt, pct, escapeHtml } from '../core/util.js';
 
-function screenButton(ctx, s) {
-  const unlocked = isUnlocked(activePlayer(), s.id);
-  const activeScreen = SYSTEM_SCREENS.includes(ctx.state.screen) ? 'system' : ctx.state.screen;
-  const active = activeScreen === s.id ? 'active' : '';
-  const icon = s.icon ? esc(s.icon) + ' ' : '';
-  return `<button data-action="screen" data-screen="${s.id}" class="${active}" ${unlocked ? '' : 'disabled title="아직 해금되지 않음"'}>${unlocked ? icon + esc(s.label) : '🔒 ' + esc(s.label)}</button>`;
+export const TABS = [
+  { id: 'cultivate', name: '수련', hanja: '修', sub: '수련' },
+  { id: 'battle', name: '전투', hanja: '戰', sub: '전투' },
+  { id: 'gongfa', name: '공법', hanja: '功', sub: '공법' },
+  { id: 'spells', name: '법술', hanja: '術', sub: '법술' },
+  { id: 'artifacts', name: '법보', hanja: '寶', sub: '법보' },
+  { id: 'codex', name: '도감', hanja: '譜', sub: '도감' },
+  { id: 'bonds', name: '인연', hanja: '緣', sub: '인연' },
+  { id: 'sect', name: '문파', hanja: '門', sub: '문파' },
+  { id: 'duel', name: '비무', hanja: '武', sub: '비무' },
+  { id: 'ruins', name: '유적', hanja: '墟', sub: '유적' },
+];
+
+const refs = {};
+
+export function mountShell() {
+  refs.tabrail = document.getElementById('tabrail');
+  refs.resources = document.getElementById('resource-bar');
+  refs.ledger = document.getElementById('ledger');
+  refs.workspace = document.getElementById('workspace');
+  refs.modalRoot = document.getElementById('modal-root');
+  refs.toastRoot = document.getElementById('toast-root');
+
+  refs.tabrail.innerHTML = `<div class="tabrail-title">선로의 갈래 · 道</div>${TABS.map(
+    (t) => `<button class="tab" type="button" data-action="tab" data-tab="${t.id}" aria-label="${t.name}">
+      <span class="tab-hanja">${t.hanja}</span>
+      <span class="tab-name">${t.name}</span>
+    </button>`,
+  ).join('')}`;
+
+  refs.resources.innerHTML = `
+    <div class="res is-spirit">
+      <span class="res-label">영력 · 靈力</span>
+      <span class="res-value" id="res-spirit">0</span>
+    </div>
+    <div class="res">
+      <span class="res-label">초당 영력</span>
+      <span class="res-value" id="res-rate">0<small>/초</small></span>
+    </div>
+    <div class="res">
+      <span class="res-label">영석 · 靈石</span>
+      <span class="res-value" id="res-stones">0</span>
+    </div>
+    <div class="res is-dao">
+      <span class="res-label">도행 · 道行</span>
+      <span class="res-value" id="res-dao">0</span>
+    </div>
+  `;
 }
 
-export function renderNav(ctx) {
-  const groups = ctx.groups || ['기본', '성장', '관리'];
-  // 기본으로 현재 화면이 속한 그룹을 펼칩니다.
-  if (!ctx.state.openGroup) {
-    const cur = ctx.screens.find(s => s.id === ctx.state.screen);
-    ctx.state.openGroup = cur ? cur.group : groups[0];
+export function renderTabs(activeId) {
+  refs.tabrail?.querySelectorAll('.tab').forEach((btn) => {
+    const on = btn.dataset.tab === activeId;
+    btn.classList.toggle('is-active', on);
+    if (on) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+}
+
+export function updateTopbar(state) {
+  const stats = computeStats(state);
+  const spirit = document.getElementById('res-spirit');
+  const rate = document.getElementById('res-rate');
+  const stones = document.getElementById('res-stones');
+  const dao = document.getElementById('res-dao');
+  if (spirit) spirit.textContent = fmt(state.player.spirit);
+  if (rate) rate.innerHTML = `${fmt(stats.spiritRate)}<small>/초</small>`;
+  if (stones) stones.textContent = fmt(state.player.stones);
+  if (dao) dao.textContent = fmt(state.player.dao);
+}
+
+export function renderLedger(state) {
+  const p = state.player;
+  const stats = computeStats(state);
+  const realm = REALMS[p.realm];
+  const need = spiritNeed(p.realm, p.star);
+  const region = REGIONS[state.progress.region] || REGIONS[0];
+
+  const pips = Array.from({ length: MAX_STAR }, (_, i) => `<span class="pip ${i < p.star ? 'is-on' : ''}"></span>`).join('');
+
+  const rows = [
+    ['공격', fmt(stats.atk), stats.bonus.atk ? `+${pct(stats.bonus.atk)}` : ''],
+    ['방어', fmt(stats.def), stats.bonus.def ? `+${pct(stats.bonus.def)}` : ''],
+    ['생명', `${fmt(Math.ceil(p.hp))} / ${fmt(stats.maxHp)}`, stats.bonus.maxHp ? `+${pct(stats.bonus.maxHp)}` : ''],
+    ['속도', `${stats.spd.toFixed(2)}/초`, stats.bonus.spd ? `+${pct(stats.bonus.spd)}` : ''],
+    ['치명', pct(stats.crit), ''],
+    ['영력', `${fmt(stats.spiritRate)}/초`, stats.bonus.spiritRate ? `+${pct(stats.bonus.spiritRate)}` : ''],
+    ['영석', `×${stats.stoneGain.toFixed(2)}`, ''],
+    ['오행', `+${pct(stats.elementDmg)}`, ''],
+  ];
+
+  refs.ledger.innerHTML = `
+    <div class="ledger-block">
+      <div class="realm-card">
+        <div class="realm-name">${realm.name}</div>
+        <div class="realm-hanja">${realm.hanja} · 제${p.realm + 1}경지</div>
+        <div class="realm-epithet">${realm.epithet}</div>
+        <div class="star-pips" id="lg-pips">${pips}</div>
+        <div class="bar is-spirit" style="margin-top:12px"><div class="bar-fill" id="lg-bar" style="width:0%"></div></div>
+        <div class="bar-caption"><span id="lg-star">${p.star}성</span><span class="mono" id="lg-need">${fmt(need)}</span></div>
+      </div>
+    </div>
+
+    <div class="ledger-block">
+      <div class="ledger-head">수련 장부 <span>修練帳</span></div>
+      <dl style="margin:0">
+        ${rows
+          .map(
+            ([k, v, b]) => `<div class="kv"><dt>${k}</dt><dd class="v">${v}${b ? ` <small>${b}</small>` : ''}</dd></div>`,
+          )
+          .join('')}
+      </dl>
+    </div>
+
+    <div class="ledger-block">
+      <div class="ledger-head">오행 <span>五行</span></div>
+      <div class="element-picker">
+        ${ELEMENT_KEYS.map(
+          (k) => `<button class="element-btn ${p.element === k ? 'is-active' : ''}" type="button"
+            style="--el-color:${ELEMENTS[k].color}" data-action="set-element" data-el="${k}"
+            title="${ELEMENTS[k].desc}">${k}<small>${ELEMENTS[k].hanja}</small></button>`,
+        ).join('')}
+      </div>
+      <p class="hint" style="margin-top:8px">${ELEMENTS[p.element].desc}</p>
+    </div>
+
+    <div class="ledger-block">
+      <div class="ledger-head">행적 <span>行跡</span></div>
+      <dl style="margin:0">
+        <div class="kv"><dt>현재 지역</dt><dd class="v">${region.name}</dd></div>
+        <div class="kv"><dt>해금 지역</dt><dd class="v">${state.progress.unlocked} / ${REGIONS.length}</dd></div>
+        <div class="kv"><dt>처치</dt><dd class="v">${fmt(state.stats.totalKills)}</dd></div>
+        <div class="kv"><dt>보스 토벌</dt><dd class="v">${fmt(state.stats.bossKills || 0)}</dd></div>
+        <div class="kv"><dt>환생</dt><dd class="v">${state.player.reincarnations}회</dd></div>
+      </dl>
+    </div>
+
+    <div class="ledger-block">
+      <div class="ledger-head">수행 <span>修行</span></div>
+      <p class="hint">${realm.desc}</p>
+    </div>
+  `;
+}
+
+export function updateLedger(state) {
+  const bar = document.getElementById('lg-bar');
+  const need = document.getElementById('lg-need');
+  if (!bar) return;
+  const max = spiritNeed(state.player.realm, state.player.star);
+  bar.style.width = `${Math.min(100, (state.player.spirit / max) * 100)}%`;
+  if (need) need.textContent = `${fmt(state.player.spirit)} / ${fmt(max)}`;
+  const star = document.getElementById('lg-star');
+  if (star) star.textContent = `${state.player.star}성`;
+  const pips = document.getElementById('lg-pips');
+  if (pips) {
+    [...pips.children].forEach((el, i) => el.classList.toggle('is-on', i < state.player.star));
   }
-  const sidebar = groups.map(g => {
-    const items = ctx.screens.filter(s => s.group === g && !s.hub && !s.hidden);
-    if (!items.length) return '';
-    const opened = ctx.state.openGroup === g;
-    return `<div class="nav-group">
-      <button class="nav-group-head" data-action="group-toggle" data-group="${esc(g)}">${esc(g)} <span class="nav-chevron">${opened ? '▾' : '▸'}</span></button>
-      <div class="nav-group-body" style="display:${opened ? 'block' : 'none'}">${items.map(s => screenButton(ctx, s)).join('')}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('sidebar').innerHTML = `<h1>선로</h1>${sidebar}`;
-
-  const hubs = ctx.screens.filter(s => s.hub);
-  const currentScreen = ctx.screens.find(s => s.id === ctx.state.screen);
-  const currentGroup = currentScreen ? currentScreen.group : null;
-  document.getElementById('tabbar').innerHTML = hubs.map(s =>
-    `<button data-action="screen" data-screen="${s.id}" class="${(ctx.state.screen === s.id || s.group === currentGroup) ? 'active' : ''}">${esc(s.icon || '')} ${esc(s.label)}</button>`
-  ).join('');
 }
 
-export function openMore(ctx) {
-  const root = document.getElementById('modal-root');
-  if (root.querySelector('.modal')) return;
-  const groups = ctx.groups || ['기본', '성장', '관계', '기록'];
-  const body = groups.map(g => {
-    const items = ctx.screens.filter(s => s.group === g);
-    if (!items.length) return '';
-    return `<div class="nav-title" style="margin-top:10px">${esc(g)}</div>
-      <div class="more-grid">${items.map(s => screenButton(ctx, s)).join('')}</div>`;
-  }).join('');
-  root.innerHTML = `<div class="modal-back"><div class="modal">
-    <h2>전체 메뉴</h2>${body}
-    <button class="btn" id="more-close" style="margin-top:12px">닫기</button>
-  </div></div>`;
-  root.querySelector('#more-close').onclick = () => { root.innerHTML = ''; };
+export function setWorkspace(html) {
+  refs.workspace.innerHTML = html;
+  refs.workspace.scrollTop = 0;
 }
 
-function goalCostBreakthrough(p) {
-  const next = nextRealm(p.realm);
-  return next ? next.initialHP * 100 : 1;
+export function getWorkspace() {
+  return refs.workspace;
 }
 
-export function renderStatus(ctx) {
-  const slot = activeSlot();
-  const p = activePlayer();
-  if (!p) return `<div class="hud"><h1>선로</h1><p class="muted">캐릭터를 선택해 주세요.</p></div>`;
+/* ── 모달 ───────────────────────────────────────── */
 
-  const activity = ctx.state.activity === '수련' ? '자동 수련 중'
-    : ctx.state.activity === '전투' ? '자동 전투 중' : '대기 중';
-
-  const goal = p.realmStage < 12 ? `${p.realmStage + 1}성 도달` : '경지 돌파 준비';
-  const goalCost = p.realmStage < 12 ? nextCost(p) : goalCostBreakthrough(p);
-  const goalPct = goalCost > 0 ? Math.min(100, p.spirit / goalCost * 100) : 0;
-  const statusIcons = p.status ? `<div class="status-icons"><span class="status-icon" data-s="${esc(p.status.type)}">${esc(p.status.type)} ${Math.ceil((p.status.until - Date.now())/1000)}초</span></div>` : '';
-
-  return `<div class="hud">
-    <div class="hud-top">
-      <div style="display:flex;align-items:center;gap:8px">
-        <img class="char-portrait" src="${esc(HERO_PORTRAITS[p.portrait || 'male1'] || HERO_PORTRAITS.male1)}" alt="" onerror="this.style.display='none'">
+export function openModal({ title, sub = '', body = '', actions = '', wide = false }) {
+  closeModal();
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop';
+  wrap.dataset.action = 'modal-backdrop';
+  wrap.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" style="${wide ? 'width:min(760px,100%)' : ''}">
+      <div class="modal-head">
         <div>
-        <div class="realm-badge">${esc(slot.name)} · ${esc(realmById(p.realm).name)} ${p.realmStage}성</div>
-        <div class="idle-mark"><i></i>${activity}</div>
+          <div class="modal-title">${title}</div>
+          ${sub ? `<div class="modal-sub">${sub}</div>` : ''}
+        </div>
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="닫기">✕</button>
       </div>
-      <div class="resources">
-        <span class="res-chip"><img class="ui-icon sm" src="./assets/icons/coins.svg" alt="">영석<b>${Math.round(p.stones).toLocaleString()}</b></span>
-        <span class="res-chip"><img class="ui-icon sm" src="./assets/icons/mountain.svg" alt="">도행<b>${p.dao || 0}</b></span>
-        <span class="res-chip"><img class="ui-icon sm" src="./assets/icons/moon.svg" alt="">인과<b>${(p.karma || 0).toFixed(1)}</b></span>
-      </div>
+      <div class="modal-body">${body}</div>
+      ${actions ? `<div class="modal-actions">${actions}</div>` : ''}
     </div>
-    <div class="gauge-wrap">
-      ${gauge('HP', p.hp, p.hpMax, 'hp', 'hp')}
-      ${gauge('영력', p.spirit, p.spiritMax, '', 'spirit')}
-      ${gauge('수명 ' + formatYears(p.lifespan), p.lifespan, p.lifespanMax, 'life', 'life')}
-    </div>
-    ${statusIcons}
-    <div class="objective">
-      <div class="label"><img class="ui-icon sm" src="./assets/icons/scroll.svg" alt="">퀘스트 · 현재 목표</div>
-      <div class="name">${esc(goal)} · ${Math.floor(p.spirit).toLocaleString()} / ${goalCost.toLocaleString()} 영력</div>
-      <div class="bar"><i style="width:${goalPct.toFixed(1)}%"></i></div>
-    </div>
-  </div>`;
+  `;
+  refs.modalRoot.append(wrap);
+  document.body.style.overflow = 'hidden';
+  return wrap;
 }
 
-const LOG_FILTERS = ['전체', '전투', '아이템', '기타'];
-
-export function renderLog(ctx) {
-  const slot = activeSlot();
-  const filter = ctx.state.logFilter || '전체';
-  const tabs = LOG_FILTERS.map(f =>
-    `<button data-action="log-filter" data-filter="${f}" class="${filter === f ? 'active' : ''}">${f}</button>`
-  ).join('');
-
-  const entries = slot ? slot.logBuffer.slice().reverse() : [];
-  const lines = entries
-    .map(e => typeof e === 'string' ? { time: '', text: e, type: '기타' } : e)
-    .filter(e => filter === '전체' || e.type === filter)
-    .map(e => `<div class="logline"><span class="time">${esc(e.time)}</span><span class="tag" data-type="${esc(e.type)}">${esc(e.type)}</span>${esc(e.text)}</div>`)
-    .join('');
-
-  const collapsed = document.getElementById('log-panel')?.classList.contains('collapsed');
-  return `<div class="log-head"><h3><img class="ui-icon sm" src="./assets/icons/book.svg" alt="">기록</h3><button type="button" data-action="log-toggle">${collapsed ? '펼치기' : '접기'}</button></div><div class="log-tabs">${tabs}</div>
-    ${lines || '<p class="muted">해당 기록이 없습니다.</p>'}`;
+export function closeModal() {
+  if (!refs.modalRoot) return;
+  refs.modalRoot.innerHTML = '';
+  document.body.style.overflow = '';
 }
 
+export function toast(text, kind = '') {
+  if (!refs.toastRoot) return;
+  const node = document.createElement('div');
+  node.className = `toast ${kind ? `is-${kind}` : ''}`;
+  node.textContent = text;
+  refs.toastRoot.append(node);
+  setTimeout(() => {
+    node.style.transition = 'opacity .4s ease, transform .4s ease';
+    node.style.opacity = '0';
+    node.style.transform = 'translateY(6px)';
+    setTimeout(() => node.remove(), 420);
+  }, 2400);
+}

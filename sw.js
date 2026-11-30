@@ -1,54 +1,123 @@
-﻿const CACHE = 'seonro-v27';
-const CORE = [
+/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
+
+const VERSION = 'seonro-v1';
+const PRECACHE = [
   './',
   './index.html',
+  './css/base.css',
+  './css/components.css',
+  './css/views.css',
+  './js/main.js',
+  './js/core/util.js',
+  './js/core/state.js',
+  './js/core/save.js',
+  './js/core/log.js',
+  './js/core/runtime.js',
+  './js/data/realms.js',
+  './js/data/regions.js',
+  './js/data/techniques.js',
+  './js/data/items.js',
+  './js/data/world.js',
+  './js/systems/progression.js',
+  './js/systems/combat.js',
+  './js/systems/economy.js',
+  './js/systems/world.js',
+  './js/ui/shell.js',
+  './js/ui/views-cultivate.js',
+  './js/ui/views-growth.js',
+  './js/ui/views-world.js',
+  './img/title.webp',
+  './img/hero.webp',
+  './img/bg-mountain.webp',
+  './img/bg-bamboo.webp',
+  './img/bg-desert.webp',
+  './img/bg-snow.webp',
+  './img/bg-celestial.webp',
+  './img/bg-volcano.webp',
+  './img/boss-dragon.webp',
+  './img/boss-fox.webp',
+  './favicon.png',
+  './icon-192.png',
+  './icon-512.png',
   './manifest.webmanifest',
-  './styles/fonts.css',
-  './styles/tokens.css',
-  './styles/base.css',
-  './styles/layout.css',
-  './styles/game.css',
-  './styles/inventory.css',
-  './styles/content-ui.css',
-  './assets/icon.svg',
-  './data/content.json'
+  './manus-routes.json',
 ];
 
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', event => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches
+      .open(VERSION)
+      .then((cache) => cache.addAll(PRECACHE))
+      .catch((err) => console.warn('[sw] precache 일부 실패', err))
+      .then(() => self.skipWaiting()),
   );
 });
 
-async function networkFirst(request) {
-  try {
-    const response = await fetch(request);
-    const cache = await caches.open(CACHE);
-    cache.put(request, response.clone());
-    return response;
-  } catch {
-    return (await caches.match(request)) || (await caches.match('./index.html'));
-  }
-}
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
 
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  const isData = url.pathname.includes('/data/');
-  const isPage = event.request.mode === 'navigate';
-  if (isData || isPage) {
-    event.respondWith(networkFirst(event.request));
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // 문서 요청: 네트워크 우선, 실패하면 캐시
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(VERSION).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./'))),
+    );
     return;
   }
+
+  const isCode = /\.(?:js|css|json|webmanifest)$/.test(url.pathname);
+
+  // 코드는 네트워크 우선(항상 최신), 실패하면 캐시
+  if (isCode) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(request)),
+    );
+    return;
+  }
+
+  // 이미지 등 정적 자원: 캐시 우선 + 백그라운드 갱신
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy)).catch(() => {});
-      return response;
-    }))
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => cached);
+      return cached || network;
+    }),
   );
 });

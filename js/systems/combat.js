@@ -1,0 +1,418 @@
+// 실시간 전투: 자동 공격, 법술 시전, 오행 상성, 보스 특성
+
+import { REGIONS, BOSS_TRAITS } from '../data/regions.js';
+import { SPELLS } from '../data/techniques.js';
+import { elementMultiplier, ELEMENTS } from '../data/realms.js';
+import { computeStats, spiritNeed } from '../core/state.js';
+import { pushLog } from '../core/log.js';
+import { hooks } from '../core/runtime.js';
+import { rand, fmt } from '../core/util.js';
+import { grantKillRewards } from './economy.js';
+
+const FEED_LIMIT = 40;
+
+const C = {
+  enemy: null,
+  enemyHp: 0,
+  enemyMaxHp: 0,
+  boss: false,
+  elite: false,
+  playerTimer: 0,
+  enemyTimer: 0,
+  spellTimer: 0,
+  spawnAt: 0,
+  reviveAt: 0,
+  cooldowns: {},
+  buffs: { def: 0, defUntil: 0, spd: 0, spdUntil: 0 },
+  dots: [],
+  feed: [],
+  trait: null,
+  slowUntil: 0,
+  stunUntil: 0,
+  lastPlayerHit: 0,
+  lastEnemyHit: 0,
+  startedAt: 0,
+  killCount: 0,
+};
+
+export function getCombatState() {
+  return C;
+}
+
+export function feedLine(text, kind = 'info') {
+  C.feed.push({ text, kind, t: Date.now() });
+  if (C.feed.length > FEED_LIMIT) C.feed.splice(0, C.feed.length - FEED_LIMIT);
+  hooks.renderCombat();
+}
+
+export function clearFeed() {
+  C.feed = [];
+  hooks.renderCombat();
+}
+
+export function isBossFight() {
+  return C.boss;
+}
+
+function regionOf(state) {
+  return REGIONS[state.progress.region] || REGIONS[0];
+}
+
+function spawnEnemy(state) {
+  const region = regionOf(state);
+  const kills = state.progress.regionKills[region.id] || 0;
+  const elite = kills > 0 && (kills + 1) % 10 === 0;
+  const base = region.monsters[Math.floor(Math.random() * region.monsters.length)];
+  const hpMult = elite ? 2.6 : 1;
+  const atkMult = elite ? 1.35 : 1;
+
+  C.enemy = {
+    ...base,
+    name: elite ? `정예 ${base.name}` : base.name,
+    maxHp: Math.round(base.maxHp * hpMult),
+    atk: base.atk * atkMult,
+  };
+  C.enemyHp = C.enemy.maxHp;
+  C.enemyMaxHp = C.enemy.maxHp;
+  C.boss = false;
+  C.elite = elite;
+  C.trait = null;
+  C.playerTimer = 0;
+  C.enemyTimer = 0;
+  C.dots = [];
+  C.stunUntil = 0;
+  C.slowUntil = 0;
+  hooks.renderCombat();
+}
+
+export function resetCombat(state) {
+  C.enemy = null;
+  C.enemyHp = 0;
+  C.spawnAt = 0;
+  spawnEnemy(state);
+}
+
+export function challengeBoss(state) {
+  const region = regionOf(state);
+  const boss = region.boss;
+  C.enemy = { ...boss };
+  C.enemyHp = boss.maxHp;
+  C.enemyMaxHp = boss.maxHp;
+  C.boss = true;
+  C.elite = false;
+  C.trait = boss.trait;
+  C.playerTimer = 0;
+  C.enemyTimer = 0;
+  C.dots = [];
+  C.stunUntil = 0;
+  C.slowUntil = 0;
+  C.buffs = { def: 0, defUntil: 0, spd: 0, spdUntil: 0 };
+  if (boss.trait === '저주') {
+    pushLog('battle', `『${boss.name}』의 저주가 내려온다. 공격력이 15% 낮아졌다.`);
+  }
+  pushLog('battle', `『${boss.name}』 앞에 섰다. — ${boss.title}`);
+  feedLine(`${boss.name} 등장 — ${boss.title}`, 'boss');
+  hooks.renderCombat();
+  return true;
+}
+
+export function leaveBoss(state) {
+  C.boss = false;
+  C.trait = null;
+  spawnEnemy(state);
+}
+
+function playerAttack(state, stats) {
+  const enemy = C.enemy;
+  if (!enemy) return;
+  const elMul = elementMultiplier(state.player.element, enemy.element);
+  const elBonus = 1 + (elMul - 1) * (1 + stats.elementDmg);
+  const critChance = stats.crit;
+  const isCrit = Math.random() < critChance;
+
+  if (C.trait === '분신' && Math.random() < 0.25) {
+    feedLine(`${enemy.name} — 잔상이 흐려졌다.`, 'dodge');
+    return;
+  }
+
+  let dmg = stats.atk * elBonus * rand(0.92, 1.08);
+  if (isCrit) dmg *= 1.8;
+  dmg -= enemy.def * 0.45;
+  dmg = Math.max(stats.atk * 0.08, dmg);
+  if (C.trait === '철벽') dmg *= 0.65;
+  if (state.player.buffs.atkUntil > Date.now()) dmg *= 1.35;
+
+  const final = Math.max(1, Math.round(dmg));
+  C.enemyHp -= final;
+  C.lastPlayerHit = Date.now();
+  state.player.buffs.lastHitAt = Date.now();
+
+  const elTag = elMul > 1 ? ' <i>상극</i>' : elMul < 1 ? ' <i>상생</i>' : '';
+  feedLine(
+    isCrit
+      ? `치명타! ${enemy.name}에게 <b>${fmt(final)}</b> 피해${elTag}`
+      : `${enemy.name}에게 <b>${fmt(final)}</b> 피해${elTag}`,
+    isCrit ? 'crit' : 'hit',
+  );
+
+  if (C.enemyHp <= 0) {
+    onEnemyDeath(state, stats);
+  }
+}
+
+function enemyAttack(state, stats) {
+  const enemy = C.enemy;
+  if (!enemy) return;
+  if (Date.now() < C.stunUntil) {
+    feedLine(`${enemy.name} — 몸이 굳어 있다.`, 'info');
+    return;
+  }
+
+  let atk = enemy.atk;
+  if (C.trait === '광폭' && C.enemyHp < C.enemyMaxHp * 0.4) atk *= 1.6;
+
+  const defBuff = C.buffs.defUntil > Date.now() ? C.buffs.def : 0;
+  const effDef = stats.def * (1 + defBuff);
+  let dmg = atk * rand(0.9, 1.1) - effDef * 0.45;
+  dmg = Math.max(atk * 0.08, dmg);
+  const final = Math.max(1, Math.round(dmg));
+
+  state.player.hp -= final;
+  C.lastEnemyHit = Date.now();
+  if (C.trait === '흡혈') {
+    C.enemyHp = Math.min(C.enemyMaxHp, C.enemyHp + final * 0.3);
+  }
+
+  feedLine(`${enemy.name}의 일격 — <b>${fmt(final)}</b> 피해`, 'hurt');
+
+  if (state.player.hp <= 0) {
+    onPlayerDeath(state);
+  }
+}
+
+function onPlayerDeath(state) {
+  const enemyName = C.enemy ? C.enemy.name : '적';
+  state.player.hp = 0;
+  state.stats.deaths += 1;
+  state.progress.streak = 0;
+  C.reviveAt = Date.now() + 4500;
+  C.enemy = null;
+  C.boss = false;
+  C.trait = null;
+  C.dots = [];
+  pushLog('battle', `${enemyName}에게 쓰러졌다. 4초 후 다시 일어난다.`);
+  feedLine('쓰러졌다… 잠시 후 다시 일어난다.', 'death');
+  hooks.renderCombat();
+}
+
+function onEnemyDeath(state, stats) {
+  const enemy = C.enemy;
+  if (!enemy) return;
+  const wasBoss = C.boss;
+  const wasElite = C.elite;
+
+  state.progress.kills += 1;
+  state.stats.totalKills += 1;
+  state.progress.streak += 1;
+  state.progress.regionKills[enemy.regionId] = (state.progress.regionKills[enemy.regionId] || 0) + 1;
+
+  if (!state.codex.monsters[enemy.id]) {
+    state.codex.monsters[enemy.id] = 0;
+    pushLog('loot', `도감에 『${enemy.name}』 기록.`);
+  }
+  state.codex.monsters[enemy.id] += 1;
+
+  const rewards = grantKillRewards(state, enemy, { boss: wasBoss, elite: wasElite });
+  feedLine(`${enemy.name} 처치 — 영석 ${fmt(rewards.stones)}`, 'kill');
+
+  const spiritDrop = Math.round(spiritNeed(state.player.realm, state.player.star) * (wasBoss ? 0.12 : 0.018));
+  state.player.spirit += spiritDrop;
+  state.stats.totalSpirit += spiritDrop;
+
+  if (rewards.item) {
+    feedLine(`법보 획득 — ${rewards.item.name}`, 'loot');
+    pushLog('loot', `법보 『${rewards.item.name}』 획득.`);
+  }
+  if (rewards.pill) {
+    feedLine(`단약 획득 — ${rewards.pill}`, 'loot');
+  }
+
+  if (wasBoss) {
+    state.progress.bossKilled[enemy.regionId] = true;
+    state.stats.bossKills = (state.stats.bossKills || 0) + 1;
+    const region = regionOf(state);
+    if (state.progress.unlocked < region.index + 2 && region.index + 2 <= REGIONS.length) {
+      state.progress.unlocked = region.index + 2;
+      const next = REGIONS[region.index + 1];
+      if (next) pushLog('world', `새로운 길이 열렸다 — ${next.name}(${next.hanja}).`);
+    }
+    pushLog('battle', `『${enemy.name}』 토벌 완료.`);
+    C.boss = false;
+    C.trait = null;
+    C.spawnAt = Date.now() + 1800;
+  } else {
+    pushLog('battle', `${enemy.name} 처치 — 영석 ${fmt(rewards.stones)} 획득.`);
+    C.spawnAt = Date.now() + (wasElite ? 900 : 600);
+  }
+
+  C.enemy = null;
+  C.enemyHp = 0;
+  state.player.hp = Math.min(computeStats(state).maxHp, state.player.hp);
+  hooks.renderCombat();
+  hooks.renderStats();
+}
+
+function castSpell(state, stats) {
+  const now = Date.now();
+  const learned = SPELLS.filter((s) => (state.player.spells.levels[s.id] || 0) > 0);
+  if (!learned.length) return;
+  for (const spell of learned) {
+    const lv = state.player.spells.levels[spell.id] || 0;
+    if ((C.cooldowns[spell.id] || 0) > now) continue;
+    if (state.player.qi < spell.qi) continue;
+    const enemy = C.enemy;
+    if (!enemy) return;
+
+    state.player.qi -= spell.qi;
+    C.cooldowns[spell.id] = now + spell.cd * 1000;
+    const lvMul = 1 + 0.12 * (lv - 1);
+    const elMul = elementMultiplier(spell.element, enemy.element);
+    const elBonus = 1 + (elMul - 1) * (1 + stats.elementDmg);
+
+    if (spell.type === 'strike' || spell.type === 'multi') {
+      const hits = spell.hits || 1;
+      let total = 0;
+      for (let i = 0; i < hits; i += 1) {
+        let d = stats.atk * spell.power * lvMul * elBonus * rand(0.95, 1.05);
+        if (C.trait === '철벽') d *= 0.65;
+        total += Math.max(stats.atk * 0.05, d);
+      }
+      total = Math.round(total);
+      C.enemyHp -= total;
+      feedLine(`${spell.name}! ${enemy.name}에게 <b>${fmt(total)}</b> 피해`, 'spell');
+      if (spell.slow) C.slowUntil = now + 6000;
+      if (spell.stun) C.stunUntil = now + spell.stun * 1000;
+      if (C.enemyHp <= 0) onEnemyDeath(state, stats);
+    } else if (spell.type === 'heal') {
+      const heal = Math.round(stats.maxHp * spell.power * lvMul);
+      state.player.hp = Math.min(stats.maxHp, state.player.hp + heal);
+      feedLine(`${spell.name} — 생명 <b>${fmt(heal)}</b> 회복`, 'heal');
+    } else if (spell.type === 'buff') {
+      if (spell.id === 'muyeong') {
+        C.buffs.spd = spell.power;
+        C.buffs.spdUntil = now + spell.duration * 1000;
+      } else {
+        C.buffs.def = spell.power;
+        C.buffs.defUntil = now + spell.duration * 1000;
+      }
+      feedLine(`${spell.name} — 기운이 감돈다.`, 'buff');
+    } else if (spell.type === 'dot') {
+      C.dots.push({ until: now + spell.duration * 1000, per: stats.atk * spell.power * lvMul, next: now + 1000 });
+      feedLine(`${spell.name} — 불씨가 붙었다.`, 'spell');
+    }
+    return;
+  }
+}
+
+function tickDots(state) {
+  const now = Date.now();
+  for (const dot of C.dots) {
+    if (now >= dot.until) continue;
+    if (now >= dot.next) {
+      dot.next = now + 1000;
+      const dmg = Math.round(dot.per);
+      C.enemyHp -= dmg;
+      feedLine(`불꽃이 타오른다 — <b>${fmt(dmg)}</b> 피해`, 'spell');
+      if (C.enemyHp <= 0) {
+        onEnemyDeath(state, computeStats(state));
+        return;
+      }
+    }
+  }
+  C.dots = C.dots.filter((d) => d.until > now);
+}
+
+export function updateCombat(state, dt) {
+  const now = Date.now();
+  const stats = computeStats(state);
+
+  if (state.player.hp > stats.maxHp) state.player.hp = stats.maxHp;
+
+  if (now < C.reviveAt) {
+    return;
+  }
+  if (state.player.hp <= 0) {
+    state.player.hp = stats.maxHp * 0.5;
+  }
+
+  if (!C.enemy) {
+    if (now < C.spawnAt) return;
+    spawnEnemy(state);
+    return;
+  }
+
+  // 법술은 1.2초 간격으로 하나씩
+  C.spellTimer -= dt;
+  if (C.spellTimer <= 0) {
+    castSpell(state, stats);
+    C.spellTimer = 1.2;
+  }
+
+  tickDots(state);
+  if (!C.enemy) return;
+
+  const spdBuff = C.buffs.spdUntil > now ? C.buffs.spd : 0;
+  const playerSpd = stats.spd * (1 + spdBuff);
+  C.playerTimer += dt * playerSpd;
+  let guard = 0;
+  while (C.playerTimer >= 1 && C.enemy && guard < 8) {
+    C.playerTimer -= 1;
+    playerAttack(state, stats);
+    guard += 1;
+  }
+
+  if (!C.enemy) return;
+
+  const slow = C.slowUntil > now ? 0.55 : 1;
+  C.enemyTimer += dt * C.enemy.spd * slow;
+  guard = 0;
+  while (C.enemyTimer >= 1 && C.enemy && guard < 8) {
+    C.enemyTimer -= 1;
+    enemyAttack(state, stats);
+    guard += 1;
+  }
+
+  // 보스 재생
+  if (C.trait === '재생' && C.enemy && C.enemyHp > 0) {
+    C.enemyHp = Math.min(C.enemyMaxHp, C.enemyHp + C.enemyMaxHp * 0.015 * dt);
+  }
+}
+
+export function usePillInCombat(state, pillId) {
+  if (pillId === 'hoegi') {
+    const stats = computeStats(state);
+    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.45);
+    feedLine('회기단을 삼켰다. 상처가 아문다.', 'heal');
+    return true;
+  }
+  return false;
+}
+
+export function combatSummary(state) {
+  const stats = computeStats(state);
+  return {
+    stats,
+    enemy: C.enemy,
+    enemyHp: C.enemyHp,
+    enemyMaxHp: C.enemyMaxHp,
+    boss: C.boss,
+    elite: C.elite,
+    trait: C.trait,
+    traitInfo: C.trait ? BOSS_TRAITS[C.trait] : null,
+    feed: C.feed,
+    reviveAt: C.reviveAt,
+    playerHp: state.player.hp,
+    element: state.player.element,
+    elementInfo: ELEMENTS[state.player.element],
+  };
+}

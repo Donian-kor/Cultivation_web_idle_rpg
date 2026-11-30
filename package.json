@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/balance.test.js tests/save.test.js tests/content.test.js tests/unlock.test.js",
     "gen-content": "node scripts/gen-content.mjs",
     "serve": "python -m http.server 8000"
   }

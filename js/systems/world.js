@@ -1,0 +1,331 @@
+// 인연 · 문파 · 비무 · 유적 탐험
+
+import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, RUIN_EVENTS, MISSION_TEMPLATES, MISSION_COUNT, MISSION_REFRESH_MS } from '../data/world.js';
+import { computeStats } from '../core/state.js';
+import { pushLog } from '../core/log.js';
+import { hooks } from '../core/runtime.js';
+import { fmt, rand, clamp } from '../core/util.js';
+import { addItem, dropArtifact } from './economy.js';
+
+/* ── 인연 ───────────────────────────────────────────── */
+
+export const TALK_COOLDOWN = 45 * 1000;
+
+export function bondLevelOf(bond) {
+  return clamp(Math.floor((bond.exp || 0) / 100), 0, BOND_LEVELS.length - 1);
+}
+
+export function bondTalk(state, id) {
+  const npc = BONDS.find((b) => b.id === id);
+  const bond = state.bonds[id];
+  if (!npc || !bond) return { ok: false, msg: '인연을 찾을 수 없다.' };
+  const now = Date.now();
+  if (now - (bond.lastTalk || 0) < TALK_COOLDOWN) {
+    const wait = Math.ceil((TALK_COOLDOWN - (now - bond.lastTalk)) / 1000);
+    return { ok: false, msg: `${wait}초 후에 다시 말을 걸 수 있다.` };
+  }
+  bond.lastTalk = now;
+  const before = bondLevelOf(bond);
+  bond.exp = (bond.exp || 0) + 12;
+  bond.level = bondLevelOf(bond);
+  if (bond.level > before) {
+    pushLog('world', `${npc.name} — 인연이 『${BOND_LEVELS[bond.level]}』이 되었다.`);
+  }
+  hooks.render();
+  return { ok: true, line: npc.lines[Math.min(bond.level, npc.lines.length - 1)] };
+}
+
+export function bondGiftCost(state, id) {
+  const bond = state.bonds[id];
+  const lv = bondLevelOf(bond);
+  return Math.round(180 * (lv + 1) * (1 + state.player.realm * 0.45));
+}
+
+export function bondGift(state, id) {
+  const npc = BONDS.find((b) => b.id === id);
+  const bond = state.bonds[id];
+  if (!npc || !bond) return { ok: false, msg: '인연을 찾을 수 없다.' };
+  const cost = bondGiftCost(state, id);
+  if (state.player.stones < cost) return { ok: false, msg: `영석이 부족하다. ${fmt(cost - state.player.stones)} 더 필요하다.` };
+  state.player.stones -= cost;
+  const before = bondLevelOf(bond);
+  bond.exp = (bond.exp || 0) + 30;
+  bond.level = bondLevelOf(bond);
+  if (bond.level > before) {
+    pushLog('world', `${npc.name} — 인연이 『${BOND_LEVELS[bond.level]}』이 되었다.`);
+  } else {
+    pushLog('world', `${npc.name}에게 선물을 건넸다.`);
+  }
+  hooks.render();
+  return { ok: true };
+}
+
+/* ── 문파 ───────────────────────────────────────────── */
+
+export function makeMission(seq) {
+  const template = MISSION_TEMPLATES[Math.floor(Math.random() * MISSION_TEMPLATES.length)];
+  const need = template.need();
+  return {
+    id: `m${Date.now().toString(36)}${seq}`,
+    type: template.type,
+    text: template.text(need),
+    need,
+    progress: 0,
+    reward: Math.round(template.reward * (0.8 + Math.random() * 0.6)),
+    claimed: false,
+  };
+}
+
+export function refreshMissions(state, force = false) {
+  const now = Date.now();
+  const s = state.sect;
+  const allClaimed = s.missions.length > 0 && s.missions.every((m) => m.claimed);
+  if (!force && s.missions.length >= MISSION_COUNT && !allClaimed && now - s.lastRefresh < MISSION_REFRESH_MS) {
+    return false;
+  }
+  if (!force && now - s.lastRefresh < 60 * 1000 && s.missions.length >= MISSION_COUNT) return false;
+  s.missionSeq = (s.missionSeq || 0) + 1;
+  s.missions = Array.from({ length: MISSION_COUNT }, (_, i) => makeMission(s.missionSeq * 10 + i));
+  s.lastRefresh = now;
+  return true;
+}
+
+export function joinSect(state, id) {
+  const sect = SECTS.find((s) => s.id === id);
+  if (!sect) return { ok: false, msg: '문파를 찾을 수 없다.' };
+  if (state.sect.id) return { ok: false, msg: '이미 문파에 속해 있다.' };
+  state.sect.id = id;
+  state.sect.contribution = 0;
+  state.sect.rank = 0;
+  refreshMissions(state, true);
+  pushLog('world', `${sect.name}(${sect.hanja})에 입문했다.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function leaveSect(state) {
+  if (!state.sect.id) return { ok: false, msg: '문파에 속해 있지 않다.' };
+  const sect = SECTS.find((s) => s.id === state.sect.id);
+  state.sect.id = null;
+  state.sect.contribution = 0;
+  state.sect.missions = [];
+  pushLog('world', `${sect ? sect.name : '문파'} 탈문.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function progressMission(state, type, amount = 1) {
+  const s = state.sect;
+  if (!s.missions?.length) return;
+  let changed = false;
+  for (const m of s.missions) {
+    if (m.type === type && !m.claimed && m.progress < m.need) {
+      m.progress = Math.min(m.need, m.progress + amount);
+      changed = true;
+    }
+  }
+  if (changed) hooks.render();
+}
+
+export function claimMission(state, missionId) {
+  const m = state.sect.missions.find((x) => x.id === missionId);
+  if (!m) return { ok: false, msg: '임무를 찾을 수 없다.' };
+  if (m.claimed) return { ok: false, msg: '이미 완료한 임무다.' };
+  if (m.progress < m.need) return { ok: false, msg: '아직 임무를 마치지 못했다.' };
+  m.claimed = true;
+  const stats = computeStats(state);
+  const stones = Math.round(m.reward * stats.stoneGain);
+  state.player.stones += stones;
+  const beforeRank = state.sect.rank;
+  state.sect.contribution += Math.round(m.reward / 3);
+  state.sect.rank = SECT_RANKS.reduce((acc, r, i) => (state.sect.contribution >= r.need ? i : acc), 0);
+  if (state.sect.rank > beforeRank) {
+    pushLog('world', `문파 계급이 『${SECT_RANKS[state.sect.rank].name}』으로 올랐다.`);
+  }
+  pushLog('world', `임무 완료 — 영석 ${fmt(stones)} 획득.`);
+  hooks.render();
+  return { ok: true, stones };
+}
+
+export function missionState(state) {
+  const s = state.sect;
+  if (!s.id) return { joined: false };
+  refreshMissions(state);
+  const rank = SECT_RANKS.reduce((acc, r, i) => (s.contribution >= r.need ? i : acc), 0);
+  const next = SECT_RANKS[rank + 1];
+  return {
+    joined: true,
+    sect: SECTS.find((x) => x.id === s.id),
+    contribution: s.contribution,
+    rank,
+    next,
+    missions: s.missions,
+  };
+}
+
+/* ── 비무 ───────────────────────────────────────────── */
+
+function powerFor(realm, star) {
+  const atk = 10 * Math.pow(2.05, realm) * (1 + 0.14 * (star - 1));
+  const hp = 130 * Math.pow(2.0, realm) * (1 + 0.12 * (star - 1));
+  const def = 4 * Math.pow(1.95, realm) * (1 + 0.1 * (star - 1));
+  return atk * 2 + hp * 0.2 + def * 3;
+}
+
+export function duelOpponent(state, id) {
+  return DUELISTS.find((d) => d.id === id);
+}
+
+export function duelChance(state, duelist) {
+  const stats = computeStats(state);
+  const p = stats.atk * 2 + stats.maxHp * 0.2 + stats.def * 3;
+  const d = powerFor(duelist.realm, duelist.star);
+  return clamp(p / (p + d * 1.05), 0.04, 0.96);
+}
+
+export function duel(state, id) {
+  const d = duelOpponent(state, id);
+  if (!d) return { ok: false, msg: '상대를 찾을 수 없다.' };
+  const chance = duelChance(state, d);
+  const win = Math.random() < chance;
+  const stats = computeStats(state);
+  const reward = Math.round(d.reward * stats.stoneGain);
+
+  if (win) {
+    state.duel.wins += 1;
+    state.player.stones += reward;
+    if (!state.duel.cleared.includes(id)) state.duel.cleared.push(id);
+    state.duel.rank = Math.max(state.duel.rank, DUELISTS.findIndex((x) => x.id === id) + 1);
+    pushLog('world', `비무 승리 — ${d.name}에게 이겼다. 영석 ${fmt(reward)} 획득.`);
+    progressMission(state, 'duel', 1);
+    hooks.render();
+    return { ok: true, win: true, reward, chance };
+  }
+
+  state.duel.losses += 1;
+  const loss = Math.round(state.player.stones * 0.02);
+  state.player.stones = Math.max(0, state.player.stones - loss);
+  pushLog('world', `비무 패배 — ${d.name}에게 졌다. 영석 ${fmt(loss)} 손실.`);
+  hooks.render();
+  return { ok: true, win: false, loss, chance };
+}
+
+/* ── 유적 탐험 ───────────────────────────────────────── */
+
+export function startRuin(state, ruinId) {
+  const ruin = RUINS.find((r) => r.id === ruinId);
+  if (!ruin) return { ok: false, msg: '유적을 찾을 수 없다.' };
+  if (state.player.realm < ruin.minRealm) return { ok: false, msg: '아직 이 유적에 들어설 수 없다.' };
+  if (state.ruins.active) return { ok: false, msg: '이미 탐험 중이다.' };
+  const now = Date.now();
+  const duration = ruin.duration * 1000;
+  state.ruins.active = {
+    ruinId,
+    startedAt: now,
+    endsAt: now + duration,
+    nextAt: now + duration / 5,
+    interval: duration / 5,
+    pending: null,
+    events: 0,
+    gains: { stones: 0, spirit: 0, items: 0, damage: 0 },
+  };
+  pushLog('world', `${ruin.name} 탐험을 시작했다.`);
+  hooks.render();
+  return { ok: true };
+}
+
+export function abandonRuin(state) {
+  if (!state.ruins.active) return;
+  state.ruins.active = null;
+  pushLog('world', '탐험을 중단하고 돌아왔다.');
+  hooks.render();
+}
+
+export function tickRuin(state) {
+  const active = state.ruins.active;
+  if (!active) return;
+  const now = Date.now();
+
+  if (active.pending) return;
+
+  if (now >= active.endsAt) {
+    finishRuin(state);
+    return;
+  }
+
+  if (now >= active.nextAt) {
+    const event = RUIN_EVENTS[Math.floor(Math.random() * RUIN_EVENTS.length)];
+    active.pending = { ...event, rolledAt: now };
+    active.nextAt = now + active.interval;
+    hooks.render();
+  }
+}
+
+export function ruinChoice(state, choiceIndex) {
+  const active = state.ruins.active;
+  if (!active || !active.pending) return { ok: false, msg: '진행 중인 사건이 없다.' };
+  const choice = active.pending.choices[choiceIndex];
+  if (!choice) return { ok: false, msg: '선택지를 찾을 수 없다.' };
+
+  const stats = computeStats(state);
+  const ruin = RUINS.find((r) => r.id === active.ruinId);
+  const tier = (ruin?.minRealm ?? 0) + 1;
+  const goodOdds = choice.kind === 'gamble' ? 0.55 : choice.kind === 'study' ? 0.72 : 0.95;
+  const good = Math.random() < goodOdds;
+  active.events += 1;
+
+  let resultText = '';
+  if (good) {
+    const roll = Math.random();
+    if (roll < 0.55) {
+      const stones = Math.round((30 + 40 * tier) * (0.8 + Math.random() * 0.8) * stats.stoneGain);
+      state.player.stones += stones;
+      active.gains.stones += stones;
+      resultText = `${choice.good} 영석 ${fmt(stones)} 획득.`;
+    } else if (roll < 0.85) {
+      const spirit = Math.round(stats.spiritRate * (30 + tier * 20));
+      state.player.spirit += spirit;
+      state.stats.totalSpirit += spirit;
+      active.gains.spirit += spirit;
+      resultText = `${choice.good} 영력 ${fmt(spirit)} 획득.`;
+    } else {
+      const item = dropArtifact(state, tier, 0.15);
+      active.gains.items += 1;
+      resultText = `${choice.good} 법보 『${item.name}』 획득.`;
+    }
+  } else {
+    const dmg = Math.round(stats.maxHp * (0.12 + Math.random() * 0.12));
+    state.player.hp = Math.max(1, state.player.hp - dmg);
+    active.gains.damage += dmg;
+    resultText = `${choice.bad || '위험을 무릅썼지만 대가가 있었다.'} 생명 ${fmt(dmg)} 감소.`;
+  }
+
+  active.pending = null;
+  pushLog('world', `유적 — ${resultText}`);
+  hooks.render();
+  return { ok: true, good, text: resultText };
+}
+
+function finishRuin(state) {
+  const active = state.ruins.active;
+  if (!active) return;
+  const ruin = RUINS.find((r) => r.id === active.ruinId);
+  const stats = computeStats(state);
+  const reward = Math.round((ruin?.reward || 1) * 60 * (1 + state.player.realm * 0.6) * stats.stoneGain);
+  state.player.stones += reward;
+  state.ruins.completed += 1;
+  state.ruins.history.unshift({ ruinId: active.ruinId, at: Date.now(), reward, gains: active.gains });
+  state.ruins.history = state.ruins.history.slice(0, 8);
+  pushLog('world', `${ruin?.name || '유적'} 탐험 완료 — 영석 ${fmt(reward)} 획득.`);
+  state.ruins.active = null;
+  progressMission(state, 'ruin', 1);
+  hooks.render();
+}
+
+export function ruinRemaining(state) {
+  const active = state.ruins.active;
+  if (!active) return 0;
+  return Math.max(0, active.endsAt - Date.now());
+}
+
+export { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS };

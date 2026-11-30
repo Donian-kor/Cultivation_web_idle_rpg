@@ -1,217 +1,736 @@
-﻿import { state, activeSlot, markDirty, setScreen, addLog } from './core/state.js?v=99';
-import * as storage from './core/save.js?v=99';
-import { startTicker } from './core/tick.js?v=99';
-import { render } from './ui/router.js?v=99';
-import { updateNumbers } from './ui/patch.js?v=99';
-import { toast } from './ui/components.js?v=99';
-import * as shell from './ui/shell.js?v=99';
-import { character, handleImport } from './features/character/index.js?v=99';
-import { training } from './features/training/index.js?v=99';
-import { breakthrough } from './features/breakthrough/index.js?v=99';
-import { battle } from './features/battle/index.js?v=99';
-import { region } from './features/region/index.js?v=99';
-import { REGION_IMG } from './features/region/ui.js?v=99';
-import { growth } from './features/growth/index.js?v=99';
-import { events } from './features/events/index.js?v=99';
-import { cave } from './features/cave/index.js?v=99';
-import { social } from './features/social/index.js?v=99';
-import { rebirth } from './features/rebirth/index.js?v=99';
-import { bond } from './features/bond/index.js?v=99';
-import { arena } from './features/arena/index.js?v=99';
-import { daily } from './features/daily/index.js?v=99';
-import { logbook } from './features/logbook/index.js?v=99';
-import { verify } from './features/verify/index.js?v=99';
-import { system } from './features/system/index.js?v=99';
-import { hub } from './features/hub/index.js?v=99';
-import { offline } from './features/offline/index.js?v=99';
-import { graph } from './features/graph/index.js?v=99';
-import { share } from './features/share/index.js?v=99';
-import { lab } from './features/lab/index.js?v=99';
-import { loadPrefs, applyPrefs, savePrefs } from './core/prefs.js?v=99';
-import { initAudio, setSound, sfx } from './core/audio.js?v=99';
-import { bump as telemetryBump } from './core/telemetry.js?v=99';
-import { loadContent } from './data/loader.js?v=99';
-import { REGIONS } from './data/game.js?v=99';
+// 선로(仙路) — 부트스트랩 · 게임 루프 · 조작
 
-let appliedRegionKey = '';
-function applyRegionBg() {
-  const region = REGIONS.find(r => r.id === state.regionId);
-  if (!region) return;
-  const key = `${region.realm}:${region.id}`;
-  if (appliedRegionKey === key) return;
-  appliedRegionKey = key;
+import { loadState, writeSave, clearSave, exportSave, importSave } from './core/save.js';
+import { computeStats } from './core/state.js';
+import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
+import { setHooks } from './core/runtime.js';
+import { fmt, formatDuration } from './core/util.js';
+import {
+  mountShell,
+  renderTabs,
+  updateTopbar,
+  renderLedger,
+  updateLedger,
+  setWorkspace,
+  openModal,
+  closeModal,
+  toast,
+  TABS,
+} from './ui/shell.js';
+import { renderCultivate, updateCultivate, renderBattle, updateBattle } from './ui/views-cultivate.js';
+import {
+  renderGongfa,
+  renderSpells,
+  renderArtifacts,
+  selectItem,
+  gongfaCost,
+  spellCost,
+  spellUnlocked,
+} from './ui/views-growth.js';
+import {
+  renderCodex,
+  renderBonds,
+  renderSect,
+  renderDuel,
+  renderRuins,
+  updateRuins,
+  renderReincarnation,
+} from './ui/views-world.js';
+import {
+  tickCultivation,
+  advanceStar,
+  doBreakthrough,
+  cultivateClick,
+  reincarnate,
+  buyPassive,
+  canEnterRegion,
+  setRegion,
+  canReincarnate,
+} from './systems/progression.js';
+import { updateCombat, challengeBoss, resetCombat, getCombatState } from './systems/combat.js';
+import {
+  equipItem,
+  unequipItem,
+  sellItem,
+  enhanceItem,
+  usePill,
+  buyPill,
+  autoSellDuplicates,
+} from './systems/economy.js';
+import {
+  bondTalk,
+  bondGift,
+  joinSect,
+  leaveSect,
+  claimMission,
+  refreshMissions,
+  duel,
+  startRuin,
+  ruinChoice,
+  abandonRuin,
+  tickRuin,
+} from './systems/world.js';
+import { GONGFA, SPELLS } from './data/techniques.js';
+import { ALL_MONSTERS, REGIONS } from './data/regions.js';
+import { BONDS } from './data/world.js';
+import { PILLS } from './data/items.js';
 
-  // 지역별 개별 배경 이미지를 적용합니다.
-  const imgFile = REGION_IMG[region.id] || 'region_00.jpg';
-  document.body.style.setProperty('--region-bg', `url('/assets/generated/regions/${imgFile}')`);
-  document.body.style.setProperty('--region-bg-size', 'cover');
-  document.body.style.setProperty('--region-bg-pos', 'center');
-}
+const { state, offline, fresh } = loadState();
+initLog(state);
 
-const modules = [character, training, breakthrough, battle, region, growth, events, cave, social, rebirth, bond, arena, daily, logbook, share, offline, system, graph, lab, verify, hub];
-
-const screens = [
-  { id: 'train', label: '수련', group: '기본', primary: true },
-  { id: 'battle', label: '전투', group: '기본', primary: true },
-  { id: 'region', label: '지역', group: '기본', primary: true },
-  { id: 'break', label: '돌파', group: '기본', primary: true },
-  { id: 'arts', label: '공법', group: '성장' },
-  { id: 'skills', label: '법술', group: '성장' },
-  { id: 'treasure', label: '법보', group: '성장' },
-  { id: 'cave', label: '동부', group: '성장' },
-  { id: 'relic', label: '유적', group: '성장' },
-  { id: 'sect', label: '문파', group: '관리' },
-  { id: 'codex', label: '도감', group: '관리', hidden: true },
-  { id: 'bond', label: '인연', group: '관리', hidden: true },
-  { id: 'arena', label: '비무', group: '관리', hidden: true },
-  { id: 'daily', label: '오늘의 수련', group: '관리', hidden: true },
-  { id: 'logbook', label: '수련 기록', group: '관리', hidden: true },
-  { id: 'share', label: '수련 카드', group: '관리', hidden: true },
-  { id: 'offline', label: '오프라인', group: '관리' },
-  { id: 'rebirth', label: '환생', group: '관리', hidden: true },
-  { id: 'settings', label: '설정', group: '관리' },
-  { id: 'system', label: '시스템', group: '관리', hidden: true },
-  { id: 'select', label: '캐릭터', group: '관리' },
-  { id: 'hub-basic', label: '기본', group: '기본', primary: true, hub: true, icon: '⚔️' },
-  { id: 'hub-growth', label: '성장', group: '성장', primary: true, hub: true, icon: '📈' },
-  { id: 'hub-manage', label: '관리', group: '관리', primary: true, hub: true, icon: '⚙️' }
-];
-
-const GROUPS = ['기본', '성장', '관리'];
-
-const ctx = {
-  state,
-  modules,
-  screens,
-  groups: GROUPS,
-  prefs: loadPrefs(),
-  activeSlot,
-  markDirty,
-  setScreen,
-  addLog,
-  save: () => {
-    const ok = storage.save(state.data);
-    if (!ok) toast('저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
-    return ok;
-  }
+const VIEWS = {
+  cultivate: { render: renderCultivate, update: updateCultivate },
+  battle: { render: renderBattle, update: updateBattle },
+  gongfa: { render: renderGongfa },
+  spells: { render: renderSpells },
+  artifacts: { render: renderArtifacts },
+  codex: { render: renderCodex },
+  bonds: { render: renderBonds },
+  sect: { render: renderSect },
+  duel: { render: renderDuel },
+  ruins: { render: renderRuins, update: updateRuins },
 };
 
-function enterGame(screen) {
-  const title = document.getElementById('title-screen');
-  if (title) title.classList.add('hidden');
-  document.body.classList.remove('title-mode');
-  setScreen(screen || (activeSlot() ? 'train' : 'select'));
+let activeTab = 'cultivate';
+let lastRuinSig = '';
+let lastSave = Date.now();
+
+/* ── 화면 ───────────────────────────────────────── */
+
+function renderActiveView() {
+  const view = VIEWS[activeTab] || VIEWS.cultivate;
+  setWorkspace(view.render(state));
+  view.update?.(state);
+  renderTabs(activeTab);
+  updateTopbar(state);
+  renderLedger(state);
+  updateLedger(state);
 }
 
-async function boot() {
-  await loadContent();
-  document.body.classList.add('title-mode');
-  applyPrefs(ctx.prefs);
-  setSound(ctx.prefs.sound);
-  telemetryBump('sessions');
+function switchTab(id, push = true) {
+  if (!VIEWS[id]) id = 'cultivate';
+  activeTab = id;
+  if (push && location.hash !== `#${id}`) {
+    history.replaceState(null, '', `#${id}`);
+  }
+  renderActiveView();
+}
 
-  const initAudioOnce = () => { initAudio(); window.removeEventListener('pointerdown', initAudioOnce); };
-  window.addEventListener('pointerdown', initAudioOnce);
+function refreshStats() {
+  updateTopbar(state);
+  updateLedger(state);
+}
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+function refreshCombat() {
+  if (activeTab === 'battle') updateBattle(state);
+}
+
+/* ── 모달 ───────────────────────────────────────── */
+
+function openReincarnation() {
+  openModal({
+    title: '환생 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">還生</span>',
+    sub: '도행을 쌓고 다시 연기의 자리로',
+    body: renderReincarnation(state),
+    wide: true,
+  });
+}
+
+function openSettings() {
+  const stats = computeStats(state);
+  const saved = new Date(state.savedAt || Date.now());
+  const body = `
+    <div class="kv"><dt>경지</dt><dd class="v">${state.player.realm + 1}경지 ${state.player.star}성</dd></div>
+    <div class="kv"><dt>초당 영력</dt><dd class="v">${fmt(stats.spiritRate)}</dd></div>
+    <div class="kv"><dt>마지막 저장</dt><dd class="v">${saved.toLocaleTimeString('ko-KR')}</dd></div>
+    <div class="kv"><dt>수행 시간</dt><dd class="v">${formatDuration(state.stats.playtime * 1000)}</dd></div>
+    <div class="kv"><dt>자동 승급</dt><dd class="v">${state.settings.autoAdvance ? '켜짐' : '꺼짐'}</dd></div>
+
+    <div class="brush-rule"></div>
+    <div class="btn-row">
+      <button class="btn btn-sm" type="button" data-action="toggle-auto">자동 승급 ${state.settings.autoAdvance ? '끄기' : '켜기'}</button>
+      <button class="btn btn-sm" type="button" data-action="export">저장 내보내기</button>
+      <button class="btn btn-sm" type="button" data-action="import">저장 불러오기</button>
+      <button class="btn btn-sm" type="button" data-action="clear-cache">캐시 초기화</button>
+      <button class="btn btn-sm btn-seal" type="button" data-action="reset">처음부터</button>
+    </div>
+    <p class="hint" style="margin-top:12px">
+      진행 상황은 이 브라우저의 localStorage에 저장된다. 서비스워커가 파일을 캐시하므로 오프라인에서도 이어서 수련할 수 있다.
+    </p>
+    <input type="file" id="import-file" accept="application/json" hidden />
+  `;
+  openModal({ title: '설정 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">設定</span>', sub: '선로를 걷는 방식', body });
+}
+
+function openMonsterCodex(id) {
+  const m = ALL_MONSTERS.find((x) => x.id === id);
+  if (!m) return;
+  const region = REGIONS.find((r) => r.id === m.regionId);
+  const kills = state.codex.monsters[id] || 0;
+  openModal({
+    title: `${m.name} <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${m.hanja}</span>`,
+    sub: `${region?.name || ''} · ${m.isBoss ? `보스 · ${m.title}` : '요괴'} · 처치 ${kills}회`,
+    body: `
+      <p class="hint" style="margin-bottom:12px">${m.lore}</p>
+      <div class="kv"><dt>생명</dt><dd class="v">${fmt(m.maxHp)}</dd></div>
+      <div class="kv"><dt>공격</dt><dd class="v">${fmt(m.atk)}</dd></div>
+      <div class="kv"><dt>방어</dt><dd class="v">${fmt(m.def)}</dd></div>
+      <div class="kv"><dt>오행</dt><dd class="v">${m.element}</dd></div>
+      ${m.isBoss ? `<div class="kv"><dt>특성</dt><dd class="v">${m.trait}</dd></div>` : ''}
+    `,
+  });
+}
+
+function openIntro() {
+  openModal({
+    title: '선로(仙路)에 오르다',
+    sub: '먹 한 자루로 39개 지역을 걷는 기록',
+    body: `
+      <p class="hint" style="font-size:12.5px;line-height:1.9">
+        영력은 저절로 쌓인다. <b>운기</b>를 눌러 한 번에 크게 끌어올리고, 12성에 이르면 <b>경지 돌파</b>로 다음 경지에 오른다.
+        도겁 12성에 닿으면 <b>환생</b>하여 영구 도행을 쌓을 수 있다.
+      </p>
+      <div class="brush-rule"></div>
+      <p class="hint" style="font-size:12px;line-height:1.9">
+        전투는 멈추지 않는다. 지역을 골라 요괴를 베고, 보스를 토벌해 다음 길을 연다.
+        공법·법술·법보로 몸을 세우고, 도감·인연·문파·비무·유적으로 이름을 남겨라.
+      </p>
+      <div class="brush-rule"></div>
+      <p class="hint">진행은 자동으로 저장된다. 창을 닫아도 수련은 조금씩 이어진다.</p>
+    `,
+    actions: '<button class="btn btn-primary" type="button" data-action="close-modal">첫 걸음을 딛는다</button>',
+  });
+}
+
+function openOfflineReport(report) {
+  openModal({
+    title: '오프라인 수련',
+    sub: '자리를 비운 동안의 기록',
+    body: `
+      <p class="hint" style="font-size:13px;line-height:1.9">
+        ${formatDuration(report.ms)} 동안 자리를 비웠다.<br />
+        영력 <b class="cinnabar">${fmt(report.gain)}</b>이 쌓였다.
+      </p>
+      <p class="hint" style="margin-top:10px">오프라인 정산은 최대 8시간, 초당 영력의 60%까지 인정된다.</p>
+    `,
+    actions: '<button class="btn btn-primary" type="button" data-action="close-modal">다시 수련한다</button>',
+  });
+}
+
+/* ── 이벤트 ─────────────────────────────────────── */
+
+function handleAction(action, target) {
+  switch (action) {
+    case 'tab':
+      switchTab(target.dataset.tab);
+      break;
+
+    case 'cultivate': {
+      const res = cultivateClick(state);
+      if (!res.ok) toast(`${(res.wait / 1000).toFixed(1)}초 후 다시 운기할 수 있다.`);
+      else toast(`영력 +${fmt(res.gain)}`, 'good');
+      refreshStats();
+      if (activeTab === 'cultivate') updateCultivate(state);
+      break;
+    }
+
+    case 'advance': {
+      const steps = advanceStar(state);
+      if (!steps) toast('아직 영력이 모자라다.');
+      else toast(`${steps}성 승급`, 'good');
+      refreshStats();
+      break;
+    }
+
+    case 'breakthrough': {
+      const res = doBreakthrough(state);
+      if (!res.ok) toast(res.msg, 'warn');
+      else {
+        toast('경지 돌파', 'good');
+        refreshStats();
+      }
+      break;
+    }
+
+    case 'reincarnate':
+      openReincarnation();
+      break;
+
+    case 'do-reincarnate': {
+      const res = reincarnate(state);
+      if (!res.ok) toast(res.msg, 'warn');
+      else {
+        toast(`환생 · 도행 +${fmt(res.gain)}`, 'good');
+        closeModal();
+        renderActiveView();
+      }
+      break;
+    }
+
+    case 'buy-passive': {
+      const res = buyPassive(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else openReincarnation();
+      break;
+    }
+
+    case 'set-element': {
+      const el = target.dataset.el;
+      state.player.element = el;
+      pushLog('system', `오행을 ${el}(${state.player.element})로 바꾸었다.`);
+      renderActiveView();
+      break;
+    }
+
+    case 'select-region': {
+      const index = Number(target.dataset.index);
+      if (!canEnterRegion(state, index)) {
+        toast('아직 이 지역에 들어설 수 없다.', 'warn');
+        break;
+      }
+      setRegion(state, index);
+      resetCombat(state);
+      renderActiveView();
+      break;
+    }
+
+    case 'challenge-boss': {
+      challengeBoss(state);
+      if (activeTab !== 'battle') switchTab('battle');
+      else updateBattle(state);
+      toast('보스와 마주 섰다.', 'warn');
+      break;
+    }
+
+    case 'buy-gongfa': {
+      const g = GONGFA.find((x) => x.id === target.dataset.id);
+      if (!g) break;
+      const lv = state.player.gongfa.levels[g.id] || 0;
+      if (state.player.realm < g.unlock) {
+        toast('경지가 부족하다.', 'warn');
+        break;
+      }
+      if (lv >= g.maxLevel) {
+        toast('이미 완성했다.');
+        break;
+      }
+      const cost = gongfaCost(state, g);
+      if (state.player.stones < cost) {
+        toast('영석이 부족하다.', 'warn');
+        break;
+      }
+      state.player.stones -= cost;
+      state.player.gongfa.levels[g.id] = lv + 1;
+      pushLog('cultivate', `공법 「${g.name}」 ${lv + 1}단 단련.`);
+      toast(`${g.name} ${lv + 1}단`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'set-main': {
+      const g = GONGFA.find((x) => x.id === target.dataset.id);
+      if (!g) break;
+      state.player.gongfa.main = g.id;
+      pushLog('cultivate', `주공법을 「${g.name}」으로 삼았다.`);
+      toast(`주공법 · ${g.name}`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'buy-spell': {
+      const s = SPELLS.find((x) => x.id === target.dataset.id);
+      if (!s) break;
+      if (!spellUnlocked(state, s)) {
+        toast('아직 익힐 수 없다.', 'warn');
+        break;
+      }
+      const lv = state.player.spells.levels[s.id] || 0;
+      const cost = spellCost(state, s);
+      if (state.player.stones < cost) {
+        toast('영석이 부족하다.', 'warn');
+        break;
+      }
+      state.player.stones -= cost;
+      state.player.spells.levels[s.id] = lv + 1;
+      pushLog('cultivate', lv === 0 ? `법술 「${s.name}」 습득.` : `법술 「${s.name}」 ${lv + 1}단.`);
+      toast(`${s.name} ${lv === 0 ? '습득' : `${lv + 1}단`}`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'select-item':
+      selectItem(target.dataset.uid);
+      renderActiveView();
+      break;
+
+    case 'equip': {
+      const res = equipItem(state, target.dataset.uid);
+      if (!res.ok) toast(res.msg, 'warn');
+      selectItem(null);
+      renderActiveView();
+      break;
+    }
+
+    case 'unequip': {
+      const res = unequipItem(state, target.dataset.slot);
+      if (!res.ok) toast(res.msg, 'warn');
+      renderActiveView();
+      break;
+    }
+
+    case 'sell': {
+      const res = sellItem(state, target.dataset.uid);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`영석 +${fmt(res.price)}`, 'good');
+      selectItem(null);
+      renderActiveView();
+      break;
+    }
+
+    case 'enhance': {
+      const res = enhanceItem(state, target.dataset.uid);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast('단련 완료', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'use-pill': {
+      const res = usePill(state, target.dataset.uid);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast('단약을 복용했다.', 'good');
+      selectItem(null);
+      renderActiveView();
+      break;
+    }
+
+    case 'buy-pill': {
+      const res = buyPill(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`${PILLS[target.dataset.id].name} 구매`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'autosell': {
+      const gained = autoSellDuplicates(state);
+      toast(gained > 0 ? `중복 정리 · 영석 +${fmt(gained)}` : '정리할 중복이 없다.');
+      renderActiveView();
+      break;
+    }
+
+    case 'talk': {
+      const res = bondTalk(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else {
+        const npc = BONDS.find((b) => b.id === target.dataset.id);
+        toast(`${npc.name}: ${res.line}`, 'good');
+      }
+      renderActiveView();
+      break;
+    }
+
+    case 'gift': {
+      const res = bondGift(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast('선물을 건넸다.', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'join-sect': {
+      const res = joinSect(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      renderActiveView();
+      break;
+    }
+
+    case 'leave-sect': {
+      leaveSect(state);
+      renderActiveView();
+      break;
+    }
+
+    case 'claim-mission': {
+      const res = claimMission(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`영석 +${fmt(res.stones)}`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'refresh-missions': {
+      refreshMissions(state, true);
+      toast('새 임무를 받았다.');
+      renderActiveView();
+      break;
+    }
+
+    case 'duel': {
+      const res = duel(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else if (res.win) toast(`비무 승리 · 영석 +${fmt(res.reward)}`, 'good');
+      else toast(`비무 패배 · 영석 -${fmt(res.loss)}`, 'warn');
+      renderActiveView();
+      break;
+    }
+
+    case 'start-ruin': {
+      const res = startRuin(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      renderActiveView();
+      break;
+    }
+
+    case 'ruin-choice': {
+      const res = ruinChoice(state, Number(target.dataset.index));
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(res.good ? '좋은 결과였다.' : '대가를 치렀다.', res.good ? 'good' : 'warn');
+      renderActiveView();
+      break;
+    }
+
+    case 'abandon-ruin': {
+      abandonRuin(state);
+      renderActiveView();
+      break;
+    }
+
+    case 'codex-monster':
+      openMonsterCodex(target.dataset.id);
+      break;
+
+    case 'settings':
+      openSettings();
+      break;
+
+    case 'toggle-auto': {
+      state.settings.autoAdvance = !state.settings.autoAdvance;
+      toast(`자동 승급 ${state.settings.autoAdvance ? '켜짐' : '꺼짐'}`);
+      openSettings();
+      break;
+    }
+
+    case 'export':
+      exportSave(state);
+      toast('저장 파일을 내보냈다.');
+      break;
+
+    case 'import': {
+      const input = document.getElementById('import-file');
+      if (input) input.click();
+      break;
+    }
+
+    case 'clear-cache': {
+      if ('caches' in window) {
+        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => {
+          toast('캐시를 비웠다. 새로고침하면 최신 파일을 받는다.');
+        });
+      } else {
+        toast('이 브라우저는 캐시를 지원하지 않는다.');
+      }
+      break;
+    }
+
+    case 'reset': {
+      openModal({
+        title: '처음부터',
+        sub: '되돌릴 수 없다',
+        body: '<p class="hint">모든 진행과 도행이 사라진다. 정말 처음부터 걷겠는가?</p>',
+        actions: `
+          <button class="btn" type="button" data-action="close-modal">취소</button>
+          <button class="btn btn-seal" type="button" data-action="confirm-reset">처음부터 걷는다</button>
+        `,
+      });
+      break;
+    }
+
+    case 'confirm-reset': {
+      clearSave();
+      location.reload();
+      break;
+    }
+
+    case 'close-modal':
+      closeModal();
+      break;
+
+    case 'modal-backdrop':
+      closeModal();
+      break;
+
+    default:
+      break;
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-action]');
+  if (!target) return;
+  const action = target.dataset.action;
+  if (action === 'modal-backdrop' && event.target !== target) return;
+  handleAction(action, target);
+});
+
+document.addEventListener('change', (event) => {
+  if (event.target.id !== 'import-file') return;
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const next = importSave(String(reader.result));
+      writeSave(next);
+      toast('저장을 불러왔다. 새로고침한다.', 'good');
+      setTimeout(() => location.reload(), 600);
+    } catch (err) {
+      toast('불러오지 못했다. 파일을 확인하라.', 'warn');
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeModal();
+});
+
+window.addEventListener('hashchange', () => {
+  const id = location.hash.replace('#', '');
+  if (VIEWS[id] && id !== activeTab) switchTab(id, false);
+});
+
+/* ── 기록창 ─────────────────────────────────────── */
+
+function mountLogDock() {
+  const dock = document.getElementById('logdock');
+  const list = document.getElementById('log-list');
+  setDockElements(dock, list);
+  renderLogs();
+  setLogFilter(getLogFilter());
+
+  document.getElementById('log-filters')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-log-filter]');
+    if (btn) setLogFilter(btn.dataset.logFilter);
+  });
+
+  document.getElementById('log-clear')?.addEventListener('click', () => {
+    clearLogs();
+    toast('기록창을 비웠다.');
+  });
+
+  let collapsed = false;
+  document.getElementById('log-toggle')?.addEventListener('click', (e) => {
+    collapsed = !collapsed;
+    toggleDock(collapsed);
+    e.currentTarget.textContent = collapsed ? '펼치기' : '접기';
+  });
+}
+
+/* ── 루프 ───────────────────────────────────────── */
+
+let lastTick = performance.now();
+
+function gameTick() {
+  const now = performance.now();
+  const dt = Math.min(0.6, (now - lastTick) / 1000);
+  lastTick = now;
+  if (document.hidden) return;
+
+  tickCultivation(state, dt);
+  if (state.settings.autoAdvance) advanceStar(state);
+  updateCombat(state, dt);
+  tickRuin(state);
+  if (state.settings.autoAdvance) advanceStar(state);
+}
+
+function uiTick() {
+  if (document.hidden) return;
+  refreshStats();
+  VIEWS[activeTab]?.update?.(state);
+
+  const active = state.ruins.active;
+  const sig = active ? `${active.ruinId}:${active.pending ? 'p' : 'n'}:${active.events}` : 'none';
+  if (sig !== lastRuinSig) {
+    lastRuinSig = sig;
+    if (activeTab === 'ruins') renderActiveView();
+  }
+}
+
+function autoSave() {
+  if (Date.now() - lastSave < 5000) return;
+  lastSave = Date.now();
+  writeSave(state);
+}
+
+/* ── 시작 ───────────────────────────────────────── */
+
+function boot() {
+  mountShell();
+  mountLogDock();
+
+  setHooks({
+    render: renderActiveView,
+    renderStats: refreshStats,
+    renderCombat: refreshCombat,
+    toast,
+  });
+
+  const stats = computeStats(state);
+  if (!state.player.hp || state.player.hp <= 0) state.player.hp = stats.maxHp;
+  if (state.player.hp > stats.maxHp) state.player.hp = stats.maxHp;
+
+  const hashTab = location.hash.replace('#', '');
+  activeTab = VIEWS[hashTab] ? hashTab : 'cultivate';
+  renderActiveView();
+  resetCombat(state);
+
+  if (fresh) {
+    pushLog('system', '선로에 첫 발을 디뎠다.');
+    pushLog('cultivate', '영력이 저절로 흐르기 시작했다.');
+    openIntro();
+  } else if (offline) {
+    pushLog('cultivate', `오프라인 수련 — 영력 ${fmt(offline.gain)} 획득.`);
+    openOfflineReport(offline);
   }
 
-  document.getElementById('title-start').onclick = () => enterGame();
-  document.getElementById('title-manage').onclick = () => enterGame('select');
+  setInterval(gameTick, 100);
+  setInterval(uiTick, 250);
+  setInterval(autoSave, 2000);
 
-  document.getElementById('actionbar').innerHTML = `
-    <button data-action="screen" data-screen="train">수련</button>
-    <button class="primary" data-action="advance">승급</button>
-    <button data-action="screen" data-screen="break">돌파</button>`;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) writeSave(state);
+    else {
+      const result = settleReturn(state);
+      if (result) toast(`자리를 비운 동안 영력 ${fmt(result)}이 쌓였다.`, 'good');
+    }
+  });
+  window.addEventListener('pagehide', () => writeSave(state));
 
-  const loaded = storage.load();
-  if (loaded) state.data = loaded;
-
-  const active = activeSlot();
-  if (active) {
-    state.regionId = active.regionId || 'cheongun';
-    const off = modules.find(m => m.id === 'offline');
-    if (off && off.boot) off.boot(ctx);
-    setScreen('train');
-  } else {
-    setScreen('select');
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch((err) => console.warn('서비스워커 등록 실패', err));
+    });
   }
 
-  document.getElementById('app').addEventListener('click', (event) => {
-    const el = event.target.closest('[data-action]');
-    if (!el || el.disabled) return;
-    sfx('click');
-    const action = el.dataset.action;
-    if (action === 'screen') {
-      document.getElementById('modal-root').innerHTML = '';
-      setScreen(el.dataset.screen);
-      return;
-    }
-    if (action === 'group-toggle') { ctx.state.openGroup = (ctx.state.openGroup === el.dataset.group) ? null : el.dataset.group; render(ctx); return; }
-    if (action === 'log-filter') { state.logFilter = el.dataset.filter; markDirty(); return; }
-    if (action === 'log-toggle') {
-      const panel = document.getElementById('log-panel');
-      const collapsed = panel.classList.toggle('collapsed');
-      el.textContent = collapsed ? '펼치기' : '접기';
-      return;
-    }
-    for (const m of modules) {
-      if (m.actions && m.actions[action]) { m.actions[action](ctx, el); return; }
-    }
-  });
+  window.addEventListener('beforeunload', () => writeSave(state));
+}
 
-  window.addEventListener('keydown', (event) => {
-    const tag = event.target && event.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target.isContentEditable) return;
-    if (event.key === 'Escape') { document.getElementById('modal-root').innerHTML = ''; return; }
-    if (document.body.classList.contains('title-mode')) return;
-    if (state.screen !== 'train') return;
-    if (event.key === '1') {
-      const training = modules.find(m => m.id === 'training');
-      if (training && training.actions.advance) training.actions.advance(ctx);
-      event.preventDefault();
-    } else if (event.key === '2') {
-      setScreen('break'); event.preventDefault();
-    } else if (event.key === '3') {
-      setScreen('battle'); event.preventDefault();
-    }
-  });
-
-  document.getElementById('app').addEventListener('input', (event) => {
-    const el = event.target.closest('[data-lab]');
-    if (!el) return;
-    state.labParams = state.labParams || { spiritMult: 1, costMult: 1, hpMult: 1 };
-    state.labParams[el.dataset.lab] = Number(el.value);
-    markDirty();
-  });
-
-  document.getElementById('import-file').addEventListener('change', (event) => {
-    handleImport(ctx, event.target.files[0]);
-    event.target.value = '';
-  });
-
-  window.addEventListener('storage', (event) => {
-    if (event.key === storage.SAVE_KEY) {
-      storage.markRemote();
-      toast('다른 탭에서 저장 기록이 감지되었습니다. 이 탭에서는 저장을 중단합니다.');
-    }
-  });
-
-  window.addEventListener('beforeunload', () => ctx.save());
-
-  render(ctx);
-  startTicker(ctx, modules);
+// 화면 복귀 시 경과 시간 정산 (탭 비활성 동안 멈춘 틱 보정)
+function settleReturn(state) {
+  const now = Date.now();
+  const gap = now - (state.savedAt || now);
+  if (gap < 30 * 1000) return 0;
+  const stats = computeStats(state);
+  const gain = Math.floor((stats.spiritRate * Math.min(gap, 8 * 3600 * 1000)) / 1000 * 0.6);
+  if (gain <= 0) return 0;
+  state.player.spirit += gain;
+  state.stats.totalSpirit += gain;
+  state.savedAt = now;
+  return gain;
 }
 
 boot();
 
-setInterval(() => {
-  applyRegionBg();
-  if (state.dirty) render(ctx);
-  else updateNumbers();
-  for (const m of modules) {
-    if (typeof m.modal === 'function') m.modal(ctx);
-  }
-}, 250);
-
+// 디버그용 (개발 중 상태 확인)
+window.__seonro = { state, computeStats, getCombatState };
