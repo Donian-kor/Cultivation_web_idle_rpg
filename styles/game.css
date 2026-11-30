@@ -302,19 +302,23 @@ body {
   .combatant .portrait { width:78px; height:78px; font-size:34px; }
   .vs-mark { width:58px; height:58px; font-size:18px; }
   .title-logo { font-size:38px; }
+  #title-screen { padding-bottom: 56px; }
 }
 
 /* ===== 전체 화면 제목 ===== */
 #title-screen {
-  position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+  position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 88px;
   background:
-    linear-gradient(rgba(9,15,28,.42), rgba(9,15,28,.68)),
-    url('../assets/generated/title-bg.jpg') center/cover no-repeat,
+    linear-gradient(rgba(9,15,28,.22), rgba(9,15,28,.66)),
+    url('../assets/generated/title-art.jpg') center/cover no-repeat,
     #0b1222;
   transition: opacity .35s ease;
 }
 #title-screen.hidden { opacity: 0; pointer-events: none; }
+#title-screen .title-logo, #title-screen .title-mark { display: none; }
 .title-inner { text-align: center; }
+.title-sub { color: var(--muted); margin:6px 0 24px; text-shadow:0 2px 8px rgba(0,0,0,.9); }
 .title-mark { font-size: 42px; color: var(--gold); opacity:.8; animation:titleGlow 6s ease-in-out infinite; }
 .title-start { display:block; margin:26px auto 10px; padding:16px 54px; font-size:18px; font-weight:800; letter-spacing:.1em; }
 .title-manage { display:block; margin:0 auto; padding:10px 30px; }

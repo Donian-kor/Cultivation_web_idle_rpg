@@ -1,4 +1,4 @@
-import { esc } from '../../ui/components.js?v=94';
+import { esc } from '../../ui/components.js?v=95';
 
 // 일반 수련 화면에서는 숨기고, 개발·점검 도구만 모아 두는 화면입니다.
 const TOOLS = [
