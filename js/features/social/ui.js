@@ -1,8 +1,8 @@
-﻿import { esc } from '../../ui/components.js?v=80';
-import { activePlayer } from '../../core/state.js?v=80';
-import { SECTS, codexComplete } from './logic.js?v=80';
-import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=80';
-import { SECT_EMBLEMS } from '../../data/assetMaps.js?v=80';
+﻿import { esc } from '../../ui/components.js?v=81';
+import { activePlayer } from '../../core/state.js?v=81';
+import { SECTS, codexComplete } from './logic.js?v=81';
+import { codexTier, nextCodexTier, codexPassives } from '../../data/codexBonuses.js?v=81';
+import { SECT_EMBLEMS } from '../../data/assetMaps.js?v=81';
 
 export function renderSect(ctx) {
   const p = activePlayer();

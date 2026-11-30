@@ -1,8 +1,8 @@
-﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=80';
-import { TECHNIQUES, SPELLS } from './arts.js?v=80';
-import { TREASURES } from './treasures.js?v=80';
-import { ITEMS } from './items.js?v=80';
-import { EVENTS } from '../features/events/data.js?v=80';
+﻿import { REGIONS, MONSTER_NAMES } from './game.js?v=81';
+import { TECHNIQUES, SPELLS } from './arts.js?v=81';
+import { TREASURES } from './treasures.js?v=81';
+import { ITEMS } from './items.js?v=81';
+import { EVENTS } from '../features/events/data.js?v=81';
 
 export async function loadContent() {
   // file:// 프로토콜에서는 fetch가 CORS로 실패하므로 소스 데이터를 그대로 사용합니다.

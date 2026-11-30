@@ -102,6 +102,13 @@
 .badge.ok { border-color:var(--green); color:var(--green); }
 .badge.warn { border-color:var(--gold); color:var(--gold); }
 
+/* 기연 모달 일러스트 */
+.event-illustration {
+  height:120px; margin:-4px 0 10px; border-radius:8px;
+  background-size:cover; background-position:center;
+  border:1px solid var(--line); box-shadow:inset 0 -30px 40px rgba(10,20,38,.55);
+}
+
 /* 수련: 한 화면 컴팩트 대시보드 */
 .train-compact { padding:10px 12px; }
 .train-compact .panel-title { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
