@@ -170,14 +170,24 @@ function glyphOf(item) {
   return slot ? slot.icon : '寶';
 }
 
+const STAT_LABELS = { atk: '공격', def: '방어', maxHp: '생명', crit: '치명', spiritRate: '영력', stoneGain: '영석', elementDmg: '오행' };
+const STAT_SHORT = { atk: '공', def: '방', maxHp: '생', crit: '치', spiritRate: '영', stoneGain: '석', elementDmg: '오' };
+const PERCENT_STATS = new Set(['crit', 'spiritRate', 'stoneGain', 'elementDmg']);
+
+function statValue(key, value) {
+  return `+${PERCENT_STATS.has(key) ? `${(value * 100).toFixed(1)}%` : fmt(value)}`;
+}
+
 function statLine(stats) {
-  const labels = { atk: '공격', def: '방어', maxHp: '생명', crit: '치명', spiritRate: '영력', stoneGain: '영석', elementDmg: '오행' };
   return Object.entries(stats)
-    .map(([k, v]) => {
-      const isPct = ['crit', 'spiritRate', 'stoneGain', 'elementDmg'].includes(k);
-      return `<span class="chip">${labels[k] || k} +${isPct ? `${(v * 100).toFixed(1)}%` : fmt(v)}</span>`;
-    })
+    .map(([key, value]) => `<span class="chip">${STAT_LABELS[key] || key} ${statValue(key, value)}</span>`)
     .join('');
+}
+
+function statText(stats) {
+  return Object.entries(stats)
+    .map(([key, value]) => `${STAT_SHORT[key] || key}${statValue(key, value)}`)
+    .join(' ');
 }
 
 export function renderArtifacts(state) {
@@ -215,7 +225,7 @@ export function renderArtifacts(state) {
       data-action="unequip" data-slot="${slot.id}" title="클릭하여 해제">
       <span class="slot-label">${slot.name} · ${slot.hanja}</span>
       <span class="slot-name">${item.name}${item.enhance ? ` +${item.enhance}` : ''}</span>
-      <span class="slot-stat">${Object.entries(st).map(([k, v]) => `${k === 'maxHp' ? '생' : k === 'atk' ? '공' : k === 'def' ? '방' : k}${Math.round(v)}`).join(' ')}</span>
+      <span class="slot-stat">${statText(st)}</span>
     </button>`;
   }).join('');
 
