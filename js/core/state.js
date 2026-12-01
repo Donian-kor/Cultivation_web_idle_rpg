@@ -63,6 +63,7 @@ export function createInitialState() {
       streak: 0,
       eliteCounter: 0,
       cultivateCooldownUntil: 0,
+      breakthroughCooldownUntil: 0,
     },
     inventory: [],
     inventoryPagesUnlocked: 2,
@@ -94,8 +95,10 @@ export function createInitialState() {
   };
 }
 
-export function spiritNeed(realm, star) {
-  return Math.floor(205 * Math.pow(1.252, 12 * realm + star - 1));
+export function spiritNeed(realm, star, reincarnations = 0) {
+  const base = Math.floor(205 * Math.pow(1.252, 12 * realm + star - 1));
+  // 환생할수록 요구량을 더 키워 1생 길이가 줄어들지 않게 한다
+  return Math.floor(base * (1 + 0.05 * (reincarnations || 0)));
 }
 
 export function breakthroughStoneCost(realm) {
