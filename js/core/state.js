@@ -47,6 +47,7 @@ export function createInitialState() {
       dao: 0,
       reincarnations: 0,
       inheritance: null,
+      reincarnationDaily: { date: '', count: 0 },
       gongfa: { levels: gongfaLevels, main: 'cheongun' },
       spells: { levels: spellLevels },
       passives: passiveLevels,

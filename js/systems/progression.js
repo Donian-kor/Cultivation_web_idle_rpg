@@ -20,6 +20,13 @@ import { record } from './logbook.js';
 export const CULTIVATE_COOLDOWN_MIN_MS = 1 * 60 * 1000;
 export const CULTIVATE_COOLDOWN_MAX_MS = 5 * 60 * 1000;
 
+// 환생 추가 게이트 (B-23) — 0이면 해당 게이트 비활성
+export const REINCARNATE_MIN_BOSS_KILLS = 1;
+export const REINCARNATE_MIN_CODEX = 0;
+export const REINCARNATE_MIN_REGIONS = 0;
+export const REINCARNATE_MIN_PLAYTIME_SEC = 0;
+export const REINCARNATE_DAILY_LIMIT = 3;
+
 export function tickCultivation(state, dt) {
   const stats = computeStats(state);
   const gain = stats.spiritRate * dt;
@@ -158,18 +165,61 @@ export function daoGainFor(state) {
   return Math.floor(10 + state.player.realm * 8 + state.player.star * 1 + cleared * 3 + codex / 4 + bosses * 1);
 }
 
-export function canReincarnate(state) {
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function reincarnationBlockReason(state) {
   const r = state.player.realm;
   const star = state.player.star;
+  if (r < REINCARNATE_REALM) return '대승 12성에 이르러야 환생할 수 있다.';
+  if (r === REINCARNATE_REALM && star < MAX_STAR) return '대승 12성에 이르러야 환생할 수 있다.';
+
+  if (REINCARNATE_MIN_BOSS_KILLS > 0 && (state.stats.bossKills || 0) < REINCARNATE_MIN_BOSS_KILLS) {
+    return `보스를 ${REINCARNATE_MIN_BOSS_KILLS}회 이상 처치해야 환생할 수 있다.`;
+  }
+  const codex = Object.keys(state.codex?.monsters || {}).length;
+  if (REINCARNATE_MIN_CODEX > 0 && codex < REINCARNATE_MIN_CODEX) {
+    return `도감을 ${REINCARNATE_MIN_CODEX}종 이상 채워야 환생할 수 있다.`;
+  }
+  const regions = Object.values(state.progress?.bossKilled || {}).filter(Boolean).length;
+  if (REINCARNATE_MIN_REGIONS > 0 && regions < REINCARNATE_MIN_REGIONS) {
+    return `정복 지역 ${REINCARNATE_MIN_REGIONS}곳 이상이 필요하다.`;
+  }
+  if (REINCARNATE_MIN_PLAYTIME_SEC > 0 && (state.stats.playtime || 0) < REINCARNATE_MIN_PLAYTIME_SEC) {
+    return `최소 ${Math.ceil(REINCARNATE_MIN_PLAYTIME_SEC / 3600)}시간 이상 수련해야 환생할 수 있다.`;
+  }
+  if (REINCARNATE_DAILY_LIMIT > 0) {
+    const rd = state.player.reincarnationDaily || { date: '', count: 0 };
+    const count = rd.date === todayKey() ? rd.count : 0;
+    if (count >= REINCARNATE_DAILY_LIMIT) {
+      return `하루 환생 횟수(${REINCARNATE_DAILY_LIMIT}회)를 초과했다.`;
+    }
+  }
+  return null;
+}
+
+export function canReincarnate(state) {
   // 대승(REINCARNATE_REALM) 12성 돌파 → 상위 경지에서는 별에 상관없이 언제든 환생
-  if (r > REINCARNATE_REALM) return true;
-  return r === REINCARNATE_REALM && star >= MAX_STAR;
+  const r = state.player.realm;
+  const star = state.player.star;
+  if (r < REINCARNATE_REALM) return false;
+  if (r === REINCARNATE_REALM && star < MAX_STAR) return false;
+  return reincarnationBlockReason(state) === null;
 }
 
 export function reincarnate(state) {
-  if (!canReincarnate(state)) {
-    return { ok: false, msg: '대승 12성에 이르러야 환생할 수 있다.' };
+  const reason = reincarnationBlockReason(state);
+  if (reason) {
+    return { ok: false, msg: reason };
   }
+  // 하루 환생 횟수 기록
+  const today = todayKey();
+  if (!state.player.reincarnationDaily || state.player.reincarnationDaily.date !== today) {
+    state.player.reincarnationDaily = { date: today, count: 0 };
+  }
+  state.player.reincarnationDaily.count += 1;
   const gain = daoGainFor(state);
 
   // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다

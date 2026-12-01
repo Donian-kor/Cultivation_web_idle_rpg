@@ -8,7 +8,7 @@ import { FACILITIES } from '../data/cave.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
-import { daoGainFor, canReincarnate, passiveCost } from '../systems/progression.js';
+import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost } from '../systems/progression.js';
 let codexRealmIndex = 0;
 let ruinSelectedId = RUINS[0].id;
 let bondSelectedId = BONDS[0].id;
@@ -688,7 +688,7 @@ export function renderReincarnation(state) {
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-head"><h3 class="panel-title">환생 <span>還生</span></h3></div>
       <div class="panel-body">
-        <p class="hint">${ready ? '조건을 갖추었다. 환생하면 즉시 연기의 자리로 돌아간다.' : '대승 12성에 이르면 환생할 수 있다.'}</p>
+        <p class="hint">${ready ? '조건을 갖추었다. 환생하면 즉시 연기의 자리로 돌아간다.' : (reincarnationBlockReason(state) || '대승 12성에 이르면 환생할 수 있다.')}</p>
         <div class="btn-row" style="margin-top:10px">
           <button class="btn btn-seal" type="button" data-action="do-reincarnate" ${ready ? '' : 'disabled'}>환생한다</button>
         </div>
