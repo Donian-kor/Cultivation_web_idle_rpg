@@ -24,6 +24,7 @@ export function renderCultivate(state) {
         <img class="hero-img is-cultivate-bg" src="img/bg-cultivate.webp" alt="구름 위 절벽의 수련 무대" fetchpriority="high" />
         <div class="hero-veil is-cultivate"></div>
         <div class="hero-character" aria-hidden="true">
+          <span class="hero-qi-swirl"></span>
           <span class="hero-qi-aura"></span>
           <span class="hero-qi-vortex"></span>
           <div class="hero-qi-particles" aria-hidden="true">
