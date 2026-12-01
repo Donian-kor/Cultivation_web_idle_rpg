@@ -952,6 +952,8 @@ function gameTick() {
   if (document.hidden) return;
 
   tickCultivation(state, dt);
+  // 인과(행운) 자연 감쇠: 시간이 지나면 조금씩 줄어든다
+  state.player.karma = Math.max(0, (state.player.karma || 0) - 0.01 * dt);
   tickDaily(state, dt);
   if (state.settings.autoAdvance) advanceStar(state);
   updateCombat(state, dt);
