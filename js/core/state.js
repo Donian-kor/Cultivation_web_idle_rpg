@@ -7,7 +7,7 @@ import { itemStatsTotal } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 
 export const SAVE_VERSION = 3;
-export const BASE_SPIRIT_RATE = 18;
+export const BASE_SPIRIT_RATE = 12;
 
 export function createInitialState() {
   const gongfaLevels = {};
@@ -94,11 +94,11 @@ export function createInitialState() {
 }
 
 export function spiritNeed(realm, star) {
-  return Math.floor(120 * Math.pow(1.22, 12 * realm + star - 1));
+  return Math.floor(400 * Math.pow(1.28, 12 * realm + star - 1));
 }
 
 export function breakthroughStoneCost(realm) {
-  return Math.floor(80 * Math.pow(2.1, realm));
+  return Math.floor(120 * Math.pow(2.2, realm));
 }
 
 export function realmLabel(realm) {
@@ -125,9 +125,9 @@ export function computeStats(state) {
     def: 4 * Math.pow(1.95, r) * (1 + 0.1 * (s - 1)),
     spd: 1.0 + 0.015 * r + 0.004 * (s - 1),
     crit: 0.05 + 0.008 * r,
-    // 영력 소요량(1.22)보다 성장 배율을 낮춰 경지가 오를수록 여정이 길어진다
-    // 13경지 기준 총 소요 시간 약 6시간이 되도록 배율을 맞췄다
-    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.198, 12 * r) * (1 + 0.02 * (s - 1)),
+    // 영력 요구(1.28)보다 획득 성장(1.135)을 낮춰 경지가 오를수록 여정이 길어진다
+    // 13경지 기준 총 소요 시간이 목표(3~5일)에 가까워지도록 배율을 맞췄다
+    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.135, 12 * r) * (1 + 0.01 * (s - 1)),
     stoneGain: 1,
     elementDmg: 0,
   };
@@ -212,13 +212,13 @@ export function computeStats(state) {
     spd: base.spd * (1 + bonus.spd),
     crit: Math.min(0.75, base.crit + flatCrit + bonus.crit),
     spiritRate: base.spiritRate * (1 + bonus.spiritRate),
-    stoneGain: Math.min(4, base.stoneGain + bonus.stoneGain),
+    stoneGain: Math.min(3, base.stoneGain + bonus.stoneGain),
     elementDmg: bonus.elementDmg,
     bonus,
   };
 
-  // 환생할수록 영력의 흐름이 깊어진다
-  stats.spiritRate *= 1 + 0.08 * (p.reincarnations || 0);
+  // 환생할수록 영력의 흐름이 깊어지지만 상한을 둔다(스노우볼 방지)
+  stats.spiritRate *= 1 + Math.min(0.5, 0.04 * (p.reincarnations || 0));
 
   return stats;
 }

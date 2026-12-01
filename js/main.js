@@ -231,7 +231,7 @@ function openIntro() {
     body: `
       <p class="hint" style="font-size:12.5px;line-height:1.9">
         영력은 저절로 쌓인다. <b>운기</b>를 눌러 한 번에 크게 끌어올리고, 12성에 이르면 <b>경지 돌파</b>로 다음 경지에 오른다.
-        대승 12성에 닿으면 <b>환생</b>하여 영구 도행을 쌓을 수 있다.
+        도조 12성에 닿으면 <b>환생</b>하여 영구 도행을 쌓을 수 있다.
       </p>
       <div class="brush-rule"></div>
       <p class="hint" style="font-size:12px;line-height:1.9">

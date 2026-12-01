@@ -119,7 +119,7 @@ export function cultivateClick(state) {
     return { ok: false, wait: cultivateCooldownRemaining(state) };
   }
   const stats = computeStats(state);
-  const gain = stats.spiritRate * 6; // 6초 분량 영력 (밸런스 유지)
+  const gain = stats.spiritRate * 3; // 3초 분량 영력 (밸런스 조정)
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
   state.stats.clicks += 1;
@@ -144,20 +144,20 @@ export function daoGainFor(state) {
   const cleared = clearedRegionCount(state);
   const codex = codexCount(state);
   const bosses = state.stats.bossKills || 0;
-  return Math.floor(30 + state.player.realm * 25 + state.player.star * 2 + cleared * 6 + codex / 2 + bosses * 3);
+  return Math.floor(10 + state.player.realm * 8 + state.player.star * 1 + cleared * 3 + codex / 4 + bosses * 1);
 }
 
 export function canReincarnate(state) {
   const r = state.player.realm;
   const star = state.player.star;
-  // 대승(REINCARNATE_REALM) 12성 돌파 → 상위 경지에서는 별에 상관없이 언제든 환생
+  // 도조(REINCARNATE_REALM) 12성 돌파 → 상위 경지에서는 별에 상관없이 언제든 환생
   if (r > REINCARNATE_REALM) return true;
   return r === REINCARNATE_REALM && star >= MAX_STAR;
 }
 
 export function reincarnate(state) {
   if (!canReincarnate(state)) {
-    return { ok: false, msg: '대승 12성에 이르러야 환생할 수 있다.' };
+    return { ok: false, msg: '도조 12성에 이르러야 환생할 수 있다.' };
   }
   const gain = daoGainFor(state);
   state.player.dao += gain;
@@ -165,7 +165,7 @@ export function reincarnate(state) {
   state.player.realm = 0;
   state.player.star = 1;
   state.player.spirit = 0;
-  state.player.stones = Math.floor(state.player.stones * 0.1);
+  state.player.stones = 0;
   state.player.qi = 100;
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;
