@@ -23,6 +23,12 @@ export function tickCultivation(state, dt) {
   state.stats.totalSpirit += gain;
   state.stats.playtime += dt;
 
+  // 12성 + 경지 돌파 가능: 영력을 돌파 필요량 이상으로 쌓지 않음
+  if (state.player.star >= MAX_STAR && state.player.realm < MAX_REALM) {
+    const cap = spiritNeed(state.player.realm, MAX_STAR);
+    if (state.player.spirit > cap) state.player.spirit = cap;
+  }
+
   // 기 회복 — 생명 회복은 전투가 끝났을 때 combat에서만 처리한다
   state.player.qi = Math.min(100, state.player.qi + 9 * dt);
 
@@ -128,7 +134,11 @@ export function daoGainFor(state) {
 }
 
 export function canReincarnate(state) {
-  return state.player.realm >= REINCARNATE_REALM && state.player.star >= MAX_STAR;
+  const r = state.player.realm;
+  const star = state.player.star;
+  // 대승(REINCARNATE_REALM) 12성 돌파 → 상위 경지에서는 별에 상관없이 언제든 환생
+  if (r > REINCARNATE_REALM) return true;
+  return r === REINCARNATE_REALM && star >= MAX_STAR;
 }
 
 export function reincarnate(state) {

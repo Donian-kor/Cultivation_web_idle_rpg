@@ -246,8 +246,8 @@
   margin-top: -6px;
   border-radius: 50%;
   --r: 70px;
-  background: rgba(230, 195, 95, 0.98);
-  box-shadow: 0 0 14px rgba(230, 195, 95, 0.9), 0 0 28px rgba(196, 162, 76, 0.6);
+  background: var(--qi-color, rgba(230, 195, 95, 0.98));
+  box-shadow: 0 0 14px var(--qi-color, rgba(230, 195, 95, 0.9)), 0 0 28px var(--qi-color, rgba(196, 162, 76, 0.6));
   opacity: 0;
   animation: qiParticleInward calc(2.8s - (var(--i) * 0.018s)) ease-in infinite;
   animation-delay: calc(var(--i) * 0.055s);
@@ -260,10 +260,10 @@
 .cultivate-art .hero-qi-particles span:nth-child(5n+3) { --r: 155px; }
 .cultivate-art .hero-qi-particles span:nth-child(5n+4) { --r: 185px; }
 
-/* 모든 기입자 금색 통일 */
+/* 모든 기입자 색상 통일 */
 .cultivate-art .hero-qi-particles span {
-  background: rgba(230, 195, 95, 0.98);
-  box-shadow: 0 0 14px rgba(230, 195, 95, 0.9), 0 0 28px rgba(196, 162, 76, 0.6);
+  background: var(--qi-color, rgba(230, 195, 95, 0.98));
+  box-shadow: 0 0 14px var(--qi-color, rgba(230, 195, 95, 0.9)), 0 0 28px var(--qi-color, rgba(196, 162, 76, 0.6));
 }
 
 /* channeling: 2x brighter, 2x larger, 2x wider range, faster */
@@ -274,11 +274,11 @@
   height: 28px;
   margin-left: -14px;
   margin-top: -14px;
-  background: rgba(255, 230, 120, 1);
+  background: var(--qi-color, rgba(255, 230, 120, 1));
   box-shadow:
-    0 0 20px rgba(255, 230, 120, 1),
-    0 0 40px rgba(255, 210, 80, 0.8),
-    0 0 60px rgba(255, 200, 60, 0.5);
+    0 0 20px var(--qi-color, rgba(255, 230, 120, 1)),
+    0 0 40px var(--qi-color, rgba(255, 210, 80, 0.8)),
+    0 0 60px var(--qi-color, rgba(255, 200, 60, 0.5));
 }
 
 /* channeling: 2x wider radius */
@@ -346,6 +346,42 @@
     animation: none;
     opacity: 0.25;
   }
+}
+
+/* 12성 돌파 가능 시 Three.js 불꽃 오오라 */
+.hero-fire-canvas {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 120%;
+  height: 60%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.cultivate-art.is-breakthrough .hero-fire-canvas {
+  opacity: 1;
+}
+
+/* 경지 돌파 직후 2초: 강한 불꽃 */
+.cultivate-art.is-breakthrough-flash .hero-fire-canvas {
+  opacity: 1;
+  width: 160%;
+  height: 90%;
+  filter: brightness(1.6) saturate(1.4);
+}
+
+/* 12성 + 돌파 영력/영석 충족: 기입자 흡수 일시 중지 */
+.cultivate-art.is-breakthrough-ready .hero-qi-particles span {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+.cultivate-art.is-breakthrough-ready .hero-qi-aura,
+.cultivate-art.is-breakthrough-ready .hero-qi-vortex {
+  animation-play-state: paused !important;
 }
 
 .cultivate-hud {
@@ -2462,7 +2498,89 @@
     transform: translateY(-50%);
   }
 
-  .cultivate-hud {
+  /* 12성 돌파 가능 시 Three.js 불꽃 오오라 */
+.hero-fire-canvas {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 120%;
+  height: 60%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.cultivate-art.is-breakthrough .hero-fire-canvas {
+  opacity: 1;
+}
+
+/* 경지 돌파 직후 2초: 강한 불꽃 */
+.cultivate-art.is-breakthrough-flash .hero-fire-canvas {
+  opacity: 1;
+  width: 160%;
+  height: 90%;
+  filter: brightness(1.6) saturate(1.4);
+}
+
+@keyframes fireAura {
+  0%, 100% {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleX(0.9) scaleY(0.85);
+  }
+  20% {
+    opacity: 0.7;
+    transform: translateX(-50%) scaleX(1.05) scaleY(1.1);
+  }
+  40% {
+    opacity: 0.5;
+    transform: translateX(-50%) scaleX(0.95) scaleY(0.95);
+  }
+  60% {
+    opacity: 0.8;
+    transform: translateX(-50%) scaleX(1.1) scaleY(1.15);
+  }
+  80% {
+    opacity: 0.45;
+    transform: translateX(-50%) scaleX(0.92) scaleY(0.9);
+  }
+}
+
+@keyframes fireFlame {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateX(-50%) scaleY(0.7) scaleX(0.9);
+  }
+  15% {
+    opacity: 0.8;
+    transform: translateX(-50%) scaleY(1.15) scaleX(1.1);
+  }
+  30% {
+    opacity: 0.45;
+    transform: translateX(-50%) scaleY(0.85) scaleX(0.95);
+  }
+  45% {
+    opacity: 0.9;
+    transform: translateX(-50%) scaleY(1.3) scaleX(1.15);
+  }
+  60% {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleY(0.8) scaleX(0.9);
+  }
+  75% {
+    opacity: 0.85;
+    transform: translateX(-50%) scaleY(1.2) scaleX(1.1);
+  }
+  90% {
+    opacity: 0.5;
+    transform: translateX(-50%) scaleY(0.9) scaleX(0.95);
+  }
+}
+
+
+
+
+.cultivate-hud {
     padding: 14px;
     gap: 10px;
     justify-content: flex-start;
