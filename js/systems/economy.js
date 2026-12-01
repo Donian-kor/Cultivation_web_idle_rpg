@@ -81,10 +81,15 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
   stones = Math.max(1, stones);
   state.player.stones += stones;
 
+  // 인과(행운): 처치 시 조금씩 쌓인다 (상한 100)
+  const karmaGain = boss ? 2 : elite ? 1 : 0.1;
+  state.player.karma = Math.min(100, (state.player.karma || 0) + karmaGain);
+
   let item = null;
   let pill = null;
 
-  const itemChance = (boss ? 1 : elite ? 0.5 : 0.16) * DROP_RATE_SCALE;
+  const karmaMult = 1 + Math.min(0.5, (state.player.karma || 0) * 0.005);
+  const itemChance = (boss ? 1 : elite ? 0.5 : 0.16) * DROP_RATE_SCALE * karmaMult;
   if (Math.random() < itemChance) {
     const luck = boss ? 0.3 : elite ? 0.12 : 0;
     item = dropArtifact(state, region.tier, luck);

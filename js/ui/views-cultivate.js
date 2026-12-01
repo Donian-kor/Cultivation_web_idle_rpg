@@ -78,6 +78,7 @@ export function renderCultivate(state) {
             <span id="cv-spirit">0</span>
             <span id="cv-need">0</span>
           </div>
+          <div class="hint" style="margin-top:6px">인과(因果) <b class="mono">${fmt(state.player.karma || 0)}</b> · 치명타 +${((state.player.karma || 0) * 0.2).toFixed(1)}% · 드랍 +${((state.player.karma || 0) * 0.5).toFixed(1)}%</div>
         </div>
         <div class="hero-actions">
           <button class="btn btn-seal-fill" type="button" data-action="cultivate" id="cv-cultivate">운기 <span class="cost">6초 분량</span></button>

@@ -237,6 +237,8 @@ export function reincarnate(state) {
 
   state.player.dao += gain;
   state.player.reincarnations += 1;
+  // 인과(행운) 자원: 환생해도 유지되며, 환생할수록 조금씩 쌓인다
+  state.player.karma = Math.min(100, (state.player.karma || 0) + 10 + state.player.reincarnations * 2);
   state.stats.reincarnationHistory = state.stats.reincarnationHistory || [];
   state.stats.reincarnationHistory.push(state.stats.playtime || 0);
 
