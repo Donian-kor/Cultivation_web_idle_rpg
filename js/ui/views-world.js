@@ -5,12 +5,83 @@ import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH
 import { PASSIVES, REALMS } from '../data/realms.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
-import { bondLevelOf, bondGiftCost, missionState, duelChance } from '../systems/world.js';
+import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
 import { daoGainFor, canReincarnate, passiveCost } from '../systems/progression.js';
 let codexRealmIndex = 0;
+let ruinSelectedId = RUINS[0].id;
+let bondSelectedId = BONDS[0].id;
+
+// 유적별 배경 테마 (지역 bg와 별개로 유적 콘셉트에 맞춘다)
+const RUIN_BG = {
+  ruin1: 'mountain',
+  ruin2: 'desert',
+  ruin3: 'snow',
+  ruin4: 'volcano',
+  ruin5: 'cloud',
+  ruin6: 'celestial',
+};
 
 export function selectCodexRealm(index) {
   codexRealmIndex = Math.max(0, Math.min(REALMS.length - 1, index));
+}
+
+export function selectRuin(id) {
+  if (RUINS.some((r) => r.id === id)) ruinSelectedId = id;
+}
+
+// 대화 스트리밍 상태 (말을 건 직후 새 메시지를 타이핑처럼 보여준다)
+let bondStream = null;
+
+function stopBondStream() {
+  if (bondStream && bondStream.raf) cancelAnimationFrame(bondStream.raf);
+  bondStream = null;
+}
+
+export function selectBond(id) {
+  if (BONDS.some((b) => b.id === id)) {
+    stopBondStream();
+    bondSelectedId = id;
+  }
+}
+
+export function streamBondMessage(id, text) {
+  stopBondStream();
+  const state = { id, text, shown: 0, raf: 0, last: performance.now(), acc: 0, delay: 30 };
+  bondStream = state;
+
+  const tick = (now) => {
+    if (bondStream !== state) return;
+    const el = document.querySelector('#bond-chat-log .bond-msg.is-last .bm-text');
+    if (!el) {
+      stopBondStream();
+      return;
+    }
+    const dt = now - state.last;
+    state.last = now;
+    state.acc += dt;
+
+    let changed = false;
+    while (state.shown < state.text.length && state.acc >= state.delay) {
+      state.acc -= state.delay;
+      const ch = state.text[state.shown];
+      state.shown += 1;
+      changed = true;
+      // 문장부호에서는 잠깐 멈춰 사람이 치는 느낌을 준다
+      state.delay = '.,?!…'.includes(ch) ? 120 : 24 + Math.random() * 20;
+    }
+    if (changed) el.textContent = state.text.slice(0, state.shown);
+
+    if (state.shown >= state.text.length) {
+      el.textContent = state.text;
+      bondStream = null;
+      return;
+    }
+    state.raf = requestAnimationFrame(tick);
+  };
+
+  const first = document.querySelector('#bond-chat-log .bond-msg.is-last .bm-text');
+  if (first) first.textContent = '';
+  state.raf = requestAnimationFrame(tick);
 }
 
 /* ── 도감 ────────────────────────────────────────── */
@@ -109,35 +180,57 @@ export function renderCodex(state) {
 /* ── 인연 ────────────────────────────────────────── */
 
 export function renderBonds(state) {
-  const cards = BONDS.map((npc) => {
-    const bond = state.bonds[npc.id];
-    const lv = bondLevelOf(bond);
-    const exp = bond.exp || 0;
-    const into = exp - lv * 100;
-    const giftCost = bondGiftCost(state, npc.id);
-    const statLabel = { atk: '공격', spiritRate: '영력', maxHp: '생명', crit: '치명', def: '방어', stoneGain: '영석' }[npc.stat];
+  const selected = BONDS.find((b) => b.id === bondSelectedId) || BONDS[0];
+  const bond = state.bonds[selected.id];
+  const lv = bondLevelOf(bond);
+  const exp = bond.exp || 0;
+  const into = exp - lv * 100;
+  const giftCost = bondGiftCost(state, selected.id);
+  const giftLeft = bondGiftRemaining(state, selected.id);
+  const giftDisabled = giftLeft > 0 || state.player.stones < giftCost;
+  const statLabel = { atk: '공격', spiritRate: '영력', maxHp: '생명', crit: '치명', def: '방어', stoneGain: '영석' }[selected.stat];
 
-    return `<div class="bond-card">
-      <div class="bond-portrait"><img src="img/npc/bond_${npc.id}.png" alt="${npc.name}" loading="lazy" /></div>
-      <div class="bond-head">
-        <div>
-          <div class="bond-name">${npc.name} <span style="font-size:10px;letter-spacing:.14em;color:var(--ink-ghost)">${npc.hanja}</span></div>
-          <div class="bond-title">${npc.title}</div>
-        </div>
-        <span class="bond-level">${BOND_LEVELS[lv]}</span>
-      </div>
-      <p class="bond-desc">${npc.desc}</p>
-      <div class="bar is-thin"><div class="bar-fill" style="width:${lv >= 4 ? 100 : into}%"></div></div>
-      <p class="bond-bonus">${statLabel} +${pct(npc.per * lv)} · 호감 ${exp}</p>
-      <p class="bond-line">“${npc.lines[Math.min(lv, npc.lines.length - 1)]}”</p>
-      <div class="btn-row">
-        <button class="btn btn-sm" type="button" data-action="talk" data-id="${npc.id}">말을 건다</button>
-        <button class="btn btn-sm btn-seal" type="button" data-action="gift" data-id="${npc.id}" ${state.player.stones < giftCost ? 'disabled' : ''}>
-          선물 <span class="cost">${fmt(giftCost)}</span>
-        </button>
-      </div>
+  const maxLevel = BOND_LEVELS.length - 1;
+  const totalExp = BONDS.reduce((sum, b) => sum + (state.bonds[b.id].exp || 0), 0);
+  const totalLevels = BONDS.reduce((sum, b) => sum + bondLevelOf(state.bonds[b.id]), 0);
+  const doneCount = BONDS.filter((b) => bondLevelOf(state.bonds[b.id]) >= maxLevel).length;
+  const bonusSum = BONDS.reduce((sum, b) => sum + b.per * bondLevelOf(state.bonds[b.id]), 0);
+  const completion = Math.round((totalLevels / (BONDS.length * maxLevel)) * 100);
+  const nextNeed = lv >= maxLevel ? 0 : (lv + 1) * 100 - exp;
+
+  const steps = BOND_LEVELS.map((name, i) => {
+    const cls = i < lv ? 'is-done' : i === lv ? 'is-current' : '';
+    return `<div class="bond-step ${cls}">
+      <span class="bs-dot">${i < lv ? '✓' : i + 1}</span>
+      <span class="bs-name">${name}</span>
     </div>`;
   }).join('');
+
+  const list = BONDS.map((npc) => {
+    const nlv = bondLevelOf(state.bonds[npc.id]);
+    const on = npc.id === selected.id;
+    return `<button class="bond-list-item ${on ? 'is-active' : ''}" type="button" data-action="select-bond" data-id="${npc.id}">
+      <span class="bli-seal">${npc.hanja.charAt(0)}</span>
+      <span class="bli-name">${npc.name}</span>
+      <span class="bli-title">${npc.title}</span>
+      <span class="bli-level">${BOND_LEVELS[nlv]}</span>
+    </button>`;
+  }).join('');
+
+  const story = `<p class="bond-story-text">${selected.story}</p>`;
+
+  const lastMsg = Array.isArray(bond.log) && bond.log.length ? bond.log[bond.log.length - 1] : null;
+  const chat = lastMsg
+    ? (() => {
+        const t = new Date(lastMsg.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        const streaming = bondStream && bondStream.id === selected.id;
+        return `<div class="bond-msg is-last">
+          <span class="bm-name">${selected.name}</span>
+          <span class="bm-text"${streaming ? ' data-stream="1"' : ''}>${lastMsg.text}</span>
+          <span class="bm-time">${t}</span>
+        </div>`;
+      })()
+    : '<p class="bond-chat-empty">아직 나눈 대화가 없다. 「말을 건다」로 첫 대화를 시작해 보라.</p>';
 
   return `
   <div class="view" data-view="bonds">
@@ -145,8 +238,79 @@ export function renderBonds(state) {
       <h1 class="view-title">인연 <small>因緣 · BONDS</small></h1>
       <p class="view-desc">도는 혼자 걷는 길이 아니다. 여섯 사람과의 인연이 수련의 결을 바꾼다.</p>
     </div>
-    <div class="bond-grid">${cards}</div>
+    <div class="bond-layout">
+      <div class="bond-list" id="bond-list">${list}</div>
+      <div class="bond-detail">
+        <div class="bond-detail-img"><img src="img/npc/bond_${selected.id}.png" alt="${selected.name}" /></div>
+        <div class="bond-detail-body">
+          <div class="bond-detail-head">
+            <div>
+              <div class="bond-name">${selected.name} <span style="font-size:10px;letter-spacing:.14em;color:var(--ink-ghost)">${selected.hanja}</span></div>
+              <div class="bond-title">${selected.title}</div>
+            </div>
+            <span class="bond-level">${BOND_LEVELS[lv]}</span>
+          </div>
+          <p class="bond-desc">${selected.desc}</p>
+          <div class="bar is-thin"><div class="bar-fill" style="width:${lv >= 4 ? 100 : into}%"></div></div>
+          <p class="bond-bonus">${statLabel} +${pct(selected.per * lv)} · 호감 ${exp}</p>
+          <div class="bond-story">
+            <h4>서사 <span>敍事</span></h4>
+            ${story}
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" type="button" data-action="talk" data-id="${selected.id}">말을 건다</button>
+            <button class="btn btn-sm btn-seal" type="button" data-action="gift" data-id="${selected.id}" ${giftDisabled ? 'disabled' : ''}>
+              선물 <span class="cost">${fmt(giftCost)}</span>
+            </button>
+          </div>
+          <p class="bond-gift-note" id="bond-gift-note" data-id="${selected.id}">${giftLeft > 0 ? `선물 쿨타임 · ${Math.ceil(giftLeft / 60000)}분 후` : ''}</p>
+          <div class="bond-chat">
+            <div class="bond-chat-head">대화 <span>對話</span></div>
+            <div class="bond-chat-log" id="bond-chat-log">${chat}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bond-bottom">
+      <div class="bond-side">
+        <h4>호감의 결 <span>好感</span></h4>
+        <div class="bond-steps">${steps}</div>
+        <p class="bond-step-next">${lv >= maxLevel ? '최고 단계 · 도반에 이르렀다' : `다음 『${BOND_LEVELS[lv + 1]}』까지 호감 ${fmt(nextNeed)}`}</p>
+      </div>
+      <div class="bond-side">
+        <h4>인연 총합 <span>因緣</span></h4>
+        <div class="bond-sum-grid">
+          <div class="bond-sum"><div class="label">총 호감</div><div class="num">${fmt(totalExp)}</div></div>
+          <div class="bond-sum"><div class="label">도반</div><div class="num">${doneCount} <span style="font-size:10px;color:var(--ink-ghost)">/ ${BONDS.length}</span></div></div>
+          <div class="bond-sum"><div class="label">보너스 합계</div><div class="num">+${pct(bonusSum)}</div></div>
+          <div class="bond-sum"><div class="label">완성도</div><div class="num">${completion}%</div></div>
+        </div>
+      </div>
+      <div class="bond-side bond-guide">
+        <h4>인연 안내 <span>因緣</span></h4>
+        <ul>
+          <li>말을 건다 · 45초 쿨 · 호감 +12</li>
+          <li>선물 · 1시간 쿨 · 호감 +30 · 비용 ${fmt(giftCost)}</li>
+          <li>호감 100마다 1단계 · 최고 『도반』</li>
+        </ul>
+      </div>
+    </div>
   </div>`;
+}
+
+export function updateBonds(state) {
+  const note = document.getElementById('bond-gift-note');
+  if (!note) return;
+  const id = note.dataset.id;
+  const left = bondGiftRemaining(state, id);
+  const btn = document.querySelector(`[data-action="gift"][data-id="${id}"]`);
+  if (left > 0) {
+    note.textContent = `선물 쿨타임 · ${Math.ceil(left / 60000)}분 후`;
+    if (btn) btn.disabled = true;
+  } else {
+    note.textContent = '';
+    if (btn) btn.disabled = state.player.stones < bondGiftCost(state, id);
+  }
 }
 
 /* ── 문파 ────────────────────────────────────────── */
@@ -301,21 +465,38 @@ export function renderDuel(state) {
 
 export function renderRuins(state) {
   const active = state.ruins.active;
-  const ruin = active ? RUINS.find((r) => r.id === active.ruinId) : null;
+  const activeRuin = active ? RUINS.find((r) => r.id === active.ruinId) : null;
+  const shown = activeRuin || RUINS.find((r) => r.id === ruinSelectedId) || RUINS[0];
+  const shownLocked = state.player.realm < shown.minRealm;
+  const bg = RUIN_BG[shown.id] || 'celestial';
 
-  const activeBlock = active
-    ? `<div class="ruin-active">
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          <div style="flex:1 1 220px">
-            <div class="tech-name"><span class="nm">${ruin.name}</span><span class="hj">${ruin.hanja}</span><span class="chip is-cinnabar">탐험 중</span></div>
-            <p class="tech-desc">${ruin.desc}</p>
+  const chips = RUINS.map((r, i) => {
+    const locked = state.player.realm < r.minRealm;
+    const on = r.id === shown.id;
+    const running = !!active && active.ruinId === r.id;
+    return `<button class="ruin-chip ${on ? 'is-active' : ''} ${locked ? 'is-locked' : ''}" type="button"
+      ${locked ? 'disabled' : `data-action="select-ruin" data-id="${r.id}"`} title="${r.desc}">
+      <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+      <span class="nm">${r.name}</span>
+      <span class="el">${r.hanja}${running ? ' · 탐험 중' : ''}</span>
+    </button>`;
+  }).join('');
+
+  let panel = '';
+  if (active && activeRuin) {
+    panel = `
+      <div class="ruin-panel is-running">
+        <div class="ruin-scene-head">
+          <div>
+            <div class="tech-name"><span class="nm">${activeRuin.name}</span><span class="hj">${activeRuin.hanja}</span><span class="chip is-cinnabar">탐험 중</span></div>
+            <p class="tech-desc">${activeRuin.desc}</p>
           </div>
-          <div style="text-align:right">
+          <div class="ruin-timer-wrap">
             <div class="ruin-timer" id="ruin-timer">--:--</div>
             <div class="hint">남은 시간</div>
           </div>
         </div>
-        <div class="bar is-thin" style="margin-top:12px"><div class="bar-fill" id="ruin-bar" style="width:0%"></div></div>
+        <div class="bar is-thin" style="margin-top:10px"><div class="bar-fill" id="ruin-bar" style="width:0%"></div></div>
         ${
           active.pending
             ? `<div class="ruin-event">
@@ -332,26 +513,27 @@ export function renderRuins(state) {
         <div class="ruin-log">
           획득 영석 ${fmt(active.gains.stones)} · 영력 ${fmt(active.gains.spirit)} · 법보 ${active.gains.items} · 상처 ${fmt(active.gains.damage)}
         </div>
-        <div class="btn-row" style="margin-top:10px">
+        <div class="btn-row" style="margin-top:8px">
           <button class="btn btn-sm btn-ghost" type="button" data-action="abandon-ruin">중단하고 돌아간다</button>
         </div>
-      </div>`
-    : '';
-
-  const cards = RUINS.map((r) => {
-    const locked = state.player.realm < r.minRealm;
-    return `<div class="ruin-card ${locked ? 'is-locked' : ''}">
-      <div class="ruin-name">${r.name}</div>
-      <div class="ruin-desc">${r.desc}</div>
-      <div class="ruin-meta">
-        <span>${r.hanja}</span>
-        <span>${r.duration}초</span>
-        <span>${REALMS[r.minRealm].name} 이상</span>
-      </div>
-      <button class="btn btn-sm ${locked ? '' : 'btn-seal'}" type="button" data-action="start-ruin" data-id="${r.id}"
-        ${locked || active ? 'disabled' : ''}>${locked ? '경지 부족' : '탐험 시작'}</button>
-    </div>`;
-  }).join('');
+      </div>`;
+  } else if (shownLocked) {
+    panel = `
+      <div class="ruin-panel is-locked">
+        <div class="tech-name"><span class="nm">${shown.name}</span><span class="hj">${shown.hanja}</span><span class="chip">경지 부족</span></div>
+        <p class="tech-desc">${shown.desc}</p>
+        <div class="ruin-meta"><span>${shown.hanja}</span><span>${shown.duration}초</span><span>${REALMS[shown.minRealm].name} 이상</span></div>
+        <p class="hint" style="margin-top:10px">${REALMS[shown.minRealm].name} 경지에 오르면 탐험할 수 있다.</p>
+      </div>`;
+  } else {
+    panel = `
+      <div class="ruin-panel is-idle">
+        <div class="tech-name"><span class="nm">${shown.name}</span><span class="hj">${shown.hanja}</span></div>
+        <p class="tech-desc">${shown.desc}</p>
+        <div class="ruin-meta"><span>${shown.hanja}</span><span>${shown.duration}초</span><span>${REALMS[shown.minRealm].name} 이상</span></div>
+        <button class="btn btn-seal ruin-start" type="button" data-action="start-ruin" data-id="${shown.id}">탐험 시작</button>
+      </div>`;
+  }
 
   const history = state.ruins.history.length
     ? `<div class="panel" style="margin-top:14px">
@@ -375,8 +557,12 @@ export function renderRuins(state) {
       <h1 class="view-title">유적 <small>遺跡 · RUINS</small></h1>
       <p class="view-desc">탐험은 시간이 흐르며 진행된다. 사건마다 선택이 있고, 선택마다 대가가 있다. 완료 ${state.ruins.completed}회.</p>
     </div>
-    ${activeBlock}
-    <div class="ruin-grid">${cards}</div>
+    <div class="ruin-strip" id="ruin-tabs">${chips}</div>
+    <div class="ruin-scene" id="ruin-scene" style="--scene:url('img/bg-${bg}.webp')">
+      <img class="scene-img" src="img/bg-${bg}.webp" alt="" />
+      <div class="scene-veil"></div>
+      <div class="scene-inner ruin-inner">${panel}</div>
+    </div>
     ${history}
   </div>`;
 }

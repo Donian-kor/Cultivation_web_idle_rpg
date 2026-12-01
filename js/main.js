@@ -26,7 +26,7 @@ import { setFireColor } from './systems/fire-effect.js';
 import { showTitleScreen, isTitleVisible } from './ui/title-screen.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
-import { renderReincarnation, selectCodexRealm } from './ui/views-world.js';
+import { renderReincarnation, selectCodexRealm, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
@@ -384,7 +384,7 @@ function handleAction(action, target) {
 
     case 'cultivate': {
       const res = cultivateClick(state);
-      if (!res.ok) toast(`${(res.wait / 1000).toFixed(1)}초 후 다시 운기할 수 있다.`);
+      if (!res.ok) toast(`쿨타임 ${Math.ceil(res.wait / 1000)}초 후 다시 운기할 수 있다.`);
       else {
         toast(`영력 +${fmt(res.gain)}`, 'good');
         const art = document.querySelector('.cultivate-art');
@@ -593,11 +593,18 @@ function handleAction(action, target) {
 
     case 'talk': {
       const res = bondTalk(state, target.dataset.id);
+      renderActiveView();
       if (!res.ok) toast(res.msg, 'warn');
       else {
         const npc = BONDS.find((b) => b.id === target.dataset.id);
+        streamBondMessage(target.dataset.id, res.line);
         toast(`${npc.name}: ${res.line}`, 'good');
       }
+      break;
+    }
+
+    case 'select-bond': {
+      selectBond(target.dataset.id);
       renderActiveView();
       break;
     }
@@ -651,6 +658,12 @@ function handleAction(action, target) {
     case 'start-ruin': {
       const res = startRuin(state, target.dataset.id);
       if (!res.ok) toast(res.msg, 'warn');
+      renderActiveView();
+      break;
+    }
+
+    case 'select-ruin': {
+      selectRuin(target.dataset.id);
       renderActiveView();
       break;
     }

@@ -6,7 +6,7 @@ import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
-import { daoGainFor } from '../systems/progression.js';
+import { daoGainFor, cultivateReady, cultivateCooldownRemaining } from '../systems/progression.js';
 import { storySnapshot } from '../systems/story.js';
 import { showFire, hideFire } from '../systems/fire-effect.js';
 
@@ -80,7 +80,7 @@ export function renderCultivate(state) {
           </div>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-seal-fill" type="button" data-action="cultivate">운기 <span class="cost">6초 분량</span></button>
+          <button class="btn btn-seal-fill" type="button" data-action="cultivate" id="cv-cultivate">운기 <span class="cost">6초 분량</span></button>
           <button class="btn btn-seal" type="button" data-action="advance" id="cv-advance">승급</button>
           <button class="btn btn-ghost" type="button" data-action="breakthrough" id="cv-break">경지 돌파</button>
           <button class="btn btn-ghost" type="button" data-action="reincarnate">환생</button>
@@ -146,6 +146,18 @@ export function updateCultivate(state) {
     } else {
       hideFire();
     }
+  }
+
+  // 운기 버튼 — 쿨타임 동안 회색 비활성화, 끝나면 활성화 + 은은한 번쩍임
+  const cultivateBtn = document.getElementById('cv-cultivate');
+  if (cultivateBtn) {
+    const ready = cultivateReady(state);
+    cultivateBtn.disabled = !ready;
+    cultivateBtn.classList.toggle('is-ready-flash', ready);
+    const left = cultivateCooldownRemaining(state);
+    cultivateBtn.title = ready
+      ? '운기 사용 가능'
+      : `쿨타임 ${Math.ceil(left / 1000)}초 남음`;
   }
 
   // 서사 칸 실시간 갱신 — 자동 승급(autoAdvance)·경지 변화에 따라
