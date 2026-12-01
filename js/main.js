@@ -73,6 +73,9 @@ import { GONGFA, SPELLS } from './data/techniques.js';
 import { ALL_MONSTERS, REGIONS } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
+import { startFlashyTribulation, preloadLightning } from './tribulation-fx.js';
+
+preloadLightning();
 
 let { state, offline, fresh } = loadState();
 initLog(state);
@@ -562,7 +565,7 @@ function handleAction(action, target) {
       if (Date.now() < cd) { toast('돌파 쿨다운 중이다.', 'warn'); break; }
 
       window.__tribulationActive = true;
-      startTribulation(() => {
+      startFlashyTribulation(() => {
         const res = doBreakthrough(state);
         if (!res.ok) toast(res.msg, 'warn');
         else {
