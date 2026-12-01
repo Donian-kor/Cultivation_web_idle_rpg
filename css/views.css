@@ -330,14 +330,14 @@
   overflow-y: hidden;
   padding: 0 28px 8px;
   scrollbar-width: thin;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
 }
 
 .region-chip {
   flex: 0 0 auto;
   min-width: 76px;
   padding: 5px 9px 6px;
-  border: 0;
+  border: 1px solid transparent;
   border-bottom: 1px solid var(--line-soft);
   text-align: left;
   transition: 0.18s var(--ease);
@@ -369,7 +369,8 @@
 }
 
 .region-chip.is-active {
-  border-bottom-color: var(--cinnabar);
+  border-color: var(--cinnabar);
+  background: var(--cinnabar-soft);
 }
 
 .region-chip.is-active .nm {
@@ -401,7 +402,7 @@
   object-fit: cover;
   object-position: center 40%;
   /* 배경을 살짝 흐려 몬스터 실루엣이 더 또렷하게 읽히도록 */
-  filter: saturate(0.9) blur(2px);
+  filter: saturate(0.9);
   transform: scale(1.04);
 }
 
@@ -409,7 +410,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(243, 236, 221, 0.12), rgba(243, 236, 221, 0.5) 62%, rgba(243, 236, 221, 0.94) 100%),
+    linear-gradient(180deg, rgba(243, 236, 221, 0.12), rgba(243, 236, 221, 0.5) 62%, rgba(243, 236, 221, 0.7) 100%),
     linear-gradient(90deg, rgba(28, 26, 23, 0.08), transparent 38%);
 }
 
