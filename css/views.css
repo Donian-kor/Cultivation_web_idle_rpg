@@ -3075,8 +3075,9 @@ body {
   border-left: 0;
   border-right: 1px solid var(--cinnabar);
   padding: 10px 12px 10px 12px;
-  /* 옅은 스크림 — 배경 그림 위에서도 글씨가 잘 보이게 */
-  background: linear-gradient(180deg, rgba(11, 16, 32, 0.42), rgba(11, 16, 32, 0.50));
+  /* 옅은 스크림 — 회색 대신 기본 테마(한지·먹) 바탕색을 반투명으로 깔아 글씨가 잘 보이게 */
+  background: rgba(243, 236, 221, 0.5);
+  background: color-mix(in srgb, var(--paper) 50%, transparent);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   border-radius: 8px;

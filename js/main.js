@@ -1,7 +1,7 @@
 // 선로(仙路) — 부트스트랩 · 게임 루프 · 조작
 
 import { loadState, writeSave, clearSave, exportSave, importSave } from './core/save.js';
-import { computeStats, realmLabel } from './core/state.js';
+import { computeStats, realmLabel, createInitialState } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
 import { fmt, formatDuration } from './core/util.js';
@@ -983,11 +983,14 @@ function boot() {
   // 타이틀 화면: 새 세션이거나 캐릭터 미선택 시
   window.__gameState = state;
   window.__saveState = () => writeSave(state);
+  window.__createInitialState = createInitialState;
+  window.__writeSave = writeSave;
   const entered = sessionStorage.getItem('seonro.entered') === '1';
   if (!entered || !state.characters?.some(Boolean)) {
     showTitleScreen(() => {
       sessionStorage.setItem('seonro.entered', '1');
-      writeSave(state);
+      // 타이틀 화면이 window.__gameState를 교체했을 수 있으므로, 현재 전역 상태를 저장한다.
+      writeSave(window.__gameState || state);
       location.reload();
     });
     return;
