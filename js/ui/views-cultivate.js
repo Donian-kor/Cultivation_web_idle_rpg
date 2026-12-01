@@ -13,26 +13,35 @@ import { daoGainFor } from '../systems/progression.js';
 export function renderCultivate(state) {
   const p = state.player;
   const realm = REALMS[p.realm];
-  const stats = computeStats(state);
   const next = p.realm < MAX_REALM ? REALMS[p.realm + 1] : null;
-  const mainGongfa = GONGFA.find((g) => g.id === p.gongfa.main);
   const stars = Array.from({ length: MAX_STAR }, (_, i) => `<span class="hero-star ${i < p.star ? 'is-on' : ''}"></span>`).join('');
+  const avatar = p.avatar === 'female' ? 'female' : 'male';
 
   return `
   <div class="view" data-view="cultivate">
-    <div class="hero">
-      <img class="hero-img" src="img/hero.webp" alt="구름 위 절벽에서 수련하는 선인" fetchpriority="high" />
-      <div class="hero-veil"></div>
-      <div class="hero-body">
-        <div class="hero-top">
-          <div class="hero-seal"><span class="seal seal-lg">仙</span></div>
-          <div class="hero-quote">“${realm.motto}”<br /><span style="font-family:var(--sans);font-size:10px;letter-spacing:.16em;color:var(--ink-ghost)">${realm.hanja} · ${realm.name}</span></div>
+    <div class="hero cultivate-hero">
+      <div class="cultivate-art">
+        <img class="hero-img is-cultivate-bg" src="img/bg-cultivate.webp" alt="구름 위 절벽의 수련 무대" fetchpriority="high" />
+        <div class="hero-veil is-cultivate"></div>
+        <div class="hero-character" aria-hidden="true">
+          <span class="hero-qi-aura"></span>
+          <span class="hero-qi-vortex"></span>
+          <div class="hero-qi-particles" aria-hidden="true">
+            ${Array.from({ length: 50 }, (_, i) => `<span style="--i:${i}"></span>`).join('')}
+          </div>
+          <img src="img/cultivate-${avatar}.png" alt="" loading="lazy" />
         </div>
+      </div>
+    </div>
+
+    <div class="cultivate-hud">
+      <div class="hud-main">
+        <div class="hud-motto">“${realm.motto}”</div>
         <div class="hero-realm">
           <span class="hero-realm-name" id="cv-realm">${realm.name}</span>
           <span class="hero-realm-hanja">${realm.hanja}</span>
-          <span class="hero-realm-epithet">${realm.epithet}</span>
         </div>
+        <div class="hero-realm-epithet">${realm.epithet}</div>
         <div class="hero-stars" id="cv-stars">${stars}</div>
         <div class="hero-progress">
           <div class="bar is-spirit"><div class="bar-fill" id="cv-bar"></div></div>
@@ -48,29 +57,13 @@ export function renderCultivate(state) {
           <button class="btn btn-ghost" type="button" data-action="reincarnate">환생</button>
         </div>
       </div>
-    </div>
 
-    <svg class="brush-line" aria-hidden="true"><use href="#brush-rule"></use></svg>
-
-    <div class="cultivate-cols">
-      <div class="panel">
-        <div class="panel-head">
-          <h3 class="panel-title">수련의 길 <span>修行之道</span></h3>
-          <span class="panel-aside">${p.star}성 · ${pct(p.star / MAX_STAR, 0)}</span>
+      <div class="hud-info">
+        <div class="quote-block hud-quote">
+          ${next ? `다음 경지는 <b>${next.name}(${next.hanja})</b> — ${next.epithet}.<br />${next.desc}` : '이미 도조의 끝에 섰다. 이제 환생하여 도행을 쌓을 수 있다.'}
+          <span class="who">— 수행록</span>
         </div>
-        <div class="panel-body">
-          <dl style="margin:0 0 12px">
-            <div class="kv"><dt>초당 영력</dt><dd class="v">${fmt(stats.spiritRate)} <small>/초</small></dd></div>
-            <div class="kv"><dt>주공법</dt><dd class="v">${mainGongfa ? mainGongfa.name : '없음'} ${mainGongfa ? `<small>${(mainGongfa.per * (p.gongfa.levels[mainGongfa.id] || 0) * 100).toFixed(0)}%</small>` : ''}</dd></div>
-            <div class="kv"><dt>돌파에 필요한 영석</dt><dd class="v">${fmt(breakthroughStoneCost(p.realm))}</dd></div>
-            <div class="kv"><dt>보유 영석</dt><dd class="v">${fmt(p.stones)}</dd></div>
-            <div class="kv"><dt>환생 시 도행</dt><dd class="v is-bonus">${fmt(daoGainFor(state))}</dd></div>
-          </dl>
-          <div class="quote-block">
-            ${next ? `다음 경지는 <b>${next.name}(${next.hanja})</b> — ${next.epithet}.<br />${next.desc}` : '이미 도조의 끝에 섰다. 이제 환생하여 도행을 쌓을 수 있다.'}
-            <span class="who">— 수행록</span>
-          </div>
-        </div>
+      </div>
     </div>
   </div>`;
 }
