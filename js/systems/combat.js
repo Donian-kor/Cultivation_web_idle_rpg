@@ -72,7 +72,7 @@ function referenceStats(realm) {
 }
 
 // 지역별 고정 몬스터 수치. 현재 플레이어 능력에는 반응하지 않는다.
-export function enemyStatsForRegion(base, region, { elite = false, boss = false } = {}) {
+export function enemyStatsForRegion(base, region, { elite = false, boss = false, reincarnations = 0 } = {}) {
   const ref = referenceStats(region.requireRealm);
   const tier = region.tier || 1;
   const tierHp = 1 + 0.03 * (tier - 1);
@@ -80,10 +80,12 @@ export function enemyStatsForRegion(base, region, { elite = false, boss = false 
   const hitsToKill = boss ? 50 : elite ? 24 : 14;
   const hitsToSurvive = boss ? 6 : elite ? 9 : 12;
   const rankAtk = boss ? 1.25 : elite ? 1.1 : 1;
+  // 환생할수록 몬스터도 강해져 전투 긴장감을 유지한다 (상한 1.5배)
+  const reincMult = Math.min(1.5, 1 + 0.08 * (reincarnations || 0));
 
   return {
-    maxHp: Math.max(1, Math.round(ref.atk * hitsToKill * tierHp)),
-    atk: Math.round((ref.maxHp / hitsToSurvive + ref.def * 0.45) * rankAtk * tierAtk * 10) / 10,
+    maxHp: Math.max(1, Math.round(ref.atk * hitsToKill * tierHp * reincMult)),
+    atk: Math.round((ref.maxHp / hitsToSurvive + ref.def * 0.45) * rankAtk * tierAtk * reincMult * 10) / 10,
     def: base.def,
   };
 }
@@ -93,7 +95,7 @@ function spawnEnemy(state) {
   const kills = state.progress.regionKills[region.id] || 0;
   const elite = kills > 0 && (kills + 1) % 10 === 0;
   const base = region.monsters[Math.floor(Math.random() * region.monsters.length)];
-  const scaled = enemyStatsForRegion(base, region, { elite });
+  const scaled = enemyStatsForRegion(base, region, { elite, reincarnations: state.player.reincarnations });
 
   // 새 전투가 시작되면 이전 전투 기록(피드)을 비운다
   C.feed = [];
@@ -127,7 +129,7 @@ export function resetCombat(state) {
 export function challengeBoss(state) {
   const region = regionOf(state);
   const boss = region.boss;
-  const scaled = enemyStatsForRegion(boss, region, { boss: true });
+  const scaled = enemyStatsForRegion(boss, region, { boss: true, reincarnations: state.player.reincarnations });
   C.enemy = { ...boss, maxHp: scaled.maxHp, atk: scaled.atk };
   C.enemyHp = scaled.maxHp;
   C.enemyMaxHp = scaled.maxHp;
