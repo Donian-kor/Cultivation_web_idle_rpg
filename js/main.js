@@ -395,29 +395,30 @@ function startTribulation(onFinish) {
   const bolts = [];
   function makeBolt() {
     const centerX = W * 0.33;
-    const startX = centerX + (Math.random() - 0.5) * W * 0.22;
+    const spread = W * 0.45;
+    const startX = centerX + (Math.random() - 0.5) * spread;
     const startY = 0;
-    const endX = centerX + (Math.random() - 0.5) * W * 0.06;
-    const endY = H * 0.38;
+    const endX = centerX + (Math.random() - 0.5) * W * 0.12;
+    const endY = H * 0.40;
     const points = [{ x: startX, y: startY }];
     let x = startX, y = startY;
-    const steps = 18;
+    const steps = 20;
     for (let i = 0; i < steps; i++) {
-      x += (Math.random() - 0.5) * 28;
-      y += (endY - startY) / steps + (Math.random() - 0.5) * 6;
+      x += (Math.random() - 0.5) * 24;
+      y += (endY - startY) / steps + (Math.random() - 0.5) * 5;
       points.push({ x, y });
     }
     points.push({ x: endX, y: endY });
     const branches = [];
-    for (let b = 0; b < 3; b++) {
-      if (Math.random() < 0.45) {
+    for (let b = 0; b < 4; b++) {
+      if (Math.random() < 0.5) {
         const idx = Math.floor(Math.random() * points.length);
         const p = points[idx];
         const bp = [{ x: p.x, y: p.y }];
         let bx = p.x, by = p.y;
-        for (let j = 0; j < 7; j++) {
-          bx += (Math.random() - 0.5) * 18;
-          by += Math.random() * 12;
+        for (let j = 0; j < 8; j++) {
+          bx += (Math.random() - 0.5) * 16;
+          by += Math.random() * 10;
           bp.push({ x: bx, y: by });
         }
         branches.push(bp);
@@ -426,12 +427,12 @@ function startTribulation(onFinish) {
     return { points, branches, life: 1.0 };
   }
 
-  let wave = 0;
+  const DURATION = 3500;
+  const start = Date.now();
   const timer = setInterval(() => {
-    wave += 1;
-    if (wave > 9) {
+    const elapsed = Date.now() - start;
+    if (elapsed >= DURATION) {
       clearInterval(timer);
-      // 번개가 모두 끝난 뒤 결과를 판정한다
       const res = onFinish();
       overlay.classList.add(res.success ? '' : 'is-fail');
       text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
@@ -440,10 +441,11 @@ function startTribulation(onFinish) {
       setTimeout(() => overlay.remove(), 2000);
       return;
     }
-    for (let i = 0; i < wave; i++) {
+    const count = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < count; i++) {
       bolts.push(makeBolt());
     }
-  }, 180);
+  }, 120);
 
   function render() {
     if (!overlay.isConnected) return;
