@@ -220,15 +220,13 @@ export function computeStats(state) {
 
   // 환생할수록 영력의 흐름이 깊어지지만 상한을 둔다(스노우볼 방지)
   stats.spiritRate *= 1 + Math.min(0.5, 0.04 * (p.reincarnations || 0));
-  // 밸런스 실험실 임시 배율 (기본 1, 진행에 영향 가능)
-  stats.spiritRate *= state?.labParams?.spiritMult ?? 1;
+  // 밸런스 실험실 배율은 미리보기 전용이며 실제 진행에는 영향을 주지 않는다.
 
   return stats;
 }
 
 export function currentSpiritNeed(state) {
-  const mult = state?.labParams?.costMult ?? 1;
-  return Math.floor(spiritNeed(state.player.realm, state.player.star) * mult);
+  return spiritNeed(state.player.realm, state.player.star);
 }
 
 export function totalPower(state) {

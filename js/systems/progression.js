@@ -27,8 +27,7 @@ export function tickCultivation(state, dt) {
 
   // 12성 + 경지 돌파 가능: 영력을 돌파 필요량 이상으로 쌓지 않음
   if (state.player.star >= MAX_STAR && state.player.realm < MAX_REALM) {
-    const costMult = state?.labParams?.costMult ?? 1;
-    const cap = spiritNeed(state.player.realm, MAX_STAR) * costMult;
+    const cap = spiritNeed(state.player.realm, MAX_STAR);
     if (state.player.spirit > cap) state.player.spirit = cap;
   }
 
@@ -42,8 +41,7 @@ export function advanceStar(state) {
   let steps = 0;
   const before = computeStats(state).maxHp;
   while (state.player.star < MAX_STAR) {
-    const costMult = state?.labParams?.costMult ?? 1;
-    const need = spiritNeed(state.player.realm, state.player.star) * costMult;
+    const need = spiritNeed(state.player.realm, state.player.star);
     if (state.player.spirit < need) break;
     state.player.spirit -= need;
     state.player.star += 1;
@@ -65,8 +63,7 @@ export function advanceStar(state) {
 export function breakthroughInfo(state) {
   const realm = state.player.realm;
   const isMax = realm >= MAX_REALM;
-  const costMult = state?.labParams?.costMult ?? 1;
-  const need = spiritNeed(realm, MAX_STAR) * costMult;
+  const need = spiritNeed(realm, MAX_STAR);
   const stone = breakthroughStoneCost(realm);
   return {
     isMax,
