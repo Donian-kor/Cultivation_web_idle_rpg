@@ -106,7 +106,7 @@ export function updateCultivate(state) {
   bar.style.width = `${Math.min(100, (p.spirit / need) * 100)}%`;
   const spiritEl = document.getElementById('cv-spirit');
   const needEl = document.getElementById('cv-need');
-  if (spiritEl) spiritEl.textContent = fmt(p.spirit);
+  if (spiritEl) spiritEl.textContent = Math.round(p.spirit).toLocaleString('ko-KR');
   if (needEl) needEl.textContent = p.star >= MAX_STAR ? `돌파까지 ${fmt(need)}` : `${fmt(need)}`;
 
   const stars = document.getElementById('cv-stars');
