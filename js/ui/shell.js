@@ -173,7 +173,6 @@ export function renderLedger(state) {
           <div class="ledger-avatar-info">
             <span class="ledger-avatar-name">${p.name}</span>
             <span class="ledger-avatar-sub">${realm.name} · ${realm.hanja}</span>
-            <span class="ledger-avatar-epithet">${realm.epithet}</span>
           </div>
         </div>
         <div class="star-pips" id="lg-pips">${pips}</div>
