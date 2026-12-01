@@ -71,8 +71,10 @@ export function useReagent(state, id) {
     state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.2);
     text = '기와 생명이 회복되었다';
   } else if (id === 'perfect') {
-    state.player.dao += 15;
-    text = '도행 15 획득';
+    const gain = Math.round(stats.spiritRate * 60);
+    state.player.spirit += gain;
+    state.stats.totalSpirit += gain;
+    text = `영력 ${fmt(gain)} 획득 (60초 분량)`;
   }
 
   state.cave.reagents[id] -= 1;
