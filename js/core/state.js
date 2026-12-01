@@ -46,6 +46,7 @@ export function createInitialState() {
       element: '화',
       dao: 0,
       reincarnations: 0,
+      inheritance: null,
       gongfa: { levels: gongfaLevels, main: 'cheongun' },
       spells: { levels: spellLevels },
       passives: passiveLevels,
