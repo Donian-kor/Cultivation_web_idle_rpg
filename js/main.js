@@ -377,14 +377,54 @@ function triggerTribulation(success) {
   const stage = document.querySelector('.cultivate-art') || document.body;
   const overlay = document.createElement('div');
   overlay.className = `tribulation-stage ${success ? '' : 'is-fail'}`;
-  overlay.innerHTML = `
-    <div class="tribulation-lightning"></div>
-    <div class="tribulation-text" style="opacity:0"></div>
-  `;
-  stage.appendChild(overlay);
-  const lightning = overlay.querySelector('.tribulation-lightning');
-  const text = overlay.querySelector('.tribulation-text');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'tribulation-canvas';
+  const text = document.createElement('div');
+  text.className = 'tribulation-text';
+  text.style.opacity = '0';
   text.innerHTML = `${success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
+  overlay.appendChild(canvas);
+  overlay.appendChild(text);
+  stage.appendChild(overlay);
+
+  const W = stage.clientWidth || 600;
+  const H = stage.clientHeight || 400;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  const bolts = [];
+  function makeBolt() {
+    const startX = W * 0.30 + (Math.random() - 0.5) * 40;
+    const startY = 0;
+    const endX = W * 0.30 + (Math.random() - 0.5) * 30;
+    const endY = H * 0.42;
+    const points = [{ x: startX, y: startY }];
+    let x = startX, y = startY;
+    const steps = 18;
+    for (let i = 0; i < steps; i++) {
+      x += (Math.random() - 0.5) * 28;
+      y += (endY - startY) / steps + (Math.random() - 0.5) * 6;
+      points.push({ x, y });
+    }
+    points.push({ x: endX, y: endY });
+    const branches = [];
+    for (let b = 0; b < 3; b++) {
+      if (Math.random() < 0.45) {
+        const idx = Math.floor(Math.random() * points.length);
+        const p = points[idx];
+        const bp = [{ x: p.x, y: p.y }];
+        let bx = p.x, by = p.y;
+        for (let j = 0; j < 7; j++) {
+          bx += (Math.random() - 0.5) * 18;
+          by += Math.random() * 12;
+          bp.push({ x: bx, y: by });
+        }
+        branches.push(bp);
+      }
+    }
+    return { points, branches, life: 1.0 };
+  }
 
   let wave = 0;
   const timer = setInterval(() => {
@@ -397,14 +437,40 @@ function triggerTribulation(success) {
       return;
     }
     for (let i = 0; i < wave; i++) {
-      const bolt = document.createElement('div');
-      bolt.className = 'tribulation-bolt';
-      const x = 30 + (Math.random() - 0.5) * (wave * 4);
-      bolt.style.left = `${x}%`;
-      bolt.style.animationDelay = `${Math.random() * 0.12}s`;
-      lightning.appendChild(bolt);
+      bolts.push(makeBolt());
     }
   }, 1000);
+
+  function render() {
+    if (!overlay.isConnected) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      b.life -= 0.016 / 0.9;
+      if (b.life <= 0) { bolts.splice(i, 1); continue; }
+      const alpha = b.life;
+      ctx.strokeStyle = `rgba(200, 230, 255, ${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(120, 190, 255, 0.9)';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(b.points[0].x, b.points[0].y);
+      for (const pt of b.points) ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.shadowBlur = 8;
+      for (const br of b.branches) {
+        ctx.beginPath();
+        ctx.moveTo(br[0].x, br[0].y);
+        for (const pt of br) ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
 }
 
 function handleAction(action, target) {
