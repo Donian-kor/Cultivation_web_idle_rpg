@@ -1,6 +1,6 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v12';
+const VERSION = 'seonro-v13';
 const PRECACHE = [
   './',
   './index.html',
@@ -46,7 +46,7 @@ const PRECACHE = [
   './js/ui/views-share.js',
   './js/ui/views-system.js',
   './img/title.webp',
-  './img/hero.webp',
+  './img/bg-cultivate.webp',
   './img/bg-mountain.webp',
   './img/bg-bamboo.webp',
   './img/bg-desert.webp',

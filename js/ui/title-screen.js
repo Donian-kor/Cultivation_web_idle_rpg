@@ -1,7 +1,5 @@
 // 타이틀 화면 · 캐릭터 생성
 
-import { createInitialState, writeSave } from '../core/state.js';
-
 let titleVisible = false;
 let selectedSlot = 0;
 
@@ -113,20 +111,43 @@ function bindTitleEvents(onStart) {
   }
 }
 
+// 저장 채널이 여러 개 겹쳐 있어도, 어느 하나라도 확실히 저장되도록.
+// 삭제한 캐릭터가 저장된 데이터에 다시 살아나지 않게 빈 슬롯(null)을 그대로 보존한다.
+function persistTitle(state) {
+  let saved = false;
+  try {
+    if (typeof window.__writeSave === 'function') { window.__writeSave(state); saved = true; }
+  } catch (err) { console.warn('[title] __writeSave 저장 실패', err); }
+  try {
+    if (typeof window.__saveState === 'function') { window.__saveState(); saved = true; }
+  } catch (err) { console.warn('[title] __saveState 저장 실패', err); }
+  return saved;
+}
+
 function deleteCharacter(slotIndex, onStart) {
   const state = window.__gameState;
   if (!state) return;
-  const chars = normalizeChars(state);
-  if (!chars[slotIndex]) return;
-  chars[slotIndex] = null; // 재정렬하지 않고 해당 슬롯만 비움
-  state.characters = chars;
+  const chars = normalizeChars(state); // 고정 3슬롯
+  if (slotIndex < 0 || slotIndex >= 3 || !chars[slotIndex]) return;
+
+  // 캐릭터 데이터 자체 완전히 제거 — 해당 슬롯을 비우고 다시 채워지지 않게 한다.
+  chars[slotIndex] = null;
+  state.characters = chars.slice(0, 3); // 길이 3 유지, null 슬롯은 빈 자리
+
+  // activeCharacter 보정 — 삭제된 슬롯을 절대 가리키지 않게.
   if (!Number.isFinite(state.activeCharacter)) state.activeCharacter = -1;
-  if (state.activeCharacter === slotIndex) {
-    const first = chars.findIndex(Boolean);
-    state.activeCharacter = first >= 0 ? first : -1;
+  const first = chars.findIndex(Boolean);
+  if (state.activeCharacter === slotIndex || state.activeCharacter === -1 || !chars[state.activeCharacter]) {
+    state.activeCharacter = first; // 남은 캐릭터 또는 -1
   }
-  if (window.__saveState) window.__saveState();
-  showTitleScreen(onStart);
+
+  // UI 선택도 삭제된 슬롯/빈 슬롯을 가리키지 않게.
+  if (selectedSlot === slotIndex || selectedSlot < 0 || !chars[selectedSlot]) {
+    selectedSlot = first >= 0 ? first : -1;
+  }
+
+  persistTitle(state); // 완전 삭제를 저장에 반영
+  showTitleScreen(onStart); // 다시 그려서 시작 버튼 상태 재계산
 }
 
 function openCharCreate(slotIndex, onStart) {
@@ -194,7 +215,7 @@ function openCharCreate(slotIndex, onStart) {
     const existingChars = Array.isArray(oldState?.characters) ? oldState.characters : [];
 
     // 새 캐릭터는 완전히 새로운 게임 상태로 시작
-    const newState = createInitialState();
+    const newState = window.__createInitialState();
     newState.characters = [...existingChars];
 
     const created = { name, avatar: gender };
@@ -208,10 +229,10 @@ function openCharCreate(slotIndex, onStart) {
 
     // 전역 상태 교체 — 리로드 시 새 상태가 로드됨
     window.__gameState = newState;
-    window.__saveState = () => writeSave(newState);
+    window.__saveState = () => window.__writeSave(window.__gameState);
 
     selectedSlot = chars.findIndex((c) => c === created);
-    if (window.__saveState) window.__saveState();
+    window.__writeSave(newState);
     showTitleScreen(onStart);
   });
 }
