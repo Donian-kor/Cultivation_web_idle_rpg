@@ -29,18 +29,32 @@ export function showTitleScreen(onStart) {
   bindTitleEvents(onStart);
 }
 
+function normalizeChars(state) {
+  const src = Array.isArray(state?.characters) ? state.characters : [];
+  const out = [null, null, null];
+  // 압축된 배열을 고정 3슬롯으로 매핑, 빈 자리는 null 유지
+  for (let i = 0; i < 3; i++) {
+    if (src[i]) out[i] = src[i];
+  }
+  if (state) state.characters = out;
+  return out;
+}
+
 function renderCharSlots(onStart) {
-  const chars = window.__gameState?.characters || [];
+  const chars = normalizeChars(window.__gameState);
   let html = '';
   for (let i = 0; i < 3; i++) {
     const c = chars[i];
     if (c) {
       html += `
-        <button class="char-slot is-filled ${i === selectedSlot ? 'is-selected' : ''}" type="button" data-slot="${i}">
-          <img class="char-avatar-sm" src="img/avatar-${c.avatar}.png" alt="" />
-          <span class="char-slot-name">${c.name}</span>
-          <span class="char-slot-gender">${c.avatar === 'male' ? '男' : '女'}</span>
-        </button>`;
+        <div class="char-slot is-filled ${i === selectedSlot ? 'is-selected' : ''}" data-slot="${i}">
+          <button class="char-slot-select" type="button" data-slot="${i}">
+            <img class="char-avatar-sm" src="img/avatar-${c.avatar}.png" alt="" />
+            <span class="char-slot-name">${c.name}</span>
+            <span class="char-slot-gender">${c.avatar === 'male' ? '男' : '女'}</span>
+          </button>
+          <button class="char-slot-del" type="button" data-del="${i}" aria-label="캐릭터 삭제">삭제</button>
+        </div>`;
     } else {
       html += `
         <button class="char-slot is-empty ${i === selectedSlot ? 'is-selected' : ''}" type="button" data-slot="${i}">
@@ -56,25 +70,38 @@ function bindTitleEvents(onStart) {
   const root = document.getElementById('title-screen');
   if (!root) return;
 
-  root.querySelectorAll('.char-slot').forEach((btn) => {
+  // 캐릭터 선택
+  root.querySelectorAll('.char-slot-select').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectedSlot = Number(btn.dataset.slot);
-      const chars = window.__gameState?.characters || [];
-      if (chars[selectedSlot]) {
-        // 기존 캐릭터 선택
-        root.querySelectorAll('.char-slot').forEach((b) => b.classList.remove('is-selected'));
-        btn.classList.add('is-selected');
-        const startBtn = document.getElementById('title-start-btn');
-        if (startBtn) startBtn.disabled = false;
-      } else {
-        // 새 캐릭터 생성
-        openCharCreate(selectedSlot, onStart);
-      }
+      root.querySelectorAll('.char-slot').forEach((b) => b.classList.remove('is-selected'));
+      const slot = root.querySelector(`.char-slot[data-slot="${selectedSlot}"]`);
+      if (slot) slot.classList.add('is-selected');
+      const startBtn = document.getElementById('title-start-btn');
+      if (startBtn) startBtn.disabled = false;
+    });
+  });
+
+  // 새 캐릭터 생성
+  root.querySelectorAll('.char-slot.is-empty').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedSlot = Number(btn.dataset.slot);
+      openCharCreate(selectedSlot, onStart);
+    });
+  });
+
+  // 캐릭터 삭제
+  root.querySelectorAll('.char-slot-del').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteCharacter(Number(btn.dataset.del), onStart);
     });
   });
 
   const startBtn = document.getElementById('title-start-btn');
   if (startBtn) {
+    const chars = window.__gameState?.characters || [];
+    startBtn.disabled = !chars[selectedSlot];
     startBtn.addEventListener('click', () => {
       const chars = window.__gameState?.characters || [];
       if (chars[selectedSlot]) {
@@ -82,6 +109,22 @@ function bindTitleEvents(onStart) {
       }
     });
   }
+}
+
+function deleteCharacter(slotIndex, onStart) {
+  const state = window.__gameState;
+  if (!state) return;
+  const chars = normalizeChars(state);
+  if (!chars[slotIndex]) return;
+  chars[slotIndex] = null; // 재정렬하지 않고 해당 슬롯만 비움
+  state.characters = chars;
+  if (!Number.isFinite(state.activeCharacter)) state.activeCharacter = -1;
+  if (state.activeCharacter === slotIndex) {
+    const first = chars.findIndex(Boolean);
+    state.activeCharacter = first >= 0 ? first : -1;
+  }
+  if (window.__saveState) window.__saveState();
+  showTitleScreen(onStart);
 }
 
 function openCharCreate(slotIndex, onStart) {
@@ -142,14 +185,20 @@ function openCharCreate(slotIndex, onStart) {
 
   document.getElementById('char-create-btn')?.addEventListener('click', () => {
     const name = document.getElementById('char-name')?.value?.trim() || '무명';
-    const chars = window.__gameState?.characters || [];
-    chars[slotIndex] = { name, avatar: gender };
-    window.__gameState.characters = chars;
-    selectedSlot = slotIndex;
+    const state = window.__gameState;
+    if (!state) return;
+    const chars = normalizeChars(state);
+    const created = { name, avatar: gender };
+    // 클릭한 빈 슬롯 우선, 없으면 첫 빈 슬롯
+    if (chars[slotIndex] == null) chars[slotIndex] = created;
+    else {
+      const emptyAt = chars.findIndex((c) => !c);
+      if (emptyAt >= 0) chars[emptyAt] = created;
+    }
+    state.characters = chars;
+    selectedSlot = chars.findIndex((c) => c === created);
+    if (window.__saveState) window.__saveState();
     showTitleScreen(onStart);
-
-    const startBtn = document.getElementById('title-start-btn');
-    if (startBtn) startBtn.disabled = false;
   });
 }
 
@@ -166,6 +215,7 @@ function selectCharacter(slotIndex, onStart) {
   titleVisible = false;
   document.getElementById('modal-root').innerHTML = '';
 
+  if (window.__saveState) window.__saveState();
   if (onStart) onStart();
 }
 

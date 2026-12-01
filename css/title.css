@@ -134,6 +134,40 @@
 
 .char-slot.is-filled {
   gap: 4px;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+.char-slot-select {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px;
+  width: 100%;
+}
+
+.char-slot-del {
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: rgba(163, 51, 39, 0.06);
+  color: var(--cinnabar);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 5px;
+  cursor: pointer;
+  transition: 0.16s var(--ease);
+}
+
+.char-slot-del:hover {
+  background: rgba(163, 51, 39, 0.14);
 }
 
 .char-slot.is-empty {

@@ -29,6 +29,7 @@ import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './
 import { renderReincarnation, selectCodexRealm } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
+import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
 import { reagentById } from './data/cave.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
 import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
@@ -256,6 +257,17 @@ function openOfflineReport(report) {
       <p class="hint" style="margin-top:10px">오프라인 정산은 최대 8시간, 초당 영력의 60%까지 인정된다.</p>
     `,
     actions: '<button class="btn btn-primary" type="button" data-action="close-modal">다시 수련한다</button>',
+  });
+}
+
+/* ── 서사 모달 — 진행도에 맞춰 펼쳐지는 한 장(章) ── */
+
+function showStoryModal(beat) {
+  openModal({
+    title: `${beat.title} <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${beat.hanja}</span>`,
+    sub: '수련기 — 이야기가 이어진다',
+    body: beatBodyHtml(beat),
+    actions: '<button class="btn btn-primary" type="button" data-action="close-modal">계속 걷는다</button>',
   });
 }
 
@@ -931,6 +943,16 @@ function uiTick() {
     lastRuinSig = sig;
     if (activeSub === 'ruins') renderActiveView();
   }
+
+  // 서사: 진행도에 맞춰 새 장면을 켜고, 한 번에 하나씩 짧게 보여준다.
+  // 나머지는 일지(logbook)에 기록만 하고, 경지 돌파 같은 큰 장면을 우선 보여준다.
+  if (!state.events.pending && !eventTimerId) {
+    const beats = collectStoryBeats(state);
+    if (beats.length) {
+      const featured = beats.find((b) => b.id.startsWith('realm-')) || beats[beats.length - 1];
+      showStoryModal(featured);
+    }
+  }
 }
 
 function autoSave() {
@@ -960,8 +982,9 @@ function boot() {
 
   // 타이틀 화면: 새 세션이거나 캐릭터 미선택 시
   window.__gameState = state;
+  window.__saveState = () => writeSave(state);
   const entered = sessionStorage.getItem('seonro.entered') === '1';
-  if (!entered || !state.characters?.length) {
+  if (!entered || !state.characters?.some(Boolean)) {
     showTitleScreen(() => {
       sessionStorage.setItem('seonro.entered', '1');
       writeSave(state);

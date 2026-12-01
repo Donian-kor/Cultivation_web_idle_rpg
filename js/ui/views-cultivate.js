@@ -4,9 +4,10 @@ import { computeStats, spiritNeed, breakthroughStoneCost } from '../core/state.j
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
 import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
-import { fmt, pct } from '../core/util.js';
+import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
 import { daoGainFor } from '../systems/progression.js';
+import { storySnapshot } from '../systems/story.js';
 import { showFire, hideFire } from '../systems/fire-effect.js';
 
 let breakthroughFlashUntil = 0;
@@ -21,6 +22,20 @@ export function triggerBreakthroughFlash() {
 }
 
 /* ── 수련 ────────────────────────────────────────── */
+
+// 서사 블록 — 지금 읽는 장 + 자연스러운 다음 걸음
+function storyBlock(state) {
+  const snap = storySnapshot(state);
+  const g = snap.goal;
+  return `
+  <div class="quote-block story-block">
+    <div class="story-head"><b>제${snap.chapter >= 1 ? Math.floor(snap.chapter) : 1}장</b> · 제${snap.life}생 · ${snap.realmName}(${snap.realmHanja}) · ${escapeHtml(snap.regionName)}</div>
+    <p class="story-line">“${escapeHtml(snap.motto)}”</p>
+    <div class="brush-rule"></div>
+    <p class="story-goal"><b>다음 걸음</b> — ${escapeHtml(g.label)}<br /><span class="hint">${escapeHtml(g.reason)}</span></p>
+    <span class="who">— ${escapeHtml(snap.epithet)}</span>
+  </div>`;
+}
 
 export function renderCultivate(state) {
   const p = state.player;
@@ -77,6 +92,7 @@ export function renderCultivate(state) {
           ${next ? `다음 경지는 <b>${next.name}(${next.hanja})</b> — ${next.epithet}.<br />${next.desc}` : '이미 도조의 끝에 섰다. 이제 환생하여 도행을 쌓을 수 있다.'}
           <span class="who">— 수행록</span>
         </div>
+        ${storyBlock(state)}
       </div>
     </div>
   </div>`;
