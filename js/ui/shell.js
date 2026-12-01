@@ -43,7 +43,6 @@ export const TABS = [
     subs: [
       { id: 'logbook', name: '일지' },
       { id: 'codex', name: '도감' },
-      { id: 'share', name: '카드' },
       { id: 'graph', name: '그래프' },
       { id: 'system', name: '시스템' },
     ],
