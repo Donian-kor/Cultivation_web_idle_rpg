@@ -1,0 +1,318 @@
+/* ── 타이틀 화면 ─────────────────────────────────── */
+
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.title-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.85) contrast(1.05);
+}
+
+.title-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(243, 236, 221, 0.3) 0%, rgba(243, 236, 221, 0.1) 40%, rgba(243, 236, 221, 0.85) 100%),
+    linear-gradient(90deg, rgba(28, 26, 23, 0.15), transparent 50%);
+}
+
+.title-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  max-width: 600px;
+  width: 90%;
+}
+
+.title-seal {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(247, 238, 224, 0.85);
+  background: rgba(163, 51, 39, 0.6);
+  color: #f7eee0;
+  font-family: var(--serif);
+  font-size: 32px;
+  border-radius: 2px;
+  margin-bottom: 4px;
+}
+
+.title-logo {
+  width: auto;
+  height: 245px;
+  max-width: 90vw;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 12px rgba(243, 236, 221, 0.9));
+  margin: 10px 0;
+}
+
+.title-main {
+  font-family: var(--serif);
+  font-size: clamp(48px, 8vw, 72px);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  text-shadow: 0 2px 20px rgba(243, 236, 221, 0.9);
+  margin: 0;
+}
+
+.title-main span {
+  font-size: 0.4em;
+  letter-spacing: 0.3em;
+  color: var(--ink-faint);
+  margin-left: 8px;
+}
+
+.title-sub {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+  margin: 0;
+  text-shadow: 0 1px 8px rgba(243, 236, 221, 0.9);
+}
+
+.title-divider {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cinnabar), transparent);
+  margin: 8px 0;
+}
+
+.title-chars {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.char-slot {
+  width: 120px;
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: rgba(243, 236, 221, 0.7);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: 0.2s var(--ease);
+  padding: 8px;
+}
+
+.char-slot:hover {
+  border-color: var(--cinnabar);
+  transform: translateY(-2px);
+}
+
+.char-slot.is-selected {
+  border-color: var(--cinnabar);
+  box-shadow: 0 0 12px rgba(163, 51, 39, 0.25);
+}
+
+.char-slot.is-filled {
+  gap: 4px;
+}
+
+.char-slot.is-empty {
+  border-style: dashed;
+}
+
+.char-avatar-sm {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+}
+
+.char-slot-plus {
+  font-family: var(--serif);
+  font-size: 32px;
+  color: var(--ink-ghost);
+  line-height: 1;
+}
+
+.char-slot-name {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--ink);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.char-slot-gender {
+  font-family: var(--serif);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.title-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.title-start {
+  min-width: 160px;
+  height: 44px;
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+
+.title-start:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.title-hint {
+  font-size: 10px;
+  color: var(--ink-ghost);
+  margin: 4px 0 0;
+  text-align: center;
+}
+
+/* 캐릭터 생성 폼 */
+.char-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.char-create-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.char-label {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--ink-soft);
+  min-width: 40px;
+  text-align: right;
+}
+
+.char-input {
+  width: 200px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgba(243, 236, 221, 0.8);
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+}
+
+.char-input:focus {
+  border-color: var(--cinnabar);
+}
+
+.char-gender-picker {
+  display: flex;
+  gap: 8px;
+}
+
+.char-gender-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: rgba(243, 236, 221, 0.7);
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: 0.16s var(--ease);
+}
+
+.char-gender-btn img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.char-gender-btn.is-active {
+  border-color: var(--cinnabar);
+  color: var(--cinnabar);
+  background: rgba(163, 51, 39, 0.08);
+}
+
+.char-preview {
+  margin: 4px 0;
+}
+
+.char-preview-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--line-soft);
+}
+
+/* ── 장부 아바타 ─────────────────────────────────── */
+
+.ledger-avatar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 8px;
+}
+
+.ledger-avatar-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  flex: 0 0 auto;
+}
+
+.ledger-avatar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ledger-avatar-name {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.ledger-avatar-sub {
+  font-size: 10px;
+  color: var(--ink-faint);
+}

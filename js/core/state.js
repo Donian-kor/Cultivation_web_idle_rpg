@@ -51,6 +51,9 @@ export function createInitialState() {
       passives: passiveLevels,
       buffs: { atk: 0, atkUntil: 0 },
     },
+    characters: [],
+    activeCharacter: -1,
+    titleSeen: false,
     progress: {
       region: 0,
       unlocked: 1,

@@ -23,6 +23,7 @@ import {
 import { renderSubView, updateSubView } from './ui/views-combined.js';
 import { triggerBreakthroughFlash } from './ui/views-cultivate.js';
 import { setFireColor } from './systems/fire-effect.js';
+import { showTitleScreen, isTitleVisible } from './ui/title-screen.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
 import { renderReincarnation, selectCodexRealm } from './ui/views-world.js';
@@ -780,6 +781,7 @@ function handleAction(action, target) {
 
     case 'confirm-reset': {
       clearSave();
+      sessionStorage.removeItem('seonro.entered');
       location.reload();
       break;
     }
@@ -955,6 +957,18 @@ function boot() {
   const stats = computeStats(state);
   if (!state.player.hp || state.player.hp <= 0) state.player.hp = stats.maxHp;
   if (state.player.hp > stats.maxHp) state.player.hp = stats.maxHp;
+
+  // 타이틀 화면: 새 세션이거나 캐릭터 미선택 시
+  window.__gameState = state;
+  const entered = sessionStorage.getItem('seonro.entered') === '1';
+  if (!entered || !state.characters?.length) {
+    showTitleScreen(() => {
+      sessionStorage.setItem('seonro.entered', '1');
+      writeSave(state);
+      location.reload();
+    });
+    return;
+  }
 
   const hashTab = location.hash.replace('#', '');
   activeSub = resolveSub(hashTab);
