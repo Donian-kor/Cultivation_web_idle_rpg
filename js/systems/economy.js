@@ -82,7 +82,7 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
   state.player.stones += stones;
 
   // 인과(행운): 처치 시 조금씩 쌓인다 (상한 100)
-  const karmaGain = boss ? 2 : elite ? 1 : 0.1;
+  const karmaGain = boss ? 0.2 : elite ? 0.1 : 0.01;
   state.player.karma = Math.min(100, (state.player.karma || 0) + karmaGain);
 
   let item = null;
