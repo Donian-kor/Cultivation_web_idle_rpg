@@ -758,14 +758,14 @@
 
 .element-picker {
   display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
 }
 
 .element-btn {
   flex: 1 1 0;
-  min-width: 40px;
-  padding: 4px 2px;
+  min-width: 0;
+  padding: 4px 1px;
   text-align: center;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
