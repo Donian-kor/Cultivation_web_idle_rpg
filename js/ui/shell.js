@@ -4,6 +4,7 @@ import { computeStats, spiritNeed } from '../core/state.js';
 import { REALMS, MAX_STAR, ELEMENTS, ELEMENT_KEYS } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
+import { clearedRegionCount } from '../systems/progression.js';
 
 // 메인 메뉴와 하위 메뉴. 메인을 펼치면 하위 항목이 나타나고,
 // 하위 항목을 고르면 그 콘텐츠만 작업 영역에 보인다(세로 스크롤 제거).
@@ -207,9 +208,11 @@ export function renderLedger(state) {
       <dl style="margin:0">
         <div class="kv"><dt>현재 지역</dt><dd class="v">${region.name}</dd></div>
         <div class="kv"><dt>해금 지역</dt><dd class="v">${state.progress.unlocked} / ${REGIONS.length}</dd></div>
+        <div class="kv"><dt>토벌한 지역</dt><dd class="v">${clearedRegionCount(state)} / ${REGIONS.length}</dd></div>
         <div class="kv"><dt>처치</dt><dd class="v">${fmt(state.stats.totalKills)}</dd></div>
         <div class="kv"><dt>보스 토벌</dt><dd class="v">${fmt(state.stats.bossKills || 0)}</dd></div>
         <div class="kv"><dt>환생</dt><dd class="v">${state.player.reincarnations}회</dd></div>
+        <div class="kv"><dt>수행 시간</dt><dd class="v">${Math.floor((state.stats.playtime || 0) / 60)}분</dd></div>
       </dl>
     </div>
 

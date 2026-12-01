@@ -6,7 +6,7 @@ import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { fmt, pct } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
-import { daoGainFor, clearedRegionCount, canReincarnate } from '../systems/progression.js';
+import { daoGainFor } from '../systems/progression.js';
 
 /* ── 수련 ────────────────────────────────────────── */
 
@@ -71,30 +71,6 @@ export function renderCultivate(state) {
             <span class="who">— 수행록</span>
           </div>
         </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3 class="panel-title">단전 <span>丹田</span></h3>
-          <span class="panel-aside">${ELEMENTS[p.element].hanja} · ${p.element}</span>
-        </div>
-        <div class="panel-body">
-          <div class="bar-meta"><span>생명</span><span class="value">${fmt(Math.ceil(p.hp))} / ${fmt(stats.maxHp)}</span></div>
-          <div class="bar is-hp"><div class="bar-fill" id="cv-hp" style="width:${Math.min(100, (p.hp / stats.maxHp) * 100)}%"></div></div>
-          <div class="bar-meta" style="margin-top:10px"><span>기(氣)</span><span class="value">${Math.floor(p.qi)} / 100</span></div>
-          <div class="bar is-qi"><div class="bar-fill" id="cv-qi" style="width:${Math.min(100, p.qi)}%"></div></div>
-
-          <div class="brush-rule"></div>
-          <dl style="margin:0">
-            <div class="kv"><dt>경지</dt><dd class="v">${realm.name} ${p.star}성</dd></div>
-            <div class="kv"><dt>해금 지역</dt><dd class="v">${state.progress.unlocked} / ${REGIONS.length}</dd></div>
-            <div class="kv"><dt>토벌한 지역</dt><dd class="v">${clearedRegionCount(state)} / ${REGIONS.length}</dd></div>
-            <div class="kv"><dt>환생</dt><dd class="v">${p.reincarnations}회 · 도행 ${fmt(p.dao)}</dd></div>
-            <div class="kv"><dt>수행 시간</dt><dd class="v">${Math.floor(state.stats.playtime / 60)}분</dd></div>
-          </dl>
-          ${canReincarnate(state) ? '<p class="hint cinnabar" style="margin-top:10px">대승 12성에 이르렀다. 환생하여 영구 도행을 쌓을 수 있다.</p>' : ''}
-        </div>
-      </div>
     </div>
   </div>`;
 }
