@@ -564,6 +564,7 @@ function handleAction(action, target) {
           toast('경지 돌파', 'good');
           triggerBreakthroughFlash();
           refreshStats();
+          if (activeSub === 'cultivate') updateSubView('cultivate', state);
         }
         window.__tribulationActive = false;
         return res;
