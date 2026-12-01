@@ -407,6 +407,23 @@ function handleAction(action, target) {
       break;
     }
 
+    case 'set-inheritance': {
+      const kind = target.dataset.kind;
+      if (kind === 'none') {
+        state.player.inheritance = null;
+        toast('계승을 해제했다.', 'good');
+      } else if (kind === 'equipment') {
+        state.player.inheritance = { kind, slot: target.dataset.slot };
+        toast('계승 대상을 선택했다.', 'good');
+      } else {
+        state.player.inheritance = { kind, id: target.dataset.id };
+        toast('계승 대상을 선택했다.', 'good');
+      }
+      if (activeSub === 'reincarnation' || activeSub === 'world') renderActiveView();
+      refreshStats();
+      break;
+    }
+
     case 'breakthrough': {
       const res = doBreakthrough(state);
       if (!res.ok) toast(res.msg, 'warn');

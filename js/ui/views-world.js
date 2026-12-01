@@ -3,6 +3,8 @@
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS } from '../data/world.js';
 import { PASSIVES, REALMS } from '../data/realms.js';
+import { GONGFA } from '../data/techniques.js';
+import { FACILITIES } from '../data/cave.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
@@ -582,6 +584,57 @@ export function updateRuins(state) {
 
 /* ── 환생 ────────────────────────────────────────── */
 
+function inheritanceLabel(state) {
+  const inh = state.player.inheritance;
+  if (!inh) return '없음';
+  if (inh.kind === 'equipment') {
+    const item = state.equipment[inh.slot];
+    return item ? `장비: ${item.name}` : '없음';
+  }
+  if (inh.kind === 'gongfa') {
+    const g = GONGFA.find((x) => x.id === inh.id);
+    return g ? `공법: ${g.name} ${inh.level}단` : '없음';
+  }
+  if (inh.kind === 'passive') {
+    const ps = PASSIVES.find((x) => x.id === inh.id);
+    return ps ? `패시브: ${ps.name} ${inh.level}단` : '없음';
+  }
+  if (inh.kind === 'facility') {
+    const f = FACILITIES.find((x) => x.id === inh.id);
+    return f ? `동부: ${f.name} ${inh.level}단` : '없음';
+  }
+  return '없음';
+}
+
+function renderInheritanceOptions(state) {
+  const opts = [];
+  for (const slot of ['weapon', 'armor', 'talisman', 'jade']) {
+    const item = state.equipment[slot];
+    if (item) {
+      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="equipment" data-slot="${slot}">장비: ${item.name}</button>`);
+    }
+  }
+  for (const g of GONGFA) {
+    const lv = state.player.gongfa.levels[g.id] || 0;
+    if (lv > 0) {
+      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="gongfa" data-id="${g.id}">공법: ${g.name} ${lv}단</button>`);
+    }
+  }
+  for (const ps of PASSIVES) {
+    const lv = state.player.passives[ps.id] || 0;
+    if (lv > 0) {
+      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="passive" data-id="${ps.id}">패시브: ${ps.name} ${lv}단</button>`);
+    }
+  }
+  for (const f of FACILITIES) {
+    const lv = state.cave?.facilities?.[f.id] || 0;
+    if (lv > 0) {
+      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="facility" data-id="${f.id}">동부: ${f.name} ${lv}단</button>`);
+    }
+  }
+  return opts.join('');
+}
+
 export function renderReincarnation(state) {
   const ready = canReincarnate(state);
   const gain = daoGainFor(state);
@@ -619,6 +672,18 @@ export function renderReincarnation(state) {
       환생하면 경지·성·영력·영석이 초기화되지만, 도감·인연·문파·법보·법술은 그대로 남는다.
       이번 환생으로 얻을 도행은 <b class="cinnabar">${fmt(gain)}</b>.
     </p>
+
+    <div class="panel" style="margin-bottom:14px">
+      <div class="panel-head"><h3 class="panel-title">내실의 유산 <span>遺産</span></h3></div>
+      <div class="panel-body">
+        <p class="hint">환생 시 <b>딱 1개</b>만 다음 생으로 계승한다. 나머지는 모두 초기화된다.</p>
+        <div class="btn-row" style="margin-top:10px; flex-wrap:wrap">
+          <button class="btn btn-sm ${!state.player.inheritance ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="none">계승 안 함</button>
+          ${renderInheritanceOptions(state)}
+        </div>
+        <p class="hint" style="margin-top:8px">현재 계승: <b>${inheritanceLabel(state)}</b></p>
+      </div>
+    </div>
 
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-head"><h3 class="panel-title">환생 <span>還生</span></h3></div>

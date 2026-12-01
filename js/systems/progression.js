@@ -1,6 +1,8 @@
 // 수련 · 승급 · 돌파 · 환생
 
 import { MAX_REALM, MAX_STAR, REALMS, PASSIVES, REINCARNATE_REALM } from '../data/realms.js';
+import { GONGFA, SPELLS } from '../data/techniques.js';
+import { FACILITIES } from '../data/cave.js';
 import { REGIONS } from '../data/regions.js';
 import { ALL_MONSTERS } from '../data/regions.js';
 import {
@@ -169,19 +171,62 @@ export function reincarnate(state) {
     return { ok: false, msg: '대승 12성에 이르러야 환생할 수 있다.' };
   }
   const gain = daoGainFor(state);
+
+  // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다
+  const inherit = state.player.inheritance || null;
+  let carried = null;
+  if (inherit && inherit.kind === 'equipment' && inherit.slot && state.equipment[inherit.slot]) {
+    carried = { kind: 'equipment', slot: inherit.slot, item: state.equipment[inherit.slot] };
+  } else if (inherit && inherit.kind === 'gongfa' && inherit.id && (state.player.gongfa.levels[inherit.id] || 0) > 0) {
+    carried = { kind: 'gongfa', id: inherit.id, level: state.player.gongfa.levels[inherit.id] };
+  } else if (inherit && inherit.kind === 'passive' && inherit.id && (state.player.passives[inherit.id] || 0) > 0) {
+    carried = { kind: 'passive', id: inherit.id, level: state.player.passives[inherit.id] };
+  } else if (inherit && inherit.kind === 'facility' && inherit.id && (state.cave?.facilities?.[inherit.id] || 0) > 0) {
+    carried = { kind: 'facility', id: inherit.id, level: state.cave.facilities[inherit.id] };
+  }
+
   state.player.dao += gain;
   state.player.reincarnations += 1;
   state.stats.reincarnationHistory = state.stats.reincarnationHistory || [];
   state.stats.reincarnationHistory.push(state.stats.playtime || 0);
+
+  // 환생 리셋 (B-21): 경지·성·영력·영석·장비·공법·법술·패시브·동부·지역·해금 초기화
   state.player.realm = 0;
   state.player.star = 1;
   state.player.spirit = 0;
   state.player.stones = 0;
   state.player.qi = 100;
+  state.player.equipment = { weapon: null, armor: null, talisman: null, jade: null };
+  for (const g of GONGFA) state.player.gongfa.levels[g.id] = 0;
+  state.player.gongfa.levels.cheongun = 1;
+  state.player.gongfa.main = 'cheongun';
+  for (const s of SPELLS) state.player.spells.levels[s.id] = 0;
+  state.player.spells.levels.yeomgu = 1;
+  for (const p of PASSIVES) state.player.passives[p.id] = 0;
+  if (state.cave?.facilities) {
+    for (const f of FACILITIES) state.cave.facilities[f.id] = 0;
+  }
+  state.progress.region = 0;
+  state.progress.unlocked = 1;
+  state.progress.streak = 0;
+
+  // 내실의 유산 복원 (B-24): 선택한 1개만 되돌려 준다
+  if (carried) {
+    if (carried.kind === 'equipment') {
+      state.player.equipment[carried.slot] = carried.item;
+    } else if (carried.kind === 'gongfa') {
+      state.player.gongfa.levels[carried.id] = carried.level;
+      state.player.gongfa.main = carried.id;
+    } else if (carried.kind === 'passive') {
+      state.player.passives[carried.id] = carried.level;
+    } else if (carried.kind === 'facility') {
+      state.cave.facilities[carried.id] = carried.level;
+    }
+  }
+  state.player.inheritance = null;
+
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;
-  state.progress.region = 0;
-  state.progress.streak = 0;
   pushLog('system', `환생(還生) — 도행 ${fmt(gain)}을 얻고 다시 연기의 자리로 돌아왔다.`);
   record(state, `reincarnate-${state.player.reincarnations - 1}`, `한 생을 마치고 도행 ${fmt(gain)}을 품고 다시 태어났다.`);
   hooks.render();
