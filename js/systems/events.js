@@ -13,7 +13,7 @@ export const EVENT_INTERVAL = 4 * 60 * 1000;
 export const EVENT_COOLDOWN = 90 * 1000;
 
 // 전투 중 0.02% 확률로 기연을 띄운다.
-export const BATTLE_EVENT_CHANCE = 0.0002;
+export const BATTLE_EVENT_CHANCE = 0.00015;
 
 // 전투 화면에서 매 틱 호출된다. 당첨되면 기연을 예약하고 그 사건을 돌려준다.
 // (모달은 호출하는 쪽에서 띄운다.)

@@ -162,7 +162,7 @@ export function daoGainFor(state) {
   const cleared = clearedRegionCount(state);
   const codex = codexCount(state);
   const bosses = state.stats.bossKills || 0;
-  return Math.floor(10 + state.player.realm * 8 + state.player.star * 1 + cleared * 3 + codex / 4 + bosses * 1);
+  return Math.floor(5 + state.player.realm * 5 + state.player.star * 1 + cleared * 2 + codex / 4 + bosses * 1);
 }
 
 function todayKey() {
