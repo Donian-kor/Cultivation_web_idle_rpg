@@ -377,20 +377,33 @@ function triggerTribulation(success) {
   const overlay = document.createElement('div');
   overlay.className = `tribulation-overlay ${success ? '' : 'is-fail'}`;
   overlay.innerHTML = `
-    <div class="tribulation-lightning">
-      <div class="tribulation-bolt"></div>
-      <div class="tribulation-bolt"></div>
-      <div class="tribulation-bolt"></div>
-      <div class="tribulation-bolt"></div>
-      <div class="tribulation-bolt"></div>
-    </div>
-    <div class="tribulation-text">
-      ${success ? '천겁 통과' : '천겁 실패'}
-      <span class="tribulation-sub">${success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>
-    </div>
+    <div class="tribulation-lightning"></div>
+    <div class="tribulation-text" style="opacity:0"></div>
   `;
   document.body.appendChild(overlay);
-  setTimeout(() => overlay.remove(), 2000);
+  const lightning = overlay.querySelector('.tribulation-lightning');
+  const text = overlay.querySelector('.tribulation-text');
+  text.innerHTML = `${success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
+
+  let wave = 0;
+  const timer = setInterval(() => {
+    wave += 1;
+    if (wave > 9) {
+      clearInterval(timer);
+      text.style.opacity = '1';
+      text.style.animation = 'tribulation-text 1.8s ease-out forwards';
+      setTimeout(() => overlay.remove(), 2000);
+      return;
+    }
+    for (let i = 0; i < wave; i++) {
+      const bolt = document.createElement('div');
+      bolt.className = 'tribulation-bolt';
+      const x = 50 + (Math.random() - 0.5) * (wave * 6);
+      bolt.style.left = `${x}%`;
+      bolt.style.animationDelay = `${Math.random() * 0.12}s`;
+      lightning.appendChild(bolt);
+    }
+  }, 1000);
 }
 
 function handleAction(action, target) {
