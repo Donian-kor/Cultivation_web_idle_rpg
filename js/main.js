@@ -249,7 +249,7 @@ function openIntro() {
 
 function openOfflineReport(report) {
   openModal({
-    title: '오프라인 수련',
+    title: '폐관수련',
     sub: '자리를 비운 동안의 기록',
     body: `
       <p class="hint" style="font-size:13px;line-height:1.9">
@@ -260,7 +260,7 @@ function openOfflineReport(report) {
         돌파 가능: <b>${breakthroughInfo(state).canBreak ? '예' : '아니오'}</b><br />
         환생 가능: <b>${canReincarnate(state) ? '예' : '아니오'}</b>
       </p>
-      <p class="hint" style="margin-top:10px">오프라인 정산은 최대 8시간, 활성 수련의 80% 효율까지 인정된다.</p>
+      <p class="hint" style="margin-top:10px">폐관수련 정산은 최대 8시간, 활성 수련의 80% 효율까지 인정된다.</p>
     `,
     actions: '<button class="btn btn-primary" type="button" data-action="close-modal">다시 수련한다</button>',
   });
@@ -1045,7 +1045,7 @@ function boot() {
     pushLog('cultivate', '영력이 저절로 흐르기 시작했다.');
     openIntro();
   } else if (offline) {
-    pushLog('cultivate', `오프라인 수련 — 영력 ${fmt(offline.gain)} 획득.`);
+    pushLog('cultivate', `폐관수련 — 영력 ${fmt(offline.gain)} 획득.`);
     openOfflineReport(offline);
   }
 
