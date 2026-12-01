@@ -921,9 +921,12 @@
   aspect-ratio: auto;
 }
 
+.inv-cell.span-c2,
+.inv-cell.span-r2 { aspect-ratio: auto; }
+
 .detail-scroll {
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
   padding-left: 20px;
   border-left: 1px solid var(--line);
 }
@@ -2098,6 +2101,9 @@
   .inv-cell {
     aspect-ratio: 1;
   }
+
+  .inv-cell.span-c2 { grid-column: span 2; aspect-ratio: auto; }
+  .inv-cell.span-r2 { grid-row: span 2; aspect-ratio: auto; }
 
   .equip-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));

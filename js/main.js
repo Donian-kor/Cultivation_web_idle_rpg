@@ -22,7 +22,7 @@ import {
 } from './ui/shell.js';
 import { renderSubView, updateSubView } from './ui/views-combined.js';
 import { setPage } from './ui/pager.js';
-import { selectItem, gongfaCost, spellCost, spellUnlocked } from './ui/views-growth.js';
+import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
 import { renderReincarnation, selectCodexRealm } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
@@ -544,6 +544,12 @@ function handleAction(action, target) {
     case 'autosell': {
       const gained = autoSellDuplicates(state);
       toast(gained > 0 ? `중복 정리 · 영석 +${fmt(gained)}` : '정리할 중복이 없다.');
+      renderActiveView();
+      break;
+    }
+
+    case 'inv-page': {
+      setInvPage(Number(target.dataset.page));
       renderActiveView();
       break;
     }

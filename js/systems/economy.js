@@ -12,23 +12,41 @@ import {
   itemSellPrice,
   enhanceCost,
   itemStatsTotal,
+  itemCells,
+  inventoryCellsUsed,
 } from '../data/items.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
 
-export const INVENTORY_CAP = 40;
+export const INVENTORY_PAGE_SIZE = 40;
+export const INVENTORY_MAX_PAGES = 10;
+export const INVENTORY_DEFAULT_PAGES = 2;
+
+export function inventoryUnlockedPages(state) {
+  const n = Number(state?.inventoryPagesUnlocked);
+  if (!Number.isFinite(n)) return INVENTORY_DEFAULT_PAGES;
+  return Math.max(1, Math.min(INVENTORY_MAX_PAGES, Math.floor(n)));
+}
+
+export function inventoryCap(state) {
+  return inventoryUnlockedPages(state) * INVENTORY_PAGE_SIZE;
+}
+
+// 하위 호환(기존 참조용). 실제 용량은 inventoryCap(state) 사용.
+export const INVENTORY_CAP = INVENTORY_PAGE_SIZE * INVENTORY_DEFAULT_PAGES;
 
 // 모든 전리품 드랍 확률에 곱하는 배율 (기존 대비 1/50)
 export const DROP_RATE_SCALE = 1 / 50;
 
 export function inventoryCount(state) {
-  return state.inventory.length;
+  return inventoryCellsUsed(state.inventory);
 }
 
 export function addItem(state, item) {
-  if (state.inventory.length >= INVENTORY_CAP) {
-    // 가장 값싼 물건을 자동 판매
+  const cap = inventoryCap(state);
+  const need = itemCells(item);
+  while (inventoryCellsUsed(state.inventory) + need > cap && state.inventory.length > 0) {
     let cheapestIndex = -1;
     let cheapest = Infinity;
     state.inventory.forEach((it, i) => {
@@ -38,11 +56,10 @@ export function addItem(state, item) {
         cheapestIndex = i;
       }
     });
-    if (cheapestIndex >= 0) {
-      const sold = state.inventory.splice(cheapestIndex, 1)[0];
-      state.player.stones += cheapest;
-      pushLog('loot', `보관함이 가득 차 『${sold.name || PILLS[sold.pillId]?.name || '물건'}』 자동 판매 — 영석 ${fmt(cheapest)}.`);
-    }
+    if (cheapestIndex < 0) break;
+    const sold = state.inventory.splice(cheapestIndex, 1)[0];
+    state.player.stones += cheapest;
+    pushLog('loot', `보관함이 가득 차 『${sold.name || PILLS[sold.pillId]?.name || '물건'}』 자동 판매 — 영석 ${fmt(cheapest)}.`);
   }
   state.inventory.push(item);
   hooks.renderStats();
@@ -107,7 +124,7 @@ export function equipItem(state, uid) {
 export function unequipItem(state, slot) {
   const item = state.equipment[slot];
   if (!item) return { ok: false, msg: '장착된 물건이 없다.' };
-  if (state.inventory.length >= INVENTORY_CAP) return { ok: false, msg: '보관함이 가득 찼다.' };
+  if (inventoryCellsUsed(state.inventory) + itemCells(item) > inventoryCap(state)) return { ok: false, msg: '보관함이 가득 찼다.' };
   state.equipment[slot] = null;
   state.inventory.push(item);
   pushLog('loot', `『${item.name}』 해제.`);

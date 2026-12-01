@@ -2,10 +2,12 @@
 
 import { GONGFA, SPELLS, SPELL_TYPES } from '../data/techniques.js';
 import { ELEMENTS } from '../data/realms.js';
-import { RARITIES, SLOTS, PILLS, itemSellPrice, enhanceCost, itemStatsTotal } from '../data/items.js';
+import { RARITIES, SLOTS, PILLS, itemSellPrice, enhanceCost, itemStatsTotal, itemImageFile, itemSpan, inventoryCellsUsed, itemCells } from '../data/items.js';
+import { inventoryCap, inventoryUnlockedPages, INVENTORY_PAGE_SIZE, INVENTORY_MAX_PAGES } from '../systems/economy.js';
 import { fmt, pct } from '../core/util.js';
 
 let selectedUid = null;
+let invPage = 0;
 
 /* ── 공법 ────────────────────────────────────────── */
 
@@ -160,6 +162,15 @@ export function getSelected() {
   return selectedUid;
 }
 
+export function setInvPage(page) {
+  if (!Number.isFinite(page)) return;
+  invPage = Math.max(0, Math.floor(page));
+}
+
+export function getInvPage() {
+  return invPage;
+}
+
 function rarityOf(item) {
   return RARITIES[item?.rarity || 0];
 }
@@ -190,26 +201,64 @@ function statText(stats) {
     .join(' ');
 }
 
+function itemThumb(item) {
+  const src = itemImageFile(item);
+  if (src) return `<img class="inv-img" src="${src}" alt="" loading="lazy" />`;
+  return `<span class="inv-glyph">${glyphOf(item)}</span>`;
+}
+
 export function renderArtifacts(state) {
   const inv = state.inventory;
   const selected = inv.find((it) => it.uid === selectedUid) || null;
-  const cells = [];
+  const cellsUsed = inventoryCellsUsed(inv);
+  const cap = inventoryCap(state);
+  const unlockedPages = inventoryUnlockedPages(state);
+  const maxPageIndex = Math.max(0, unlockedPages - 1);
+  if (invPage > maxPageIndex) invPage = maxPageIndex;
+  if (invPage < 0) invPage = 0;
 
-  for (let i = 0; i < 40; i += 1) {
-    const item = inv[i];
-    if (!item) {
-      cells.push('<div class="inv-cell is-empty" aria-hidden="true"></div>');
-      continue;
+  // 페이지별 아이템 배치(순서 유지, 페이지 경계 넘는 스팬은 다음 페이지로)
+  const pages = Array.from({ length: unlockedPages }, () => ({ items: [], cells: 0 }));
+  for (const item of inv) {
+    const need = itemCells(item);
+    let placed = false;
+    for (let p = 0; p < pages.length; p += 1) {
+      if (pages[p].cells + need <= INVENTORY_PAGE_SIZE) {
+        pages[p].items.push(item);
+        pages[p].cells += need;
+        placed = true;
+        break;
+      }
     }
+    if (!placed) {
+      // 이론상 없어야 하지만, 넘치면 마지막 페이지에 강제로 표시
+      pages[pages.length - 1].items.push(item);
+      pages[pages.length - 1].cells += need;
+    }
+  }
+
+  const page = pages[invPage] || pages[0];
+  const cells = [];
+  for (const item of page.items) {
     const rarity = item.type === 'artifact' ? rarityOf(item) : { color: PILLS[item.pillId]?.color || '#8d8679' };
     const isSel = item.uid === selectedUid;
-    cells.push(`<button class="inv-cell has-item ${isSel ? 'is-selected' : ''}" type="button"
+    const span = itemSpan(item);
+    const spanCls = span.col > 1 ? ' span-c2' : span.row > 1 ? ' span-r2' : '';
+    cells.push(`<button class="inv-cell has-item${spanCls}${isSel ? ' is-selected' : ''}" type="button"
       style="--rarity:${rarity.color}" data-action="select-item" data-uid="${item.uid}"
       title="${item.type === 'artifact' ? item.name : PILLS[item.pillId]?.name || '단약'}">
-      <span class="inv-glyph">${glyphOf(item)}</span>
+      ${itemThumb(item)}
       ${item.qty > 1 ? `<span class="inv-qty">${item.qty}</span>` : ''}
     </button>`);
   }
+  for (let i = page.cells; i < INVENTORY_PAGE_SIZE; i += 1) {
+    cells.push('<div class="inv-cell is-empty" aria-hidden="true"></div>');
+  }
+
+  const pageTabs = pages.map((_, i) => {
+    const active = i === invPage ? ' is-active' : '';
+    return `<button class="inv-page-btn${active}" type="button" data-action="inv-page" data-page="${i}">${i + 1}</button>`;
+  }).join('');
 
   const equipCells = SLOTS.map((slot) => {
     const item = state.equipment[slot.id];
@@ -221,23 +270,34 @@ export function renderArtifacts(state) {
     }
     const r = rarityOf(item);
     const st = itemStatsTotal(item);
+    const img = itemImageFile(item);
+    const thumb = img ? `<img class="equip-img" src="${img}" alt="" loading="lazy" />` : `<span class="equip-glyph">${slot.icon}</span>`;
     return `<button class="equip-slot is-filled" type="button" style="--rarity:${r.color}"
       data-action="unequip" data-slot="${slot.id}" title="클릭하여 해제">
-      <span class="slot-label">${slot.name} · ${slot.hanja}</span>
-      <span class="slot-name">${item.name}${item.enhance ? ` +${item.enhance}` : ''}</span>
-      <span class="slot-stat">${statText(st)}</span>
+      ${thumb}
+      <div class="equip-meta">
+        <span class="slot-label">${slot.name} · ${slot.hanja}</span>
+        <span class="slot-name">${item.name}${item.enhance ? ` +${item.enhance}` : ''}</span>
+        <span class="slot-stat">${statText(st)}</span>
+      </div>
     </button>`;
   }).join('');
 
-  let detail = '<div class="empty">격자에서 법보를 선택하면 상세가 열린다.</div>';
+  let detail = '<div class="empty">격자에서 물건을 선택하면 상세가 열린다.</div>';
   if (selected) {
     if (selected.type === 'artifact') {
       const r = rarityOf(selected);
       const st = itemStatsTotal(selected);
       const slot = SLOTS.find((s) => s.id === selected.slot);
+      const src = itemImageFile(selected);
+      const rot = selected.slot === 'weapon' ? ' is-rotated' : '';
+      const visual = src
+        ? `<div class="item-visual${rot}" style="--rarity:${r.color}"><img src="${src}" alt="${selected.name}" loading="lazy" /></div>`
+        : `<div class="item-glyph-lg" style="--rarity:${r.color}">${glyphOf(selected)}</div>`;
       detail = `<div class="item-detail" style="--rarity:${r.color}">
+        ${src ? visual : ''}
         <div class="item-detail-head">
-          <div class="item-glyph-lg" style="--rarity:${r.color}">${glyphOf(selected)}</div>
+          ${src ? '' : visual}
           <div>
             <div class="item-name">${selected.name}${selected.enhance ? ` +${selected.enhance}` : ''}</div>
             <div class="item-sub">${r.label} · ${slot.name} · ${selected.tier}급 · ${selected.hanja}</div>
@@ -255,9 +315,14 @@ export function renderArtifacts(state) {
       </div>`;
     } else {
       const pill = PILLS[selected.pillId];
+      const src = itemImageFile(selected);
+      const visual = src
+        ? `<div class="item-visual" style="--rarity:${pill.color}"><img src="${src}" alt="${pill.name}" loading="lazy" /></div>`
+        : `<div class="item-glyph-lg" style="--rarity:${pill.color}">丹</div>`;
       detail = `<div class="item-detail" style="--rarity:${pill.color}">
+        ${src ? visual : ''}
         <div class="item-detail-head">
-          <div class="item-glyph-lg" style="--rarity:${pill.color}">丹</div>
+          ${src ? '' : visual}
           <div>
             <div class="item-name" style="--rarity:${pill.color}">${pill.name} ×${selected.qty}</div>
             <div class="item-sub">단약 · ${pill.hanja}</div>
@@ -298,7 +363,8 @@ export function renderArtifacts(state) {
       <section class="artifacts-grid" aria-label="법보 보관함">
         <div class="equip-row">${equipCells}</div>
         <div class="inv-toolbar">
-          <span class="inv-count">보관함 ${inv.length} / 40</span>
+          <span class="inv-count">보관함 ${cellsUsed} / ${cap}칸</span>
+          <div class="inv-pages" aria-label="보관함 페이지">${pageTabs}</div>
           <div style="margin-left:auto" class="btn-row">
             <button class="btn btn-sm" type="button" data-action="autosell">중복 정리</button>
           </div>
