@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>선로(仙路) — 경지 승급·환생 밸런스 개선 기획서</title>
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#111a30; --panel:#141f3a; --panel2:#1a2745;
+    --line:#2b3a5c; --text:#dce6f5; --muted:#93a4c4; --gold:#e6c370;
+    --cyan:#6dd7d0; --red:#ff6b6b; --green:#63d68b; --amber:#f0b354;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+    line-height:1.75;font-size:15px;}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+  header.hero{padding:48px 0 28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+  .kicker{color:var(--gold);font-size:13px;letter-spacing:.14em;font-weight:700}
+  h1{font-size:30px;line-height:1.3;margin:8px 0 6px;color:#fff}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:4px 13px;font-size:12px;color:var(--muted)}
+  .chip b{color:var(--gold);font-weight:600}
+  section{margin:34px 0}
+  h2{font-size:23px;margin:0 0 14px;color:#fff;scroll-margin-top:20px;
+    border-left:4px solid var(--gold);padding-left:12px}
+  h3{font-size:17px;margin:26px 0 10px;color:var(--gold);scroll-margin-top:20px}
+  h4{font-size:15px;margin:18px 0 8px;color:var(--cyan)}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+  strong{color:#fff}
+  code{background:#0d1529;border:1px solid var(--line);border-radius:4px;
+    padding:1px 5px;font-family:Consolas,"Courier New",monospace;font-size:13px;color:var(--cyan)}
+  pre{background:#0a1226;border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    overflow:auto;margin:14px 0;font-size:13px;line-height:1.6}
+  pre code{background:none;border:none;padding:0;color:#cbd8ef}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--gold);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+  .muted{color:var(--muted)}
+  .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cyan);
+    border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .warn{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);
+    border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .bad{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);
+    border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:18px 0}
+  .toc ol{margin:6px 0 0;columns:2;column-gap:32px}
+  .toc li{margin:3px 0;break-inside:avoid}
+  .badge{display:inline-block;border-radius:5px;padding:1px 8px;font-size:11.5px;font-weight:700;
+    border:1px solid var(--line);white-space:nowrap}
+  .b-easy{color:var(--green);border-color:#2f5a40;background:rgba(99,214,139,.08)}
+  .b-mid{color:var(--amber);border-color:#5a4a2f;background:rgba(240,179,84,.08)}
+  .b-hard{color:var(--red);border-color:#5a2f2f;background:rgba(255,107,107,.08)}
+  .b-num{color:var(--cyan);border-color:#2f4a5a;background:rgba(109,215,208,.08)}
+  .b-struct{color:var(--gold);border-color:#5a4f2f;background:rgba(230,195,112,.08)}
+  .b-new{color:#c79bff;border-color:#452f5a;background:rgba(199,155,255,.10)}
+  .id{font-family:Consolas,monospace;color:var(--gold);font-weight:700;white-space:nowrap}
+  .phase{margin:22px 0 8px;font-size:18px;color:#fff}
+  .phase small{color:var(--muted);font-size:13px;font-weight:400}
+  table.items td:nth-child(1){white-space:nowrap}
+  .small{font-size:12.5px;color:var(--muted)}
+  hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media(max-width:780px){.toc ol{columns:1}.wrap{padding:0 12px 60px}h1{font-size:24px}}
+  @media print{body{background:#fff;color:#111}table,th,td{border-color:#999}.chip,.note,.warn,.bad,.toc{border-color:#999}a{color:#111}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">선로 SEONRO · BALANCE PLAN</div>
+  <h1>경지 승급 · 환생 밸런스 개선 기획서</h1>
+  <p class="sub">"연기 1성 → 환생 2회가 이틀이면 끝난다"는 문제를 해결하기 위한 재조정 계획.
+  수정 난이도 <b>간단 → 어려움</b> 순 정렬 · <b>간단한 수치 조정부터</b> · <b>새로 구현해야 하는 항목은 맨 마지막</b>.</p>
+  <div class="meta">
+    <span class="chip"><b>버전</b> v0.1 초안</span>
+    <span class="chip"><b>작성일</b> 2026-12-01</span>
+    <span class="chip"><b>상태</b> 기획(코드 미수정)</span>
+    <span class="chip"><b>대상 코드</b> js/core/state.js · js/systems/progression.js · js/data/realms.js · js/core/save.js · js/systems/devtools.js …</span>
+    <span class="chip"><b>근거</b> 코드 직접 확인 + Node 실측 baseline + 게임 내 밸런스 실험실</span>
+  </div>
+</header>
+
+<div class="toc">
+  <strong>목차</strong>
+  <ol>
+    <li><a href="#s0">문서 목적 · 범위 · 비목표</a></li>
+    <li><a href="#s1">현황 요약 & 근거(측정)</a></li>
+    <li><a href="#s2">밸런스 목표 페이스 & 설계 원칙</a></li>
+    <li><a href="#s3">진단 — 왜 지금 이틀이면 끝나는가</a></li>
+    <li><a href="#s4">정렬 기준 & 변경 항목 총괄</a></li>
+    <li><a href="#p1">Phase 1 · 간단한 수치 조정 (시작)</a></li>
+    <li><a href="#p2">Phase 2 · 기존 자원 연결 · 정리 · 문서 일치</a></li>
+    <li><a href="#p3">Phase 3 · 구조 · 규칙 변경</a></li>
+    <li><a href="#p4">Phase 4 · 새로 구현 (맨 마지막)</a></li>
+    <li><a href="#s5">검증 · 측정 계획</a></li>
+    <li><a href="#s6">롤아웃 순서 & 선행조건</a></li>
+    <li><a href="#s7">확인 / 측정 / 추정 구분</a></li>
+    <li><a href="#s8">미결 질문</a></li>
+    <li><a href="#s9">부록 — 코드 참조 & 기획서 매칭</a></li>
+  </ol>
+</div>
+
+<!-- ───────────────────────── -->
+<section id="s0">
+  <h2>0. 문서 목적 · 범위 · 비목표</h2>
+  <p><strong>목적.</strong> 현재 <code>연기(煉氣)</code> 1성부터 <code>환생(還生)</code> 2회까지 <strong>이틀</strong>이면 끝나는 페이스를,
+  방치형(Idle) 게임의 의미를 해치지 않도록 재조정하기 위한 <strong>밸런스 개선 기획 문서</strong>. 구체적으로 조정할 손잡이(knob)·순서·검증 방법을 정의한다.</p>
+  <p><strong>범위.</strong> 경지(경지 돌파)·성(12성) 승급 페이스, 환생 진입 조건·보상·리셋 규칙, 영력/영석/도행 곡선, 운기·오프라인·도파 관련 보정, 그리고 밸런스 검증 도구 연결. <em>밸런스</em>에 초점을 두되, 페이스 문제의 원인이 되는 리셋/트리거 규칙은 함께 다룬다.</p>
+  <p><strong>비목표(이 문서에서 하지 않음).</strong> 코드 직접 수정, 전투 밸런스(몬스터·스킬·장비 수치) 전면 재설계, 아트/UI/연출, 세이브 마이그레이션 구현, 과금/보상 설계. 전투 영석 유입은 "영력 페이스"를 위해 일부만 언급하고 전투 자체는 다루지 않는다.</p>
+  <div class="note"><strong>이 문서는 기획 단계</strong>입니다. 제안 수치는 모두 <span class="badge b-mid">추정</span> 출발점이며, 적용 후 <a href="#s5">검증·측정 계획</a>으로 재확인해야 합니다. 코드·문서 수정은 별도 작업입니다.</div>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s1">
+  <h2>1. 현황 요약 & 근거 (측정)</h2>
+
+  <h3>1.1 핵심 공식 (코드에서 확인됨)</h3>
+  <table>
+    <thead><tr><th>항목</th><th>공식 / 상수</th><th>위치</th></tr></thead>
+    <tbody>
+      <tr><td>성 승급 요구 영력</td><td><code>spiritNeed(r,s) = floor(120 × 1.22^(12·r + s − 1))</code></td><td><code>state.js:94-96</code></td></tr>
+      <tr><td>영력 획득량</td><td><code>spiritRate = 18 × 1.198^(12·r) × (1 + 0.02·(s−1)) × (1+보너스) × (1 + 0.08·환생횟수)</code></td><td><code>state.js:10,125,216</code></td></tr>
+      <tr><td>기본 영력/s</td><td><code>BASE_SPIRIT_RATE = 18</code> (청운심법1단계로 신규도 ~20.2/s 실측)</td><td><code>state.js:10</code>, <code>techniques.js:5-11</code></td></tr>
+      <tr><td>청운심법</td><td>+12%/단계, max12, <strong>기본1단계</strong>, <strong>환생 후 유지</strong>, 영석 소모</td><td><code>techniques.js:5-11</code>, <code>state.js:14-15</code></td></tr>
+      <tr><td>동부 시설</td><td>영맥·수련실 +5% 영력/단계, <strong>환생 후 유지</strong></td><td><code>state.js:193-194</code></td></tr>
+      <tr><td>경지 돌파</td><td>12성 + 영력≥spiritNeed(r,12) + <code>영석 = floor(80 × 2.1^r)</code></td><td><code>progression.js:61-102</code>, <code>state.js:98-100</code></td></tr>
+      <tr><td>12성 영력 상한</td><td>12성+돌파 가능 시 영력이 cap(=spiritNeed(r,12)) 초과분 <strong>폐기</strong></td><td><code>progression.js:26-30</code></td></tr>
+      <tr><td>자동 승급</td><td><code>settings.autoAdvance</code> 시 매 틱(0.1s) 자동 승급·돌파</td><td><code>main.js:904-907</code></td></tr>
+      <tr><td>운기(클릭)</td><td>+spiritRate × 6, 쿨다운 2.6s → 방치 기준 ~2.3배</td><td><code>progression.js:104-119</code></td></tr>
+      <tr><td>오프라인</td><td>최대 8h, 효율 0.6, <strong>영력만</strong>(영석·보스 없음), 재진입 시 1회, 탭 숨김 시 tick 정지</td><td><code>save.js:7-8,68-80</code>, <code>main.js:902</code></td></tr>
+      <tr><td>환생 조건</td><td><code>REINCARNATE_REALM = 7</code>(대승) 12성; 이후 경지는 별 무관</td><td><code>realms.js:99-100</code>, <code>progression.js:136-142</code></td></tr>
+      <tr><td>환생 보상</td><td><code>dao = floor(30 + r·25 + s·2 + 정복·6 + 도감/2 + 보스·3)</code></td><td><code>progression.js:129-134</code></td></tr>
+      <tr><td>환생 리셋</td><td>realm=0,star=1,spirit=0, region/streak=0, <strong>stones→10%</strong></td><td><code>progression.js:144-163</code></td></tr>
+      <tr><td>환생 미리셋</td><td>영석10%, <strong>지역해금(unlocked)</strong>, <strong>장비</strong>, <strong>공법</strong>, <strong>법술</strong>, <strong>도행패시브</strong>, 인연, 문파, 도감, 동부, dao, stats</td><td><code>progression.js:144-163</code></td></tr>
+      <tr><td>도행 패시브</td><td>영기순환 +10%/단계 max20 baseCost2 growth1.2 … ; <code>cost=baseCost×growth^lv</code></td><td><code>realms.js:103-200</code>, <code>progression.js:166-169</code></td></tr>
+      <tr><td>영석 유입</td><td>처치 <code>3.5×2.5^(tier−1)×(1+0.3·index)</code>, 보스×6, 정예×2.2, stoneGain cap4, 보관함 가득 시 자동판매</td><td><code>economy.js:76-105</code>, <code>state.js:213</code></td></tr>
+      <tr><td>일일 보상</td><td>영력50000→영석200+dao5 / 기연→영석150+dao10 / 처치20→영석150+dao5</td><td><code>daily.js:9-13</code></td></tr>
+      <tr><td>밸런스 실험실</td><td><code>simulate({spiritMult,costMult})</code>, <code>verifyBalance()</code>, labParams 슬라이더</td><td><code>devtools.js</code>, <code>views-system.js</code>, <code>state.js:89</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.2 내가 직접 측정한 baseline (Node로 실제 함수 실행)</h3>
+  <p class="small">실제 <code>createInitialState</code> + <code>tickCultivation</code> + <code>advanceStar</code> + <code>doBreakthrough</code> + <code>reincarnate</code>를 그대로 import해 dt=0.1s로 시뮬레이션.
+  <strong>전투·공법 업그레이드·동부·도행 구매·오프라인·일일보상 제외, 영석은 무제한 가정</strong>한 순수 수련 baseline. 실제 플레이는 더 빠를 수 있음. (임시 스크립트는 프로젝트 밖 임시 폴더에만 둠, 저장소 파일 안 건드림.)</p>
+<pre><code>1생 (연기1성 시작):   71.8분  (1.20시간)
+2생 (+8% 영력 ×1):    66.5분  (1.11시간)   ← 환생 직후 이미 빨라짐
+3생 (+8% 영력 ×2):    61.9분  (1.03시간)   ← 단조 가속
+1차 환생 도행(dao):   229     (정복·도감·보스 0)
+첫 돌파:               6분     (게임 내 랩 기준)</code></pre>
+
+  <h3>1.3 게임 내 밸런스 실험실 출력 (기본값, 실제 실행 확인)</h3>
+<pre><code>○ 첫 돌파까지 10분 이내     6분
+○ 전체 여정 8시간 이내      5.5시간
+○ 경지별 소요 시간 단조 증가 13구간
+경지별 누적(순수 수련): 연기 .1 → 축기 .2 → 금단 .3 → 원영 .5 → 화신 .7 → 연허 .9
+   → 합체 1.2 → 대승 1.6 → 진선 2.1 → 금선 2.7 → 태을선 3.4 → 대라선 4.3 → 도조 5.5 (시간)</code></pre>
+  <div class="warn"><strong>주의.</strong> 이 검증은 순수 수련 baseline만 본다. <strong>환생이 대승(1.6시간 지점)에서 가능</strong>하고, +8%/회 배율·dao·유지 성장을 반영하지 않으므로 "전체 8시간 ok"가 실제 반복 플레이 페이스를 보장하지 않는다. 그리고 <strong>labParams는 미리보기 전용이며 실제 진행에 미연결</strong>(<a href="#p2">Phase 2 · B-16</a>).</div>
+
+  <h3>1.4 기획서 ↔ 구현 불일치 (재밸런싱과 함께 정리 대상)</h3>
+  <p class="small">근거: <code>docs/선협_텍스트_Idle_RPG_기획서_v0.5_통합본.(html|md)</code>.</p>
+  <table>
+    <thead><tr><th>항목</th><th>기획서</th><th>현재 구현</th></tr></thead>
+    <tbody>
+      <tr><td>환생 트리거</td><td>수명(천수) 소진 / 천겁 실패 (§11)</td><td>대승12성 + 수동 버튼; 수명·천겁 시스템 없음</td></tr>
+      <tr><td>환생 진입 경지</td><td>하계8 완주→비승→선계→도조 후 (§11, §환생주기)</td><td>대승(7)12성</td></tr>
+      <tr><td>1생 길이</td><td>연기기 한 생 실시간 ~3일 (6초=1일 수명, 12h 오프라인=16%)</td><td>내 측정 ~1.2h + 스노우볼; 오프라인8h×0.6; 수명 없음</td></tr>
+      <tr><td>환생 리셋</td><td>경지·장비·시설 초기화, 인과·도행만 유지(+도감·인연)</td><td>장비·공법·법술·도행·동부·해금·영석10%·stats 유지</td></tr>
+      <tr><td>영석 안내</td><td>—</td><td>화면 "영석 초기화" ↔ 코드 10% 잔존(<code>views-world.js:433</code> vs <code>progression.js:154</code>)</td></tr>
+      <tr><td>내실의 유산</td><td>12성 시 1개 계승 슬롯 (§11.3)</td><td>미구현</td></tr>
+      <tr><td>천겁 안전망</td><td>5연속 돌파 실패 시 100% 성공 보장</td><td>돌파 실패 자체가 없음(요구 충족 시 항상 성공)</td></tr>
+      <tr><td>인과(행운)</td><td>환생 후에도 유지되는 확률형 자원</td><td>미구현</td></tr>
+      <tr><td>밸런스 목표</td><td>1생~3일 등</td><td>state.js 주석 "13경지 ~6시간", 랩 "8시간 이내"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s2">
+  <h2>2. 밸런스 목표 페이스 & 설계 원칙</h2>
+  <h3>2.1 목표 페이스 (제안, 측정으로 확정)</h3>
+  <table>
+    <thead><tr><th>지표</th><th>현재(실측/체감)</th><th>목표(제안)</th></tr></thead>
+    <tbody>
+      <tr><td>1생(환생 1회까지) 길이</td><td>~1.2h 순수 baseline / "이틀 2회" 체감</td><td><strong>~3~5일</strong> (오프라인 8h 1회 + 재접속 1회 포함)</td></tr>
+      <tr><td>첫 경지 돌파</td><td>6분</td><td><strong>~8~12분</strong> (방치 감각 확보, 과도한 초반 병목은 피함)</td></tr>
+      <tr><td>환생 N회차 시 1생 길이</td><td>단조 가속(1.03h→…)</td><td><strong>단조 감소하지 않음</strong>; 생당 <strong>+3~5%</strong> 체감 성장, 상한 있음</td></tr>
+      <tr><td>1생 안 콘텐츠 노출</td><td>환생 전 하계8만</td><td><strong>하계·비승·선계</strong> 노출 후 환생</td></tr>
+      <tr><td>병목 종류</td><td>영력 1개</td><td><strong>영력 + 영석 + (지역/보스/도감)</strong> 분산</td></tr>
+      <tr><td>오프라인 기여</td><td>8h×0.6 영력, 환생까지 밀어줌</td><td>영력 일부 + 돌파 안전; <strong>자동 환생 없음(수동 유지)</strong></td></tr>
+      <tr><td>활성 vs 방치 격차</td><td>운기 ~2.3배</td><td><strong>소폭</strong>(운기 ~1.5배)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 설계 원칙</h3>
+  <ol>
+    <li><strong>요구 성장 &gt; 획득 성장.</strong> 영력 요구 성장률을 획득 성장률보다 확실히 크게. 환생 보너스는 그 차이를 못 덮게 <em>별도 상한</em>.</li>
+    <li><strong>방치형 = "기다림이 보상 + 무엇이 병목인지 다양화".</strong> 시간·영력·영석·지역·보스가 함께 병목이 되게. 자동 승급은 유지하되 자동 <em>환생</em>은 하지 않음.</li>
+    <li><strong>환생은 스노우볼이 아니라 "재출발 보너스".</strong> 누적 성장(도행·도감·인연)은 유지하되, 1생 길이가 줄어들지 않는 수렴을 보장.</li>
+    <li><strong>단순 수치 조정 우선.</strong> 로직을 안 바꾸고 상수만 바꿔 효과를 보고, 그 다음 규칙을 바꾸고, 새 시스템은 맨 마지막.</li>
+    <li><strong>설계·코드·UI 문구 일치.</strong> 환생 리셋 범위·트리거·영석 규칙·밸런스 목표가 문서와 화면에서 어긋나지 않게.</li>
+    <li><strong>되돌릴 수 있게.</strong> 모든 수치는 상수/설정으로 빼고, 적용 전후를 동일 조건에서 측정, 기존 세이브 호환 유지.</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s3">
+  <h2>3. 진단 — 왜 지금 이틀이면 끝나는가</h2>
+  <ol>
+    <li><strong>환생 진입이 너무 이르다.</strong> 대승(13단계 중 8번째)12성. 하계 8경지 완주·비승·선계가 환생 전에 보이지도 않음. 기획 의도와 반대. <span class="id">(B-07)</span></li>
+    <li><strong>요구 곡선(1.22)과 획득 곡선(1.198) 차이가 환생 보너스에 덮인다.</strong> 성당 1.8%뿐인 차이 위에 환생 +8%/회 + dao 영기순환 + 유지되는 청운심법·장비·동부 + 영석10% + 해금유지가 쌓임 → <strong>매 생마다 더 빨라지는 복리</strong>. <span class="id">(B-01~06, B-16)</span></li>
+    <li><strong>환생이 복리다.</strong> +8%/회 무제한, dao 누적 + 영기순환 +10%/단계 max20 + 일일 dao, 장비/공법/시설/해금 영구 유지, stats 기반 dao 가중치가 누적 stats 재사용. <span class="id">(B-06, B-08, B-09, B-14, B-18, B-21)</span></li>
+    <li><strong>병목이 영력 하나뿐이다.</strong> 영석은 전투 유입·자동판매로 비병목, 12성 자동 돌파, 오프라인 8h×0.6, 운기 ~2.3배, 첫 생부터 청운심법. "기다림"이 곧 보상인 방치형 핵심 희석. <span class="id">(B-10~13, B-17, B-19~22)</span></li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s4">
+  <h2>4. 정렬 기준 & 변경 항목 총괄</h2>
+  <p><strong>정렬 우선순위.</strong> ① <span class="badge b-num">수치 조정</span> 시작 → ② 난이도 <span class="badge b-easy">쉬움</span> → <span class="badge b-mid">중간</span> → <span class="badge b-hard">어려움</span> → ③ <span class="badge b-new">신규 구현</span> <strong>맨 마지막</strong>. 같은 등급 안에서는 페이스 효과가 큰 순. 분류는 아래 세 가지.</p>
+  <ul>
+    <li><span class="badge b-num">수치 조정</span> 코드 1~2줄(상수) 변경, 로직 불변. <em>가장 먼저.</em></li>
+    <li><span class="badge b-struct">구조·규칙 변경</span> 기존 로직 소·중규모 수정(게이트·리셋·연결·정리·문서). 새 기능 아님.</li>
+    <li><span class="badge b-new">신규 구현</span> 새 상태·시스템·기능 추가. <em>맨 마지막.</em></li>
+  </ul>
+  <div class="note"><strong>난이도</strong>는 "수정하기 쉬움" 기준이며, 기획 위험·세이브 호환·파급 범위는 <strong>리스크</strong> 칸에 따로 적는다. 신규 구현은 난이도가 자동으로 '어려움'이지만 Phase 4로 묶어 최후 배치.</div>
+
+  <table class="items">
+    <thead><tr><th>ID</th><th>항목</th><th>분류</th><th>난이도</th><th>Phase</th></tr></thead>
+    <tbody>
+      <tr><td class="id">B-01</td><td>성 요구 영력 베이스 120→400</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-02</td><td>성 요구 성장률 1.22→1.28</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-03</td><td>영력 획득 성장률 1.198→1.135</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-04</td><td>BASE_SPIRIT_RATE 18→12</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-05</td><td>성 보정 +0.02→+0.01</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-06</td><td>환생 영력 배율 +8%→+4% & 상한</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-07</td><td>환생 진입 경지 7→11/12 + 문구</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-08</td><td>daoGainFor 가중치 축소</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-09</td><td>도행 패시브(영기순환 등) 약화</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-10</td><td>돌파 영석비 80·2.1→120·2.2</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-11</td><td>전투 영석↓ + stoneGain cap4→3</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-12</td><td>운기 ×6→×3 + 쿨다운 2.6→3.5s</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-13</td><td>오프라인 효율 0.6→0.5</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-14</td><td>영석 잔존 10%→0 / 안내 수정</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-15</td><td>일일 보상 dao 조정</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-16</td><td>밸런스 실험실 labParams 실제 적용 + verifyBalance(params)</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-mid">중간</span></td><td>P2</td></tr>
+      <tr><td class="id">B-17</td><td>텔레메트리 환생 간격·1생 길이 측정</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-mid">중간</span></td><td>P2</td></tr>
+      <tr><td class="id">B-18</td><td>문서·UI·주석 일치 정리</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-easy">쉬움~중간</span></td><td>P2</td></tr>
+      <tr><td class="id">B-19</td><td>매 생 요구 상향 반동 spiritNeed×(1+k·환생)</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-mid">중간</span></td><td>P3</td></tr>
+      <tr><td class="id">B-20</td><td>12성 돌파 추가 게이트·쿨다운</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-mid">중간</span></td><td>P3</td></tr>
+      <tr><td class="id">B-21</td><td>환생 리셋 규칙 정리 (장비·공법·동부·해금·stats·dao)</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-mid">중간~어려움</span></td><td>P3</td></tr>
+      <tr><td class="id">B-22</td><td>오프라인 정산 구조 개편</td><td><span class="badge b-struct">구조</span></td><td><span class="badge b-mid">중간~어려움</span></td><td>P3</td></tr>
+      <tr><td class="id">B-23</td><td>환생 추가 게이트·제한 (보스·도감·정복·하루횟수·최소생시간)</td><td><span class="badge b-new">신규</span></td><td><span class="badge b-hard">어려움</span></td><td>P4</td></tr>
+      <tr><td class="id">B-24</td><td>내실의 유산 1개 계승</td><td><span class="badge b-new">신규</span></td><td><span class="badge b-hard">어려움</span></td><td>P4</td></tr>
+      <tr><td class="id">B-25</td><td>인과(행운) 자원 신규</td><td><span class="badge b-new">신규</span></td><td><span class="badge b-hard">어려움</span></td><td>P4</td></tr>
+      <tr><td class="id">B-26</td><td>수명(천수)+천겁(돌파 실패)+환생 트리거</td><td><span class="badge b-new">신규</span></td><td><span class="badge b-hard">어려움·최대</span></td><td>P4</td></tr>
+      <tr><td class="id">B-27</td><td>천겁 5연속 실패→100% 보장 (B-26 의존)</td><td><span class="badge b-new">신규</span></td><td><span class="badge b-hard">어려움</span></td><td>P4</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="p1">
+  <h2>Phase 1 · 간단한 수치 조정 <small>(시작 · 로직 불변 · 1~2줄 상수 변경)</small></h2>
+  <p class="small">전부 <span class="badge b-num">수치</span> · <span class="badge b-easy">쉬움</span>. 기존 세이브 호환 영향 작음. 적용 후 <a href="#s5">baseline 재측정</a>. <strong>B-01·02·03·06이 페이스 핵심.</strong></p>
+
+  <table class="items">
+    <thead><tr><th>ID</th><th>항목</th><th>위치</th><th>현재 → 제안</th><th>기대 효과</th><th>리스크</th><th>검증</th></tr></thead>
+    <tbody>
+      <tr><td class="id">B-01</td><td>성 요구 베이스</td><td><code>state.js:94</code></td><td><code>120</code> → <strong>400</strong></td><td>전 경지 영력 요구 ~3.3배, 1생 길이↑</td><td>초반(연기) 병목 과다 → 첫 돌파 목표 재확인</td><td>verifyBalance 첫 돌파 ≤ ~12분</td></tr>
+      <tr><td class="id">B-02</td><td>성 요구 성장률</td><td><code>state.js:94</code></td><td><code>1.22</code> → <strong>1.28</strong></td><td>경지 높을수록 요구 가팔라짐; 획득(1.135) 대비 차이 확보</td><td>후반 돌파 과중 → 영석·영력 유입과 밸런스</td><td>simulate 단조 증가 ok + 후반 돌파 시간</td></tr>
+      <tr><td class="id">B-03</td><td>영력 획득 성장률</td><td><code>state.js:128</code></td><td><code>1.198^(12r)</code> → <strong>1.135^(12r)</strong></td><td>경지마다 획득 상대 증가↓; 요구성장(1.28)/획득(1.135)≈1.13</td><td>후반 체감 벽; 보너스로 상쇄 여지</td><td>1생 길이 단조 감소 안 함</td></tr>
+      <tr><td class="id">B-04</td><td>기본 영력/s</td><td><code>state.js:10</code></td><td><code>18</code> → <strong>12</strong></td><td>전체 속도↓; 청운심법(+12%)·동부로 상쇄</td><td>오프라인 체감↓; B-13과 함께</td><td>baseline 총 시간 목표(3~5일)</td></tr>
+      <tr><td class="id">B-05</td><td>성 보정</td><td><code>state.js:128</code></td><td><code>1+0.02(s−1)</code> → <strong>1+0.01(s−1)</strong></td><td>성 오를수록 획득↑ 폭 완화</td><td>작은 보정; 큰 효과는 B-02/03</td><td>돌파 직전/직후 속도 확인</td></tr>
+      <tr><td class="id">B-06</td><td>환생 영력 배율</td><td><code>state.js:219</code></td><td><code>1+0.08·n</code> → <strong>1+min(0.5, 0.04·n)</strong></td><td>환생 스노우볼 캡; 1생 길이 수렴</td><td>"환생할수록 빨라진다" 약화 → 도행으로 보완</td><td>2생/3생 길이가 1생 대비 -5% 이내</td></tr>
+      <tr><td class="id">B-07</td><td>환생 진입 경지</td><td><code>realms.js:100</code> + 문구 <code>progression.js:146</code>, <code>views-world.js:440</code></td><td><code>REINCARNATE_REALM=7</code> → <strong>11(대라선)</strong> or <strong>12(도조)</strong></td><td>하계·비승·선계 노출 후 환생; 진입 게이트 강화</td><td>1생 길이↑; 후반 콘텐츠 노출↑; "빨리 환생" 욕구↓</td><td>1생 안 선계 도달 + 환생 진입 문구 일치</td></tr>
+      <tr><td class="id">B-08</td><td>daoGainFor 가중치</td><td><code>progression.js:133</code></td><td><code>30+r·25+s·2+정복·6+도감/2+보스·3</code> → <strong>10+r·8+s·1+정복·3+도감/4+보스·1</strong></td><td>1생 도행↓ → 2생부터 영력 폭증 차단</td><td>환생 보상 약함 → B-09·도행 가치로 보완; 목표 dao/생 재설정</td><td>1차 환생 dao(현재229) 신규 목표 대비</td></tr>
+      <tr><td class="id">B-09</td><td>도행 패시브 약화</td><td><code>realms.js:103-200</code></td><td>영기순환 <code>per0.1→0.05, max20→10, baseCost2→5, growth1.2→1.3</code> (+영력 계열 상한)</td><td>dao 사용 효율↓; 2생 가속 차단</td><td>육성 자유도↓; 영기순환 외도 검토</td><td>패시브 만렙 시 영력 배율 상한 확인</td></tr>
+      <tr><td class="id">B-10</td><td>돌파 영석비</td><td><code>state.js:99</code></td><td><code>80·2.1^r</code> → <strong>120·2.2^r</strong></td><td>영석이 실제 돌파 병목이 됨</td><td>초반 영석 부족; 전투 유입(B-11)·초기 영석 조정 필요</td><td>돌파 시 영석 잔고 추이</td></tr>
+      <tr><td class="id">B-11</td><td>영석 유입</td><td><code>economy.js:79-82</code>, <code>state.js:213</code></td><td>처치 영석 소폭↓ + <code>stoneGain cap4→3</code></td><td>영석 병목(B-10)이 무의미해지지 않게; 자동판매 영석도 재확인</td><td>전투 재미/육성 여지; 자동판매 보완은 B-18/B-22</td><td>돌파 가능 시점 vs 영석 잔고</td></tr>
+      <tr><td class="id">B-12</td><td>운기(수동) 약화</td><td><code>progression.js:107,112</code></td><td><code>×6→×3</code>, 쿨다운 <code>2600→3500ms</code></td><td>방치 기준 페이스와 활성 플레이 격차↓(~2.3→~1.5)</td><td>클릭 보너스 매력↓; (선택)클릭 전용 소품으로 대체</td><td>활성 vs 방치 총 영력 비교</td></tr>
+      <tr><td class="id">B-13</td><td>오프라인 효율</td><td><code>save.js:8</code></td><td><code>OFFLINE_EFFICIENCY 0.6→0.5</code> (cap 8h 유지)</td><td>오프라인으로 1생 통째 밀어내기 완화</td><td>방치 보상↓; B-04(BASE↓)와 상쇄; B-22와 연계</td><td>8h 오프라인 정산 양</td></tr>
+      <tr><td class="id">B-14</td><td>영석 잔존 규칙</td><td><code>progression.js:154</code> + 안내 <code>views-world.js:433</code></td><td><code>stones→10%</code> → <strong>0(초기화)</strong> or <strong>10% 유지 명시</strong></td><td>무한 축적 방지 + 화면/코드 일치</td><td>영석 비병목이라 페이스 영향 작음; 선택 필요</td><td>화면 문구=코드 동작</td></tr>
+      <tr><td class="id">B-15</td><td>일일 보상</td><td><code>daily.js:9-13</code></td><td>dao <code>+5/+10/+5→+2/+4/+2</code> (또는 일일 dao 캡)</td><td>환생 dao 복리 유입 완화</td><td>일일 목표 매력↓; 영석은 유지</td><td>일일 완료 시 dao 유입량</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="p2">
+  <h2>Phase 2 · 기존 자원 연결 · 정리 · 문서 일치 <small>(신규 기능 아님 · 구현된 것 활용/연결/정리)</small></h2>
+  <p class="small"><span class="badge b-struct">구조</span> · 주로 <span class="badge b-easy">쉬움~중간</span>. P1 수치 튜닝 후 측정·정리.</p>
+  <table class="items">
+    <thead><tr><th>ID</th><th>항목</th><th>위치</th><th>내용</th><th>기대 효과</th><th>리스크</th><th>검증</th></tr></thead>
+    <tbody>
+      <tr><td class="id">B-16</td><td>밸런스 실험실 실제 연결</td><td><code>state.js:89</code>, <code>progression.js</code>, <code>devtools.js</code>, <code>views-system.js</code></td><td><code>labParams.{spiritMult,costMult}</code>를 <code>spiritNeed</code>·<code>spiritRate</code>에 실제 반영; <code>verifyBalance(params)</code>로 전달; 검증 목표를 <strong>환생 기준 1생 분량</strong>으로; <code>simulate()</code>에 환생 스노우볼(+k·n, dao) 반영 옵션. (현재 미리보기 전용)</td><td>코드 재빌드 없이 곡선 실험; "ok"가 실제 페이스 보장</td><td>임시 튜닝이 실제 진행에 영향 → 기본1·리셋·설정 분리 필요</td><td>슬라이더 변경 → 실제 페이스/미리보기 일치</td></tr>
+      <tr><td class="id">B-17</td><td>텔레메트리 1생 길이</td><td><code>state.js</code>(stats), <code>progression.js</code>, <code>logbook.js</code>, <code>main.js</code>(graph)</td><td>환생 시점 <code>stats.playtime</code> 기록 → 환생 간격, N생 가속 여부, 1생 평균; 기존 <code>graph</code>·로그북 활용; (선택)로컬 리포트. (stats·telemetry 기반 기능은 구현됨, 신규 측정 항목만 추가)</td><td>추측→실측; 목표(3~5일) 달성 확인; 회귀 감지</td><td>저장 스키마 추가(<code>mergeDefaults</code>로 호환)</td><td>환생 2회 이상에서 간격 리포트</td></tr>
+      <tr><td class="id">B-18</td><td>문서·UI·주석 일치</td><td><code>views-world.js</code>, <code>progression.js</code> 문구, <code>state.js</code> 주석, <code>devtools.js</code> 목표, 기획서 §11/§환생리셋/밸런스</td><td>영석 규칙(B-14), 환생 진입(B-07), 환생 리셋 범위(B-21), 밸런스 목표(<a href="#s2">§2.1</a>), "13경지 ~6시간"·"8시간 이내" → 환생기준; 화면 안내=실제 동작</td><td>신뢰도↑; 혼란↓; 향후 재밸런싱 기준 명확</td><td>문구 다수 위치; 한국어 유지</td><td>문서·UI·코드 크로스체크</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="p3">
+  <h2>Phase 3 · 구조 · 규칙 변경 <small>(기존 로직 소·중규모 수정 · 신규 기능 아님)</small></h2>
+  <p class="small"><span class="badge b-struct">구조</span> · <span class="badge b-mid">중간 ~ 어려움</span>. P1·P2 후. 복리 차단·돌파 게이트·리셋 규칙.</p>
+  <table class="items">
+    <thead><tr><th>ID</th><th>항목</th><th>위치</th><th>내용</th><th>기대 효과</th><th>리스크</th><th>검증</th></tr></thead>
+    <tbody>
+      <tr><td class="id">B-19</td><td>매 생 요구 상향 반동</td><td><code>state.js spiritNeed</code> + 호출부(<code>progression.js</code>, cap, <code>devtools.js</code>)</td><td><code>spiritNeed × (1 + k·환생횟수)</code> (k 예 0.03~0.05) 또는 환생 보너스 증가폭↓. 함수 시그니처·호출부·랩 simulate 동기화.</td><td><strong>1생 길이가 단조 감소하지 않는 수렴</strong>; 도행 스노우볼 상쇄. B-06·B-03과 조합.</td><td>너무 크면 환생 의미↓; 정확히 측정 필요; <code>spiritNeed</code> 순수함수→state 의존 주의</td><td>N생째 1생 길이 수렴 확인</td></tr>
+      <tr><td class="id">B-20</td><td>12성 돌파 추가 게이트·쿨다운</td><td><code>progression.js breakthroughInfo/doBreakthrough</code>, <code>state.js</code>, 돌파 UI</td><td>영석(B-10) 외에 <strong>대표 보스 1회·정복 지역·쿨다운(경지당 N시간/N영석)</strong> 중 선택 추가; 자동 돌파 유지 여부 결정; 12성 cap 폐기와 함께 정리.</td><td>오프라인/자동으로 돌파 통째 밀어내기 방지; 전투·탐험 의미; 영력-only 병목 해소</td><td>초반/후반 병목 균형; 자동 승급 UX; 쿨다운 표시 필요</td><td>오프라인 8h 후 돌파 가능 여부 + 쿨다운</td></tr>
+      <tr><td class="id">B-21</td><td>환생 리셋 규칙 정리</td><td><code>progression.js reincarnate</code>, <code>daoGainFor</code>, <code>state.js</code>, UI, 기획서</td><td>"전부 유지"→<strong>장비·공법·동부 감가(절반) or 리셋</strong>; <code>progress.unlocked</code> 유지/초기화; <strong>stats·dao 계산을 이번 생 기준</strong>; 리셋 범위 문서=코드=UI. (도감·인연·문파는 유지 가능.) 신규 계승은 <a href="#p4">B-24</a>.</td><td>스노우볼 차단(B-06·08과 조합); 매 생 재육성; 방치형 반복 매력</td><td>재육성 부담; 세이브 호환; 도감 기반 dao(B-08)와 충돌 검토; 큰 파급</td><td>환생 전후 스탯·자원 초기화 검증</td></tr>
+      <tr><td class="id">B-22</td><td>오프라인 정산 구조 개편</td><td><code>save.js settleOffline</code>, <code>main.js</code>(boot/advanceStar), UI 오프라인 리포트</td><td>오프라인 <strong>자동 돌파만/수동 돌파</strong> 선택; 자동 환생 없음(이미 수동); 8h cap·효율(B-13) 재검토; 오프라인 후 환생 직전 상태를 사용자에게 명확 표시. (오프라인 영석·보스 신규는 <a href="#p4">B-26+</a>/비목표)</td><td>오프라인이 환생을 통째로 밀어내는 것 완화; 사용자 통제; 영력-only 한계 완화</td><td>자동돌파 ON/OFF 복잡도; 환생 자동화 오해 방지; 기본값 결정</td><td>8h 오프라인 후 상태·돌파·환생 버튼 상태</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="p4">
+  <h2>Phase 4 · 새로 구현 <small>(신규 구현 · 맨 마지막 · 이전 Phase 완료 후)</small></h2>
+  <p class="small"><span class="badge b-new">신규</span> · <span class="badge b-hard">어려움</span>. 페이스 기본(P1~P3)이 잡힌 뒤에만. 의존관계 주의. 일부는 원래 기획(§11)에 있으나 미구현.</p>
+  <table class="items">
+    <thead><tr><th>ID</th><th>항목</th><th>내용</th><th>기대 효과</th><th>리스크·의존</th><th>검증</th></tr></thead>
+    <tbody>
+      <tr><td class="id">B-23</td><td>환생 추가 게이트·제한</td><td>환생 조건에 <strong>보스·도감·정복 지역 최소</strong>, <strong>최소 생 시간</strong>, <strong>하루 환생 횟수</strong> 등 추가(상태 필드 + UI + 검증). B-07(경지)·B-20(돌파) 위에.</td><td>환생 스팸·오프라인 원클릭 환생 방지; 방치형 주기 명확; 콘텐츠 의미</td><td>너무 엄격하면 부담; 저장 호환; P1~P3로 충분할 수 있음</td><td>각 게이트 개별 on/off + 통과/차단 로그</td></tr>
+      <tr><td class="id">B-24</td><td>내실의 유산 1개 계승</td><td>12성(또는 환생) 시 특수아이템 1개를 다음 생으로 계승하는 슬롯(원래 기획 §11.3). <code>inventory</code>·<code>equipment</code>·환생 리셋(B-21)과 정합.</td><td>재육성의 보상; 장비 리셋(B-21)과 균형; 수집·전략</td><td>밸런스 영향; 슬롯 UI; 저장 스키마; "1개만" 강제</td><td>계승 1개 정확히 유지 + 나머지 초기화</td></tr>
+      <tr><td class="id">B-25</td><td>인과(행운) 자원</td><td>환생 후에도 유지되는 확률형 자원(드랍·기연·치명타·돌파 +%, 자연감쇠 검토; 원래 기획 §인과). 신규 재화 + 획득/소모 + UI.</td><td>환생 2차 자원; 확률형 성장; 방치 보상 다양화. <strong>단, 영력 페이스와 분리</strong>해 B-06 스노우볼 재발 방지.</td><td>밸런스 크게 영향; 신규 시스템; 문서 §인과와 정합</td><td>환생 유지 + 효과 cap + 감쇠 동작</td></tr>
+      <tr><td class="id">B-26</td><td>수명(천수)+천겁+환생 트리거</td><td><strong>원래 기획 §11 전면 재도입.</strong> 수명 상태+소진 속도(예 6초=1일), 경지별 수명, <strong>환생 트리거=수명0/천겁 실패</strong>, <strong>천겁(12성 돌파 시도) 생존 판정</strong>, 오프라인 연동, UI. B-07/B-20과 정합. <strong>최대 규모.</strong></td><td><strong>1생 길이를 시간으로 강제</strong>; 환생 주기 명확; 방치형 핵심 복원; 환생 복리와 독립적 캡. 단순 수치(B-01~22)로 부족할 때.</td><td>신규 시스템·세이브 호환·오프라인 상호작용·페이스 재측정 필요; 과도하면 위험</td><td>1생 ~3일 실측; 천겁 성공/실패; 오프라인 수명 처리</td></tr>
+      <tr><td class="id">B-27</td><td>천겁 5연속 실패→100% 보장</td><td>연속 돌파 실패 카운터; 5연속 시 성공 보장(원래 기획). <strong>B-26 의존.</strong></td><td>확률 병목 좌절 방지; 설계 문서와 일치</td><td>천겁(B-26) 선행; 카운터 저장·리셋 규칙</td><td>5연속 실패 시 100% + 로그</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>권장:</strong> 사용자의 즉각적 문제(페이스)는 <strong>Phase 1~3</strong>으로 충분히 해결될 수 있음. Phase 4는 "방치형 의미 복원"·기획 원안과의 정합을 원할 때, 특히 <span class="id">B-26</span>은 별도 에픽으로.</div>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s5">
+  <h2>5. 검증 · 측정 계획</h2>
+  <h3>5.1 동일 조건 비교 (before/after)</h3>
+  <ol>
+    <li>적용 전후 <strong>같은 시작 상태·같은 dt·같은 가정(전투 제외 baseline)</strong>으로 <a href="#s1">§1.2</a> 시뮬 재실행.</li>
+    <li>게임 내 <strong>밸런스 실험실</strong>(<code>simulate</code>/<code>verifyBalance</code>)로 13경지 누적시간·돌파 영석·단조 증가 확인. <span class="id">B-16</span> 후 labParams 실제 적용.</li>
+    <li><strong>목표</strong>(<a href="#s2">§2.1</a>): 1생 ~3~5일, 첫 돌파 ~8~12분, N생째 1생 길이 <strong>단조 감소 안 함</strong> & 생당 +3~5%(상한), 병목 분산.</li>
+  </ol>
+  <h3>5.2 측정 지표</h3>
+  <ul>
+    <li><code>stats.playtime</code> 기준 <strong>환생 간격</strong>, 환생 N회차 1생 길이(<span class="id">B-17</span>).</li>
+    <li>환생 시 <strong>도행(dao)</strong> 획득/잔고, 영기순환 만렙 시 영력 배율, <strong>영석</strong> 잔고·돌파 가능 시점, <strong>영력</strong> 총량.</li>
+    <li>활성(운기) vs 방치(오프라인) <strong>총 영력 비율</strong>, 오프라인 8h 정산 양, 12성 cap 폐기량.</li>
+    <li>환생 전후 <strong>스탯·자원 초기화</strong> 검증(<span class="id">B-14·B-18·B-21</span>), 자동 승급·수동 환생 동작.</li>
+  </ul>
+  <h3>5.3 안전망</h3>
+  <ul>
+    <li>모든 수치는 <strong>상수/설정</strong>으로 분리, <strong>롤백 가능</strong>. <code>labParams</code> 기본1, 임시 튜닝과 정식 설정 분리(<span class="id">B-16</span>).</li>
+    <li><strong>기존 세이브 호환</strong>: <code>SAVE_VERSION</code> + <code>mergeDefaults</code> 활용; 신규 필드는 기본값 채움. 환생 리셋 변경(<span class="id">B-21</span>)은 기존 진행에 후향 영향 검토.</li>
+    <li><strong>커밋 전 diff·테스트·정적 검사</strong>. (이 문서는 기획만; 실제 코드 변경 시 별도 검증.)</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s6">
+  <h2>6. 롤아웃 순서 & 선행조건</h2>
+  <ol>
+    <li><strong>베이스라인 측정</strong>(<a href="#s1">§1.2</a> 재현 스크립트 + 게임 내 랩)로 현재 수치 고정.</li>
+    <li><strong>Phase 1</strong> 핵심 4개(<span class="id">B-01·B-02·B-03·B-06</span>) 먼저 적용 → 측정 → 나머지 수치. (한 번에 다 바꾸면 원인 추적 어려움 → 단계적.)</li>
+    <li><strong>Phase 1 전체</strong> → 재측정 → <strong>Phase 2</strong>(<span class="id">B-16·B-17·B-18</span>)로 측정·문서 정비.</li>
+    <li><strong>Phase 3</strong>(<span class="id">B-19~B-22</span>) → 재측정 → 1생 길이 수렴 확인.</li>
+    <li><strong>Phase 4</strong>는 1생 페이스가 목표 달성 후, 신규 기능 단위로 분리. <span class="id">B-27</span>은 <span class="id">B-26</span> 후.</li>
+    <li><strong>결정 필요</strong>(<a href="#s8">§8</a>): 1생 목표 길이, 환생 진입 경지, 리셋 규칙, 수명 시스템 도입 여부.</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s7">
+  <h2>7. 확인 / 측정 / 추정 구분</h2>
+  <table>
+    <thead><tr><th>구분</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-easy">확인됨</span></td><td><a href="#s1">§1</a>의 공식·상수·기본값, 리셋/유지 목록, 오프라인 8h×0.6, 탭 숨김 정지, 운기×6/2.6s, autoAdvance, 영석 자동판매, stoneGain cap4, 청운심법 기본1 max12 환생유지, 도행 패시브 값, labParams 미연결, 밸런스 랩 미연결 verify, 기획서/코드/UI 불일치, 기획서의 수명·천겁·3일·내실의유산·인과 미구현.</td></tr>
+      <tr><td><span class="badge b-mid">측정됨</span></td><td>Node로 <strong>실제 함수 실행</strong>한 baseline(<a href="#s1">§1.2</a>): 1생71.8분→66.5→61.9, dao229, 경지별 요구량·영석·영력표; 게임 내 <code>verifyBalance()</code>=6분/5.5h/단조 ok. <strong>baseline 한계:</strong> 전투·공법·도행·오프라인·일일보상·실제 플레이 제외; 사용자 "이틀2회"는 사용자 실측, 내 수치와 정확히 같지 않으나 방향 일치.</td></tr>
+      <tr><td><span class="badge b-hard">추정</span></td><td>본 문서의 <strong>제안 수치</strong>, 목표 페이스, 효과·리스크. 적용 후 <a href="#s5">§5</a>로 재확인. "사용자 체감 이틀"의 정확한 재현 여부 미확인.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">적용된 전문 스킬: 없음(밸런스 기획 문서 작성; 매칭 스킬 없음).</p>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s8">
+  <h2>8. 미결 질문</h2>
+  <ol>
+    <li><strong>1생 목표 길이:</strong> ~3일 vs ~5일? (기획 3일 vs 내 제안 3~5일)</li>
+    <li><strong>환생 진입:</strong> 대라선(11) vs 도조(12)? 단순 경지만 vs +보스/도감/정복(B-23)?</li>
+    <li><strong>수명(천수)·천겁 재도입(B-26):</strong> 지금 페이스 문제를 수치(B-01~22)로 해결할지, 기획 원안 시스템까지 갈지?</li>
+    <li><strong>환생 리셋 범위(B-21):</strong> 전부 유지 vs 기획대로 장비·시설 초기화 vs 감가 vs 내실의 유산1(B-24)?</li>
+    <li><strong>영석 환생 규칙(B-14):</strong> 10% 유지(안내 수정) vs 초기화?</li>
+    <li><strong>영력 환생 배율(B-06):</strong> +4% 상한+0.5 vs +3% vs 도행 전용 전환?</li>
+    <li><strong>1생 안 환생 보너스 vs 매생 요구 반동(B-19):</strong> 어느 쪽 비중?</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── -->
+<section id="s9">
+  <h2>9. 부록 — 코드 참조 & 기획서 매칭</h2>
+  <h3>9.1 코드 참조</h3>
+  <p class="small">줄 번호는 작성 시점 기준이며 <strong>함수·상수 이름이 기준</strong>. 작업 트리에 사용자의 미커밋 변경(타이틀 화면 등)이 있으면 줄이 밀릴 수 있음.</p>
+  <ul>
+    <li><code>js/core/state.js</code> — <code>BASE_SPIRIT_RATE</code>(10), <code>spiritNeed</code>(91-93), <code>breakthroughStoneCost</code>(95-97), <code>computeStats</code>(112-219; spiritRate 125; cap4 210; 환생배율 216), <code>labParams</code>(86), <code>stats</code>(76-83).</li>
+    <li><code>js/systems/progression.js</code> — <code>tickCultivation</code>(19-36; 12성 cap 26-30), <code>advanceStar</code>(38-59), <code>breakthroughInfo</code>(61-74), <code>doBreakthrough</code>(76-102), <code>cultivateClick</code>(104-119), <code>daoGainFor</code>(129-134), <code>canReincarnate</code>(136-142), <code>reincarnate</code>(144-163; stones10% 154), <code>passiveCost/buyPassive</code>(166-183).</li>
+    <li><code>js/data/realms.js</code> — REALMS(3-95), <code>MAX_STAR</code>(98=12), <code>REINCARNATE_REALM</code>(100=7), PASSIVES(103-200).</li>
+    <li><code>js/data/techniques.js</code> — GONGFA 청운심법(3-11; +12%,max12,unlock0), …</li>
+    <li><code>js/systems/economy.js</code> — <code>grantKillRewards</code>(76-105; base79, 보스6/정예2.2, cap via stoneGain), 자동판매(46-67), DROP_RATE_SCALE(40).</li>
+    <li><code>js/core/save.js</code> — OFFLINE_CAP_MS=8h(7), OFFLINE_EFFICIENCY=0.6(8), <code>settleOffline</code>(68-80; 영력만).</li>
+    <li><code>js/systems/daily.js</code> — DAILY_GOALS(9-13; dao5/10/5).</li>
+    <li><code>js/systems/devtools.js</code> — <code>simulate</code>(10-28), <code>verifyBalance</code>(34-47; 목표 10분/8h/단조).</li>
+    <li><code>js/ui/views-system.js</code> — 밸런스 실험실(슬라이더 0.5–3/0.5–2.5; 미리보기 전용). <code>js/ui/views-world.js</code> — 환생 화면(문구 433·440·450).</li>
+    <li><code>js/main.js</code> — gameTick(898-919; hidden 정지902, autoAdvance906, sampleGraph917), 오프라인(969-972), do-reincarnate(412-416), labParams(812-813), 오프라인 안내(255).</li>
+  </ul>
+  <h3>9.2 원래 기획서 매칭</h3>
+  <p class="small">기획: <code>docs/선협_텍스트_Idle_RPG_기획서_v0.5_통합본.(md|html)</code>.</p>
+  <ul>
+    <li>§11.1 수명/천수, 환생 트리거 → <span class="id">B-26</span>; §11.2 천겁 + 5연속→100% → <span class="id">B-20·B-27</span>; §11.3 환생 리셋(경지·장비·시설 초기화, 인과·도행 유지) → <span class="id">B-14·B-18·B-21</span>; 내실의 유산 → <span class="id">B-24</span>.</li>
+    <li>환생 진입(하계8→비승→선계→도조) → <span class="id">B-07</span>; 1생~3일/6초=1일/12h=16% → <span class="id">B-01~B-06·B-13·B-26</span>; 인과 → <span class="id">B-25</span>; 환생 비용 10×1.5^n(기획) vs 도행 패시브 비용(구현) → <span class="id">B-09</span> 참고.</li>
+    <li>밸런스 목표(8시간 등) vs 코드 주석(6시간) → <span class="id">B-18</span> + <a href="#s2">§2.1</a>.</li>
+  </ul>
+</section>
+
+<footer>
+  선로(仙路) 경지 승급·환생 밸런스 개선 기획서 v0.1 · 2026-12-01 · 기획 단계(코드 미수정) ·
+  수치는 출발점이며 <a href="#s5">§5 검증</a>으로 확정 · 확인/측정/추정은 <a href="#s7">§7</a> 참조.
+</footer>
+
+</div>
+</body>
+</html>
