@@ -450,6 +450,17 @@ function handleAction(action, target) {
       break;
     }
 
+    case 'test-breakthrough': {
+      state.player.spirit = 1e15;
+      state.player.stones = 1e6;
+      state.progress.breakthroughCooldownUntil = 0;
+      state.progress.tribulationFailStreak = 0;
+      toast('천겁 테스트 준비 완료', 'good');
+      refreshStats();
+      if (activeSub === 'cultivate') updateSubView('cultivate', state);
+      break;
+    }
+
     case 'breakthrough': {
       const res = doBreakthrough(state);
       if (res.tribulation) triggerTribulation(res.success);
