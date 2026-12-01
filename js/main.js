@@ -43,6 +43,8 @@ import {
   buyPassive,
   canEnterRegion,
   setRegion,
+  breakthroughInfo,
+  canReincarnate,
 } from './systems/progression.js';
 import { updateCombat, challengeBoss, resetCombat, getCombatState, enemyStatsForRegion } from './systems/combat.js';
 import {
@@ -254,7 +256,11 @@ function openOfflineReport(report) {
         ${formatDuration(report.ms)} 동안 자리를 비웠다.<br />
         영력 <b class="cinnabar">${fmt(report.gain)}</b>이 쌓였다.
       </p>
-      <p class="hint" style="margin-top:10px">오프라인 정산은 최대 8시간, 초당 영력의 60%까지 인정된다.</p>
+      <p class="hint" style="margin-top:10px">
+        돌파 가능: <b>${breakthroughInfo(state).canBreak ? '예' : '아니오'}</b><br />
+        환생 가능: <b>${canReincarnate(state) ? '예' : '아니오'}</b>
+      </p>
+      <p class="hint" style="margin-top:10px">오프라인 정산은 최대 8시간, 활성 수련의 50% 효율까지 인정된다.</p>
     `,
     actions: '<button class="btn btn-primary" type="button" data-action="close-modal">다시 수련한다</button>',
   });
@@ -1070,7 +1076,7 @@ function settleReturn(state) {
   const gap = now - lastActiveAt;
   if (gap < 30 * 1000) return 0;
   const stats = computeStats(state);
-  const gain = Math.floor((stats.spiritRate * Math.min(gap, 8 * 3600 * 1000)) / 1000 * 0.6);
+  const gain = Math.floor((stats.spiritRate * Math.min(gap, 8 * 3600 * 1000)) / 1000 * 0.5);
   lastActiveAt = now;
   if (gain <= 0) return 0;
   state.player.spirit += gain;
