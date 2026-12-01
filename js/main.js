@@ -373,6 +373,26 @@ function showEventModal(event) {
   }, 100);
 }
 
+function triggerTribulation(success) {
+  const overlay = document.createElement('div');
+  overlay.className = `tribulation-overlay ${success ? '' : 'is-fail'}`;
+  overlay.innerHTML = `
+    <div class="tribulation-lightning">
+      <div class="tribulation-bolt"></div>
+      <div class="tribulation-bolt"></div>
+      <div class="tribulation-bolt"></div>
+      <div class="tribulation-bolt"></div>
+      <div class="tribulation-bolt"></div>
+    </div>
+    <div class="tribulation-text">
+      ${success ? '천겁 통과' : '천겁 실패'}
+      <span class="tribulation-sub">${success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 2000);
+}
+
 function handleAction(action, target) {
   switch (action) {
     case 'page':
@@ -432,6 +452,7 @@ function handleAction(action, target) {
 
     case 'breakthrough': {
       const res = doBreakthrough(state);
+      if (res.tribulation) triggerTribulation(res.success);
       if (!res.ok) toast(res.msg, 'warn');
       else {
         toast('경지 돌파', 'good');
