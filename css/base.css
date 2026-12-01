@@ -216,18 +216,19 @@ img {
 }
 
 /* 천겁(tribulation) 연출 */
-.tribulation-overlay {
-  position: fixed;
+.tribulation-stage {
+  position: absolute;
   inset: 0;
-  z-index: 9999;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at center, rgba(20, 10, 40, 0.85) 0%, rgba(5, 5, 15, 0.95) 100%);
+  background: radial-gradient(ellipse at 30% 40%, rgba(20, 10, 40, 0.55) 0%, rgba(5, 5, 15, 0.25) 60%, transparent 100%);
   animation: tribulation-fade 0.3s ease-out;
   pointer-events: none;
+  overflow: hidden;
 }
-.tribulation-overlay.is-fail { background: radial-gradient(ellipse at center, rgba(40, 10, 10, 0.85) 0%, rgba(15, 5, 5, 0.95) 100%); }
+.tribulation-stage.is-fail { background: radial-gradient(ellipse at 30% 40%, rgba(40, 10, 10, 0.55) 0%, rgba(15, 5, 5, 0.25) 60%, transparent 100%); }
 .tribulation-lightning {
   position: absolute;
   inset: 0;
