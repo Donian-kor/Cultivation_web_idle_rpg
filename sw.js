@@ -1,6 +1,6 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v11';
+const VERSION = 'seonro-v12';
 const PRECACHE = [
   './',
   './index.html',
@@ -29,6 +29,8 @@ const PRECACHE = [
   './js/systems/daily.js',
   './js/systems/cave.js',
   './js/systems/logbook.js',
+  './js/systems/story.js',
+  './js/data/story.js',
   './js/systems/graph.js',
   './js/systems/devtools.js',
   './js/ui/shell.js',

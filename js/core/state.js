@@ -75,6 +75,7 @@ export function createInitialState() {
     daily: { date: '', spirit: 0, events: 0, kills: 0, claimed: [] },
     cave: { facilities, reagents },
     logbook: { entries: [] },
+    story: { seen: [] },
     graph: { points: [] },
     stats: {
       totalSpirit: 0,
