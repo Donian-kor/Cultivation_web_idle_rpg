@@ -7,7 +7,7 @@ import { itemStatsTotal } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 
 export const SAVE_VERSION = 3;
-export const BASE_SPIRIT_RATE = 12;
+export const BASE_SPIRIT_RATE = 15;
 
 export function createInitialState() {
   const gongfaLevels = {};
@@ -94,7 +94,7 @@ export function createInitialState() {
 }
 
 export function spiritNeed(realm, star) {
-  return Math.floor(400 * Math.pow(1.28, 12 * realm + star - 1));
+  return Math.floor(205 * Math.pow(1.252, 12 * realm + star - 1));
 }
 
 export function breakthroughStoneCost(realm) {
@@ -125,9 +125,9 @@ export function computeStats(state) {
     def: 4 * Math.pow(1.95, r) * (1 + 0.1 * (s - 1)),
     spd: 1.0 + 0.015 * r + 0.004 * (s - 1),
     crit: 0.05 + 0.008 * r,
-    // 영력 요구(1.28)보다 획득 성장(1.135)을 낮춰 경지가 오를수록 여정이 길어진다
-    // 13경지 기준 총 소요 시간이 목표(3~5일)에 가까워지도록 배율을 맞췄다
-    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.135, 12 * r) * (1 + 0.01 * (s - 1)),
+    // 영력 요구(1.252)보다 획득 성장(1.158)을 낮춰 경지가 오를수록 여정이 길어진다
+    // 순수 수련 기준 1생(대승 12성) ≈7일, 패시브·공법·법보 육성 시 3~5일이 되도록 배율을 맞췄다
+    spiritRate: BASE_SPIRIT_RATE * Math.pow(1.158, 12 * r) * (1 + 0.015 * (s - 1)),
     stoneGain: 1,
     elementDmg: 0,
   };

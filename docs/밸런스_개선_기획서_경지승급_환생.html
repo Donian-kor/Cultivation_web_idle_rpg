@@ -128,9 +128,9 @@
   <table>
     <thead><tr><th>항목</th><th>공식 / 상수</th><th>위치</th></tr></thead>
     <tbody>
-      <tr><td>성 승급 요구 영력</td><td><code>spiritNeed(r,s) = floor(120 × 1.22^(12·r + s − 1))</code></td><td><code>state.js:94-96</code></td></tr>
-      <tr><td>영력 획득량</td><td><code>spiritRate = 18 × 1.198^(12·r) × (1 + 0.02·(s−1)) × (1+보너스) × (1 + 0.08·환생횟수)</code></td><td><code>state.js:10,125,216</code></td></tr>
-      <tr><td>기본 영력/s</td><td><code>BASE_SPIRIT_RATE = 18</code> (청운심법1단계로 신규도 ~20.2/s 실측)</td><td><code>state.js:10</code>, <code>techniques.js:5-11</code></td></tr>
+      <tr><td>성 승급 요구 영력</td><td><code>spiritNeed(r,s) = floor(205 × 1.252^(12·r + s − 1))</code></td><td><code>state.js:94-96</code></td></tr>
+      <tr><td>영력 획득량</td><td><code>spiritRate = 15 × 1.158^(12·r) × (1 + 0.015·(s−1)) × (1+보너스) × (1 + 0.04·환생횟수, 상한 0.5)</code></td><td><code>state.js:10,125,216</code></td></tr>
+      <tr><td>기본 영력/s</td><td><code>BASE_SPIRIT_RATE = 15</code> (청운심법1단계로 신규도 ~16.8/s 실측)</td><td><code>state.js:10</code>, <code>techniques.js:5-11</code></td></tr>
       <tr><td>청운심법</td><td>+12%/단계, max12, <strong>기본1단계</strong>, <strong>환생 후 유지</strong>, 영석 소모</td><td><code>techniques.js:5-11</code>, <code>state.js:14-15</code></td></tr>
       <tr><td>동부 시설</td><td>영맥·수련실 +5% 영력/단계, <strong>환생 후 유지</strong></td><td><code>state.js:193-194</code></td></tr>
       <tr><td>경지 돌파</td><td>12성 + 영력≥spiritNeed(r,12) + <code>영석 = floor(80 × 2.1^r)</code></td><td><code>progression.js:61-102</code>, <code>state.js:98-100</code></td></tr>
@@ -191,7 +191,7 @@
   <table>
     <thead><tr><th>지표</th><th>현재(실측/체감)</th><th>목표(제안)</th></tr></thead>
     <tbody>
-      <tr><td>1생(환생 1회까지) 길이</td><td>~1.2h 순수 baseline / "이틀 2회" 체감</td><td><strong>~3~5일</strong> (오프라인 8h 1회 + 재접속 1회 포함)</td></tr>
+      <tr><td>1생(환생 1회까지) 길이</td><td>~1.2h 순수 baseline / "이틀 2회" 체감</td><td><strong>~7일</strong> (순수 수련, 공법·법보·도행 패시브 미육성 기준) / <strong>3~5일</strong> (패시브·공법·법보 육성 시)</td></tr>
       <tr><td>첫 경지 돌파</td><td>6분</td><td><strong>~8~12분</strong> (방치 감각 확보, 과도한 초반 병목은 피함)</td></tr>
       <tr><td>환생 N회차 시 1생 길이</td><td>단조 가속(1.03h→…)</td><td><strong>단조 감소하지 않음</strong>; 생당 <strong>+3~5%</strong> 체감 성장, 상한 있음</td></tr>
       <tr><td>1생 안 콘텐츠 노출</td><td>환생 전 하계8만</td><td><strong>하계·비승·선계</strong> 노출 후 환생</td></tr>
@@ -243,12 +243,12 @@
       <tr><td class="id">B-04</td><td>BASE_SPIRIT_RATE 18→12</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-05</td><td>성 보정 +0.02→+0.01</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-06</td><td>환생 영력 배율 +8%→+4% & 상한</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
-      <tr><td class="id">B-07</td><td>환생 진입 경지 7→11/12 + 문구</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-07</td><td>환생 진입 경지 대승(7) 12성 유지 (변경 없음)</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-08</td><td>daoGainFor 가중치 축소</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-09</td><td>도행 패시브(영기순환 등) 약화</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-10</td><td>돌파 영석비 80·2.1→120·2.2</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-11</td><td>전투 영석↓ + stoneGain cap4→3</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
-      <tr><td class="id">B-12</td><td>운기 ×6→×3 + 쿨다운 2.6→3.5s</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
+      <tr><td class="id">B-12</td><td>운기 ×6→×3 + 쿨다운 1~5분 랜덤, 영력배율 쿨타임(초)/2.4</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-13</td><td>오프라인 효율 0.6→0.5</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-14</td><td>영석 잔존 10%→0 / 안내 수정</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
       <tr><td class="id">B-15</td><td>일일 보상 dao 조정</td><td><span class="badge b-num">수치</span></td><td><span class="badge b-easy">쉬움</span></td><td>P1</td></tr>
@@ -276,18 +276,18 @@
   <table class="items">
     <thead><tr><th>ID</th><th>항목</th><th>위치</th><th>현재 → 제안</th><th>기대 효과</th><th>리스크</th><th>검증</th></tr></thead>
     <tbody>
-      <tr><td class="id">B-01</td><td>성 요구 베이스</td><td><code>state.js:94</code></td><td><code>120</code> → <strong>400</strong></td><td>전 경지 영력 요구 ~3.3배, 1생 길이↑</td><td>초반(연기) 병목 과다 → 첫 돌파 목표 재확인</td><td>verifyBalance 첫 돌파 ≤ ~12분</td></tr>
-      <tr><td class="id">B-02</td><td>성 요구 성장률</td><td><code>state.js:94</code></td><td><code>1.22</code> → <strong>1.28</strong></td><td>경지 높을수록 요구 가팔라짐; 획득(1.135) 대비 차이 확보</td><td>후반 돌파 과중 → 영석·영력 유입과 밸런스</td><td>simulate 단조 증가 ok + 후반 돌파 시간</td></tr>
-      <tr><td class="id">B-03</td><td>영력 획득 성장률</td><td><code>state.js:128</code></td><td><code>1.198^(12r)</code> → <strong>1.135^(12r)</strong></td><td>경지마다 획득 상대 증가↓; 요구성장(1.28)/획득(1.135)≈1.13</td><td>후반 체감 벽; 보너스로 상쇄 여지</td><td>1생 길이 단조 감소 안 함</td></tr>
-      <tr><td class="id">B-04</td><td>기본 영력/s</td><td><code>state.js:10</code></td><td><code>18</code> → <strong>12</strong></td><td>전체 속도↓; 청운심법(+12%)·동부로 상쇄</td><td>오프라인 체감↓; B-13과 함께</td><td>baseline 총 시간 목표(3~5일)</td></tr>
-      <tr><td class="id">B-05</td><td>성 보정</td><td><code>state.js:128</code></td><td><code>1+0.02(s−1)</code> → <strong>1+0.01(s−1)</strong></td><td>성 오를수록 획득↑ 폭 완화</td><td>작은 보정; 큰 효과는 B-02/03</td><td>돌파 직전/직후 속도 확인</td></tr>
+      <tr><td class="id">B-01</td><td>성 요구 베이스</td><td><code>state.js:94</code></td><td><code>120</code> → <strong>205</strong></td><td>전 경지 영력 요구 ~3.3배, 1생 길이↑</td><td>초반(연기) 병목 과다 → 첫 돌파 목표 재확인</td><td>verifyBalance 첫 돌파 ≤ ~12분</td></tr>
+      <tr><td class="id">B-02</td><td>성 요구 성장률</td><td><code>state.js:94</code></td><td><code>1.22</code> → <strong>1.252</strong></td><td>경지 높을수록 요구 가팔라짐; 획득(1.135) 대비 차이 확보</td><td>후반 돌파 과중 → 영석·영력 유입과 밸런스</td><td>simulate 단조 증가 ok + 후반 돌파 시간</td></tr>
+      <tr><td class="id">B-03</td><td>영력 획득 성장률</td><td><code>state.js:128</code></td><td><code>1.198^(12r)</code> → <strong>1.158^(12r)</strong></td><td>경지마다 획득 상대 증가↓; 요구성장(1.28)/획득(1.135)≈1.13</td><td>후반 체감 벽; 보너스로 상쇄 여지</td><td>1생 길이 단조 감소 안 함</td></tr>
+      <tr><td class="id">B-04</td><td>기본 영력/s</td><td><code>state.js:10</code></td><td><code>18</code> → <strong>15</strong></td><td>전체 속도↓; 청운심법(+12%)·동부로 상쇄</td><td>오프라인 체감↓; B-13과 함께</td><td>baseline 총 시간 목표(3~5일)</td></tr>
+      <tr><td class="id">B-05</td><td>성 보정</td><td><code>state.js:128</code></td><td><code>1+0.02(s−1)</code> → <strong>1+0.015(s−1)</strong></td><td>성 오를수록 획득↑ 폭 완화</td><td>작은 보정; 큰 효과는 B-02/03</td><td>돌파 직전/직후 속도 확인</td></tr>
       <tr><td class="id">B-06</td><td>환생 영력 배율</td><td><code>state.js:219</code></td><td><code>1+0.08·n</code> → <strong>1+min(0.5, 0.04·n)</strong></td><td>환생 스노우볼 캡; 1생 길이 수렴</td><td>"환생할수록 빨라진다" 약화 → 도행으로 보완</td><td>2생/3생 길이가 1생 대비 -5% 이내</td></tr>
-      <tr><td class="id">B-07</td><td>환생 진입 경지</td><td><code>realms.js:100</code> + 문구 <code>progression.js:146</code>, <code>views-world.js:440</code></td><td><code>REINCARNATE_REALM=7</code> → <strong>11(대라선)</strong> or <strong>12(도조)</strong></td><td>하계·비승·선계 노출 후 환생; 진입 게이트 강화</td><td>1생 길이↑; 후반 콘텐츠 노출↑; "빨리 환생" 욕구↓</td><td>1생 안 선계 도달 + 환생 진입 문구 일치</td></tr>
+      <tr><td class="id">B-07</td><td>환생 진입 경지 유지</td><td><code>realms.js:100</code> + 문구 <code>progression.js:146</code>, <code>views-world.js:440</code></td><td><code>REINCARNATE_REALM=7</code> → <strong>7(대승) 유지</strong></td><td>순수 수련 기준 1생 ≈7일 목표에 맞춰 환생 진입은 대승 12성 유지</td><td>콘텐츠 노출 범위는 하계 중심; 선계 콘텐츠는 환생 후 재도전</td><td>대승 12성에서 환생 버튼 활성화</td></tr>
       <tr><td class="id">B-08</td><td>daoGainFor 가중치</td><td><code>progression.js:133</code></td><td><code>30+r·25+s·2+정복·6+도감/2+보스·3</code> → <strong>10+r·8+s·1+정복·3+도감/4+보스·1</strong></td><td>1생 도행↓ → 2생부터 영력 폭증 차단</td><td>환생 보상 약함 → B-09·도행 가치로 보완; 목표 dao/생 재설정</td><td>1차 환생 dao(현재229) 신규 목표 대비</td></tr>
       <tr><td class="id">B-09</td><td>도행 패시브 약화</td><td><code>realms.js:103-200</code></td><td>영기순환 <code>per0.1→0.05, max20→10, baseCost2→5, growth1.2→1.3</code> (+영력 계열 상한)</td><td>dao 사용 효율↓; 2생 가속 차단</td><td>육성 자유도↓; 영기순환 외도 검토</td><td>패시브 만렙 시 영력 배율 상한 확인</td></tr>
       <tr><td class="id">B-10</td><td>돌파 영석비</td><td><code>state.js:99</code></td><td><code>80·2.1^r</code> → <strong>120·2.2^r</strong></td><td>영석이 실제 돌파 병목이 됨</td><td>초반 영석 부족; 전투 유입(B-11)·초기 영석 조정 필요</td><td>돌파 시 영석 잔고 추이</td></tr>
       <tr><td class="id">B-11</td><td>영석 유입</td><td><code>economy.js:79-82</code>, <code>state.js:213</code></td><td>처치 영석 소폭↓ + <code>stoneGain cap4→3</code></td><td>영석 병목(B-10)이 무의미해지지 않게; 자동판매 영석도 재확인</td><td>전투 재미/육성 여지; 자동판매 보완은 B-18/B-22</td><td>돌파 가능 시점 vs 영석 잔고</td></tr>
-      <tr><td class="id">B-12</td><td>운기(수동) 약화</td><td><code>progression.js:107,112</code></td><td><code>×6→×3</code>, 쿨다운 <code>2600→3500ms</code></td><td>방치 기준 페이스와 활성 플레이 격차↓(~2.3→~1.5)</td><td>클릭 보너스 매력↓; (선택)클릭 전용 소품으로 대체</td><td>활성 vs 방치 총 영력 비교</td></tr>
+      <tr><td class="id">B-12</td><td>운기(수동) 약화</td><td><code>progression.js:107,112</code></td><td><code>×6→×3</code>, 쿨다운 <code>1~5분 랜덤</code>, 영력 <code>spiritRate × (cooldownSec/2.4)</code> (1분=25초 분량)</td><td>방치 기준 페이스와 활성 플레이 격차↓; 쿨타임이 길수록 보상도 커짐</td><td>클릭 보너스 매력↓; 최소 1분 쿨타임 보장</td><td>활성 vs 방치 총 영력 비교</td></tr>
       <tr><td class="id">B-13</td><td>오프라인 효율</td><td><code>save.js:8</code></td><td><code>OFFLINE_EFFICIENCY 0.6→0.5</code> (cap 8h 유지)</td><td>오프라인으로 1생 통째 밀어내기 완화</td><td>방치 보상↓; B-04(BASE↓)와 상쇄; B-22와 연계</td><td>8h 오프라인 정산 양</td></tr>
       <tr><td class="id">B-14</td><td>영석 잔존 규칙</td><td><code>progression.js:154</code> + 안내 <code>views-world.js:433</code></td><td><code>stones→10%</code> → <strong>0(초기화)</strong> or <strong>10% 유지 명시</strong></td><td>무한 축적 방지 + 화면/코드 일치</td><td>영석 비병목이라 페이스 영향 작음; 선택 필요</td><td>화면 문구=코드 동작</td></tr>
       <tr><td class="id">B-15</td><td>일일 보상</td><td><code>daily.js:9-13</code></td><td>dao <code>+5/+10/+5→+2/+4/+2</code> (또는 일일 dao 캡)</td><td>환생 dao 복리 유입 완화</td><td>일일 목표 매력↓; 영석은 유지</td><td>일일 완료 시 dao 유입량</td></tr>

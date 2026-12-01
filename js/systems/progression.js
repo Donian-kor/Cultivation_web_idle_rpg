@@ -15,7 +15,7 @@ import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
 
 // 운기(運氣) 쿨타임 — 한 번 쓰면 랜덤 2~5분 후 다시 사용 가능. (저장되는 진행 상태에 보관)
-export const CULTIVATE_COOLDOWN_MIN_MS = 2 * 60 * 1000;
+export const CULTIVATE_COOLDOWN_MIN_MS = 1 * 60 * 1000;
 export const CULTIVATE_COOLDOWN_MAX_MS = 5 * 60 * 1000;
 
 export function tickCultivation(state, dt) {
@@ -119,14 +119,15 @@ export function cultivateClick(state) {
     return { ok: false, wait: cultivateCooldownRemaining(state) };
   }
   const stats = computeStats(state);
-  const gain = stats.spiritRate * 3; // 3초 분량 영력 (밸런스 조정)
+  // 쿨타임 랜덤 1~5분. 쿨타임이 길수록 모은 영력도 늘어난다
+  // (1분 쿨타임 = 25초 분량 영력 기준, 쿨타임(초)/2.4)
+  const cooldownMs = CULTIVATE_COOLDOWN_MIN_MS
+    + Math.random() * (CULTIVATE_COOLDOWN_MAX_MS - CULTIVATE_COOLDOWN_MIN_MS);
+  const gain = stats.spiritRate * (cooldownMs / 1000 / 2.4);
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
   state.stats.clicks += 1;
   state.progress.cultivateClicks = (state.progress.cultivateClicks || 0) + 1;
-  // 쿨타임 랜덤 2~5분
-  const cooldownMs = CULTIVATE_COOLDOWN_MIN_MS
-    + Math.random() * (CULTIVATE_COOLDOWN_MAX_MS - CULTIVATE_COOLDOWN_MIN_MS);
   state.progress.cultivateCooldownUntil = now + cooldownMs;
   pushLog('cultivate', `운기(運氣) — 영력 ${fmt(gain)}을 끌어올렸다.`);
   return { ok: true, gain, cooldownMs };
@@ -150,14 +151,14 @@ export function daoGainFor(state) {
 export function canReincarnate(state) {
   const r = state.player.realm;
   const star = state.player.star;
-  // 도조(REINCARNATE_REALM) 12성 돌파 → 상위 경지에서는 별에 상관없이 언제든 환생
+  // 대승(REINCARNATE_REALM) 12성 돌파 → 상위 경지에서는 별에 상관없이 언제든 환생
   if (r > REINCARNATE_REALM) return true;
   return r === REINCARNATE_REALM && star >= MAX_STAR;
 }
 
 export function reincarnate(state) {
   if (!canReincarnate(state)) {
-    return { ok: false, msg: '도조 12성에 이르러야 환생할 수 있다.' };
+    return { ok: false, msg: '대승 12성에 이르러야 환생할 수 있다.' };
   }
   const gain = daoGainFor(state);
   state.player.dao += gain;
