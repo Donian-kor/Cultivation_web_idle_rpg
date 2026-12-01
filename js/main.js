@@ -426,34 +426,28 @@ function startTribulation(onFinish) {
     return { points, branches, life: 1.0 };
   }
 
-  const DURATION = 3500;
+  const DURATION = 3000;
   const start = Date.now();
   const timer = setInterval(() => {
     const elapsed = Date.now() - start;
     if (elapsed >= DURATION) {
       clearInterval(timer);
-      // 모이는 지점에 "쾅" 임팩트
-      const impact = document.createElement('div');
-      impact.className = 'tribulation-impact';
-      const shock = document.createElement('div');
-      shock.className = 'tribulation-shockwave';
-      overlay.appendChild(shock);
-      overlay.appendChild(impact);
-      setTimeout(() => {
-        const res = onFinish();
-        overlay.classList.add(res.success ? '' : 'is-fail');
-        text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
-        text.style.opacity = '1';
-        text.style.animation = 'tribulation-text 1.8s ease-out forwards';
-        setTimeout(() => overlay.remove(), 2000);
-      }, 600);
+      const res = onFinish();
+      overlay.classList.add(res.success ? '' : 'is-fail');
+      text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
+      text.style.opacity = '1';
+      text.style.animation = 'tribulation-text 1.8s ease-out forwards';
+      setTimeout(() => overlay.remove(), 2000);
       return;
     }
-    const count = 1 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < count; i++) {
+    const wave = Math.floor(elapsed / (DURATION / 9)) + 1;
+    // 현재 wave 수만큼 번개를 추가 (1,2,...,9)
+    const alreadySpawned = bolts.length;
+    const target = (wave * (wave + 1)) / 2;
+    for (let i = alreadySpawned; i < target; i++) {
       bolts.push(makeBolt());
     }
-  }, 120);
+  }, 100);
 
   function render() {
     if (!overlay.isConnected) return;
