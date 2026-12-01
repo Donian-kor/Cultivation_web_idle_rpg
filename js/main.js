@@ -432,12 +432,21 @@ function startTribulation(onFinish) {
     const elapsed = Date.now() - start;
     if (elapsed >= DURATION) {
       clearInterval(timer);
-      const res = onFinish();
-      overlay.classList.add(res.success ? '' : 'is-fail');
-      text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
-      text.style.opacity = '1';
-      text.style.animation = 'tribulation-text 1.8s ease-out forwards';
-      setTimeout(() => overlay.remove(), 2000);
+      // 모이는 지점에 "쾅" 임팩트
+      const impact = document.createElement('div');
+      impact.className = 'tribulation-impact';
+      const shock = document.createElement('div');
+      shock.className = 'tribulation-shockwave';
+      overlay.appendChild(shock);
+      overlay.appendChild(impact);
+      setTimeout(() => {
+        const res = onFinish();
+        overlay.classList.add(res.success ? '' : 'is-fail');
+        text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
+        text.style.opacity = '1';
+        text.style.animation = 'tribulation-text 1.8s ease-out forwards';
+        setTimeout(() => overlay.remove(), 2000);
+      }, 600);
       return;
     }
     const count = 1 + Math.floor(Math.random() * 3);
@@ -452,7 +461,7 @@ function startTribulation(onFinish) {
     ctx.globalCompositeOperation = 'lighter';
     for (let i = bolts.length - 1; i >= 0; i--) {
       const b = bolts[i];
-      b.life -= 0.016 / 0.9;
+      b.life -= 0.016 / 1.5;
       if (b.life <= 0) { bolts.splice(i, 1); continue; }
       const alpha = b.life;
       ctx.strokeStyle = `rgba(200, 230, 255, ${alpha})`;
