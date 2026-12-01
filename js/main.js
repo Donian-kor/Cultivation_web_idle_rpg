@@ -554,7 +554,7 @@ function handleAction(action, target) {
             triggerBreakthroughFlash();
             refreshStats();
           }
-        }, 11000);
+        }, 9000);
       } else {
         if (!res.ok) toast(res.msg, 'warn');
         else {
