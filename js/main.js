@@ -373,16 +373,15 @@ function showEventModal(event) {
   }, 100);
 }
 
-function triggerTribulation(success) {
+function startTribulation(onFinish) {
   const stage = document.querySelector('.cultivate-art') || document.body;
   const overlay = document.createElement('div');
-  overlay.className = `tribulation-stage ${success ? '' : 'is-fail'}`;
+  overlay.className = 'tribulation-stage';
   const canvas = document.createElement('canvas');
   canvas.className = 'tribulation-canvas';
   const text = document.createElement('div');
   text.className = 'tribulation-text';
   text.style.opacity = '0';
-  text.innerHTML = `${success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
   overlay.appendChild(canvas);
   overlay.appendChild(text);
   stage.appendChild(overlay);
@@ -431,6 +430,10 @@ function triggerTribulation(success) {
     wave += 1;
     if (wave > 9) {
       clearInterval(timer);
+      // 번개가 모두 끝난 뒤 결과를 판정한다
+      const res = onFinish();
+      overlay.classList.add(res.success ? '' : 'is-fail');
+      text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
       text.style.opacity = '1';
       text.style.animation = 'tribulation-text 1.8s ease-out forwards';
       setTimeout(() => overlay.remove(), 2000);
@@ -471,6 +474,7 @@ function triggerTribulation(success) {
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
+  return overlay;
 }
 
 function handleAction(action, target) {
@@ -543,26 +547,27 @@ function handleAction(action, target) {
     }
 
     case 'breakthrough': {
-      const res = doBreakthrough(state);
-      if (res.tribulation) {
-        triggerTribulation(res.success);
-        // 연출이 끝난 뒤(약 11초) 결과를 반영한다
-        setTimeout(() => {
-          if (!res.ok) toast(res.msg, 'warn');
-          else {
-            toast('경지 돌파', 'good');
-            triggerBreakthroughFlash();
-            refreshStats();
-          }
-        }, 9000);
-      } else {
+      if (window.__tribulationActive) break;
+      const info = breakthroughInfo(state);
+      if (info.isMax) { toast('이미 도조의 끝에 섰다.', 'warn'); break; }
+      if (!info.atTwelve) { toast('12성에 이르러야 돌파할 수 있다.', 'warn'); break; }
+      if (state.player.spirit < info.need) { toast('영력이 부족하다.', 'warn'); break; }
+      if (state.player.stones < info.stone) { toast('영석이 부족하다.', 'warn'); break; }
+      const cd = state.progress.breakthroughCooldownUntil || 0;
+      if (Date.now() < cd) { toast('돌파 쿨다운 중이다.', 'warn'); break; }
+
+      window.__tribulationActive = true;
+      startTribulation(() => {
+        const res = doBreakthrough(state);
         if (!res.ok) toast(res.msg, 'warn');
         else {
           toast('경지 돌파', 'good');
           triggerBreakthroughFlash();
           refreshStats();
         }
-      }
+        window.__tribulationActive = false;
+        return res;
+      });
       break;
     }
 
