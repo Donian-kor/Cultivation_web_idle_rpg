@@ -425,7 +425,7 @@ function handleAction(action, target) {
         state.player.inheritance = { kind, id: target.dataset.id };
         toast('계승 대상을 선택했다.', 'good');
       }
-      if (activeSub === 'reincarnation' || activeSub === 'world') renderActiveView();
+      openReincarnation();
       refreshStats();
       break;
     }
