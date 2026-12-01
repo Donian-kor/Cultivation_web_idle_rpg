@@ -394,10 +394,11 @@ function startTribulation(onFinish) {
 
   const bolts = [];
   function makeBolt() {
-    const startX = W * 0.30 + (Math.random() - 0.5) * 40;
+    const centerX = W * 0.33;
+    const startX = centerX + (Math.random() - 0.5) * W * 0.22;
     const startY = 0;
-    const endX = W * 0.30 + (Math.random() - 0.5) * 30;
-    const endY = H * 0.42;
+    const endX = centerX + (Math.random() - 0.5) * W * 0.06;
+    const endY = H * 0.38;
     const points = [{ x: startX, y: startY }];
     let x = startX, y = startY;
     const steps = 18;
@@ -442,7 +443,7 @@ function startTribulation(onFinish) {
     for (let i = 0; i < wave; i++) {
       bolts.push(makeBolt());
     }
-  }, 1000);
+  }, 180);
 
   function render() {
     if (!overlay.isConnected) return;
