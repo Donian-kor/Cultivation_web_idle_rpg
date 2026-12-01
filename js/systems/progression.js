@@ -105,6 +105,24 @@ export function doBreakthrough(state) {
     return { ok: false, msg: `영석이 부족하다. ${fmt(info.stone - state.player.stones)} 더 필요하다.` };
   }
 
+  // 천겁( 돌파 시도 ): 확률 판정 (B-26/B-27)
+  const streak = state.progress.tribulationFailStreak || 0;
+  const guaranteed = streak >= 5;
+  const baseChance = 0.75;
+  const karmaBonus = Math.min(0.15, (state.player.karma || 0) * 0.002);
+  const reincBonus = Math.min(0.1, (state.player.reincarnations || 0) * 0.02);
+  const chance = guaranteed ? 1 : Math.min(0.95, baseChance + karmaBonus + reincBonus);
+  const roll = Math.random();
+  if (roll > chance) {
+    // 실패: 영력 일부 소모, 쿨다운, 연속 실패 카운트 증가
+    state.player.spirit = Math.max(0, state.player.spirit - Math.floor(info.need * 0.2));
+    state.progress.tribulationFailStreak = streak + 1;
+    state.progress.breakthroughCooldownUntil = Date.now() + 60 * 1000;
+    return { ok: false, msg: `천겁을 견디지 못했다. (성공 확률 ${Math.round(chance * 100)}%, 연속 실패 ${streak + 1}회)`, tribulation: true, success: false };
+  }
+
+  // 성공: 연속 실패 카운트 초기화
+  state.progress.tribulationFailStreak = 0;
   state.player.spirit -= info.need;
   state.player.stones -= info.stone;
   state.player.realm += 1;

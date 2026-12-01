@@ -67,6 +67,7 @@ export function createInitialState() {
       eliteCounter: 0,
       cultivateCooldownUntil: 0,
       breakthroughCooldownUntil: 0,
+      tribulationFailStreak: 0,
     },
     inventory: [],
     inventoryPagesUnlocked: 2,
