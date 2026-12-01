@@ -14,7 +14,9 @@ import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
 
-const clickCooldown = new WeakMap();
+// 운기(運氣) 쿨타임 — 한 번 쓰면 랜덤 2~5분 후 다시 사용 가능. (저장되는 진행 상태에 보관)
+export const CULTIVATE_COOLDOWN_MIN_MS = 2 * 60 * 1000;
+export const CULTIVATE_COOLDOWN_MAX_MS = 5 * 60 * 1000;
 
 export function tickCultivation(state, dt) {
   const stats = computeStats(state);
@@ -101,21 +103,33 @@ export function doBreakthrough(state) {
   return { ok: true, realm: state.player.realm };
 }
 
+// 남은 쿨타임(ms). 0이면 사용 가능.
+export function cultivateCooldownRemaining(state) {
+  const until = state.progress.cultivateCooldownUntil || 0;
+  return Math.max(0, until - Date.now());
+}
+
+export function cultivateReady(state) {
+  return cultivateCooldownRemaining(state) <= 0;
+}
+
 export function cultivateClick(state) {
   const now = Date.now();
-  const last = clickCooldown.get(state) || 0;
-  if (now - last < 2600) {
-    return { ok: false, wait: 2600 - (now - last) };
+  if (!cultivateReady(state)) {
+    return { ok: false, wait: cultivateCooldownRemaining(state) };
   }
-  clickCooldown.set(state, now);
   const stats = computeStats(state);
-  const gain = stats.spiritRate * 6;
+  const gain = stats.spiritRate * 6; // 6초 분량 영력 (밸런스 유지)
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
   state.stats.clicks += 1;
   state.progress.cultivateClicks = (state.progress.cultivateClicks || 0) + 1;
+  // 쿨타임 랜덤 2~5분
+  const cooldownMs = CULTIVATE_COOLDOWN_MIN_MS
+    + Math.random() * (CULTIVATE_COOLDOWN_MAX_MS - CULTIVATE_COOLDOWN_MIN_MS);
+  state.progress.cultivateCooldownUntil = now + cooldownMs;
   pushLog('cultivate', `운기(運氣) — 영력 ${fmt(gain)}을 끌어올렸다.`);
-  return { ok: true, gain };
+  return { ok: true, gain, cooldownMs };
 }
 
 export function clearedRegionCount(state) {

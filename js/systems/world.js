@@ -10,6 +10,7 @@ import { addItem, dropArtifact, DROP_RATE_SCALE } from './economy.js';
 /* ── 인연 ───────────────────────────────────────────── */
 
 export const TALK_COOLDOWN = 45 * 1000;
+export const GIFT_COOLDOWN = 60 * 60 * 1000;
 
 export function bondLevelOf(bond) {
   return clamp(Math.floor((bond.exp || 0) / 100), 0, BOND_LEVELS.length - 1);
@@ -28,11 +29,15 @@ export function bondTalk(state, id) {
   const before = bondLevelOf(bond);
   bond.exp = (bond.exp || 0) + 12;
   bond.level = bondLevelOf(bond);
+  const idx = (bond.talkCount || 0) % npc.lines.length;
+  bond.talkCount = (bond.talkCount || 0) + 1;
+  const line = npc.lines[idx];
+  bond.log = [{ text: line, at: now }];
   if (bond.level > before) {
     pushLog('world', `${npc.name} — 인연이 『${BOND_LEVELS[bond.level]}』이 되었다.`);
   }
   hooks.render();
-  return { ok: true, line: npc.lines[Math.min(bond.level, npc.lines.length - 1)] };
+  return { ok: true, line, at: now };
 }
 
 export function bondGiftCost(state, id) {
@@ -45,9 +50,15 @@ export function bondGift(state, id) {
   const npc = BONDS.find((b) => b.id === id);
   const bond = state.bonds[id];
   if (!npc || !bond) return { ok: false, msg: '인연을 찾을 수 없다.' };
+  const now = Date.now();
+  if (now - (bond.lastGift || 0) < GIFT_COOLDOWN) {
+    const wait = Math.ceil((GIFT_COOLDOWN - (now - (bond.lastGift || 0))) / 60000);
+    return { ok: false, msg: `선물은 ${wait}분 후에 다시 줄 수 있다.` };
+  }
   const cost = bondGiftCost(state, id);
   if (state.player.stones < cost) return { ok: false, msg: `영석이 부족하다. ${fmt(cost - state.player.stones)} 더 필요하다.` };
   state.player.stones -= cost;
+  bond.lastGift = now;
   const before = bondLevelOf(bond);
   bond.exp = (bond.exp || 0) + 30;
   bond.level = bondLevelOf(bond);
@@ -58,6 +69,12 @@ export function bondGift(state, id) {
   }
   hooks.render();
   return { ok: true };
+}
+
+export function bondGiftRemaining(state, id) {
+  const bond = state.bonds[id];
+  if (!bond) return 0;
+  return Math.max(0, GIFT_COOLDOWN - (Date.now() - (bond.lastGift || 0)));
 }
 
 /* ── 문파 ───────────────────────────────────────────── */

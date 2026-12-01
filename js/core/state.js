@@ -27,7 +27,7 @@ export function createInitialState() {
   for (const r of REAGENTS) reagents[r.id] = 0;
 
   const bonds = {};
-  for (const b of BONDS) bonds[b.id] = { exp: 0, level: 0, lastTalk: 0 };
+  for (const b of BONDS) bonds[b.id] = { exp: 0, level: 0, lastTalk: 0, talkCount: 0, log: [] };
 
   const now = Date.now();
   return {
@@ -62,6 +62,7 @@ export function createInitialState() {
       bossKilled: {},
       streak: 0,
       eliteCounter: 0,
+      cultivateCooldownUntil: 0,
     },
     inventory: [],
     inventoryPagesUnlocked: 2,
@@ -232,5 +233,5 @@ export function totalPower(state) {
 }
 
 export function defaultBond() {
-  return { exp: 0, level: 0, lastTalk: 0 };
+  return { exp: 0, level: 0, lastTalk: 0, talkCount: 0, log: [] };
 }
