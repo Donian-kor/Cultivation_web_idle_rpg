@@ -215,6 +215,84 @@ img {
   border-radius: 3px;
 }
 
+/* 천겁(tribulation) 연출 */
+.tribulation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(20, 10, 40, 0.85) 0%, rgba(5, 5, 15, 0.95) 100%);
+  animation: tribulation-fade 0.3s ease-out;
+  pointer-events: none;
+}
+.tribulation-overlay.is-fail { background: radial-gradient(ellipse at center, rgba(40, 10, 10, 0.85) 0%, rgba(15, 5, 5, 0.95) 100%); }
+.tribulation-lightning {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tribulation-bolt {
+  position: absolute;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent 0%, #fff 10%, #a8d8ff 40%, #fff 60%, transparent 100%);
+  box-shadow: 0 0 20px 4px rgba(168, 216, 255, 0.9), 0 0 60px 10px rgba(100, 180, 255, 0.5);
+  opacity: 0;
+  animation: tribulation-flash 1.2s ease-out forwards;
+}
+.tribulation-bolt:nth-child(1) { left: 20%; animation-delay: 0.0s; }
+.tribulation-bolt:nth-child(2) { left: 45%; animation-delay: 0.15s; transform: skewX(-8deg); }
+.tribulation-bolt:nth-child(3) { left: 70%; animation-delay: 0.3s; transform: skewX(6deg); }
+.tribulation-bolt:nth-child(4) { left: 35%; animation-delay: 0.5s; transform: skewX(12deg); }
+.tribulation-bolt:nth-child(5) { left: 60%; animation-delay: 0.65s; transform: skewX(-4deg); }
+.tribulation-text {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 20px rgba(168, 216, 255, 0.9), 0 0 40px rgba(100, 180, 255, 0.6);
+  animation: tribulation-text 1.8s ease-out forwards;
+  opacity: 0;
+}
+.tribulation-overlay.is-fail .tribulation-text {
+  color: #ff6b6b;
+  text-shadow: 0 0 20px rgba(255, 107, 107, 0.9), 0 0 40px rgba(200, 50, 50, 0.6);
+}
+.tribulation-sub {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  margin-top: 12px;
+  opacity: 0.8;
+}
+@keyframes tribulation-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tribulation-flash {
+  0% { opacity: 0; height: 0; }
+  10% { opacity: 1; height: 100%; }
+  25% { opacity: 0.3; }
+  40% { opacity: 1; }
+  60% { opacity: 0.5; }
+  80% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+@keyframes tribulation-text {
+  0% { opacity: 0; transform: scale(0.8); }
+  20% { opacity: 1; transform: scale(1.05); }
+  40% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.02); }
+}
+
 .resources {
   display: flex;
   align-items: center;
