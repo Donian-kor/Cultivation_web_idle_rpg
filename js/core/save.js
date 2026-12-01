@@ -5,7 +5,7 @@ import { createInitialState, computeStats, SAVE_VERSION } from './state.js';
 export const SAVE_KEY = 'seonro.save.v3';
 export const BACKUP_KEY = 'seonro.save.backup';
 const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
-const OFFLINE_EFFICIENCY = 0.6;
+const OFFLINE_EFFICIENCY = 0.5;
 
 function isObject(v) {
   return v && typeof v === 'object' && !Array.isArray(v);
