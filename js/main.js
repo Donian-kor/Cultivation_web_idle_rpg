@@ -374,13 +374,14 @@ function showEventModal(event) {
 }
 
 function triggerTribulation(success) {
+  const stage = document.querySelector('.cultivate-art') || document.body;
   const overlay = document.createElement('div');
-  overlay.className = `tribulation-overlay ${success ? '' : 'is-fail'}`;
+  overlay.className = `tribulation-stage ${success ? '' : 'is-fail'}`;
   overlay.innerHTML = `
     <div class="tribulation-lightning"></div>
     <div class="tribulation-text" style="opacity:0"></div>
   `;
-  document.body.appendChild(overlay);
+  stage.appendChild(overlay);
   const lightning = overlay.querySelector('.tribulation-lightning');
   const text = overlay.querySelector('.tribulation-text');
   text.innerHTML = `${success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
@@ -398,7 +399,7 @@ function triggerTribulation(success) {
     for (let i = 0; i < wave; i++) {
       const bolt = document.createElement('div');
       bolt.className = 'tribulation-bolt';
-      const x = 50 + (Math.random() - 0.5) * (wave * 6);
+      const x = 30 + (Math.random() - 0.5) * (wave * 4);
       bolt.style.left = `${x}%`;
       bolt.style.animationDelay = `${Math.random() * 0.12}s`;
       lightning.appendChild(bolt);
