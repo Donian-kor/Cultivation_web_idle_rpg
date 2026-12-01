@@ -135,7 +135,7 @@ export function doBreakthrough(state) {
   pushLog('cultivate', `경지 돌파 — ${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja})에 올랐다.`);
   record(state, `breakthrough-${state.player.realm}-${state.player.reincarnations}`, `${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja}) 경지를 열었다.`);
   hooks.render();
-  return { ok: true, realm: state.player.realm };
+  return { ok: true, realm: state.player.realm, tribulation: true, success: true };
 }
 
 // 남은 쿨타임(ms). 0이면 사용 가능.
