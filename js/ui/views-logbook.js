@@ -5,16 +5,18 @@ import { pageSlice, pagerHtml } from './pager.js';
 
 function timeText(at) {
   const d = new Date(at);
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 export function renderLogbook(state) {
   const entries = groupedEntries(state).flatMap(([life, list]) =>
     list.map((e) => ({ ...e, life })),
   );
-  const total = Math.max(1, Math.ceil(entries.length / 12));
+  const perPage = 20;
+  const total = Math.max(1, Math.ceil(entries.length / perPage));
   const body = entries.length
-    ? pageSlice('logbook', entries, 12)
+    ? pageSlice('logbook', entries, perPage)
         .map(
           (e) => `<div class="logbook-entry"><span class="mono">${timeText(e.at)}</span><span>${e.text}</span><span class="logbook-life-tag">제${e.life + 1}생</span></div>`,
         )
