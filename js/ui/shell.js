@@ -166,16 +166,15 @@ export function renderLedger(state) {
   const avatar = p.avatar === 'female' ? 'female' : 'male';
 
   refs.ledger.innerHTML = `
-    <div class="ledger-avatar">
-      <img class="ledger-avatar-img" src="img/avatar-${avatar}.png" alt="" />
-      <div class="ledger-avatar-info">
-        <span class="ledger-avatar-name">${p.name}</span>
-        <span class="ledger-avatar-sub">${realm.name} · ${realm.hanja}</span>
-      </div>
-    </div>
-
     <div class="ledger-block">
       <div class="realm-card">
+        <div class="ledger-avatar">
+          <img class="ledger-avatar-img" src="img/avatar-${avatar}.png" alt="" />
+          <div class="ledger-avatar-info">
+            <span class="ledger-avatar-name">${p.name}</span>
+            <span class="ledger-avatar-sub">${realm.name} · ${realm.hanja}</span>
+          </div>
+        </div>
         <div class="realm-name">${realm.name}</div>
         <div class="realm-hanja">${realm.hanja} · ${realm.name}</div>
         <div class="realm-epithet">${realm.epithet}</div>
