@@ -544,12 +544,24 @@ function handleAction(action, target) {
 
     case 'breakthrough': {
       const res = doBreakthrough(state);
-      if (res.tribulation) triggerTribulation(res.success);
-      if (!res.ok) toast(res.msg, 'warn');
-      else {
-        toast('경지 돌파', 'good');
-        triggerBreakthroughFlash();
-        refreshStats();
+      if (res.tribulation) {
+        triggerTribulation(res.success);
+        // 연출이 끝난 뒤(약 11초) 결과를 반영한다
+        setTimeout(() => {
+          if (!res.ok) toast(res.msg, 'warn');
+          else {
+            toast('경지 돌파', 'good');
+            triggerBreakthroughFlash();
+            refreshStats();
+          }
+        }, 11000);
+      } else {
+        if (!res.ok) toast(res.msg, 'warn');
+        else {
+          toast('경지 돌파', 'good');
+          triggerBreakthroughFlash();
+          refreshStats();
+        }
       }
       break;
     }
