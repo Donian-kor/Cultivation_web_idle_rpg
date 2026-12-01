@@ -193,20 +193,10 @@
 .cultivate-art .hero-qi-particles span:nth-child(5n+3) { --r: 155px; }
 .cultivate-art .hero-qi-particles span:nth-child(5n+4) { --r: 185px; }
 
-/* color cycle: gold / blue / green */
-.cultivate-art .hero-qi-particles span:nth-child(3n) {
+/* 모든 기입자 금색 통일 */
+.cultivate-art .hero-qi-particles span {
   background: rgba(230, 195, 95, 0.98);
   box-shadow: 0 0 14px rgba(230, 195, 95, 0.9), 0 0 28px rgba(196, 162, 76, 0.6);
-}
-
-.cultivate-art .hero-qi-particles span:nth-child(3n+1) {
-  background: rgba(100, 180, 230, 0.98);
-  box-shadow: 0 0 14px rgba(100, 180, 230, 0.9), 0 0 28px rgba(80, 140, 200, 0.6);
-}
-
-.cultivate-art .hero-qi-particles span:nth-child(3n+2) {
-  background: rgba(120, 210, 140, 0.98);
-  box-shadow: 0 0 14px rgba(120, 210, 140, 0.9), 0 0 28px rgba(80, 170, 100, 0.6);
 }
 
 /* channeling: faster, brighter, stronger */
