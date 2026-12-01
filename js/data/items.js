@@ -84,6 +84,66 @@ export const PILLS = {
   },
 };
 
+// 슬롯+한자(기본명) → 이미지 파일 ID
+const ARTIFACT_IMAGE_ID = {
+  'weapon:靑鋼劍': 'cheongganggeom',
+  'weapon:流雲刀': 'yuundo',
+  'weapon:血牙劍': 'hyeolageom',
+  'weapon:雷鳴槍': 'noemyeongchang',
+  'weapon:赤霄弓': 'jeoksogung',
+  'weapon:萬劍匣': 'mangeomgap',
+  'weapon:氷魂劍': 'binghongeom',
+  'weapon:黑鱗刀': 'heukrindo',
+  'armor:素林道袍': 'sorimdopo',
+  'armor:金剛甲': 'geumganggap',
+  'armor:雲霧衣': 'unmuui',
+  'armor:黑鱗甲': 'heukringap',
+  'armor:雪嶺衣': 'seollyeongot',
+  'armor:火雲袍': 'hwaunpo',
+  'armor:星痕衣': 'seongheunui',
+  'talisman:鎭火符': 'jinhwabu',
+  'talisman:雷擊符': 'noegyeokbu',
+  'talisman:護身符': 'hosinbu',
+  'talisman:血印符': 'hyeolinbu',
+  'talisman:氷結符': 'binggyeolbu',
+  'talisman:天罡符': 'cheongangbu',
+  'jade:靑玉佩': 'cheongokpae',
+  'jade:太乙玉': 'taeeulok',
+  'jade:混元玉': 'honwonok',
+  'jade:星痕玉': 'seongheunok',
+  'jade:血玉': 'hyeolok',
+  'jade:仙人玉': 'seoninok',
+};
+
+export function itemImageFile(item) {
+  if (!item) return '';
+  if (item.type === 'pill') return `img/fabao/pill_${item.pillId}.png`;
+  if (item.type === 'artifact') {
+    const id = ARTIFACT_IMAGE_ID[`${item.slot}:${item.hanja}`];
+    return id ? `img/fabao/${item.slot}_${id}.png` : '';
+  }
+  return '';
+}
+
+// 안 C 혼합형: 무기 1×2(세로), 법의 2×1(가로), 나머지 1×1
+export function itemSpan(item) {
+  if (!item) return { col: 1, row: 1 };
+  if (item.type === 'artifact') {
+    if (item.slot === 'weapon') return { col: 1, row: 2 };
+    if (item.slot === 'armor') return { col: 2, row: 1 };
+  }
+  return { col: 1, row: 1 };
+}
+
+export function itemCells(item) {
+  const span = itemSpan(item);
+  return span.col * span.row;
+}
+
+export function inventoryCellsUsed(inv = []) {
+  return inv.reduce((sum, it) => sum + itemCells(it), 0);
+}
+
 let uidCounter = 1;
 
 export function nextUid() {

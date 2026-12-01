@@ -60,6 +60,7 @@ export function createInitialState() {
       eliteCounter: 0,
     },
     inventory: [],
+    inventoryPagesUnlocked: 2,
     equipment: { weapon: null, armor: null, talisman: null, jade: null },
     codex: { monsters: {}, regions: {} },
     bonds,
