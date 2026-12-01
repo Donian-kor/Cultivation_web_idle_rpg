@@ -82,7 +82,7 @@ export function createInitialState() {
       deaths: 0,
     },
     log: [],
-    settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true },
+    settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true, qiColor: '#e6c35f', fireColor: '#ff8c1a' },
     labParams: { spiritMult: 1, costMult: 1 },
     flags: { intro: false, offlineReport: null },
   };

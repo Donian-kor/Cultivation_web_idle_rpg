@@ -7,6 +7,18 @@ import { GONGFA, SPELLS } from '../data/techniques.js';
 import { fmt, pct } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
 import { daoGainFor } from '../systems/progression.js';
+import { showFire, hideFire } from '../systems/fire-effect.js';
+
+let breakthroughFlashUntil = 0;
+
+export function triggerBreakthroughFlash() {
+  breakthroughFlashUntil = Date.now() + 2000;
+  setTimeout(() => {
+    const art = document.querySelector('.cultivate-art');
+    if (art) art.classList.remove('is-breakthrough-flash');
+    hideFire();
+  }, 2000);
+}
 
 /* ── 수련 ────────────────────────────────────────── */
 
@@ -25,6 +37,7 @@ export function renderCultivate(state) {
         <div class="hero-veil is-cultivate"></div>
         <div class="hero-character" aria-hidden="true">
           <span class="hero-qi-swirl"></span>
+          <div class="hero-fire-canvas" id="cv-fire"></div>
           <span class="hero-qi-aura"></span>
           <span class="hero-qi-vortex"></span>
           <div class="hero-qi-particles" aria-hidden="true">
@@ -101,6 +114,22 @@ export function updateCultivate(state) {
     const info = p.star >= MAX_STAR && p.realm < MAX_REALM;
     breakBtn.disabled = !(info && p.spirit >= spiritNeed(p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm));
     breakBtn.textContent = p.realm >= MAX_REALM ? '도조의 끝' : p.star >= MAX_STAR ? '경지 돌파' : '12성 필요';
+  }
+
+  const art = document.querySelector('.cultivate-art');
+  const fireEl = document.getElementById('cv-fire');
+  if (art) {
+    const isBreakthrough = p.star >= MAX_STAR && p.realm < MAX_REALM;
+    const isFlash = Date.now() < breakthroughFlashUntil;
+    const isReady = isBreakthrough && p.spirit >= spiritNeed(p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm);
+    art.classList.toggle('is-breakthrough', isBreakthrough);
+    art.classList.toggle('is-breakthrough-flash', isFlash);
+    art.classList.toggle('is-breakthrough-ready', isReady);
+    if ((isBreakthrough || isFlash) && fireEl) {
+      showFire(fireEl);
+    } else {
+      hideFire();
+    }
   }
 }
 

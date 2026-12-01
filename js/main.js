@@ -21,6 +21,8 @@ import {
   MAIN_DEFAULT,
 } from './ui/shell.js';
 import { renderSubView, updateSubView } from './ui/views-combined.js';
+import { triggerBreakthroughFlash } from './ui/views-cultivate.js';
+import { setFireColor } from './systems/fire-effect.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
 import { renderReincarnation, selectCodexRealm } from './ui/views-world.js';
@@ -70,6 +72,7 @@ import { PILLS } from './data/items.js';
 
 let { state, offline, fresh } = loadState();
 initLog(state);
+applyEffectColors();
 
 // 예전 해시 주소가 그대로 동작하도록 하위 메뉴 id로 연결한다
 const SUB_ALIAS = {
@@ -159,6 +162,15 @@ function openReincarnation() {
   });
 }
 
+function applyEffectColors() {
+  const root = document.documentElement;
+  if (state.settings.qiColor) root.style.setProperty('--qi-color', state.settings.qiColor);
+  if (state.settings.fireColor) {
+    root.style.setProperty('--fire-color', state.settings.fireColor);
+    setFireColor(state.settings.fireColor);
+  }
+}
+
 function openSettings() {
   const stats = computeStats(state);
   const saved = new Date(state.savedAt || Date.now());
@@ -170,6 +182,9 @@ function openSettings() {
     <div class="kv"><dt>자동 승급</dt><dd class="v">${state.settings.autoAdvance ? '켜짐' : '꺼짐'}</dd></div>
 
     <div class="brush-rule"></div>
+    <div class="brush-rule"></div>
+    <div class="kv"><dt>기입자 색상</dt><dd class="v"><input type="color" id="qi-color" data-setting="qiColor" value="${state.settings.qiColor || '#e6c35f'}" style="width:40px;height:24px;border:1px solid var(--line);border-radius:2px;cursor:pointer" /></dd></div>
+    <div class="kv"><dt>불꽃 색상</dt><dd class="v"><input type="color" id="fire-color" data-setting="fireColor" value="${state.settings.fireColor || '#ff8c1a'}" style="width:40px;height:24px;border:1px solid var(--line);border-radius:2px;cursor:pointer" /></dd></div>
     <div class="btn-row">
       <button class="btn btn-sm" type="button" data-action="toggle-auto">자동 승급 ${state.settings.autoAdvance ? '끄기' : '켜기'}</button>
       <button class="btn btn-sm" type="button" data-action="toggle-sound">효과음 ${state.settings.sound ? '끄기' : '켜기'}</button>
@@ -384,6 +399,7 @@ function handleAction(action, target) {
       if (!res.ok) toast(res.msg, 'warn');
       else {
         toast('경지 돌파', 'good');
+        triggerBreakthroughFlash();
         refreshStats();
       }
       break;
@@ -800,7 +816,18 @@ document.getElementById('app')?.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
-  if (event.target.id !== 'import-file') return;
+  if (event.target.id !== 'import-file' && !event.target.dataset.setting) return;
+
+  // 색상 설정 변경
+  if (event.target.dataset.setting) {
+    const key = event.target.dataset.setting;
+    if (key === 'qiColor' || key === 'fireColor') {
+      state.settings[key] = event.target.value;
+      applyEffectColors();
+    }
+    return;
+  }
+
   const file = event.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
