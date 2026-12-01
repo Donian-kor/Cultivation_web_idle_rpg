@@ -112,15 +112,20 @@ function renderActiveView() {
   renderLedger(state);
   updateLedger(state);
   // 전투 지역 스트립: 현재 전투 지역이 보이도록 스크롤
+  // 재렌더로 scrollLeft가 0으로 리셋된 뒤, 같은 동기 블록에서 페인트 전 즉시 중앙 정렬(스크롤 애니메이션·되돌아감 없음)
   if (activeSub === 'battle' || activeSub === 'codex') {
-    requestAnimationFrame(() => {
-      const strip = document.getElementById(activeSub === 'battle' ? 'bt-regions' : 'codex-regions');
-      const active = strip && strip.querySelector('.is-active');
-      if (strip && active) {
-        const left = active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
-        strip.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-      }
-    });
+    const strip = document.getElementById(activeSub === 'battle' ? 'bt-regions' : 'codex-regions');
+    const active = strip && strip.querySelector('.is-active');
+    if (strip && active) {
+      const stripRect = strip.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const chipLeft = activeRect.left - stripRect.left + strip.scrollLeft; // 스크롤 콘텐츠 내 위치
+      const target = chipLeft + activeRect.width / 2 - strip.clientWidth / 2;
+      strip.scrollLeft = Math.max(0, target);
+      // 실제 중앙으로 오차(패딩·테두리 등)를 한 번에 동기 보정 — 페인트 전, 애니메이션 없음
+      const adjusted = (active.getBoundingClientRect().left + activeRect.width / 2) - (strip.getBoundingClientRect().left + strip.clientWidth / 2);
+      if (adjusted) strip.scrollLeft = Math.max(0, strip.scrollLeft + adjusted);
+    }
   }
 }
 
