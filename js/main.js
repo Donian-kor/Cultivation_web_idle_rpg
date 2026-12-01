@@ -395,20 +395,19 @@ function startTribulation(onFinish) {
   const bolts = [];
   function makeBolt() {
     const centerX = W * 0.33;
-    const spread = W * 0.45;
+    const spread = W * 0.55;
     const startX = centerX + (Math.random() - 0.5) * spread;
     const startY = 0;
-    const endX = centerX + (Math.random() - 0.5) * W * 0.12;
-    const endY = H * 0.40;
+    const endX = centerX + (Math.random() - 0.5) * W * 0.04;
+    const endY = H * 0.62;
     const points = [{ x: startX, y: startY }];
-    let x = startX, y = startY;
-    const steps = 20;
-    for (let i = 0; i < steps; i++) {
-      x += (Math.random() - 0.5) * 24;
-      y += (endY - startY) / steps + (Math.random() - 0.5) * 5;
+    const steps = 22;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = startX + (endX - startX) * t + (Math.random() - 0.5) * 18;
+      const y = startY + (endY - startY) * t + (Math.random() - 0.5) * 6;
       points.push({ x, y });
     }
-    points.push({ x: endX, y: endY });
     const branches = [];
     for (let b = 0; b < 4; b++) {
       if (Math.random() < 0.5) {
@@ -457,7 +456,7 @@ function startTribulation(onFinish) {
       if (b.life <= 0) { bolts.splice(i, 1); continue; }
       const alpha = b.life;
       ctx.strokeStyle = `rgba(200, 230, 255, ${alpha})`;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1 + Math.random() * 3.5;
       ctx.shadowColor = 'rgba(120, 190, 255, 0.9)';
       ctx.shadowBlur = 18;
       ctx.beginPath();
