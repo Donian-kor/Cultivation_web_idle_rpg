@@ -14,7 +14,6 @@ export const TABS = [
     subs: [
       { id: 'cultivate', name: '수련' },
       { id: 'daily', name: '일일 수련' },
-      { id: 'graph', name: '그래프' },
     ],
   },
   {
@@ -45,6 +44,7 @@ export const TABS = [
       { id: 'logbook', name: '일지' },
       { id: 'codex', name: '도감' },
       { id: 'share', name: '카드' },
+      { id: 'graph', name: '그래프' },
       { id: 'system', name: '시스템' },
     ],
   },
