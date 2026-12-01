@@ -5,7 +5,7 @@ import { simulate, verifyBalance } from '../systems/devtools.js';
 export function renderSystem(state) {
   const params = state.labParams || { spiritMult: 1, costMult: 1 };
   const rows = simulate(params);
-  const verify = verifyBalance();
+  const verify = verifyBalance(params);
 
   const sliders = [
     ['spiritMult', '영력 배율', 0.5, 3],

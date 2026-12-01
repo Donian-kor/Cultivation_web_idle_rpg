@@ -85,6 +85,7 @@ export function createInitialState() {
       bossKills: 0,
       clicks: 0,
       deaths: 0,
+      reincarnationHistory: [],
     },
     log: [],
     settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true, qiColor: '#e6c35f', fireColor: '#ff8c1a' },
@@ -219,12 +220,15 @@ export function computeStats(state) {
 
   // 환생할수록 영력의 흐름이 깊어지지만 상한을 둔다(스노우볼 방지)
   stats.spiritRate *= 1 + Math.min(0.5, 0.04 * (p.reincarnations || 0));
+  // 밸런스 실험실 임시 배율 (기본 1, 진행에 영향 가능)
+  stats.spiritRate *= state?.labParams?.spiritMult ?? 1;
 
   return stats;
 }
 
 export function currentSpiritNeed(state) {
-  return spiritNeed(state.player.realm, state.player.star);
+  const mult = state?.labParams?.costMult ?? 1;
+  return Math.floor(spiritNeed(state.player.realm, state.player.star) * mult);
 }
 
 export function totalPower(state) {

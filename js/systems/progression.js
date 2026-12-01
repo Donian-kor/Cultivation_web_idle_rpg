@@ -27,7 +27,8 @@ export function tickCultivation(state, dt) {
 
   // 12성 + 경지 돌파 가능: 영력을 돌파 필요량 이상으로 쌓지 않음
   if (state.player.star >= MAX_STAR && state.player.realm < MAX_REALM) {
-    const cap = spiritNeed(state.player.realm, MAX_STAR);
+    const costMult = state?.labParams?.costMult ?? 1;
+    const cap = spiritNeed(state.player.realm, MAX_STAR) * costMult;
     if (state.player.spirit > cap) state.player.spirit = cap;
   }
 
@@ -41,7 +42,8 @@ export function advanceStar(state) {
   let steps = 0;
   const before = computeStats(state).maxHp;
   while (state.player.star < MAX_STAR) {
-    const need = spiritNeed(state.player.realm, state.player.star);
+    const costMult = state?.labParams?.costMult ?? 1;
+    const need = spiritNeed(state.player.realm, state.player.star) * costMult;
     if (state.player.spirit < need) break;
     state.player.spirit -= need;
     state.player.star += 1;
@@ -63,7 +65,8 @@ export function advanceStar(state) {
 export function breakthroughInfo(state) {
   const realm = state.player.realm;
   const isMax = realm >= MAX_REALM;
-  const need = spiritNeed(realm, MAX_STAR);
+  const costMult = state?.labParams?.costMult ?? 1;
+  const need = spiritNeed(realm, MAX_STAR) * costMult;
   const stone = breakthroughStoneCost(realm);
   return {
     isMax,
@@ -163,6 +166,8 @@ export function reincarnate(state) {
   const gain = daoGainFor(state);
   state.player.dao += gain;
   state.player.reincarnations += 1;
+  state.stats.reincarnationHistory = state.stats.reincarnationHistory || [];
+  state.stats.reincarnationHistory.push(state.stats.playtime || 0);
   state.player.realm = 0;
   state.player.star = 1;
   state.player.spirit = 0;
