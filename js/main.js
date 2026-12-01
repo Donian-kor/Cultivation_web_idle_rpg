@@ -451,6 +451,8 @@ function handleAction(action, target) {
     }
 
     case 'test-breakthrough': {
+      state.player.realm = 0;
+      state.player.star = 12;
       state.player.spirit = 1e15;
       state.player.stones = 1e6;
       state.progress.breakthroughCooldownUntil = 0;
