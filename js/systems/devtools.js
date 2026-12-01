@@ -25,7 +25,7 @@ export function simulate({ spiritMult = 1, costMult = 1, reincarnations = 0 } = 
     let sec = 0;
     for (let s = 1; s <= MAX_STAR; s += 1) {
       const perSec = Math.max(0.01, rateOf(r, s, params));
-      sec += (spiritNeed(r, s) * costMult) / perSec;
+      sec += (spiritNeed(r, s, reincarnations) * costMult) / perSec;
     }
     total += sec;
     rows.push({

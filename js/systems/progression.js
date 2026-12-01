@@ -27,7 +27,7 @@ export function tickCultivation(state, dt) {
 
   // 12성 + 경지 돌파 가능: 영력을 돌파 필요량 이상으로 쌓지 않음
   if (state.player.star >= MAX_STAR && state.player.realm < MAX_REALM) {
-    const cap = spiritNeed(state.player.realm, MAX_STAR);
+    const cap = spiritNeed(state.player.realm, MAX_STAR, state.player.reincarnations);
     if (state.player.spirit > cap) state.player.spirit = cap;
   }
 
@@ -41,7 +41,7 @@ export function advanceStar(state) {
   let steps = 0;
   const before = computeStats(state).maxHp;
   while (state.player.star < MAX_STAR) {
-    const need = spiritNeed(state.player.realm, state.player.star);
+    const need = spiritNeed(state.player.realm, state.player.star, state.player.reincarnations);
     if (state.player.spirit < need) break;
     state.player.spirit -= need;
     state.player.star += 1;
@@ -63,7 +63,7 @@ export function advanceStar(state) {
 export function breakthroughInfo(state) {
   const realm = state.player.realm;
   const isMax = realm >= MAX_REALM;
-  const need = spiritNeed(realm, MAX_STAR);
+  const need = spiritNeed(realm, MAX_STAR, state.player.reincarnations);
   const stone = breakthroughStoneCost(realm);
   return {
     isMax,
@@ -76,6 +76,12 @@ export function breakthroughInfo(state) {
 }
 
 export function doBreakthrough(state) {
+  const now = Date.now();
+  const cd = state.progress.breakthroughCooldownUntil || 0;
+  if (now < cd) {
+    const wait = Math.ceil((cd - now) / 1000);
+    return { ok: false, msg: `돌파의 기운이 가라앉는 중이다. ${wait}초 후 다시 시도하라.` };
+  }
   const info = breakthroughInfo(state);
   if (info.isMax) {
     return { ok: false, msg: '이미 도조의 끝에 섰다. 이제 환생만이 남았다.' };
@@ -94,6 +100,8 @@ export function doBreakthrough(state) {
   state.player.stones -= info.stone;
   state.player.realm += 1;
   state.player.star = 1;
+  // 경지당 60초 쿨다운 (B-20)
+  state.progress.breakthroughCooldownUntil = Date.now() + 60 * 1000;
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;
   state.player.qi = 100;
