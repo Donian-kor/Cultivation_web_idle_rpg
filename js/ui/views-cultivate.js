@@ -147,6 +147,11 @@ export function updateCultivate(state) {
       hideFire();
     }
   }
+
+  // 서사 칸 실시간 갱신 — 자동 승급(autoAdvance)·경지 변화에 따라
+  // 현재 성·경지에 맞는 "다음 걸음"이 항상 반영되게 한다.
+  const storyEl = document.querySelector('.story-block');
+  if (storyEl) storyEl.outerHTML = storyBlock(state);
 }
 
 /* 전투 */
