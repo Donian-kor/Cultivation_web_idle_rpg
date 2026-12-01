@@ -3047,3 +3047,50 @@ body {
 .story-line { font-size: 13.5px; line-height: 1.9; margin: 4px 0 8px; }
 .story-goal { font-size: 12.5px; line-height: 1.85; margin: 8px 0 10px; }
 .story-goal .hint { font-size: 12px; }
+
+/* ── 배치 조정: 이야기 칸 우측 정렬 + 옅은 스크림 / 수행록 좌측하단 ── */
+.hud-info {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* 기존 수행록 → 좌측하단 */
+.hud-info .hud-quote {
+  align-self: flex-end;
+  max-width: 46%;
+  text-align: left;
+  border-right: 0;
+  border-left: 1px solid var(--cinnabar);
+  padding: 8px 10px 8px 0;
+}
+
+/* 이야기 칸 → 우측 정렬 */
+.story-block {
+  align-self: flex-end;
+  margin-left: auto;
+  max-width: 52%;
+  text-align: right;
+  border-left: 0;
+  border-right: 1px solid var(--cinnabar);
+  padding: 10px 12px 10px 12px;
+  /* 옅은 스크림 — 배경 그림 위에서도 글씨가 잘 보이게 */
+  background: linear-gradient(180deg, rgba(11, 16, 32, 0.42), rgba(11, 16, 32, 0.50));
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  border-radius: 8px;
+  color: var(--ink-soft);
+}
+.story-block .story-head,
+.story-block .story-line,
+.story-block .story-goal,
+.story-block .who { text-align: right; }
+.story-block .story-goal .hint { color: var(--ink-soft); }
+
+/* 좁은 화면에서는 세로로 쌓는다 */
+@media (max-width: 780px) {
+  .hud-info { flex-direction: column; align-items: stretch; }
+  .hud-info .hud-quote { max-width: 100%; }
+  .story-block { max-width: 100%; margin-left: 0; }
+}

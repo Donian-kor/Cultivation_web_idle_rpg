@@ -1,5 +1,7 @@
 // 타이틀 화면 · 캐릭터 생성
 
+import { createInitialState, writeSave } from '../core/state.js';
+
 let titleVisible = false;
 let selectedSlot = 0;
 
@@ -185,17 +187,29 @@ function openCharCreate(slotIndex, onStart) {
 
   document.getElementById('char-create-btn')?.addEventListener('click', () => {
     const name = document.getElementById('char-name')?.value?.trim() || '무명';
-    const state = window.__gameState;
-    if (!state) return;
-    const chars = normalizeChars(state);
+    const oldState = window.__gameState;
+    if (!oldState) return;
+
+    // 기존 캐릭터 목록만 백업 (진행 데이터는 초기화)
+    const existingChars = Array.isArray(oldState?.characters) ? oldState.characters : [];
+
+    // 새 캐릭터는 완전히 새로운 게임 상태로 시작
+    const newState = createInitialState();
+    newState.characters = [...existingChars];
+
     const created = { name, avatar: gender };
-    // 클릭한 빈 슬롯 우선, 없으면 첫 빈 슬롯
+    const chars = newState.characters;
     if (chars[slotIndex] == null) chars[slotIndex] = created;
     else {
       const emptyAt = chars.findIndex((c) => !c);
       if (emptyAt >= 0) chars[emptyAt] = created;
     }
-    state.characters = chars;
+    newState.characters = chars;
+
+    // 전역 상태 교체 — 리로드 시 새 상태가 로드됨
+    window.__gameState = newState;
+    window.__saveState = () => writeSave(newState);
+
     selectedSlot = chars.findIndex((c) => c === created);
     if (window.__saveState) window.__saveState();
     showTitleScreen(onStart);
