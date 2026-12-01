@@ -2,7 +2,7 @@
 
 import { computeStats, spiritNeed, breakthroughStoneCost } from '../core/state.js';
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
-import { REGIONS, BOSS_TRAITS } from '../data/regions.js';
+import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { fmt, pct } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
@@ -134,7 +134,16 @@ export function updateCultivate(state) {
   }
 }
 
-/* ── 전투 ────────────────────────────────────────── */
+/* 전투 */
+// 경지마다 지역 3개·몬스터 12마리 → 경지명 + 경지 내 1성~12성을 표시한다
+function enemyStarLabel(enemy, region) {
+  const group = region ? region.index % 3 : 0; // 경지 안 지역 순서(0~2)
+  const idx = enemy.isBoss ? 3 : (enemy.index || 0); // 보스는 네 번째
+  const star = group * 4 + idx + 1; // 1성~12성
+  const realm = region ? (region.requireRealm ?? Math.floor(region.index / 3)) : 0;
+  const realmName = (REALMS[realm] || REALMS[0]).name; // 경지명
+  return `${realmName} ${star}성`;
+}
 
 export function renderBattle(state) {
   const region = REGIONS[state.progress.region] || REGIONS[0];
@@ -173,6 +182,7 @@ export function renderBattle(state) {
           <div class="enemy-name-row">
             <span class="enemy-name" id="bt-name">적을 기다리는 중</span>
             <span class="enemy-hanja" id="bt-hanja"></span>
+            <span class="enemy-star" id="bt-star"></span>
           </div>
           <div class="enemy-title" id="bt-title"></div>
           <p class="enemy-lore" id="bt-lore">${region.name}의 기운이 감돈다.</p>
@@ -245,6 +255,11 @@ export function updateBattle(state) {
   if (enemy) {
     name.textContent = enemy.name;
     document.getElementById('bt-hanja').textContent = enemy.hanja || '';
+    const starEl = document.getElementById('bt-star');
+    if (starEl) {
+      const region = regionById(enemy.regionId) || REGIONS[state.progress.region];
+      starEl.textContent = enemyStarLabel(enemy, region);
+    }
     document.getElementById('bt-title').textContent = C.boss && C.trait ? `${enemy.title} · ${C.trait}` : C.elite ? '정예' : '';
     document.getElementById('bt-lore').textContent = enemy.lore || '';
     const hp = Math.max(0, C.enemyHp);

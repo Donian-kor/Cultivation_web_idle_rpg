@@ -599,6 +599,17 @@
   text-shadow: 0 1px 6px rgba(243, 236, 221, 0.95);
 }
 
+.enemy-star {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--cinnabar);
+  border: 1px solid rgba(163, 51, 39, 0.35);
+  border-radius: 2px;
+  padding: 0 5px 1px;
+  text-shadow: 0 1px 6px rgba(243, 236, 221, 0.95);
+}
+
 .enemy-title {
   font-size: 10.5px;
   color: var(--cinnabar);
