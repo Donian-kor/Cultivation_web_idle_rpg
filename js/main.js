@@ -465,13 +465,12 @@ function handleAction(action, target) {
     }
 
     case 'test-breakthrough': {
-      state.player.realm = 0;
-      state.player.star = 12;
+      if (state.player.star < 12) state.player.star = 12;
       state.player.spirit = 1e15;
       state.player.stones = 1e6;
       state.progress.breakthroughCooldownUntil = 0;
       state.progress.tribulationFailStreak = 0;
-      toast('천겁 테스트 준비 완료', 'good');
+      toast(`천겁 테스트 준비 완료 (${realmLabel(state.player.realm).name} 12성)`, 'good');
       refreshStats();
       if (activeSub === 'cultivate') updateSubView('cultivate', state);
       break;
