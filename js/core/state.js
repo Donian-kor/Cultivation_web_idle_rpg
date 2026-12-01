@@ -36,6 +36,7 @@ export function createInitialState() {
     savedAt: now,
     player: {
       name: '무명',
+      avatar: 'male',
       realm: 0,
       star: 1,
       spirit: 0,

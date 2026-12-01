@@ -357,7 +357,15 @@ function handleAction(action, target) {
     case 'cultivate': {
       const res = cultivateClick(state);
       if (!res.ok) toast(`${(res.wait / 1000).toFixed(1)}초 후 다시 운기할 수 있다.`);
-      else toast(`영력 +${fmt(res.gain)}`, 'good');
+      else {
+        toast(`영력 +${fmt(res.gain)}`, 'good');
+        const art = document.querySelector('.cultivate-art');
+        if (art) {
+          art.classList.add('is-channeling');
+          clearTimeout(window.__cultivateChannel);
+          window.__cultivateChannel = setTimeout(() => art.classList.remove('is-channeling'), 6000);
+        }
+      }
       refreshStats();
       if (activeSub === 'cultivate') updateSubView('cultivate', state);
       break;
