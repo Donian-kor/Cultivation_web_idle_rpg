@@ -96,8 +96,8 @@ export const REALMS = [
 
 export const MAX_REALM = REALMS.length - 1;
 export const MAX_STAR = 12;
-// 도조(마지막 선계 경지) 12성에서 환생이 가능하다
-export const REINCARNATE_REALM = 12;
+// 대승(마지막 하계 경지) 12성에서 환생이 가능하다
+export const REINCARNATE_REALM = 7;
 
 // 도행(道行) 영구 패시브 — 환생 후에도 유지되는 성장 축
 export const PASSIVES = [
