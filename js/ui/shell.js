@@ -161,6 +161,7 @@ export function renderLedger(state) {
     ['영력', `${fmt(stats.spiritRate)}/초`, stats.bonus.spiritRate ? `+${pct(stats.bonus.spiritRate)}` : ''],
     ['영석', `×${stats.stoneGain.toFixed(2)}`, ''],
     ['오행', `+${pct(stats.elementDmg)}`, ''],
+    ['인과', fmt(p.karma || 0), `치명 +${pct((p.karma || 0) * 0.002)} · 드랍 +${pct((p.karma || 0) * 0.005)}`],
   ];
 
   const avatar = p.avatar === 'female' ? 'female' : 'male';

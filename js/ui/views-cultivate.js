@@ -244,7 +244,6 @@ export function renderBattle(state) {
               <div class="bar is-qi"><div class="bar-fill" id="bt-qi" style="width:100%"></div></div>
             </div>
             <div class="brush-rule" style="margin:6px 0"></div>
-            <div class="hint" style="margin:4px 0">인과(因果) <b class="mono">${fmt(state.player.karma || 0)}</b> · 치명타 +${((state.player.karma || 0) * 0.2).toFixed(1)}% · 드랍 +${((state.player.karma || 0) * 0.5).toFixed(1)}%</div>
             <div class="spell-slots" id="bt-spells"></div>
           </div>
         </div>
