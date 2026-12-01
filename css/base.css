@@ -472,7 +472,7 @@ img {
   position: relative;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .view {
@@ -484,6 +484,17 @@ img {
   overflow: hidden;
   padding: 10px 22px 8px;
   animation: viewIn 0.42s var(--ease);
+}
+
+/* 시스템 화면은 패널이 세로로 길어지므로 화면 자체를 스크롤시킨다 */
+.view[data-view='system'] {
+  height: 100%;
+  overflow: auto !important;
+}
+
+.view[data-view='system'] > .panel {
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 @keyframes viewIn {
@@ -675,20 +686,33 @@ img {
 
 /* ── 스크롤 · 유틸 ───────────────────────────────── */
 
-.workspace::-webkit-scrollbar,
-.tabrail::-webkit-scrollbar,
-.ledger::-webkit-scrollbar,
-.log-list::-webkit-scrollbar {
+/* 게임 팔레트에 맞춘 얇은 주사·먹 톤 스크롤바 (Firefox) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 51, 39, 0.55) rgba(28, 26, 23, 0.05);
+}
+
+/* 게임 팔레트에 맞춘 얇은 주사·먹 톤 스크롤바 (Chrome/Edge/Safari) */
+::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.workspace::-webkit-scrollbar-thumb,
-.tabrail::-webkit-scrollbar-thumb,
-.ledger::-webkit-scrollbar-thumb,
-.log-list::-webkit-scrollbar-thumb {
-  background: rgba(28, 26, 23, 0.16);
+::-webkit-scrollbar-track {
+  background: rgba(28, 26, 23, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(163, 51, 39, 0.45);
   border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cinnabar);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .sr-only {

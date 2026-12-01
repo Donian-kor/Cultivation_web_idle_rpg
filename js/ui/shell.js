@@ -40,15 +40,10 @@ export const TABS = [
     ],
   },
   {
-    id: 'world', name: '세계', hanja: '世',
-    subs: [
-      { id: 'codex', name: '도감' },
-    ],
-  },
-  {
     id: 'archive', name: '기록', hanja: '錄',
     subs: [
       { id: 'logbook', name: '일지' },
+      { id: 'codex', name: '도감' },
       { id: 'share', name: '카드' },
       { id: 'system', name: '시스템' },
     ],

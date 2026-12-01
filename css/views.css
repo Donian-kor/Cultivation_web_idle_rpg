@@ -2775,11 +2775,11 @@
 .logbook-entry {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 6px 0;
+  gap: 10px;
+  padding: 3px 0;
   border-bottom: 1px solid var(--line-soft);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
 
 .logbook-life-tag {
@@ -2790,9 +2790,16 @@
 }
 
 .logbook-entry .mono {
+  flex: 0 0 auto;
   font-size: 11px;
   color: var(--ink-ghost);
   white-space: nowrap;
+}
+
+/* 일지 패널은 남은 높이를 채우고, 넘칠 때만 내부 스크롤 */
+.view[data-view='logbook'] > .panel .panel-body {
+  overflow-y: auto;
+  padding-right: 6px;
 }
 
 .graph-svg {
