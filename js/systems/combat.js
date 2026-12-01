@@ -95,6 +95,9 @@ function spawnEnemy(state) {
   const base = region.monsters[Math.floor(Math.random() * region.monsters.length)];
   const scaled = enemyStatsForRegion(base, region, { elite });
 
+  // 새 전투가 시작되면 이전 전투 기록(피드)을 비운다
+  C.feed = [];
+
   C.enemy = {
     ...base,
     name: elite ? `정예 ${base.name}` : base.name,
@@ -137,6 +140,8 @@ export function challengeBoss(state) {
   C.stunUntil = 0;
   C.slowUntil = 0;
   C.buffs = { def: 0, defUntil: 0, spd: 0, spdUntil: 0 };
+  // 보스 전투도 새로운 전투이므로 이전 전투 기록을 비운다
+  C.feed = [];
   if (boss.trait === '저주') {
     pushLog('battle', `『${boss.name}』의 저주가 내려온다. 공격력이 15% 낮아졌다.`);
   }
