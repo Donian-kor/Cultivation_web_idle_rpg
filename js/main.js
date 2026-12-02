@@ -74,8 +74,15 @@ import { ALL_MONSTERS, REGIONS } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
 import { startFlashyTribulation, preloadLightning } from './tribulation-fx.js';
+import { initAppVersion, formatVersion } from './core/version.js';
 
 preloadLightning();
+
+// 빌드 버전(package.json)을 헤더 배지에 반영
+initAppVersion().then((v) => {
+  const el = document.querySelector('.brand-version');
+  if (el) el.textContent = formatVersion(v);
+});
 
 let { state, offline, fresh } = loadState();
 initLog(state);
@@ -181,31 +188,55 @@ function applyEffectColors() {
 function openSettings() {
   const stats = computeStats(state);
   const saved = new Date(state.savedAt || Date.now());
+  const tribCount = Math.max(0, Math.min(30, Number(state.settings.tribulationCount ?? 30)));
+  const tribFlash = state.settings.tribulationFlash !== false;
+  const tribShake = state.settings.tribulationShake !== false;
+  const sw = (key, on) => `<label class="switch">
+        <input type="checkbox" data-setting="${key}"${on ? ' checked' : ''} />
+        <span class="switch-track"></span>
+      </label>`;
   const body = `
-    <div class="kv"><dt>경지</dt><dd class="v">${realmLabel(state.player.realm).name} ${state.player.star}성</dd></div>
-    <div class="kv"><dt>초당 영력</dt><dd class="v">${fmt(stats.spiritRate)}</dd></div>
-    <div class="kv"><dt>마지막 저장</dt><dd class="v">${saved.toLocaleTimeString('ko-KR')}</dd></div>
-    <div class="kv"><dt>수행 시간</dt><dd class="v">${formatDuration(state.stats.playtime * 1000)}</dd></div>
-    <div class="kv"><dt>자동 승급</dt><dd class="v">${state.settings.autoAdvance ? '켜짐' : '꺼짐'}</dd></div>
+    <div class="set-grid">
+    <div class="set-section">
+      <div class="set-head">현황 <small>現況</small></div>
+      <div class="set-row"><span>경지</span><span class="mono">${realmLabel(state.player.realm).name} ${state.player.star}성</span></div>
+      <div class="set-row"><span>초당 영력</span><span class="mono">${fmt(stats.spiritRate)}</span></div>
+      <div class="set-row"><span>마지막 저장</span><span class="mono">${saved.toLocaleTimeString('ko-KR')}</span></div>
+      <div class="set-row"><span>수행 시간</span><span class="mono">${formatDuration(state.stats.playtime * 1000)}</span></div>
+    </div>
 
-    <div class="brush-rule"></div>
-    <div class="brush-rule"></div>
-    <div class="kv"><dt>기입자 색상</dt><dd class="v"><input type="color" id="qi-color" data-setting="qiColor" value="${state.settings.qiColor || '#e6c35f'}" style="width:40px;height:24px;border:1px solid var(--line);border-radius:2px;cursor:pointer" /></dd></div>
-    <div class="kv"><dt>불꽃 색상</dt><dd class="v"><input type="color" id="fire-color" data-setting="fireColor" value="${state.settings.fireColor || '#ff8c1a'}" style="width:40px;height:24px;border:1px solid var(--line);border-radius:2px;cursor:pointer" /></dd></div>
-    <div class="btn-row">
-      <button class="btn btn-sm" type="button" data-action="toggle-auto">자동 승급 ${state.settings.autoAdvance ? '끄기' : '켜기'}</button>
-      <button class="btn btn-sm" type="button" data-action="toggle-sound">효과음 ${state.settings.sound ? '끄기' : '켜기'}</button>
-      <button class="btn btn-sm" type="button" data-action="export">저장 내보내기</button>
-      <button class="btn btn-sm" type="button" data-action="import">저장 불러오기</button>
-      <button class="btn btn-sm" type="button" data-action="clear-cache">캐시 초기화</button>
-      <button class="btn btn-sm btn-seal" type="button" data-action="reset">처음부터</button>
+    <div class="set-section">
+      <div class="set-head">표시 · 동작 <small>顯示 · 動作</small></div>
+      <div class="set-row"><span>기입자 색상</span><input type="color" id="qi-color" data-setting="qiColor" value="${state.settings.qiColor || '#e6c35f'}" class="set-color" /></div>
+      <div class="set-row"><span>불꽃 색상</span><input type="color" id="fire-color" data-setting="fireColor" value="${state.settings.fireColor || '#ff8c1a'}" class="set-color" /></div>
+      <div class="set-row"><span>자동 승급</span>${sw('autoAdvance', state.settings.autoAdvance)}</div>
+      <div class="set-row"><span>효과음</span>${sw('sound', state.settings.sound !== false)}</div>
+    </div>
+
+    <div class="set-section is-wide">
+      <div class="set-head">천겁 연출 · 광과민성 <small>天劫</small></div>
+      <p class="hint" style="margin:0 0 4px">빛 번쩍임 민감(광과민성) 배려 — 연출을 줄이거나 끌 수 있다.</p>
+      <div class="set-row"><span>천겁 벼락 갯수</span><span class="set-range"><input type="range" min="0" max="30" step="1" value="${tribCount}" data-setting="tribulationCount" /> <span class="mono" id="trib-count-val">${tribCount}</span></span></div>
+      <div class="set-row"><span>화면 번쩍임</span>${sw('tribulationFlash', tribFlash)}</div>
+      <div class="set-row"><span>화면 흔들림</span>${sw('tribulationShake', tribShake)}</div>
+    </div>
+
+    <div class="set-section is-wide">
+      <div class="set-head">데이터 <small>資料</small></div>
+      <div class="btn-row">
+        <button class="btn btn-sm" type="button" data-action="export">저장 내보내기</button>
+        <button class="btn btn-sm" type="button" data-action="import">저장 불러오기</button>
+        <button class="btn btn-sm" type="button" data-action="clear-cache">캐시 초기화</button>
+        <button class="btn btn-sm btn-seal" type="button" data-action="reset">처음부터</button>
+      </div>
+    </div>
     </div>
     <p class="hint" style="margin-top:12px">
       진행 상황은 이 브라우저의 localStorage에 저장된다. 서비스워커가 파일을 캐시하므로 오프라인에서도 이어서 수련할 수 있다.
     </p>
     <input type="file" id="import-file" accept="application/json" hidden />
   `;
-  openModal({ title: '설정 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">設定</span>', sub: '선로를 걷는 방식', body });
+  openModal({ title: '설정 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">設定</span>', sub: '선로를 걷는 방식', body, wide: true });
 }
 
 function openMonsterCodex(id) {
@@ -576,6 +607,11 @@ function handleAction(action, target) {
         }
         window.__tribulationActive = false;
         return res;
+      }, {
+        intensity: 1,
+        flash: state.settings.tribulationFlash !== false,
+        shake: state.settings.tribulationShake !== false,
+        maxBolts: state.settings.tribulationCount ?? 30
       });
       break;
     }
@@ -920,6 +956,14 @@ function handleAction(action, target) {
       break;
     }
 
+    case 'toggle-tribulation-flash': {
+      // 광과민성 배려: 화면 번쩍임 on/off (기본 켜짐)
+      state.settings.tribulationFlash = state.settings.tribulationFlash === false;
+      toast(`화면 번쩍임 ${state.settings.tribulationFlash ? '켜짐' : '꺼짐'}`);
+      openSettings();
+      break;
+    }
+
     case 'settings':
       openSettings();
       break;
@@ -1013,6 +1057,20 @@ document.addEventListener('change', (event) => {
     if (key === 'qiColor' || key === 'fireColor') {
       state.settings[key] = event.target.value;
       applyEffectColors();
+    }
+    if (key === 'tribulationCount') {
+      const n = Math.max(0, Math.min(30, Math.floor(Number(event.target.value) || 0)));
+      state.settings.tribulationCount = n;
+      const label = document.getElementById('trib-count-val');
+      if (label) label.textContent = String(n);
+    }
+    if (key === 'autoAdvance') state.settings.autoAdvance = !!event.target.checked;
+    if (key === 'tribulationFlash') state.settings.tribulationFlash = !!event.target.checked;
+    if (key === 'tribulationShake') state.settings.tribulationShake = !!event.target.checked;
+    if (key === 'sound') {
+      state.settings.sound = !!event.target.checked;
+      setSound(state.settings.sound);
+      if (state.settings.sound) sfx('click');
     }
     return;
   }

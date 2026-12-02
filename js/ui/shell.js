@@ -45,6 +45,7 @@ export const TABS = [
       { id: 'codex', name: '도감' },
       { id: 'graph', name: '그래프' },
       { id: 'system', name: '시스템' },
+      { id: 'patchnotes', name: '패치 내역' },
     ],
   },
 ];

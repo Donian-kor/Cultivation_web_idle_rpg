@@ -1058,3 +1058,128 @@
   font-size: 11px;
   color: var(--ink-faint);
 }
+
+/* ?? ?ㅼ젙 紐⑤떖: ?뱀뀡 + ?좉? ?ㅼ쐞移??? */
+.set-section { margin-bottom: 18px; }
+.set-section:last-of-type { margin-bottom: 6px; }
+.set-head {
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ink-ghost); margin: 0 0 8px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.set-head small { letter-spacing: .08em; opacity: .7; margin-left: 4px; }
+.set-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line-soft);
+  font-size: 12px;
+}
+.set-row:last-child { border-bottom: none; }
+.set-row > span:first-child { color: var(--ink-faint); }
+.set-row .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.set-color {
+  width: 40px; height: 24px; border: 1px solid var(--line); border-radius: 2px;
+  background: none; cursor: pointer; padding: 0;
+}
+.set-range { display: inline-flex; align-items: center; gap: 8px; }
+.set-range input[type="range"] { width: 120px; cursor: pointer; }
+.set-range .mono { min-width: 1.8em; text-align: right; }
+
+/* ?좉? ?ㅼ쐞移?*/
+.switch { position: relative; display: inline-flex; width: 40px; height: 22px; flex: 0 0 auto; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch-track {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: var(--line-soft); border: 1px solid var(--line);
+  transition: background .18s ease, border-color .18s ease;
+}
+.switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.28);
+  transition: transform .18s ease;
+}
+.switch input:checked + .switch-track { background: var(--jade); border-color: var(--jade); }
+.switch input:checked + .switch-track::after { transform: translateX(18px); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--ink-ghost); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .switch-track, .switch-track::after { transition: none; }
+}
+
+/* ?? ?ㅼ젙 紐⑤떖: 2??洹몃━??+ ?뱀뀡 ?뚮몢由?+ 而댄뙥???? */
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch; /* 같은 줄 섹션(현황·표시동작) 세로 높이 동일 */
+}
+.set-section {
+  margin-bottom: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 11px;
+  background: var(--paper);
+}
+.set-section.is-wide { grid-column: 1 / -1; }
+.set-head {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  /* 옵션 라벨(.set-row 11.5px)보다 2px 크고, 진한 검정 (굵기는 기본) */
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.set-row {
+  padding: 5px 0;
+  font-size: 11.5px;
+  /* 두 섹션(현황·표시동작) 내부 행 높이를 동일하게 맞춰 정렬 */
+  min-height: 30px;
+  box-sizing: border-box;
+}
+.set-section .hint { margin-top: 2px; margin-bottom: 4px; }
+.switch { width: 36px; height: 20px; }
+.switch-track::after { width: 14px; height: 14px; }
+.switch input:checked + .switch-track::after { transform: translateX(16px); }
+@media (max-width: 560px) {
+  .set-grid { grid-template-columns: 1fr; }
+  .set-section.is-wide { grid-column: auto; }
+}
+
+/* ?? ?⑥튂 ?댁뿭 寃뚯떆???? */
+.board { display: flex; flex-direction: column; gap: 10px; }
+.board-post {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 12px 14px;
+}
+.board-post.is-latest { border-color: var(--jade); }
+.board-post-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 8px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.board-badge {
+  font-size: 11px; padding: 1px 8px; border-radius: 999px;
+  background: var(--ink); color: var(--paper);
+}
+.board-new {
+  font-size: 10px; letter-spacing: .12em; color: var(--jade);
+  border: 1px solid var(--jade); border-radius: 999px; padding: 0 6px;
+}
+.board-post-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0; }
+.board-date { margin-left: auto; font-size: 11px; color: var(--ink-ghost); }
+.board-changes { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ink-faint); }
+.board-changes li::marker { color: var(--jade); }
+@media (max-width: 520px) {
+  .board-date { margin-left: 0; width: 100%; }
+}
+
+/* ?? ?⑥튂 ?댁뿭: ?몃줈 ?ㅽ겕濡??섏젙 (view??overflow:hidden, panel-body??hidden) ?? */
+.view[data-view="patchnotes"] > .view-head { flex: 0 0 auto; }
+.view[data-view="patchnotes"] > .board {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.view[data-view="patchnotes"] > .board > .board-post { flex: 0 0 auto; }
