@@ -80,7 +80,53 @@ preloadLightning();
 
 const CULTIVATE_CHANNEL_DURATION_MS = 9000;
 let cultivateChannelTimer = null;
+let cultivateChannelRaf = 0;
 let tribulationActive = false;
+
+function setCultivateParticleSpeed(art, rate) {
+  if (!art) return;
+  const spans = art.querySelectorAll('.hero-qi-particles span');
+  for (const span of spans) {
+    if (typeof span.getAnimations !== 'function') continue;
+    for (const anim of span.getAnimations()) {
+      if (anim.animationName === 'qiParticleInward' && Math.abs(anim.playbackRate - rate) > 0.005) {
+        anim.playbackRate = rate;
+      }
+    }
+  }
+}
+
+function startCultivateSpeedFlow(art, durationMs) {
+  if (cultivateChannelRaf) {
+    cancelAnimationFrame(cultivateChannelRaf);
+    cultivateChannelRaf = 0;
+  }
+  try {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  } catch { /* noop */ }
+
+  const start = performance.now();
+  const easeInOut = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+
+  function tick(now) {
+    const elapsed = now - start;
+    if (!art.isConnected || elapsed >= durationMs) {
+      setCultivateParticleSpeed(art, 1);
+      cultivateChannelRaf = 0;
+      return;
+    }
+    const u = elapsed / durationMs;
+    let factor;
+    if (u < 0.35) factor = easeInOut(u / 0.35);
+    else if (u <= 0.65) factor = 1;
+    else factor = easeInOut(1 - (u - 0.65) / 0.35);
+
+    // 기본 속도(1.0x) → 최고(2.6x) → 기본 속도(1.0x)로 연속 가감속
+    setCultivateParticleSpeed(art, 1 + 1.6 * factor);
+    cultivateChannelRaf = requestAnimationFrame(tick);
+  }
+  cultivateChannelRaf = requestAnimationFrame(tick);
+}
 
 // 빌드 버전(package.json)을 헤더 배지에 반영
 initAppVersion().then((v) => {
@@ -412,115 +458,6 @@ function showEventModal(event) {
   }, 100);
 }
 
-function startTribulation(onFinish) {
-  const stage = document.querySelector('.cultivate-art') || document.body;
-  const overlay = document.createElement('div');
-  overlay.className = 'tribulation-stage';
-  const canvas = document.createElement('canvas');
-  canvas.className = 'tribulation-canvas';
-  const text = document.createElement('div');
-  text.className = 'tribulation-text';
-  text.style.opacity = '0';
-  overlay.appendChild(canvas);
-  overlay.appendChild(text);
-  stage.appendChild(overlay);
-
-  const W = stage.clientWidth || 600;
-  const H = stage.clientHeight || 400;
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  const bolts = [];
-  function makeBolt() {
-    const centerX = W * 0.33;
-    const spread = W * 0.55;
-    const startX = centerX + (Math.random() - 0.5) * spread;
-    const startY = 0;
-    const endX = centerX + (Math.random() - 0.5) * W * 0.04;
-    const endY = H * 0.62;
-    const points = [{ x: startX, y: startY }];
-    const steps = 22;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const x = startX + (endX - startX) * t + (Math.random() - 0.5) * 18;
-      const y = startY + (endY - startY) * t + (Math.random() - 0.5) * 6;
-      points.push({ x, y });
-    }
-    const branches = [];
-    for (let b = 0; b < 4; b++) {
-      if (Math.random() < 0.5) {
-        const idx = Math.floor(Math.random() * points.length);
-        const p = points[idx];
-        const bp = [{ x: p.x, y: p.y }];
-        let bx = p.x, by = p.y;
-        for (let j = 0; j < 8; j++) {
-          bx += (Math.random() - 0.5) * 16;
-          by += Math.random() * 10;
-          bp.push({ x: bx, y: by });
-        }
-        branches.push(bp);
-      }
-    }
-    return { points, branches, life: 1.0 };
-  }
-
-  const DURATION = 3000;
-  const start = Date.now();
-  const timer = setInterval(() => {
-    const elapsed = Date.now() - start;
-    if (elapsed >= DURATION) {
-      clearInterval(timer);
-      const res = onFinish();
-      overlay.classList.add(res.success ? '' : 'is-fail');
-      text.innerHTML = `${res.success ? '천겁 통과' : '천겁 실패'}<span class="tribulation-sub">${res.success ? '도가 하늘을 꿰뚫었다' : '벼락이 수련을 막아섰다'}</span>`;
-      text.style.opacity = '1';
-      text.style.animation = 'tribulation-text 1.8s ease-out forwards';
-      setTimeout(() => overlay.remove(), 2000);
-      return;
-    }
-    const wave = Math.floor(elapsed / (DURATION / 9)) + 1;
-    // 현재 wave 수만큼 번개를 추가 (1,2,...,9)
-    const alreadySpawned = bolts.length;
-    const target = (wave * (wave + 1)) / 2;
-    for (let i = alreadySpawned; i < target; i++) {
-      bolts.push(makeBolt());
-    }
-  }, 100);
-
-  function render() {
-    if (!overlay.isConnected) return;
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = bolts.length - 1; i >= 0; i--) {
-      const b = bolts[i];
-      b.life -= 0.016 / 1.5;
-      if (b.life <= 0) { bolts.splice(i, 1); continue; }
-      const alpha = b.life;
-      ctx.strokeStyle = `rgba(200, 230, 255, ${alpha})`;
-      ctx.lineWidth = 1 + Math.random() * 3.5;
-      ctx.shadowColor = 'rgba(120, 190, 255, 0.9)';
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.moveTo(b.points[0].x, b.points[0].y);
-      for (const pt of b.points) ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
-      ctx.lineWidth = 1;
-      ctx.shadowBlur = 8;
-      for (const br of b.branches) {
-        ctx.beginPath();
-        ctx.moveTo(br[0].x, br[0].y);
-        for (const pt of br) ctx.lineTo(pt.x, pt.y);
-        ctx.stroke();
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(render);
-  }
-  requestAnimationFrame(render);
-  return overlay;
-}
-
 function handleAction(action, target) {
   switch (action) {
     case 'page':
@@ -544,6 +481,7 @@ function handleAction(action, target) {
         const art = document.querySelector('.cultivate-art');
         if (art) {
           art.classList.add('is-channeling');
+          startCultivateSpeedFlow(art, CULTIVATE_CHANNEL_DURATION_MS);
           clearTimeout(cultivateChannelTimer);
           cultivateChannelTimer = setTimeout(
             () => art.classList.remove('is-channeling'),
@@ -587,7 +525,8 @@ function handleAction(action, target) {
       state.player.stones = 1e6;
       state.progress.breakthroughCooldownUntil = 0;
       state.progress.tribulationFailStreak = 0;
-      toast(`천겁 테스트 준비 완료 (${realmLabel(state.player.realm).name} 12성)`, 'good');
+      state.progress.cultivateCooldownUntil = 0;
+      toast(`천겁 테스트 준비 완료 (${realmLabel(state.player.realm).name} 12성 · 운기 쿨타임 초기화)`, 'good');
       refreshStats();
       if (activeSub === 'cultivate') updateSubView('cultivate', state);
       break;

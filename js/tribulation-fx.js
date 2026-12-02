@@ -1,11 +1,11 @@
 // 화려한 선협(仙俠) 천겁/도겁(渡劫) 연출 — "진짜 벼락을 맞는 듯한" 풀스크린 이펙트.
 // - 기본 강도(default intensity)
 // - 길이: 6~9초 랜덤 (6000 + Math.random()*3000)
-// - 9장 투명 PNG(img/lightning/frame01..09.png) 위주 + 드문 procedural 벼락, 케릭터 위로 낙뢰
-// - 레이어: 암전/비네트/letterbox + 벼락 + 전체화면 스트로브 + 화면 흔들림 + 줌 펀치 + 파편/기
+// - 28장 투명 PNG(img/lightning/frame01..28.png) 벼락만 사용, 하늘→케릭터 위로 낙뢰
+// - 레이어: 암전/비네트/letterbox + 하늘 낙하→타격 순간 플레어/방향성 스파크/피격 감전 반응 + 화면 흔들림 + 줌 펀치
 // - CSS 주입(index.html 수정 불필요), prefers-reduced-motion 배려
 
-const FRAME_COUNT = 18;
+const FRAME_COUNT = 28;
 const FRAMES = Array.from(
   { length: FRAME_COUNT },
   (_, i) => `img/lightning/frame${String(i + 1).padStart(2, '0')}.png`
@@ -58,7 +58,12 @@ let _preloaded = false;
 export function preloadLightning() {
   if (_preloaded) return;
   _preloaded = true;
-  FRAMES.forEach((src) => { const im = new Image(); im.src = src; _imgs.push(im); });
+  FRAMES.forEach((src) => {
+    const im = new Image();
+    im.src = src;
+    if (typeof im.decode === 'function') im.decode().catch(() => {});
+    _imgs.push(im);
+  });
 }
 
 function reduceMotion() {
@@ -84,58 +89,78 @@ function getCharacterTarget(W, H) {
   return { x: W * 0.5, y: H * 0.6, w: W * 0.18, h: H * 0.4 }; // 폴백
 }
 
-// ── procedural 벼락 (하늘→케릭터, 지그재그 + 가지) ──
+// ── 초점 좌표 설정 ──
 function setFocusTarget(stage, target) {
   stage.style.setProperty('--tribfx-focus-x', `${target.x}px`);
   stage.style.setProperty('--tribfx-focus-y', `${target.y}px`);
 }
 
-function makeProcBolt(W, H, target) {
-  const startX = target.x + rand(-W * 0.14, W * 0.14);   // 하늘 어딘가에서
-  const startY = 0;
-  const endX = target.x + rand(-target.w * 0.15, target.w * 0.15); // 케릭터 위로
-  const endY = target.y;
-  const points = [{ x: startX, y: startY }];
-  const steps = 24;
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: startX + (endX - startX) * t + (Math.random() - 0.5) * (W * 0.02),
-      y: startY + (endY - startY) * t + (Math.random() - 0.5) * 8
-    });
-  }
-  const branches = [];
-  for (let b = 0; b < 4; b++) {
-    if (Math.random() < 0.6) {
-      const idx = 1 + Math.floor(Math.random() * (points.length - 1));
-      const p = points[idx];
-      const bp = [{ x: p.x, y: p.y }];
-      let bx = p.x, by = p.y;
-      const dir = Math.random() < 0.5 ? -1 : 1;
-      for (let j = 0; j < 8; j++) { bx += dir * rand(4, 12); by += rand(4, 12); bp.push({ x: bx, y: by }); }
-      branches.push(bp);
-    }
-  }
-  return { kind: 'proc', points, branches, life: 1, grow: 0, speed: rand(0.06, 0.12) };
-}
-
-// ── 9장 PNG 벼락 (완성 이미지 + 위→아래 reveal + 가산, 케릭터 위로) ──
-function makePngBolt(W, H, target) {
+// ── PNG 벼락 (하늘 전역의 다양한 위치·각도에서 캐릭터를 향해 내리꽂힘) ──
+function makePngBolt(W, H, target, power, climax, delay = 0, reduce = false, skyBias = null) {
   const img = pick(_imgs.length ? _imgs : FRAMES.map((s) => { const im = new Image(); im.src = s; return im; }));
-  const w = Math.min(W * rand(0.14, 0.26), H * 0.45);
-  const h = w * (1024 / 512); // PNG 512x1024 비율
-  // PNG 벼락의 낙뢰 지점이 케릭터 위로 떨어지도록 정렬 (약간의 무작위)
-  const x = target.x - w / 2 + rand(-target.w * 0.25, target.w * 0.25);
-  const y = target.y - h * 0.9 + rand(-h * 0.05, h * 0.05);
-  return { kind: 'png', img, x, y, w, h, life: 1, grow: 0, speed: rand(0.05, 0.1), alpha: rand(0.85, 1) };
+  const hitX = target.x + rand(-target.w * 0.36, target.w * 0.36);
+  const hitY = target.y + rand(-target.h * 0.24, target.h * 0.16);
+
+  // 하늘 최상단(좌측 끝 ~ 우측 끝 넓은 범위)에서 출발점 선택 (다발 시 구역 분산)
+  const startY = -rand(0, 12);
+  const dy = Math.max(120, hitY - startY);
+  const maxReach = dy * 1.05; // 최대 ±46도 안쪽에서 내리꽂히도록 제한
+  const minSkyX = Math.max(0, hitX - maxReach);
+  const maxSkyX = Math.min(W, hitX + maxReach);
+  let startX;
+  if (skyBias == null) {
+    startX = rand(minSkyX, maxSkyX);
+  } else {
+    const span = maxSkyX - minSkyX;
+    const jitter = rand(-0.16, 0.16);
+    const ratio = Math.max(0, Math.min(1, skyBias + jitter));
+    startX = minSkyX + span * ratio;
+  }
+
+  const dist = Math.hypot(hitX - startX, dy);
+  const tilt = Math.atan2(startX - hitX, dy);
+  const h = dist / 0.9;
+  const w = h * (512 / 1024) * rand(0.78, 1.18);
+
+  return {
+    kind: 'png',
+    img,
+    hitX,
+    hitY,
+    w,
+    h,
+    tilt,
+    flipX: Math.random() < 0.5 ? -1 : 1,
+    delay,
+    age: 0,
+    descentDur: reduce ? 0.01 : rand(0.055, 0.085),
+    fadeDur: climax ? 0.25 : 0.19,
+    alpha: rand(0.9, 1),
+    power,
+    climax,
+    impacted: false
+  };
 }
 
-function strokePath(ctx, pts, n) {
-  if (n < 2) return;
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < n; i++) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.stroke();
+// ── 점진적 웨이브 수열 생성 (상한 maxBolts 이내에서 1→1→2→3→4→5→6→8 증가) ──
+function buildEscalatingWaves(maxBolts) {
+  if (maxBolts <= 0) return [];
+  const pattern = [1, 1, 2, 3, 4, 5, 6, 8];
+  const waves = [];
+  let left = maxBolts;
+  for (let i = 0; i < pattern.length && left > 0; i++) {
+    const want = pattern[i];
+    const nextWant = pattern[i + 1];
+    if (left <= want || nextWant == null || left - want < nextWant) {
+      waves.push(left);
+      left = 0;
+      break;
+    }
+    waves.push(want);
+    left -= want;
+  }
+  if (left > 0) waves[waves.length - 1] += left;
+  return waves;
 }
 
 export function startFlashyTribulation(onFinish, opts = {}) {
@@ -171,109 +196,187 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   // body transform(화면 흔들림)에 영향받지 않도록 documentElement에 붙임
   document.documentElement.appendChild(stage);
 
-  const W = window.innerWidth || 800;
-  const H = window.innerHeight || 600;
+  let W = window.innerWidth || 800;
+  let H = window.innerHeight || 600;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  setFocusTarget(stage, getCharacterTarget(W, H));
+  let cachedTarget = getCharacterTarget(W, H);
+  setFocusTarget(stage, cachedTarget);
+
+  function onResize() {
+    W = window.innerWidth || 800;
+    H = window.innerHeight || 600;
+    canvas.width = W; canvas.height = H;
+    cachedTarget = getCharacterTarget(W, H);
+    setFocusTarget(stage, cachedTarget);
+  }
+  window.addEventListener('resize', onResize, { passive: true });
 
   const bolts = [];
-  const particles = [];
+  const sparks = [];
+  const impacts = [];
   let totalStrikes = 0; // 벼락 누적 개수 (최대 30)
 
-  // 화면 흔들림 (감쇠)
+  // 화면 흔들림 + 순간 줌 펀치 (GPU 레이어 승격으로 렉 방지)
   const body = document.body;
   const bodyTransform = body.style.transform;
-  let shakeUntil = 0, shakePower = 0;
-  function doShake(power, ms) { if (!shakeEnabled || reduce) return; shakePower = power * intensity; shakeUntil = performance.now() + ms; }
+  const bodyWillChange = body.style.willChange;
+  body.style.willChange = 'transform';
+  stage.style.willChange = 'transform';
+  let shakeUntil = 0, shakePower = 0, zoomPunch = 0;
+  function doShake(power, ms, climax) {
+    if (!shakeEnabled || reduce) return;
+    shakePower = power * intensity;
+    shakeUntil = performance.now() + ms;
+    zoomPunch = Math.max(zoomPunch, (climax ? 0.026 : 0.014) * intensity);
+  }
 
-  // 전체화면 스트로브
+  // 전체화면 스트로브 (이전 애니메이션 취소 후 재시작)
+  let activeFlashAnim = null;
   function doFlash(color, ms) {
     if (!flashEnabled) return; // 광과민성: 화면 번쩍임 끔
     if (reduce) ms = Math.min(ms, 60);
     flash.style.background = color;
-    flash.animate([{ opacity: 0.9 * intensity }, { opacity: 0 }], { duration: ms, easing: 'linear' });
+    try {
+      if (activeFlashAnim) activeFlashAnim.cancel();
+      activeFlashAnim = flash.animate([{ opacity: 0.72 * intensity }, { opacity: 0 }], { duration: ms, easing: 'ease-out' });
+    } catch { /* noop */ }
   }
 
-  // 파편/기 입자
-  function spawnSparks(x, y, n) {
-    if (reduce) n = Math.min(n, 6);
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = rand(60, 320) * intensity;
-      particles.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rand(20, 120),
-        life: 1, size: rand(1.5, 4), color: pick(['#dbe9ff', '#a9c8ff', '#c9b8ff', '#ffffff'])
+  // 캐릭터 피격 감전 반응 (가벼운 과노출 + 미세 충격 떨림)
+  let activeCharAnim = null;
+  function triggerCharacterShock(climax) {
+    if (reduce || (!flashEnabled && !shakeEnabled)) return;
+    const heroImg =
+      document.querySelector('.cultivate-art .hero-character img') ||
+      document.querySelector('.hero-character img');
+    if (!heroImg || typeof heroImg.animate !== 'function') return;
+
+    const dx = shakeEnabled ? rand(-5, 5) * (climax ? 1.4 : 1) : 0;
+    const dy = shakeEnabled ? rand(2, 5) * (climax ? 1.3 : 1) : 0;
+
+    try {
+      if (activeCharAnim) activeCharAnim.cancel();
+      activeCharAnim = heroImg.animate(
+        [
+          { filter: flashEnabled ? 'brightness(2.2) contrast(1.25)' : 'none', transform: `translate(${dx}px, ${dy}px) scale(0.985)` },
+          { filter: flashEnabled ? 'brightness(1.3)' : 'none', transform: `translate(${-dx * 0.4}px, ${-dy * 0.3}px) scale(1.008)`, offset: 0.4 },
+          { filter: 'none', transform: 'translate(0, 0) scale(1)' }
+        ],
+        { duration: climax ? 190 : 130, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
+      );
+    } catch { /* noop */ }
+  }
+
+  // 타격 지점 날카로운 방향성 스파크 + 고열 섬광 (원형 도트 제거)
+  function spawnImpact(x, y, climax) {
+    const scale = (climax ? 1.45 : 1) * intensity;
+    impacts.push({
+      x,
+      y,
+      life: 1,
+      duration: climax ? 0.22 : 0.16,
+      radius: (climax ? 115 : 82) * scale,
+      flareW: (climax ? 290 : 200) * scale
+    });
+
+    let count = climax ? 22 : 16;
+    if (reduce) count = Math.min(count, 6);
+    // 다발 낙뢰 시 과도한 누적 방지
+    if (sparks.length > 140) count = Math.min(count, 8);
+    for (let i = 0; i < count; i++) {
+      // 좌우와 위쪽으로 날카롭게 튀는 스파크 위주 (바닥으로 처지는 거품 배제)
+      const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05) + (Math.random() < 0.25 ? Math.PI : 0);
+      const speed = rand(320, 880) * scale;
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+      const maxLife = rand(0.14, 0.34);
+      sparks.push({
+        x: x + rand(-8, 8),
+        y: y + rand(-6, 6),
+        vx,
+        vy,
+        life: maxLife,
+        maxLife,
+        width: rand(1.2, 2.6),
+        glowColor: pick(['#ffae2b', '#ffd166', '#ff8c1a']),
+        coreColor: '#fffdf2'
       });
     }
   }
 
-  function strike(kind, climax = false, progress = 0.5) {
-    const target = getCharacterTarget(W, H); // 수련화면 케릭터 위로
+  function onBoltImpact(b) {
+    if (b.impacted) return;
+    b.impacted = true;
+    doFlash(b.climax ? 'rgba(255,244,210,1)' : 'rgba(255,232,175,1)', b.climax ? 130 : 80);
+    doShake(b.power, b.climax ? 380 : 220, b.climax);
+    triggerCharacterShock(b.climax);
+    spawnImpact(b.hitX, b.hitY, b.climax);
+  }
 
-    // 시간이 지날수록 더 빠르고 강하게: power/intensity ramp
+  function strike(count = 1, climax = false, progress = 0.5) {
+    const remaining = maxBolts - totalStrikes;
+    const spawnCount = Math.min(count, remaining);
+    if (spawnCount <= 0) return;
+    totalStrikes += spawnCount;
+
+    const target = cachedTarget; // 매 프레임 DOM 측정 대신 캐시된 좌표 사용
+    // 시간이 지날수록 더 강하게: power/intensity ramp
     const ramp = 1 + progress * 0.9;
-    const power = (climax ? 16 : 9) * intensity * ramp;
+    const power = (climax ? 16 : 9 + Math.min(5, spawnCount)) * intensity * ramp;
+    const stepMin = spawnCount >= 5 ? 0.058 : spawnCount >= 3 ? 0.068 : 0.085;
+    const stepMax = spawnCount >= 5 ? 0.085 : spawnCount >= 3 ? 0.100 : 0.125;
 
-    // PNG 우선 + 더 많이, 더 자주 (시간이 지날수록 pngCount 증가)
-    const baseCount = climax ? 3 : (progress < 0.3 ? 1 : (Math.random() < 0.5 ? 2 : 1));
-    const pngCount = kind === 'png' ? baseCount : 0;
+    // 같은 웨이브 내 벼락이 한곳에 뭉치지 않도록 하늘 구역을 섞어 분산
+    const biases = Array.from({ length: spawnCount }, (_, idx) => (spawnCount === 1 ? null : idx / (spawnCount - 1)));
+    for (let i = biases.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [biases[i], biases[j]] = [biases[j], biases[i]];
+    }
 
-    // 최대 30개까지만 벼락이 내리치도록 상한
-    const added = pngCount + (pngCount === 0 ? 1 : 0) + (climax ? 3 : 0);
-    if (totalStrikes + added > maxBolts) return; // 상한 초과 → 더 이상 내리치지 않음
-    totalStrikes += added;
-
-    for (let i = 0; i < pngCount; i++) bolts.push(makePngBolt(W, H, target));
-    if (pngCount === 0) bolts.push(makeProcBolt(W, H, target)); // 드문 procedural
-
-    doFlash(climax ? 'rgba(230,240,255,1)' : 'rgba(210,230,255,1)', climax ? 140 : 90);
-    doShake(power, climax ? 420 : 260);
-    spawnSparks(target.x, target.y, climax ? 46 : 24);
-
-    // 클라이맥스: PNG 벼락 추가로 더 많이
-    if (climax) {
-      for (let i = 0; i < 3; i++) bolts.push(makePngBolt(W, H, target));
+    let accDelay = 0;
+    for (let i = 0; i < spawnCount; i++) {
+      // 클라이맥스 막바지 2발은 살짝 더 타이트하게 마무리
+      const lastBurst = climax && i >= spawnCount - 2;
+      if (i > 0) accDelay += lastBurst ? rand(0.035, 0.055) : rand(stepMin, stepMax);
+      bolts.push(makePngBolt(W, H, target, power, climax, accDelay, reduce, biases[i]));
     }
   }
 
-  // ── 타이밍 스케줄: 처음 천천히 → 시간이 지날수록 빠르고 강하게 ──
-  const schedule = [];
-  let t = DURATION * 0.15;               // 예고 후 첫 벼락 (천천히 시작)
-  schedule.push({ t, kind: 'png' });
-  // 처음: 간격 큼(느림) → 중반 → 후반: 간격 작음(빠름)
-  while (t < DURATION * 0.86) {
-    const progress = t / DURATION;
-    const gap = progress < 0.3 ? rand(420, 620) : progress < 0.6 ? rand(220, 360) : rand(120, 200);
-    t += gap;
-    if (t >= DURATION * 0.86) break;
-    schedule.push({ t, kind: Math.random() < 0.12 ? 'proc' : 'png' }); // PNG 위주
-  }
-  schedule.push({ t: DURATION * 0.90, kind: 'climax' }); // 클라이맥스
-  schedule.sort((a, b) => a.t - b.t);
+  // ── 타이밍 스케줄: 점진적으로 개수가 늘어나는 단계별 천겁 ──
+  const waves = buildEscalatingWaves(maxBolts);
+  const schedule = waves.map((count, i) => {
+    const frac = waves.length === 1 ? 0.5 : i / (waves.length - 1);
+    const t = DURATION * (0.12 + 0.68 * Math.pow(frac, 0.92));
+    const isClimax = i === waves.length - 1 && (waves.length >= 3 || count >= 3);
+    return { t, count, climax: isClimax, progress: frac };
+  });
   let schedIdx = 0;
 
   const start = performance.now();
+  let lastNow = start;
   let raf = 0, done = false;
 
   function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+    lastNow = now;
     const elapsed = now - start;
-    setFocusTarget(stage, getCharacterTarget(W, H));
 
-    // 스케줄된 벼락
+    // 스케줄된 웨이브 발동
     while (schedIdx < schedule.length && elapsed >= schedule[schedIdx].t) {
       const s = schedule[schedIdx++];
-      if (s.kind === 'climax') strike('png', true, 1);
-      else strike(s.kind, false, elapsed / DURATION);
+      strike(s.count, s.climax, s.progress);
     }
 
-    // 화면 흔들림 적용
-    if (!reduce && now < shakeUntil) {
-      const k = (shakeUntil - now) / 300;
+    // 화면 흔들림 + 줌 펀치 적용
+    zoomPunch = Math.max(0, zoomPunch - dt * 0.18);
+    if (!reduce && (now < shakeUntil || zoomPunch > 0.001)) {
+      const k = now < shakeUntil ? (shakeUntil - now) / 300 : 0;
       const dx = (Math.random() - 0.5) * 2 * shakePower * k;
       const dy = (Math.random() - 0.5) * 2 * shakePower * k;
       const rot = (Math.random() - 0.5) * k;
-      body.style.transform = `translate(${dx}px,${dy}px) rotate(${rot}deg)`;
+      const sc = 1 + zoomPunch;
+      body.style.transform = `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${sc})`;
       stage.style.transform = `translate(${dx * 0.4}px,${dy * 0.4}px)`;
     } else {
       body.style.transform = bodyTransform || '';
@@ -284,47 +387,147 @@ export function startFlashyTribulation(onFinish, opts = {}) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
 
-    // procedural + PNG 벼락
+    // PNG 벼락: 하늘에서 가속 낙하 → 타격 순간 폭발(쾅!) → 감전 점멸 소멸
     for (let i = bolts.length - 1; i >= 0; i--) {
       const b = bolts[i];
-      b.grow = Math.min(1, b.grow + b.speed);
-      b.life -= 0.012;
-      if (b.life <= 0) { bolts.splice(i, 1); continue; }
-      const alpha = Math.max(0, b.life);
-      if (b.kind === 'proc') {
-        ctx.strokeStyle = `rgba(200,230,255,${alpha})`;
-        ctx.lineWidth = 1 + Math.random() * 3.5;
-        ctx.shadowColor = 'rgba(120,190,255,0.95)';
-        ctx.shadowBlur = 12;
-        strokePath(ctx, b.points, Math.max(2, Math.floor(b.points.length * b.grow)));
-        ctx.lineWidth = 1; ctx.shadowBlur = 8;
-        for (const br of b.branches) strokePath(ctx, br, br.length);
-      } else {
-        const img = b.img;
-        if (img && (img.complete || img.naturalWidth) && img.naturalWidth) {
-          try {
-            ctx.shadowBlur = 0;
-            ctx.shadowColor = 'transparent';
-            ctx.globalAlpha = alpha * (b.alpha ?? 1);
-            ctx.save();
-            // 위→아래 reveal
-            ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h * b.grow); ctx.clip();
-            ctx.drawImage(img, b.x, b.y, b.w, b.h);
-            ctx.restore();
-            ctx.globalAlpha = 1;
-          } catch { /* noop */ }
-        }
+      if (b.delay > 0) {
+        b.delay -= dt;
+        continue;
       }
+
+      b.age += dt;
+      if (!b.impacted && b.age >= b.descentDur) {
+        onBoltImpact(b);
+      }
+
+      const impactAge = b.age - b.descentDur;
+      if (b.impacted && impactAge >= b.fadeDur) {
+        bolts.splice(i, 1);
+        continue;
+      }
+
+      const img = b.img;
+      if (!img || !(img.complete || img.naturalWidth) || !img.naturalWidth) continue;
+
+      try {
+        ctx.save();
+        ctx.translate(b.hitX, b.hitY);
+        ctx.rotate(b.tilt);
+        ctx.scale(b.flipX, 1);
+
+        const dx = -b.w * 0.5;
+        const dy = -b.h * 0.9;
+
+        if (!b.impacted) {
+          // 1단계: 하늘 상단에서 빠르게 내리꽂히는 선도 줄기 (clip 없이 소스 크롭으로 고속 렌더)
+          const u = Math.min(1, b.age / b.descentDur);
+          const p = 0.25 * u + 0.75 * u * u;
+          const srcRatio = Math.max(0.06, 0.85 * p);
+          const iw = img.naturalWidth || 512;
+          const ih = img.naturalHeight || 1024;
+          const sh = Math.max(1, ih * srcRatio);
+          const revealH = Math.max(1, b.h * srcRatio);
+          const tipY = dy + revealH;
+
+          ctx.globalAlpha = b.alpha;
+          ctx.drawImage(img, 0, 0, iw, sh, dx, dy, b.w, revealH);
+
+          // 내리꽂히는 벼락 선두의 고열 빛덩이
+          const tipR = Math.max(16, b.w * 0.16);
+          const tg = ctx.createRadialGradient(0, tipY, 0, 0, tipY, tipR);
+          tg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          tg.addColorStop(0.4, 'rgba(255, 230, 140, 0.7)');
+          tg.addColorStop(1, 'rgba(255, 170, 40, 0)');
+          ctx.fillStyle = tg;
+          ctx.beginPath();
+          ctx.arc(0, tipY, tipR, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 2단계: 타격 직후 쾅! 과충전 서지 + 매끄러운 감쇠 소멸 (끊기는 점멸 제거)
+          const fadeT = Math.max(0, 1 - impactAge / b.fadeDur);
+          ctx.globalAlpha = Math.pow(fadeT, 1.35) * b.alpha;
+          ctx.drawImage(img, dx, dy, b.w, b.h);
+
+          // 타격 직후 65ms 동안 강한 에너지 서지
+          if (impactAge < 0.065) {
+            const surge = 1 - impactAge / 0.065;
+            ctx.save();
+            ctx.scale(1 + 0.06 * surge, 1 + 0.02 * surge);
+            ctx.globalAlpha = surge * 0.85;
+            ctx.drawImage(img, dx, dy, b.w, b.h);
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      } catch { /* noop */ }
     }
 
-    // 파편/기 입자
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 240 / 60; p.life -= 0.02;
-      if (p.life <= 0) { particles.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    // 타격 지점 고열 섬광 + 가로 아나모픽 플레어 (원형 도트 없음)
+    for (let i = impacts.length - 1; i >= 0; i--) {
+      const im = impacts[i];
+      im.life -= dt / im.duration;
+      if (im.life <= 0) { impacts.splice(i, 1); continue; }
+      const a = Math.max(0, im.life);
+      const ease = 1 - Math.pow(1 - a, 2);
+
+      // 중심 고열 섬광
+      const r = im.radius * (0.45 + 0.55 * (1 - a));
+      const g = ctx.createRadialGradient(im.x, im.y, 0, im.x, im.y, r);
+      g.addColorStop(0, `rgba(255, 255, 255, ${0.95 * ease})`);
+      g.addColorStop(0.25, `rgba(255, 232, 150, ${0.75 * ease})`);
+      g.addColorStop(0.6, `rgba(255, 175, 45, ${0.28 * ease})`);
+      g.addColorStop(1, 'rgba(255, 140, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(im.x, im.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 가로 아나모픽 섬광
+      const fw = im.flareW * (0.65 + 0.5 * (1 - a));
+      const fh = Math.max(1.5, 6 * ease);
+      ctx.fillStyle = `rgba(255, 248, 220, ${0.9 * ease})`;
+      ctx.beginPath();
+      ctx.moveTo(im.x - fw, im.y);
+      ctx.lineTo(im.x, im.y - fh);
+      ctx.lineTo(im.x + fw, im.y);
+      ctx.lineTo(im.x, im.y + fh);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 날카로운 방향성 스파크 섬광 (선형 궤적)
+    const drag = Math.pow(0.06, dt);
+    ctx.lineCap = 'round';
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life -= dt;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.vx *= drag;
+      p.vy = p.vy * drag + 520 * dt;
+      // 궤적이 자연스럽게 튀도록 미세 진동
+      p.x += p.vx * dt + rand(-1.2, 1.2);
+      p.y += p.vy * dt + rand(-1.2, 1.2);
+
+      const alpha = Math.max(0, p.life / p.maxLife);
+      const tx = p.x - p.vx * 0.022;
+      const ty = p.y - p.vy * 0.022;
+
+      ctx.globalAlpha = alpha * 0.75;
+      ctx.strokeStyle = p.glowColor;
+      ctx.lineWidth = p.width * 2.1;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = p.coreColor;
+      ctx.lineWidth = p.width * 0.85;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -336,8 +539,19 @@ export function startFlashyTribulation(onFinish, opts = {}) {
 
   function cleanup() {
     cancelAnimationFrame(raf);
+    window.removeEventListener('resize', onResize);
+    if (activeFlashAnim) {
+      try { activeFlashAnim.cancel(); } catch { /* noop */ }
+      activeFlashAnim = null;
+    }
+    if (activeCharAnim) {
+      try { activeCharAnim.cancel(); } catch { /* noop */ }
+      activeCharAnim = null;
+    }
     body.style.transform = bodyTransform || '';
+    body.style.willChange = bodyWillChange || '';
     stage.style.transform = '';
+    stage.style.willChange = '';
   }
 
   function finish() {
