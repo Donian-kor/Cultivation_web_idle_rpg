@@ -56,7 +56,16 @@ export function renderCultivate(state) {
           <span class="hero-qi-aura"></span>
           <span class="hero-qi-vortex"></span>
           <div class="hero-qi-particles" aria-hidden="true">
-            ${Array.from({ length: 50 }, (_, i) => `<span style="--i:${i}"></span>`).join('')}
+            ${Array.from({ length: 35 }, (_, i) => `<span style="--i:${i}"></span>`).join('')}
+          </div>
+          <div class="hero-qi-particles hero-qi-particles-boost is-tier-1" aria-hidden="true">
+            ${Array.from({ length: 10 }, (_, i) => `<span style="--i:${35 + i}"></span>`).join('')}
+          </div>
+          <div class="hero-qi-particles hero-qi-particles-boost is-tier-2" aria-hidden="true">
+            ${Array.from({ length: 10 }, (_, i) => `<span style="--i:${45 + i}"></span>`).join('')}
+          </div>
+          <div class="hero-qi-particles hero-qi-particles-boost is-tier-3" aria-hidden="true">
+            ${Array.from({ length: 10 }, (_, i) => `<span style="--i:${55 + i}"></span>`).join('')}
           </div>
           <img src="img/cultivate-${avatar}.png" alt="" loading="lazy" />
         </div>
