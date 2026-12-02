@@ -1,8 +1,8 @@
 // 화려한 선협(仙俠) 천겁/도겁(渡劫) 연출 — "진짜 벼락을 맞는 듯한" 풀스크린 이펙트.
 // - 기본 강도(default intensity)
 // - 길이: 6~9초 랜덤 (6000 + Math.random()*3000)
-// - 28장 투명 PNG(img/lightning/frame01..28.png) 벼락만 사용, 하늘→케릭터 위로 낙뢰
-// - 레이어: 암전/비네트/letterbox + 하늘 낙하→타격 순간 플레어/방향성 스파크/피격 감전 반응 + 화면 흔들림 + 줌 펀치
+// - 28장 투명 PNG(img/lightning/frame01..28.png) + 먹구름(img/cloud.png) 하강 연계
+// - 레이어: 암전/비네트/letterbox + 하강 먹구름 + 하늘 낙하→타격 플레어/스파크/피격 감전 + 화면 흔들림 + 줌 펀치
 // - CSS 주입(index.html 수정 불필요), prefers-reduced-motion 배려
 
 const FRAME_COUNT = 28;
@@ -10,36 +10,111 @@ const FRAMES = Array.from(
   { length: FRAME_COUNT },
   (_, i) => `img/lightning/frame${String(i + 1).padStart(2, '0')}.png`
 );
+const CLOUD_SRC = 'img/cloud.png';
 
-const DURATION_MIN = 6000; // 6초
+const DURATION_MIN = 7000; // 7초
 const DURATION_MAX = 9000; // 9초
 const MAX_BOLTS = 30; // 벼락 최대 개수 (상한)
+const CLOUD_FALLBACK_WIDTH = 2172;
+const CLOUD_FALLBACK_HEIGHT = 362;
+const CLOUD_STOP_RATIO = 0.68;
+const LIGHTNING_START_RATIO = 0.42;
+const CLOUD_DESCEND_RATIO = 0.22;
+const FIRST_STRIKE_RATIO = 0.16;
+const LAST_STRIKE_RATIO = 0.82;
+const FIRST_BOLT_DESCENT_SECONDS = 0.42;
+const LAST_BOLT_DESCENT_SECONDS = 0.10;
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+export function buildStrikeSchedule(duration, waves) {
+  return waves.map((count, i) => {
+    const progress = waves.length <= 1 ? 0 : i / (waves.length - 1);
+    const acceleratedProgress = Math.pow(progress, 0.68);
+    const timeRatio = FIRST_STRIKE_RATIO + (LAST_STRIKE_RATIO - FIRST_STRIKE_RATIO) * acceleratedProgress;
+    const isClimax = i === waves.length - 1 && (waves.length >= 3 || count >= 3);
+    return { t: duration * timeRatio, count, climax: isClimax, progress };
+  });
+}
+
+function getCloudHeight(viewWidth, viewHeight, imageWidth, imageHeight) {
+  const aspect = imageWidth > 0 && imageHeight > 0 ? imageHeight / imageWidth : CLOUD_FALLBACK_HEIGHT / CLOUD_FALLBACK_WIDTH;
+  return Math.max(0, Math.min(viewHeight * 0.48, viewWidth * aspect));
+}
+
+export function getCloudStopY(viewWidth, viewHeight, imageWidth = CLOUD_FALLBACK_WIDTH, imageHeight = CLOUD_FALLBACK_HEIGHT) {
+  return getCloudHeight(viewWidth, viewHeight, imageWidth, imageHeight) * CLOUD_STOP_RATIO;
+}
+
+export function getLightningStartY(viewWidth, viewHeight, imageWidth = CLOUD_FALLBACK_WIDTH, imageHeight = CLOUD_FALLBACK_HEIGHT) {
+  return getCloudHeight(viewWidth, viewHeight, imageWidth, imageHeight) * LIGHTNING_START_RATIO;
+}
 
 const CSS = `
 .tribfx-stage{
   position:fixed; inset:0; z-index:10000; pointer-events:none; overflow:hidden;
   background:
-    radial-gradient(ellipse 42% 52% at var(--tribfx-focus-x, 50%) var(--tribfx-focus-y, 50%), rgba(30,36,64,0.38) 0%, rgba(7,11,26,0.68) 70%, rgba(0,0,0,0.82) 100%);
-  animation:tribfx-in .18s ease-out; opacity:1;
+    radial-gradient(ellipse 21% 26% at var(--tribfx-focus-x, 50%) var(--tribfx-focus-y, 50%), rgba(30,36,64,0.38) 0%, rgba(7,11,26,0.68) 70%, rgba(0,0,0,0.82) 100%);
+  animation:tribfx-in .28s ease-out; opacity:1;
 }
 .tribfx-stage.is-fail{ background:
-    radial-gradient(ellipse 42% 52% at var(--tribfx-focus-x, 50%) var(--tribfx-focus-y, 50%), rgba(72,18,28,0.42) 0%, rgba(18,5,10,0.72) 70%, rgba(0,0,0,0.84) 100%); }
+  radial-gradient(ellipse 21% 26% at var(--tribfx-focus-x, 50%) var(--tribfx-focus-y, 50%), rgba(72,18,28,0.42) 0%, rgba(18,5,10,0.72) 70%, rgba(0,0,0,0.84) 100%); }
 @keyframes tribfx-in{ from{opacity:0} to{opacity:1} }
-.tribfx-canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
-.tribfx-vignette{position:absolute; inset:0; box-shadow:inset 0 0 150px 45px rgba(0,0,0,.58); pointer-events:none;}
-.tribfx-letterbox{position:absolute; left:0; right:0; height:8%; background:rgba(0,0,0,.72); pointer-events:none;}
+.tribfx-cloud{
+  position:absolute; z-index:2; top:0; left:0; display:block;
+  width:100%; height:auto; max-width:none; max-height:48vh;
+  object-fit:cover; object-position:50% 100%;
+  margin:0; padding:0; opacity:0;
+  transform:translate3d(0, calc(-100% - 12px), 0) scale(1.018);
+  transform-origin:50% 0;
+  filter:blur(7px);
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
+  will-change:transform, opacity, filter;
+}
+.tribfx-cloud.is-ready{
+  animation:tribfx-cloud-descend var(--tribfx-cloud-dur, 5000ms) cubic-bezier(.2,.8,.2,1) 0s 1 forwards;
+}
+@keyframes tribfx-cloud-descend{
+  0%{
+    opacity:0;
+    transform:translate3d(0, calc(-100% - 12px), 0) scale(1.018);
+    filter:blur(7px);
+  }
+  12%{
+    opacity:.34;
+    transform:translate3d(0, calc(-100% + var(--tribfx-cloud-mid-y, 0px)), 0) scale(1.01);
+    filter:blur(4px);
+  }
+  36%{
+    opacity:.82;
+    transform:translate3d(0, calc(-100% + var(--tribfx-cloud-near-y, 0px)), 0) scale(1.005);
+    filter:blur(1.8px);
+  }
+  100%{
+    opacity:1;
+    transform:translate3d(0, calc(-100% + var(--tribfx-cloud-stop-y, 0px)), 0) scale(1);
+    filter:blur(0);
+  }
+}
+.tribfx-canvas{position:absolute; inset:0; z-index:3; width:100%; height:100%; display:block;}
+.tribfx-flash{position:absolute; inset:0; z-index:4; mix-blend-mode:screen; pointer-events:none; opacity:0;}
+.tribfx-vignette{position:absolute; inset:0; z-index:5; box-shadow:inset 0 0 150px 45px rgba(0,0,0,.58); pointer-events:none;}
+.tribfx-letterbox{position:absolute; left:0; right:0; z-index:1; height:8%; background:rgba(0,0,0,.72); pointer-events:none;}
 .tribfx-letterbox.top{top:0;} .tribfx-letterbox.bottom{bottom:0;}
-.tribfx-flash{position:absolute; inset:0; mix-blend-mode:screen; pointer-events:none; opacity:0;}
-.tribfx-text{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center;
+.tribfx-text{position:absolute; left:50%; top:50%; z-index:6; transform:translate(-50%,-50%); text-align:center;
   font-weight:800; color:#eaf2ff; text-shadow:0 0 18px rgba(120,180,255,.95),0 0 40px rgba(80,140,255,.7);
   letter-spacing:.08em; opacity:0; pointer-events:none; font-size:clamp(20px,4vw,40px);}
 .tribfx-text .tribfx-sub{display:block; margin-top:.4em; font-size:.5em; letter-spacing:.04em; opacity:.85; font-weight:600;}
 .tribfx-stage.is-fail .tribfx-text{color:#ffd9d9; text-shadow:0 0 18px rgba(255,80,80,.95),0 0 40px rgba(200,40,40,.7);}
 @media (prefers-reduced-motion: reduce){
   .tribfx-stage{animation:none;}
+  .tribfx-cloud.is-ready{
+    animation:none;
+    opacity:1;
+    transform:translate3d(0, calc(-100% + var(--tribfx-cloud-stop-y, 0px)), 0) scale(1);
+    filter:none;
+  }
 }
 `;
 
@@ -54,6 +129,7 @@ function injectStyles() {
 }
 
 const _imgs = [];
+let _cloudImg = null;
 let _preloaded = false;
 export function preloadLightning() {
   if (_preloaded) return;
@@ -64,6 +140,9 @@ export function preloadLightning() {
     if (typeof im.decode === 'function') im.decode().catch(() => {});
     _imgs.push(im);
   });
+  _cloudImg = new Image();
+  _cloudImg.src = CLOUD_SRC;
+  if (typeof _cloudImg.decode === 'function') _cloudImg.decode().catch(() => {});
 }
 
 function reduceMotion() {
@@ -95,14 +174,14 @@ function setFocusTarget(stage, target) {
   stage.style.setProperty('--tribfx-focus-y', `${target.y}px`);
 }
 
-// ── PNG 벼락 (하늘 전역의 다양한 위치·각도에서 캐릭터를 향해 내리꽂힘) ──
-function makePngBolt(W, H, target, power, climax, delay = 0, reduce = false, skyBias = null) {
+// ── PNG 벼락 (하강하는 먹구름 전역의 다양한 위치·각도에서 캐릭터를 향해 내리꽂힘) ──
+function makePngBolt(W, H, target, power, climax, delay = 0, reduce = false, skyBias = null, cloudStartY = 0, progress = 0) {
   const img = pick(_imgs.length ? _imgs : FRAMES.map((s) => { const im = new Image(); im.src = s; return im; }));
   const hitX = target.x + rand(-target.w * 0.36, target.w * 0.36);
   const hitY = target.y + rand(-target.h * 0.24, target.h * 0.16);
 
-  // 하늘 최상단(좌측 끝 ~ 우측 끝 넓은 범위)에서 출발점 선택 (다발 시 구역 분산)
-  const startY = -rand(0, 12);
+  // 고정된 먹구름 하단선에서 벼락이 출발한다.
+  const startY = cloudStartY;
   const dy = Math.max(120, hitY - startY);
   const maxReach = dy * 1.05; // 최대 ±46도 안쪽에서 내리꽂히도록 제한
   const minSkyX = Math.max(0, hitX - maxReach);
@@ -121,6 +200,8 @@ function makePngBolt(W, H, target, power, climax, delay = 0, reduce = false, sky
   const tilt = Math.atan2(startX - hitX, dy);
   const h = dist / 0.9;
   const w = h * (512 / 1024) * rand(0.78, 1.18);
+  const descentBase = FIRST_BOLT_DESCENT_SECONDS
+    + (LAST_BOLT_DESCENT_SECONDS - FIRST_BOLT_DESCENT_SECONDS) * progress;
 
   return {
     kind: 'png',
@@ -133,7 +214,7 @@ function makePngBolt(W, H, target, power, climax, delay = 0, reduce = false, sky
     flipX: Math.random() < 0.5 ? -1 : 1,
     delay,
     age: 0,
-    descentDur: reduce ? 0.01 : rand(0.055, 0.085),
+    descentDur: reduce ? 0.01 : rand(descentBase * 0.9, descentBase * 1.1),
     fadeDur: climax ? 0.25 : 0.19,
     alpha: rand(0.9, 1),
     power,
@@ -173,10 +254,20 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   const maxBolts = Math.max(0, Math.min(MAX_BOLTS, Math.floor(opts.maxBolts == null ? MAX_BOLTS : opts.maxBolts)));
   const flashEnabled = opts.flash !== false;
   const shakeEnabled = opts.shake !== false; // 광과민성: 화면 흔들림 끔
-  const DURATION = rand(DURATION_MIN, DURATION_MAX);             // 6~9초 랜덤
+  const DURATION = rand(DURATION_MIN, DURATION_MAX);             // 6.5~8.8초 랜덤
+  const cloudDurMs = Math.round(DURATION * CLOUD_DESCEND_RATIO);
 
   const stage = document.createElement('div');
   stage.className = 'tribfx-stage';
+
+  const cloud = document.createElement('img');
+  cloud.className = 'tribfx-cloud';
+  cloud.alt = '';
+  cloud.draggable = false;
+  cloud.style.setProperty('--tribfx-cloud-dur', `${cloudDurMs}ms`);
+  cloud.addEventListener('error', () => { cloud.style.display = 'none'; }, { once: true });
+  cloud.src = CLOUD_SRC;
+  cloud.classList.add('is-ready');
 
   const canvas = document.createElement('canvas');
   canvas.className = 'tribfx-canvas';
@@ -187,11 +278,12 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   const ltBot = document.createElement('div'); ltBot.className = 'tribfx-letterbox bottom';
   const text = document.createElement('div'); text.className = 'tribfx-text'; text.style.opacity = '0';
 
+  stage.appendChild(ltTop);
+  stage.appendChild(ltBot);
+  stage.appendChild(cloud);
   stage.appendChild(canvas);
   stage.appendChild(flash);
   stage.appendChild(vignette);
-  stage.appendChild(ltTop);
-  stage.appendChild(ltBot);
   stage.appendChild(text);
   // body transform(화면 흔들림)에 영향받지 않도록 documentElement에 붙임
   document.documentElement.appendChild(stage);
@@ -201,6 +293,11 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   let cachedTarget = getCharacterTarget(W, H);
+  let cloudStopY = getCloudStopY(W, H, _cloudImg?.naturalWidth, _cloudImg?.naturalHeight);
+  let lightningStartY = getLightningStartY(W, H, _cloudImg?.naturalWidth, _cloudImg?.naturalHeight);
+  cloud.style.setProperty('--tribfx-cloud-stop-y', `${cloudStopY}px`);
+  cloud.style.setProperty('--tribfx-cloud-mid-y', `${cloudStopY * 0.45}px`);
+  cloud.style.setProperty('--tribfx-cloud-near-y', `${cloudStopY * 0.85}px`);
   setFocusTarget(stage, cachedTarget);
 
   function onResize() {
@@ -208,6 +305,11 @@ export function startFlashyTribulation(onFinish, opts = {}) {
     H = window.innerHeight || 600;
     canvas.width = W; canvas.height = H;
     cachedTarget = getCharacterTarget(W, H);
+    cloudStopY = getCloudStopY(W, H, _cloudImg?.naturalWidth, _cloudImg?.naturalHeight);
+    lightningStartY = getLightningStartY(W, H, _cloudImg?.naturalWidth, _cloudImg?.naturalHeight);
+    cloud.style.setProperty('--tribfx-cloud-stop-y', `${cloudStopY}px`);
+    cloud.style.setProperty('--tribfx-cloud-mid-y', `${cloudStopY * 0.45}px`);
+    cloud.style.setProperty('--tribfx-cloud-near-y', `${cloudStopY * 0.85}px`);
     setFocusTarget(stage, cachedTarget);
   }
   window.addEventListener('resize', onResize, { passive: true });
@@ -305,10 +407,28 @@ export function startFlashyTribulation(onFinish, opts = {}) {
     }
   }
 
+  // 먹구름 하강 완료 이후 클라이맥스 낙뢰 시 구름 내부 번쩍임
+  let activeCloudAnim = null;
+  function flashCloud(climax) {
+    if (!flashEnabled || reduce || !cloud.isConnected) return;
+    if ((performance.now() - start) < cloudDurMs * 0.98) return;
+    try {
+      if (activeCloudAnim) activeCloudAnim.cancel();
+      activeCloudAnim = cloud.animate(
+        [
+          { filter: `brightness(${climax ? 1.65 : 1.35}) contrast(1.12)` },
+          { filter: 'brightness(1)' }
+        ],
+        { duration: climax ? 180 : 120, easing: 'ease-out' }
+      );
+    } catch { /* noop */ }
+  }
+
   function onBoltImpact(b) {
     if (b.impacted) return;
     b.impacted = true;
     doFlash(b.climax ? 'rgba(255,244,210,1)' : 'rgba(255,232,175,1)', b.climax ? 130 : 80);
+    flashCloud(b.climax);
     doShake(b.power, b.climax ? 380 : 220, b.climax);
     triggerCharacterShock(b.climax);
     spawnImpact(b.hitX, b.hitY, b.climax);
@@ -339,18 +459,13 @@ export function startFlashyTribulation(onFinish, opts = {}) {
       // 클라이맥스 막바지 2발은 살짝 더 타이트하게 마무리
       const lastBurst = climax && i >= spawnCount - 2;
       if (i > 0) accDelay += lastBurst ? rand(0.035, 0.055) : rand(stepMin, stepMax);
-      bolts.push(makePngBolt(W, H, target, power, climax, accDelay, reduce, biases[i]));
+      bolts.push(makePngBolt(W, H, target, power, climax, accDelay, reduce, biases[i], lightningStartY, progress));
     }
   }
 
-  // ── 타이밍 스케줄: 점진적으로 개수가 늘어나는 단계별 천겁 ──
+  // 구름은 시작 직후 내려와 고정되고, 첫 벼락은 그 뒤에 시작한다.
   const waves = buildEscalatingWaves(maxBolts);
-  const schedule = waves.map((count, i) => {
-    const frac = waves.length === 1 ? 0.5 : i / (waves.length - 1);
-    const t = DURATION * (0.12 + 0.68 * Math.pow(frac, 0.92));
-    const isClimax = i === waves.length - 1 && (waves.length >= 3 || count >= 3);
-    return { t, count, climax: isClimax, progress: frac };
-  });
+  const schedule = buildStrikeSchedule(DURATION, waves);
   let schedIdx = 0;
 
   const start = performance.now();
@@ -543,6 +658,10 @@ export function startFlashyTribulation(onFinish, opts = {}) {
     if (activeFlashAnim) {
       try { activeFlashAnim.cancel(); } catch { /* noop */ }
       activeFlashAnim = null;
+    }
+    if (activeCloudAnim) {
+      try { activeCloudAnim.cancel(); } catch { /* noop */ }
+      activeCloudAnim = null;
     }
     if (activeCharAnim) {
       try { activeCharAnim.cancel(); } catch { /* noop */ }
