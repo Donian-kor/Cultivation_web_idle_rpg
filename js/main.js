@@ -78,6 +78,8 @@ import { initAppVersion, formatVersion } from './core/version.js';
 
 preloadLightning();
 
+const CULTIVATE_CHANNEL_DURATION_MS = 9000;
+
 // 빌드 버전(package.json)을 헤더 배지에 반영
 initAppVersion().then((v) => {
   const el = document.querySelector('.brand-version');
@@ -85,6 +87,7 @@ initAppVersion().then((v) => {
 });
 
 let { state, offline, fresh } = loadState();
+let resetting = false;
 initLog(state);
 applyEffectColors();
 
@@ -540,7 +543,10 @@ function handleAction(action, target) {
         if (art) {
           art.classList.add('is-channeling');
           clearTimeout(window.__cultivateChannel);
-          window.__cultivateChannel = setTimeout(() => art.classList.remove('is-channeling'), 6000);
+          window.__cultivateChannel = setTimeout(
+            () => art.classList.remove('is-channeling'),
+            CULTIVATE_CHANNEL_DURATION_MS,
+          );
         }
       }
       refreshStats();
@@ -1011,6 +1017,7 @@ function handleAction(action, target) {
     }
 
     case 'confirm-reset': {
+      resetting = true;
       clearSave();
       sessionStorage.removeItem('seonro.entered');
       location.reload();
@@ -1191,6 +1198,7 @@ function uiTick() {
 }
 
 function autoSave() {
+  if (resetting) return;
   if (Date.now() - lastSave < 5000) return;
   lastSave = Date.now();
   writeSave(state);
@@ -1251,13 +1259,15 @@ function boot() {
   setInterval(autoSave, 2000);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) writeSave(state);
+    if (document.hidden && !resetting) writeSave(state);
     else {
       const result = settleReturn(state);
       if (result) toast(`자리를 비운 동안 영력 ${fmt(result)}이 쌓였다.`, 'good');
     }
   });
-  window.addEventListener('pagehide', () => writeSave(state));
+  window.addEventListener('pagehide', () => {
+    if (!resetting) writeSave(state);
+  });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
@@ -1265,7 +1275,9 @@ function boot() {
     });
   }
 
-  window.addEventListener('beforeunload', () => writeSave(state));
+  window.addEventListener('beforeunload', () => {
+    if (!resetting) writeSave(state);
+  });
 }
 
 // 화면 복귀 시 경과 시간 정산 (탭 비활성 동안 멈춘 틱 보정)
