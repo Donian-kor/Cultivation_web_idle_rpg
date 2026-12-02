@@ -46,7 +46,7 @@ import {
   breakthroughInfo,
   canReincarnate,
 } from './systems/progression.js';
-import { updateCombat, challengeBoss, resetCombat, getCombatState, enemyStatsForRegion } from './systems/combat.js';
+import { updateCombat, challengeBoss, resetCombat, enemyStatsForRegion } from './systems/combat.js';
 import {
   equipItem,
   unequipItem,
@@ -79,6 +79,8 @@ import { initAppVersion, formatVersion } from './core/version.js';
 preloadLightning();
 
 const CULTIVATE_CHANNEL_DURATION_MS = 9000;
+let cultivateChannelTimer = null;
+let tribulationActive = false;
 
 // 빌드 버전(package.json)을 헤더 배지에 반영
 initAppVersion().then((v) => {
@@ -542,8 +544,8 @@ function handleAction(action, target) {
         const art = document.querySelector('.cultivate-art');
         if (art) {
           art.classList.add('is-channeling');
-          clearTimeout(window.__cultivateChannel);
-          window.__cultivateChannel = setTimeout(
+          clearTimeout(cultivateChannelTimer);
+          cultivateChannelTimer = setTimeout(
             () => art.classList.remove('is-channeling'),
             CULTIVATE_CHANNEL_DURATION_MS,
           );
@@ -592,7 +594,7 @@ function handleAction(action, target) {
     }
 
     case 'breakthrough': {
-      if (window.__tribulationActive) break;
+      if (tribulationActive) break;
       const info = breakthroughInfo(state);
       if (info.isMax) { toast('이미 도조의 끝에 섰다.', 'warn'); break; }
       if (!info.atTwelve) { toast('12성에 이르러야 돌파할 수 있다.', 'warn'); break; }
@@ -601,7 +603,7 @@ function handleAction(action, target) {
       const cd = state.progress.breakthroughCooldownUntil || 0;
       if (Date.now() < cd) { toast('돌파 쿨다운 중이다.', 'warn'); break; }
 
-      window.__tribulationActive = true;
+      tribulationActive = true;
       startFlashyTribulation(() => {
         const res = doBreakthrough(state);
         if (!res.ok) toast(res.msg, 'warn');
@@ -611,7 +613,7 @@ function handleAction(action, target) {
           refreshStats();
           if (activeSub === 'cultivate') updateSubView('cultivate', state);
         }
-        window.__tribulationActive = false;
+        tribulationActive = false;
         return res;
       }, {
         intensity: 1,
@@ -1299,4 +1301,3 @@ function settleReturn(state) {
 boot();
 
 // 디버그용 (개발 중 상태 확인)
-window.__seonro = { state, computeStats, getCombatState };

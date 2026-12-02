@@ -3,13 +3,14 @@
 import { REGIONS, BOSS_TRAITS } from '../data/regions.js';
 import { SPELLS } from '../data/techniques.js';
 import { elementMultiplier, ELEMENTS } from '../data/realms.js';
-import { computeStats, spiritNeed } from '../core/state.js';
+import { computeStats, spiritNeedFor } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { rand, fmt } from '../core/util.js';
 import { grantKillRewards } from './economy.js';
 import { onDailyKill } from './daily.js';
 import { canEnterRegion } from './progression.js';
+import { progressMission } from './world.js';
 
 const FEED_LIMIT = 40;
 
@@ -173,10 +174,11 @@ function playerAttack(state, stats) {
     return;
   }
 
-  let dmg = stats.atk * elBonus * rand(0.92, 1.08);
+  const attackPower = stats.atk * (C.trait === '저주' ? 0.85 : 1);
+  let dmg = attackPower * elBonus * rand(0.92, 1.08);
   if (isCrit) dmg *= 1.8;
   dmg -= enemy.def * 0.45;
-  dmg = Math.max(stats.atk * 0.08, dmg);
+  dmg = Math.max(attackPower * 0.08, dmg);
   if (C.trait === '철벽') dmg *= 0.65;
   if (state.player.buffs.atkUntil > Date.now()) dmg *= 1.35;
 
@@ -254,6 +256,7 @@ function onEnemyDeath(state, stats) {
   state.stats.totalKills += 1;
   state.progress.streak += 1;
   onDailyKill(state);
+  progressMission(state, 'kills', 1);
   state.progress.regionKills[enemy.regionId] = (state.progress.regionKills[enemy.regionId] || 0) + 1;
 
   if (!state.codex.monsters[enemy.id]) {
@@ -265,7 +268,7 @@ function onEnemyDeath(state, stats) {
   const rewards = grantKillRewards(state, enemy, { boss: wasBoss, elite: wasElite });
   feedLine(`${enemy.name} 처치 — 영석 ${fmt(rewards.stones)}`, 'kill', 'me');
 
-  const spiritDrop = Math.round(spiritNeed(state.player.realm, state.player.star) * (wasBoss ? 0.12 : 0.018));
+  const spiritDrop = Math.round(spiritNeedFor(state) * (wasBoss ? 0.12 : 0.018));
   state.player.spirit += spiritDrop;
   state.stats.totalSpirit += spiritDrop;
 
@@ -278,6 +281,7 @@ function onEnemyDeath(state, stats) {
   }
 
   if (wasBoss) {
+    progressMission(state, 'boss', 1);
     state.progress.bossKilled[enemy.regionId] = true;
     state.stats.bossKills = (state.stats.bossKills || 0) + 1;
     const region = regionOf(state);
@@ -335,9 +339,10 @@ function castSpell(state, stats) {
       const hits = spell.hits || 1;
       let total = 0;
       for (let i = 0; i < hits; i += 1) {
-        let d = stats.atk * spell.power * lvMul * elBonus * rand(0.95, 1.05);
+        const attackPower = stats.atk * (C.trait === '저주' ? 0.85 : 1);
+        let d = attackPower * spell.power * lvMul * elBonus * rand(0.95, 1.05);
         if (C.trait === '철벽') d *= 0.65;
-        total += Math.max(stats.atk * 0.05, d);
+        total += Math.max(attackPower * 0.05, d);
       }
       total = Math.round(total);
       C.enemyHp -= total;
@@ -359,7 +364,8 @@ function castSpell(state, stats) {
       }
       feedLine(`${spell.name} — 기운이 감돈다.`, 'buff', 'me');
     } else if (spell.type === 'dot') {
-      C.dots.push({ until: now + spell.duration * 1000, per: stats.atk * spell.power * lvMul, next: now + 1000 });
+      const attackPower = stats.atk * (C.trait === '저주' ? 0.85 : 1);
+      C.dots.push({ until: now + spell.duration * 1000, per: attackPower * spell.power * lvMul, next: now + 1000 });
       feedLine(`${spell.name} — 불씨가 붙었다.`, 'spell', 'me');
     }
     return;

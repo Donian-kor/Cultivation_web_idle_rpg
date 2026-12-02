@@ -2,6 +2,7 @@
 
 import { groupedEntries } from '../systems/logbook.js';
 import { pageSlice, pagerHtml } from './pager.js';
+import { escapeHtml } from '../core/util.js';
 
 function timeText(at) {
   const d = new Date(at);
@@ -18,7 +19,7 @@ export function renderLogbook(state) {
   const body = entries.length
     ? pageSlice('logbook', entries, perPage)
         .map(
-          (e) => `<div class="logbook-entry"><span class="mono">${timeText(e.at)}</span><span>${e.text}</span><span class="logbook-life-tag">제${e.life + 1}생</span></div>`,
+          (e) => `<div class="logbook-entry"><span class="mono">${timeText(e.at)}</span><span>${escapeHtml(e.text)}</span><span class="logbook-life-tag">제${e.life + 1}생</span></div>`,
         )
         .join('')
     : '<p class="empty">아직 남긴 기록이 없다. 돌파·환생·기연을 겪으면 저절로 적힌다.</p>';

@@ -15,6 +15,7 @@ import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
+import { progressMission } from './world.js';
 
 // 운기(運氣) 쿨타임 — 한 번 쓰면 랜덤 2~5분 후 다시 사용 가능. (저장되는 진행 상태에 보관)
 export const CULTIVATE_COOLDOWN_MIN_MS = 1 * 60 * 1000;
@@ -163,6 +164,7 @@ export function cultivateClick(state) {
   state.stats.totalSpirit += gain;
   state.stats.clicks += 1;
   state.progress.cultivateClicks = (state.progress.cultivateClicks || 0) + 1;
+  progressMission(state, 'cultivate', 1);
   state.progress.cultivateCooldownUntil = now + cooldownMs;
   pushLog('cultivate', `운기(運氣) — 영력 ${fmt(gain)}을 끌어올렸다.`);
   return { ok: true, gain, cooldownMs };
@@ -266,7 +268,8 @@ export function reincarnate(state) {
   state.player.spirit = 0;
   state.player.stones = 0;
   state.player.qi = 100;
-  state.player.equipment = { weapon: null, armor: null, talisman: null, jade: null };
+  state.equipment = { weapon: null, armor: null, talisman: null, jade: null };
+  delete state.player.equipment;
   for (const g of GONGFA) state.player.gongfa.levels[g.id] = 0;
   state.player.gongfa.levels.cheongun = 1;
   state.player.gongfa.main = 'cheongun';
@@ -283,7 +286,7 @@ export function reincarnate(state) {
   // 내실의 유산 복원 (B-24): 선택한 1개만 되돌려 준다
   if (carried) {
     if (carried.kind === 'equipment') {
-      state.player.equipment[carried.slot] = carried.item;
+      state.equipment[carried.slot] = carried.item;
     } else if (carried.kind === 'gongfa') {
       state.player.gongfa.levels[carried.id] = carried.level;
       state.player.gongfa.main = carried.id;
