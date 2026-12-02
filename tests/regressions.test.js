@@ -6,6 +6,19 @@ import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
 import { cultivateClick, reincarnate } from '../js/systems/progression.js';
+import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
+
+test('tribulation cloud stop height uses its image aspect ratio at each viewport', () => {
+  const cloudHeight = (width, height) => Math.min(height * 0.48, width * 362 / 2172);
+  for (const [width, height] of [[1920, 1080], [390, 844]]) {
+    const stopY = getCloudStopY(width, height);
+    const lightningY = getLightningStartY(width, height);
+    assert.ok(Math.abs(stopY - cloudHeight(width, height) * 0.68) < 0.001);
+    assert.ok(Math.abs(lightningY - cloudHeight(width, height) * 0.42) < 0.001);
+    assert.ok(lightningY < stopY);
+  }
+  assert.equal(getCloudStopY(1920, 1080, 0, 0), getCloudStopY(1920, 1080));
+});
 
 test('save import size limit accepts up to two MiB and rejects larger/invalid sizes', () => {
   assert.equal(isImportFileSizeAllowed(0), true);
@@ -148,4 +161,16 @@ test('boss kill advances both kill and boss sect missions', () => {
 
   assert.equal(state.sect.missions[0].progress, 1);
   assert.equal(state.sect.missions[1].progress, 1);
+});
+
+test('tribulation first bolt starts before cloud descent finishes and waves accelerate', () => {
+  const duration = 8000;
+  const cloudDuration = duration * 0.22;
+  const schedule = buildStrikeSchedule(duration, [1, 1, 2, 3, 4, 5, 6, 8]);
+  const gaps = schedule.slice(1).map((wave, index) => wave.t - schedule[index].t);
+
+  assert.ok(schedule[0].t < cloudDuration);
+  assert.ok(gaps.every((gap, index) => index === 0 || gap < gaps[index - 1]));
+  assert.equal(schedule[0].progress, 0);
+  assert.equal(schedule.at(-1).progress, 1);
 });
