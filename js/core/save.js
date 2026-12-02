@@ -1,14 +1,233 @@
 // 저장 · 불러오기 · 오프라인 정산
 
 import { createInitialState, computeStats, SAVE_VERSION } from './state.js';
+import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
+import { GONGFA, SPELLS } from '../data/techniques.js';
+import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
+import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
+import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
+import { FACILITIES, REAGENTS } from '../data/cave.js';
 
 export const SAVE_KEY = 'seonro.save.v3';
 export const BACKUP_KEY = 'seonro.save.backup';
 const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
 const OFFLINE_EFFICIENCY = 0.8;
+const SAFE_TEXT_CHARS = { '&': '＆', '<': '‹', '>': '›', '"': '＂', "'": '＇', '`': '｀' };
+const ITEM_STAT_KEYS = ['atk', 'def', 'maxHp', 'crit', 'spd', 'spiritRate', 'stoneGain', 'elementDmg'];
 
 function isObject(v) {
   return v && typeof v === 'object' && !Array.isArray(v);
+}
+
+function sanitizeStrings(value, depth = 0) {
+  if (typeof value === 'string') {
+    return value.replace(/[\u0000-\u001f\u007f&<>"'`]/g, (char) => SAFE_TEXT_CHARS[char] || '').slice(0, 5000);
+  }
+  if (depth >= 32) return null;
+  if (Array.isArray(value)) return value.slice(0, 1000).map((item) => sanitizeStrings(item, depth + 1));
+  if (!isObject(value)) return value;
+
+  const clean = {};
+  for (const [key, child] of Object.entries(value).slice(0, 500)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    clean[key] = sanitizeStrings(child, depth + 1);
+  }
+  return clean;
+}
+
+function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function sanitizeNumberFields(target, defaults) {
+  for (const [key, value] of Object.entries(defaults)) {
+    if (typeof value === 'number') target[key] = finiteNumber(target[key], value);
+  }
+  return target;
+}
+
+function sanitizeNumberMap(value, keys) {
+  const source = isObject(value) ? value : {};
+  return Object.fromEntries(keys.map((key) => [key, Math.floor(finiteNumber(source[key], 0, 0, Number.MAX_SAFE_INTEGER))]));
+}
+
+function sanitizeKnownTypes(value, defaults) {
+  if (typeof defaults === 'number') return finiteNumber(value, defaults);
+  if (typeof defaults === 'boolean') return typeof value === 'boolean' ? value : defaults;
+  if (Array.isArray(defaults)) return Array.isArray(value) ? value : defaults;
+  if (!isObject(defaults)) return value;
+
+  const clean = isObject(value) ? { ...value } : {};
+  for (const [key, defaultValue] of Object.entries(defaults)) {
+    clean[key] = sanitizeKnownTypes(clean[key], defaultValue);
+  }
+  return clean;
+}
+
+function safeUid(value) {
+  return typeof value === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(value) ? value : nextUid();
+}
+
+function sanitizeItem(item) {
+  if (!isObject(item)) return null;
+  if (item.type === 'pill' && PILLS[item.pillId]) {
+    return {
+      uid: safeUid(item.uid),
+      type: 'pill',
+      pillId: item.pillId,
+      qty: Math.floor(finiteNumber(item.qty, 1, 1, 9999)),
+    };
+  }
+  if (item.type !== 'artifact' || !SLOTS.some((slot) => slot.id === item.slot)) return null;
+
+  const stats = {};
+  if (isObject(item.stats)) {
+    for (const key of ITEM_STAT_KEYS) {
+      const value = item.stats[key];
+      if (typeof value === 'number' && Number.isFinite(value)) stats[key] = Math.max(0, Math.min(value, 1e9));
+    }
+  }
+  return {
+    uid: safeUid(item.uid),
+    type: 'artifact',
+    slot: item.slot,
+    rarity: Math.floor(finiteNumber(item.rarity, 0, 0, RARITIES.length - 1)),
+    tier: Math.floor(finiteNumber(item.tier, 1, 1, MAX_REALM + 1)),
+    level: Math.floor(finiteNumber(item.level, 1, 1, MAX_REALM + 1)),
+    name: typeof item.name === 'string' ? item.name.slice(0, 80) : '이름 없는 법보',
+    hanja: typeof item.hanja === 'string' ? item.hanja.slice(0, 40) : '',
+    stats,
+    enhance: Math.floor(finiteNumber(item.enhance, 0, 0, 10)),
+  };
+}
+
+function sanitizeState(parsed) {
+  const clean = sanitizeStrings(parsed);
+  const state = mergeDefaults(clean, createInitialState());
+  const player = state.player;
+  const defaults = createInitialState();
+
+  player.name = typeof player.name === 'string' && player.name ? player.name.slice(0, 12) : '무명';
+  player.avatar = player.avatar === 'female' ? 'female' : 'male';
+  player.realm = Math.floor(finiteNumber(player.realm, 0, 0, MAX_REALM));
+  player.star = Math.floor(finiteNumber(player.star, 1, 1, MAX_STAR));
+  player.element = Object.hasOwn(ELEMENTS, player.element) ? player.element : '화';
+  const slots = SLOTS.map((slot) => slot.id);
+  for (const key of ['spirit', 'stones', 'hp', 'dao', 'reincarnations', 'karma']) {
+    player[key] = finiteNumber(player[key], defaults.player[key], 0, key === 'karma' ? 100 : Number.MAX_SAFE_INTEGER);
+  }
+  player.qi = finiteNumber(player.qi, defaults.player.qi, 0, 100);
+
+  player.gongfa.levels = Object.fromEntries(GONGFA.map((item) => [
+    item.id,
+    Math.floor(finiteNumber(player.gongfa.levels?.[item.id], 0, 0, item.maxLevel ?? item.max)),
+  ]));
+  player.gongfa.main = GONGFA.some((item) => item.id === player.gongfa.main) ? player.gongfa.main : 'cheongun';
+  player.spells.levels = Object.fromEntries(SPELLS.map((item) => [
+    item.id,
+    Math.floor(finiteNumber(player.spells.levels?.[item.id], 0, 0, item.maxLevel ?? item.max)),
+  ]));
+  player.passives = Object.fromEntries(PASSIVES.map((item) => [
+    item.id,
+    Math.floor(finiteNumber(player.passives?.[item.id], 0, 0, item.maxLevel ?? item.max)),
+  ]));
+  player.buffs = sanitizeNumberFields(player.buffs, defaults.player.buffs);
+  const dailyReincarnation = isObject(player.reincarnationDaily) ? player.reincarnationDaily : {};
+  player.reincarnationDaily = {
+    date: typeof dailyReincarnation.date === 'string' ? dailyReincarnation.date.slice(0, 10) : '',
+    count: Math.floor(finiteNumber(dailyReincarnation.count, 0, 0, 3)),
+  };
+  const inheritance = player.inheritance;
+  if (isObject(inheritance)) {
+    const valid = inheritance.kind === 'equipment'
+      ? slots.includes(inheritance.slot)
+      : inheritance.kind === 'gongfa'
+        ? GONGFA.some((item) => item.id === inheritance.id)
+        : inheritance.kind === 'passive'
+          ? PASSIVES.some((item) => item.id === inheritance.id)
+          : inheritance.kind === 'facility'
+            ? FACILITIES.some((item) => item.id === inheritance.id)
+            : false;
+    if (!valid) player.inheritance = null;
+  } else {
+    player.inheritance = null;
+  }
+
+  state.equipment = Object.fromEntries(slots.map((slot) => {
+    const item = sanitizeItem(state.equipment?.[slot]);
+    return [slot, item?.slot === slot ? item : null];
+  }));
+  state.inventory = (Array.isArray(state.inventory) ? state.inventory : []).slice(0, 500).map(sanitizeItem).filter(Boolean);
+  state.characters = (Array.isArray(state.characters) ? state.characters : []).slice(0, 3).map((character) => {
+    if (!isObject(character)) return null;
+    return {
+      ...character,
+      name: typeof character.name === 'string' && character.name ? character.name.slice(0, 12) : '무명',
+      avatar: character.avatar === 'female' ? 'female' : 'male',
+    };
+  });
+  state.createdAt = finiteNumber(state.createdAt, defaults.createdAt);
+  state.savedAt = finiteNumber(state.savedAt, Date.now());
+  state.activeCharacter = Math.floor(finiteNumber(state.activeCharacter, -1, -1, 2));
+  state.titleSeen = typeof state.titleSeen === 'boolean' ? state.titleSeen : defaults.titleSeen;
+  state.inventoryPagesUnlocked = Math.floor(finiteNumber(state.inventoryPagesUnlocked, 2, 1, 10));
+
+  const regionIds = REGIONS.map((region) => region.id);
+  state.progress.region = Math.floor(finiteNumber(state.progress.region, 0, 0, REGIONS.length - 1));
+  state.progress.unlocked = Math.floor(finiteNumber(state.progress.unlocked, 1, 1, REGIONS.length));
+  sanitizeNumberFields(state.progress, defaults.progress);
+  state.progress.regionKills = sanitizeNumberMap(state.progress.regionKills, regionIds);
+  const bossKilled = isObject(state.progress.bossKilled) ? state.progress.bossKilled : {};
+  state.progress.bossKilled = Object.fromEntries(regionIds.map((id) => [id, bossKilled[id] === true]));
+
+  sanitizeNumberFields(state.stats, defaults.stats);
+  state.stats.reincarnationHistory = (Array.isArray(state.stats.reincarnationHistory) ? state.stats.reincarnationHistory : [])
+    .slice(-1000)
+    .map((value) => finiteNumber(value, 0));
+  state.log = (Array.isArray(state.log) ? state.log : []).slice(-80).filter(isObject);
+  state.logbook.entries = (Array.isArray(state.logbook.entries) ? state.logbook.entries : []).slice(0, 200).filter(isObject);
+  state.graph.points = (Array.isArray(state.graph.points) ? state.graph.points : []).slice(-180).filter(isObject);
+  state.events.history = (Array.isArray(state.events.history) ? state.events.history : []).slice(0, 20).filter(isObject);
+  state.ruins.history = (Array.isArray(state.ruins.history) ? state.ruins.history : []).slice(0, 8).filter(isObject);
+  state.story.seen = (Array.isArray(state.story.seen) ? state.story.seen : []).slice(-500);
+
+  state.codex.monsters = sanitizeNumberMap(state.codex.monsters, ALL_MONSTERS.map((monster) => monster.id));
+  state.codex.regions = sanitizeNumberMap(state.codex.regions, regionIds);
+  state.cave.facilities = sanitizeNumberMap(state.cave.facilities, FACILITIES.map((item) => item.id));
+  state.cave.reagents = sanitizeNumberMap(state.cave.reagents, REAGENTS.map((item) => item.id));
+  state.bonds = Object.fromEntries(BONDS.map((bond) => {
+    const saved = isObject(state.bonds?.[bond.id]) ? state.bonds[bond.id] : {};
+    const defaultsForBond = defaults.bonds[bond.id];
+    const cleanBond = sanitizeNumberFields({ ...defaultsForBond, ...saved }, defaultsForBond);
+    cleanBond.log = (Array.isArray(cleanBond.log) ? cleanBond.log : []).slice(-50).filter(isObject);
+    return [bond.id, cleanBond];
+  }));
+  state.sect.id = SECTS.some((sect) => sect.id === state.sect.id) ? state.sect.id : null;
+  state.sect.contribution = finiteNumber(state.sect.contribution, 0);
+  state.sect.rank = Math.floor(finiteNumber(state.sect.rank, 0, 0, SECT_RANKS.length - 1));
+  state.sect.missions = (Array.isArray(state.sect.missions) ? state.sect.missions : []).slice(0, 3).filter((mission) =>
+    isObject(mission) && ['kills', 'boss', 'duel', 'ruin', 'cultivate'].includes(mission.type),
+  ).map((mission) => ({
+    ...mission,
+    need: Math.floor(finiteNumber(mission.need, 1, 1, 1e6)),
+    progress: Math.floor(finiteNumber(mission.progress, 0, 0, 1e6)),
+    reward: Math.floor(finiteNumber(mission.reward, 0, 0, 1e9)),
+    claimed: mission.claimed === true,
+  }));
+  sanitizeNumberFields(state.sect, defaults.sect);
+  sanitizeNumberFields(state.daily, defaults.daily);
+  state.daily.claimed = (Array.isArray(state.daily.claimed) ? state.daily.claimed : []).slice(0, 50).filter((id) => typeof id === 'string');
+  state.settings.compact = state.settings.compact === true;
+  state.settings.autoAdvance = state.settings.autoAdvance !== false;
+  state.settings.sound = state.settings.sound !== false;
+  state.settings.tribulationFlash = state.settings.tribulationFlash !== false;
+  state.settings.tribulationShake = state.settings.tribulationShake !== false;
+  state.settings.qiColor = /^#[0-9a-f]{6}$/i.test(state.settings.qiColor) ? state.settings.qiColor : defaults.settings.qiColor;
+  state.settings.fireColor = /^#[0-9a-f]{6}$/i.test(state.settings.fireColor) ? state.settings.fireColor : defaults.settings.fireColor;
+  const typed = sanitizeKnownTypes(state, defaults);
+  typed.version = SAVE_VERSION;
+  return typed;
 }
 
 // 기본 상태의 키를 채워 넣어 구버전 저장과 합친다
@@ -51,8 +270,7 @@ export function loadState() {
     return { state: fresh, offline: null, fresh: true };
   }
 
-  const merged = mergeDefaults(parsed, createInitialState());
-  merged.version = SAVE_VERSION;
+  const merged = sanitizeState(parsed);
 
   const offline = settleOffline(merged);
   const stats = computeStats(merged);
@@ -60,8 +278,6 @@ export function loadState() {
     merged.player.hp = stats.maxHp;
   }
   merged.player.hp = Math.min(merged.player.hp, stats.maxHp);
-  merged.player.qi = Math.min(100, Math.max(0, merged.player.qi || 100));
-
   return { state: merged, offline, fresh: false };
 }
 
@@ -127,8 +343,7 @@ export function importSave(text) {
   if (!parsed || typeof parsed !== 'object' || !parsed.player) {
     throw new Error('선로의 저장 파일이 아닙니다.');
   }
-  const merged = mergeDefaults(parsed, createInitialState());
-  merged.version = SAVE_VERSION;
+  const merged = sanitizeState(parsed);
   merged.savedAt = Date.now();
   return merged;
 }

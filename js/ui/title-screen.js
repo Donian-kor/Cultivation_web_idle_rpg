@@ -1,5 +1,7 @@
 // 타이틀 화면 · 캐릭터 생성
 
+import { escapeHtml } from '../core/util.js';
+
 let titleVisible = false;
 let selectedSlot = 0;
 
@@ -46,12 +48,13 @@ function renderCharSlots(onStart) {
   for (let i = 0; i < 3; i++) {
     const c = chars[i];
     if (c) {
+      const avatar = c.avatar === 'female' ? 'female' : 'male';
       html += `
         <div class="char-slot is-filled ${i === selectedSlot ? 'is-selected' : ''}" data-slot="${i}">
           <button class="char-slot-select" type="button" data-slot="${i}">
-            <img class="char-avatar-sm" src="img/avatar-${c.avatar}.png" alt="" />
-            <span class="char-slot-name">${c.name}</span>
-            <span class="char-slot-gender">${c.avatar === 'male' ? '男' : '女'}</span>
+            <img class="char-avatar-sm" src="img/avatar-${avatar}.png" alt="" />
+            <span class="char-slot-name">${escapeHtml(c.name)}</span>
+            <span class="char-slot-gender">${avatar === 'male' ? '男' : '女'}</span>
           </button>
           <button class="char-slot-del" type="button" data-del="${i}" aria-label="캐릭터 삭제">삭제</button>
         </div>`;

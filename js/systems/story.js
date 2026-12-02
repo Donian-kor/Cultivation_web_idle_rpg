@@ -4,7 +4,7 @@
 import { STORY_BEATS } from '../data/story.js';
 import { REALMS, MAX_REALM, MAX_STAR } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
-import { spiritNeed, breakthroughStoneCost } from '../core/state.js';
+import { spiritNeedFor, breakthroughStoneCost } from '../core/state.js';
 import { canReincarnate } from './progression.js';
 import { fmt } from '../core/util.js';
 import { pushLog } from '../core/log.js';
@@ -93,7 +93,7 @@ export function nextGoal(state) {
     };
   }
 
-  const need = spiritNeed(p.realm, p.star);
+  const need = spiritNeedFor(state);
 
   if (p.star < MAX_STAR) {
     const left = Math.max(0, need - p.spirit);
@@ -106,7 +106,7 @@ export function nextGoal(state) {
   }
 
   // 12성: 경지 돌파 조건 확인
-  const breakNeed = spiritNeed(p.realm, MAX_STAR);
+  const breakNeed = spiritNeedFor(state, p.realm, MAX_STAR);
   const stoneCost = breakthroughStoneCost(p.realm);
   const nextRealm = REALMS[p.realm + 1];
 

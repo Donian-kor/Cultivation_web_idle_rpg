@@ -1,6 +1,6 @@
 // 화면 껍데기: 탭, 자원 바, 장부, 모달, 토스트
 
-import { computeStats, spiritNeed } from '../core/state.js';
+import { computeStats, spiritNeedFor } from '../core/state.js';
 import { REALMS, MAX_STAR, ELEMENTS, ELEMENT_KEYS } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
@@ -147,7 +147,7 @@ export function renderLedger(state) {
   const p = state.player;
   const stats = computeStats(state);
   const realm = REALMS[p.realm];
-  const need = spiritNeed(p.realm, p.star);
+  const need = spiritNeedFor(state);
   const region = REGIONS[state.progress.region] || REGIONS[0];
 
   const pips = Array.from({ length: MAX_STAR }, (_, i) => `<span class="pip ${i < p.star ? 'is-on' : ''}"></span>`).join('');
@@ -172,7 +172,7 @@ export function renderLedger(state) {
         <div class="ledger-avatar">
           <img class="ledger-avatar-img" src="img/avatar-${avatar}.png" alt="" />
           <div class="ledger-avatar-info">
-            <span class="ledger-avatar-name">${p.name}</span>
+            <span class="ledger-avatar-name">${escapeHtml(p.name)}</span>
             <span class="ledger-avatar-sub">${realm.name} · ${realm.hanja}</span>
           </div>
         </div>
@@ -229,7 +229,7 @@ export function updateLedger(state) {
   const bar = document.getElementById('lg-bar');
   const need = document.getElementById('lg-need');
   if (!bar) return;
-  const max = spiritNeed(state.player.realm, state.player.star);
+  const max = spiritNeedFor(state);
   bar.style.width = `${Math.min(100, (state.player.spirit / max) * 100)}%`;
   if (need) need.textContent = `${fmt(state.player.spirit)} / ${fmt(max)}`;
   const star = document.getElementById('lg-star');

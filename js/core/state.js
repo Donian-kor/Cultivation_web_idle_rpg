@@ -233,7 +233,11 @@ export function computeStats(state) {
 }
 
 export function currentSpiritNeed(state) {
-  return spiritNeed(state.player.realm, state.player.star);
+  return spiritNeedFor(state);
+}
+
+export function spiritNeedFor(state, realm = state.player.realm, star = state.player.star) {
+  return spiritNeed(realm, star, state.player.reincarnations);
 }
 
 export function totalPower(state) {

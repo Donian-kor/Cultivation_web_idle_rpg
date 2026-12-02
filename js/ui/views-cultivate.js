@@ -1,6 +1,6 @@
 // 수련 화면 · 전투 화면
 
-import { computeStats, spiritNeed, breakthroughStoneCost } from '../core/state.js';
+import { computeStats, spiritNeedFor, breakthroughStoneCost } from '../core/state.js';
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
 import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
@@ -103,7 +103,7 @@ export function updateCultivate(state) {
   const bar = document.getElementById('cv-bar');
   if (!bar) return;
   const p = state.player;
-  const need = spiritNeed(p.realm, p.star);
+  const need = spiritNeedFor(state);
   bar.style.width = `${Math.min(100, (p.spirit / need) * 100)}%`;
   const spiritEl = document.getElementById('cv-spirit');
   const needEl = document.getElementById('cv-need');
@@ -129,7 +129,7 @@ export function updateCultivate(state) {
   const breakBtn = document.getElementById('cv-break');
   if (breakBtn) {
     const info = p.star >= MAX_STAR && p.realm < MAX_REALM;
-    breakBtn.disabled = !(info && p.spirit >= spiritNeed(p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm));
+    breakBtn.disabled = !(info && p.spirit >= spiritNeedFor(state, p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm));
     breakBtn.textContent = p.realm >= MAX_REALM ? '도조의 끝' : p.star >= MAX_STAR ? '경지 돌파' : '12성 필요';
   }
 
@@ -138,7 +138,7 @@ export function updateCultivate(state) {
   if (art) {
     const isBreakthrough = p.star >= MAX_STAR && p.realm < MAX_REALM;
     const isFlash = Date.now() < breakthroughFlashUntil;
-    const isReady = isBreakthrough && p.spirit >= spiritNeed(p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm);
+    const isReady = isBreakthrough && p.spirit >= spiritNeedFor(state, p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm);
     art.classList.toggle('is-breakthrough', isBreakthrough);
     art.classList.toggle('is-breakthrough-flash', isFlash);
     art.classList.toggle('is-breakthrough-ready', isReady);

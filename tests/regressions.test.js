@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createInitialState, computeStats, spiritNeed, spiritNeedFor } from '../js/core/state.js';
+import { importSave } from '../js/core/save.js';
+import { initLog } from '../js/core/log.js';
+import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
+import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
+import { cultivateClick, reincarnate } from '../js/systems/progression.js';
+
+test('importSave sanitizes untrusted strings and values while preserving zero qi', () => {
+  const raw = createInitialState();
+  raw.player.name = '<svg onload=1>';
+  raw.player.realm = 'invalid';
+  raw.player.qi = 0;
+  raw.player.buffs.atkUntil = 'invalid';
+  raw.player.inheritance = { kind: 'equipment', slot: '__proto__' };
+  raw.settings.fireColor = 'red" onfocus=1';
+  raw.progress.kills = 'invalid';
+  raw.progress.regionKills = { r0: 'invalid', attacker: 999 };
+  raw.stats.totalSpirit = 'not-a-number';
+  raw.characters = [{ name: '<img src=x>', avatar: 'javascript:alert(1)' }];
+  raw.inventory = [
+    { type: 'artifact', slot: 'weapon', rarity: 99, tier: 999, stats: null },
+    { type: 'unknown' },
+  ];
+
+  const safe = importSave(JSON.stringify(raw));
+
+  assert.ok(!safe.player.name.includes('<'));
+  assert.equal(safe.player.realm, 0);
+  assert.equal(safe.player.qi, 0);
+  assert.equal(safe.player.buffs.atkUntil, 0);
+  assert.equal(safe.player.inheritance, null);
+  assert.equal(safe.settings.fireColor, '#ff8c1a');
+  assert.equal(safe.progress.kills, 0);
+  assert.deepEqual(safe.progress.regionKills.r0, 0);
+  assert.ok(!Object.hasOwn(safe.progress.regionKills, 'attacker'));
+  assert.equal(safe.stats.totalSpirit, 0);
+  assert.ok(!safe.characters[0].name.includes('<'));
+  assert.equal(safe.characters[0].avatar, 'male');
+  assert.equal(safe.inventory.length, 1);
+  assert.equal(safe.inventory[0].rarity, 4);
+  assert.deepEqual(safe.inventory[0].stats, {});
+});
+
+test('reincarnation resets equipment and restores only the selected item', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.realm = REINCARNATE_REALM;
+  state.player.star = MAX_STAR;
+  state.stats.bossKills = 1;
+  const inherited = { type: 'artifact', slot: 'weapon', stats: { atk: 100 } };
+  state.equipment.weapon = inherited;
+  state.equipment.armor = { type: 'artifact', slot: 'armor', stats: { def: 20 } };
+  state.player.equipment = { weapon: null };
+  state.player.inheritance = { kind: 'equipment', slot: 'weapon' };
+
+  const result = reincarnate(state);
+
+  assert.equal(result.ok, true);
+  assert.equal(state.equipment.weapon, inherited);
+  assert.equal(state.equipment.armor, null);
+  assert.equal('equipment' in state.player, false);
+});
+
+test('spirit requirement includes reincarnations and cultivate advances sect mission', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.realm = 2;
+  state.player.star = 4;
+  state.player.reincarnations = 3;
+  assert.equal(spiritNeedFor(state), spiritNeed(2, 4, 3));
+
+  state.sect.id = 'test';
+  state.sect.missions = [{ id: 'm1', type: 'cultivate', progress: 0, need: 1, claimed: false }];
+  state.progress.cultivateCooldownUntil = 0;
+
+  assert.equal(cultivateClick(state).ok, true);
+  assert.equal(state.sect.missions[0].progress, 1);
+});
+
+test('curse reduces the player attack damage by fifteen percent', () => {
+  const state = createInitialState();
+  state.player.hp = computeStats(state).maxHp;
+  for (const spell of Object.keys(state.player.spells.levels)) state.player.spells.levels[spell] = 0;
+
+  const combat = getCombatState();
+  Object.assign(combat, {
+    enemy: { name: '수련용 허수아비', def: 0, element: '화', spd: 0 },
+    enemyHp: 100000,
+    enemyMaxHp: 100000,
+    boss: true,
+    elite: false,
+    playerTimer: 1,
+    enemyTimer: 0,
+    spellTimer: 100,
+    reviveAt: 0,
+    trait: '저주',
+    dots: [],
+    feed: [],
+    buffs: { def: 0, defUntil: 0, spd: 0, spdUntil: 0 },
+  });
+  const random = Math.random;
+  const randomValues = [0.99, 0.5];
+  Math.random = () => randomValues.shift() ?? 0.5;
+  try {
+    updateCombat(state, 0);
+  } finally {
+    Math.random = random;
+  }
+
+  const expectedDamage = Math.max(1, Math.round(computeStats(state).atk * 0.85));
+  assert.equal(combat.enemyHp, 100000 - expectedDamage);
+});
+
+test('boss kill advances both kill and boss sect missions', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.hp = computeStats(state).maxHp;
+  state.sect.id = 'test';
+  state.sect.missions = [
+    { id: 'kills', type: 'kills', progress: 0, need: 1, claimed: false },
+    { id: 'boss', type: 'boss', progress: 0, need: 1, claimed: false },
+  ];
+  for (const spell of Object.keys(state.player.spells.levels)) state.player.spells.levels[spell] = 0;
+
+  challengeBoss(state);
+  const combat = getCombatState();
+  combat.enemyHp = 1;
+  combat.playerTimer = 1;
+  combat.spellTimer = 100;
+  const random = Math.random;
+  const randomValues = [0.99, 0.5];
+  Math.random = () => randomValues.shift() ?? 0.5;
+  try {
+    updateCombat(state, 0);
+  } finally {
+    Math.random = random;
+  }
+
+  assert.equal(state.sect.missions[0].progress, 1);
+  assert.equal(state.sect.missions[1].progress, 1);
+});
