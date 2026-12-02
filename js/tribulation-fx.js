@@ -22,15 +22,15 @@ const CSS = `
 .tribfx-stage{
   position:fixed; inset:0; z-index:10000; pointer-events:none; overflow:hidden;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(20,24,44,0.55) 0%, rgba(4,6,14,0.86) 70%, rgba(0,0,0,0.96) 100%);
+    radial-gradient(ellipse 42% 52% at var(--tribfx-focus-x, 50%) var(--tribfx-focus-y, 50%), rgba(30,36,64,0.38) 0%, rgba(7,11,26,0.68) 70%, rgba(0,0,0,0.82) 100%);
   animation:tribfx-in .18s ease-out; opacity:1;
 }
 .tribfx-stage.is-fail{ background:
-    radial-gradient(ellipse at 50% 40%, rgba(50,10,16,0.6) 0%, rgba(10,3,6,0.9) 70%, rgba(0,0,0,0.97) 100%); }
+    radial-gradient(ellipse 42% 52% at var(--tribfx-focus-x, 50%) var(--tribfx-focus-y, 50%), rgba(72,18,28,0.42) 0%, rgba(18,5,10,0.72) 70%, rgba(0,0,0,0.84) 100%); }
 @keyframes tribfx-in{ from{opacity:0} to{opacity:1} }
 .tribfx-canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
-.tribfx-vignette{position:absolute; inset:0; box-shadow:inset 0 0 180px 60px rgba(0,0,0,.85); pointer-events:none;}
-.tribfx-letterbox{position:absolute; left:0; right:0; height:8%; background:#000; pointer-events:none;}
+.tribfx-vignette{position:absolute; inset:0; box-shadow:inset 0 0 150px 45px rgba(0,0,0,.58); pointer-events:none;}
+.tribfx-letterbox{position:absolute; left:0; right:0; height:8%; background:rgba(0,0,0,.72); pointer-events:none;}
 .tribfx-letterbox.top{top:0;} .tribfx-letterbox.bottom{bottom:0;}
 .tribfx-flash{position:absolute; inset:0; mix-blend-mode:screen; pointer-events:none; opacity:0;}
 .tribfx-text{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center;
@@ -85,6 +85,11 @@ function getCharacterTarget(W, H) {
 }
 
 // ── procedural 벼락 (하늘→케릭터, 지그재그 + 가지) ──
+function setFocusTarget(stage, target) {
+  stage.style.setProperty('--tribfx-focus-x', `${target.x}px`);
+  stage.style.setProperty('--tribfx-focus-y', `${target.y}px`);
+}
+
 function makeProcBolt(W, H, target) {
   const startX = target.x + rand(-W * 0.14, W * 0.14);   // 하늘 어딘가에서
   const startY = 0;
@@ -170,6 +175,7 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   const H = window.innerHeight || 600;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+  setFocusTarget(stage, getCharacterTarget(W, H));
 
   const bolts = [];
   const particles = [];
@@ -252,6 +258,7 @@ export function startFlashyTribulation(onFinish, opts = {}) {
 
   function frame(now) {
     const elapsed = now - start;
+    setFocusTarget(stage, getCharacterTarget(W, H));
 
     // 스케줄된 벼락
     while (schedIdx < schedule.length && elapsed >= schedule[schedIdx].t) {
