@@ -10,10 +10,15 @@ import { FACILITIES, REAGENTS } from '../data/cave.js';
 
 export const SAVE_KEY = 'seonro.save.v3';
 export const BACKUP_KEY = 'seonro.save.backup';
+export const MAX_IMPORT_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
 const OFFLINE_EFFICIENCY = 0.8;
 const SAFE_TEXT_CHARS = { '&': '＆', '<': '‹', '>': '›', '"': '＂', "'": '＇', '`': '｀' };
 const ITEM_STAT_KEYS = ['atk', 'def', 'maxHp', 'crit', 'spd', 'spiritRate', 'stoneGain', 'elementDmg'];
+
+export function isImportFileSizeAllowed(size) {
+  return Number.isSafeInteger(size) && size >= 0 && size <= MAX_IMPORT_FILE_SIZE_BYTES;
+}
 
 function isObject(v) {
   return v && typeof v === 'object' && !Array.isArray(v);

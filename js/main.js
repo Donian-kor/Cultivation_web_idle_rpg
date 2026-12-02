@@ -1,6 +1,6 @@
 // 선로(仙路) — 부트스트랩 · 게임 루프 · 조작
 
-import { loadState, writeSave, clearSave, exportSave, importSave } from './core/save.js';
+import { loadState, writeSave, clearSave, exportSave, importSave, isImportFileSizeAllowed } from './core/save.js';
 import { computeStats, realmLabel, createInitialState } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
@@ -1086,6 +1086,11 @@ document.addEventListener('change', (event) => {
 
   const file = event.target.files?.[0];
   if (!file) return;
+  if (!isImportFileSizeAllowed(file.size)) {
+    event.target.value = '';
+    toast('저장 파일은 2 MiB 이하만 불러올 수 있다.', 'warn');
+    return;
+  }
   const reader = new FileReader();
   reader.onload = () => {
     try {
