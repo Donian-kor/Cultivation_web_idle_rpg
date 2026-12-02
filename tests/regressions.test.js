@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createInitialState, computeStats, spiritNeed, spiritNeedFor } from '../js/core/state.js';
-import { importSave } from '../js/core/save.js';
+import { importSave, isImportFileSizeAllowed, MAX_IMPORT_FILE_SIZE_BYTES } from '../js/core/save.js';
 import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
 import { cultivateClick, reincarnate } from '../js/systems/progression.js';
+
+test('save import size limit accepts up to two MiB and rejects larger/invalid sizes', () => {
+  assert.equal(isImportFileSizeAllowed(0), true);
+  assert.equal(isImportFileSizeAllowed(MAX_IMPORT_FILE_SIZE_BYTES), true);
+  assert.equal(isImportFileSizeAllowed(MAX_IMPORT_FILE_SIZE_BYTES + 1), false);
+  assert.equal(isImportFileSizeAllowed(-1), false);
+  assert.equal(isImportFileSizeAllowed(Number.POSITIVE_INFINITY), false);
+});
 
 test('importSave sanitizes untrusted strings and values while preserving zero qi', () => {
   const raw = createInitialState();
