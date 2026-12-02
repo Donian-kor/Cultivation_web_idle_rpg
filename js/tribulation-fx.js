@@ -139,6 +139,10 @@ export function startFlashyTribulation(onFinish, opts = {}) {
 
   const reduce = reduceMotion();
   const intensity = opts.intensity == null ? 1 : opts.intensity; // 기본 강도
+  // 광과민성 배려 옵션
+  const maxBolts = Math.max(0, Math.min(MAX_BOLTS, Math.floor(opts.maxBolts == null ? MAX_BOLTS : opts.maxBolts)));
+  const flashEnabled = opts.flash !== false;
+  const shakeEnabled = opts.shake !== false; // 광과민성: 화면 흔들림 끔
   const DURATION = rand(DURATION_MIN, DURATION_MAX);             // 6~9초 랜덤
 
   const stage = document.createElement('div');
@@ -175,10 +179,11 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   const body = document.body;
   const bodyTransform = body.style.transform;
   let shakeUntil = 0, shakePower = 0;
-  function doShake(power, ms) { if (reduce) return; shakePower = power * intensity; shakeUntil = performance.now() + ms; }
+  function doShake(power, ms) { if (!shakeEnabled || reduce) return; shakePower = power * intensity; shakeUntil = performance.now() + ms; }
 
   // 전체화면 스트로브
   function doFlash(color, ms) {
+    if (!flashEnabled) return; // 광과민성: 화면 번쩍임 끔
     if (reduce) ms = Math.min(ms, 60);
     flash.style.background = color;
     flash.animate([{ opacity: 0.9 * intensity }, { opacity: 0 }], { duration: ms, easing: 'linear' });
@@ -210,7 +215,7 @@ export function startFlashyTribulation(onFinish, opts = {}) {
 
     // 최대 30개까지만 벼락이 내리치도록 상한
     const added = pngCount + (pngCount === 0 ? 1 : 0) + (climax ? 3 : 0);
-    if (totalStrikes + added > MAX_BOLTS) return; // 상한 초과 → 더 이상 내리치지 않음
+    if (totalStrikes + added > maxBolts) return; // 상한 초과 → 더 이상 내리치지 않음
     totalStrikes += added;
 
     for (let i = 0; i < pngCount; i++) bolts.push(makePngBolt(W, H, target));

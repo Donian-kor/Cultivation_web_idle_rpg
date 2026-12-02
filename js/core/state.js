@@ -93,7 +93,7 @@ export function createInitialState() {
       reincarnationHistory: [],
     },
     log: [],
-    settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true, qiColor: '#e6c35f', fireColor: '#ff8c1a' },
+    settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true, qiColor: '#e6c35f', fireColor: '#ff8c1a', tribulationFlash: true, tribulationShake: true, tribulationCount: 30 },
     labParams: { spiritMult: 1, costMult: 1 },
     flags: { intro: false, offlineReport: null },
   };

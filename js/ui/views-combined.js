@@ -7,6 +7,7 @@ import { renderCodex, renderBonds, renderSect, renderDuel, renderRuins, updateRu
 import { renderDaily } from './views-daily.js';
 import { renderCave, renderAlchemy } from './views-cave.js';
 import { renderLogbook } from './views-logbook.js';
+import { renderPatchNotes } from './views-patches.js';
 import { renderGraph } from './views-graph.js';
 import { renderShare } from './views-share.js';
 import { renderSystem } from './views-system.js';
@@ -43,6 +44,7 @@ const RENDERERS = {
   sect: renderSect,
   codex: renderCodex,
   logbook: renderLogbook,
+  patchnotes: renderPatchNotes,
   share: renderShare,
   system: renderSystem,
 };
