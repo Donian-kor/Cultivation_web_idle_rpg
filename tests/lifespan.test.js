@@ -8,7 +8,7 @@ import { tickCultivation, doBreakthrough, reincarnate, drainLifespan, forceReinc
 import { settleOffline } from '../js/core/save.js';
 
 function readyState() {
-  // 비승 직전 상태 — 대승 12성, 천겁 확정(연속 실패 5회), 5환생 스펙(진선 게이트 통과)
+  // 비승 직전 상태 — 대승 12성, 5환생 스펙(진선 게이트 통과). (5연속 100% 확정은 제거됨 — 실패당 +1%p)
   const state = createInitialState();
   initLog(state);
   state.player.realm = REINCARNATE_REALM;
@@ -46,7 +46,15 @@ test('breakthrough raises lifespanMax of the new realm only (age unchanged)', ()
   const ageBefore = state.player.age;
   assert.equal(state.player.lifespanMax, REALM_LIFESPAN[7]); // 대승 한도
 
-  const result = doBreakthrough(state);
+  // 5연속 100% 확정이 제거되고 실패당 +1%p(최+15%)로 바뀌어, 성공을 확정하려면 roll을 0으로 고정한다.
+  const random = Math.random;
+  Math.random = () => 0;
+  let result;
+  try {
+    result = doBreakthrough(state);
+  } finally {
+    Math.random = random;
+  }
   assert.equal(result.ok, true);
   assert.equal(state.player.realm, 8); // 진선
   assert.equal(state.player.lifespanMax, REALM_LIFESPAN[8]); // 진선 한도로 상승
@@ -60,12 +68,12 @@ test('tribulation failure damages lifespan by 1–3% of lifespanMax', () => {
   state.player.star = MAX_STAR;
   state.player.spirit = spiritNeed(2, 12, 0) + 1;
   state.player.stones = breakthroughStoneCost(2) + 1;
-  state.progress.tribulationFailStreak = 0; // 실패 확률 35% — roll을 0.99로 고정해 실패 확정
+  state.progress.tribulationFailStreak = 0; // 금단 기본 65% — roll을 0.99로 고정해 실패 확정
   const maxL = state.player.lifespanMax;
   const ageBefore = state.player.age;
 
   const random = Math.random;
-  Math.random = () => 0.99; // 성공 확률(≈35%) 미달 → 실패 확정
+  Math.random = () => 0.99; // 성공 확률(금단 65%) 미달 → 실패 확정
   try {
     const result = doBreakthrough(state);
     assert.equal(result.ok, false);
