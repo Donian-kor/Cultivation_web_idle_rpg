@@ -1,6 +1,6 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v14';
+const VERSION = 'seonro-v15';
 const PRECACHE = [
   './',
   './index.html',
@@ -269,7 +269,6 @@ const PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './manifest.webmanifest',
-  './manus-routes.json',
 ];
 
 self.addEventListener('install', (event) => {

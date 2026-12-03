@@ -23,3 +23,7 @@ backup/
 
 # 코드 리뷰 산출물 — Git에 올리지 않음
 docs/code-review.html
+
+# 배포 플랫폼(Manus) 설정·라우트 — Git에 올리지 않음
+app.config.ts
+manus-routes.json
