@@ -164,20 +164,18 @@ export function renderLedger(state) {
 
   const pips = Array.from({ length: MAX_STAR }, (_, i) => `<span class="pip ${i < p.star ? 'is-on' : ''}"></span>`).join('');
 
-  // 인과(karma) — 화폐가 아니라 header로 이동. 인과로 오르는 부분만 기존 항목/신규 드랍에 표기한다.
+  // 인과(karma) — header로 이동. 인과로 오르는 양은 합산값에 이미 포함된다(별도 '인과' 표기 없음).
   const karma = p.karma || 0;
-  const karmaCrit = Math.min(0.15, karma * 0.002); // computeStats crit 보너스(+최대 +15%)
-  const karmaDrop = Math.min(0.5, karma * 0.005);  // economy karmaMult 드랍 보너스(+최대 +50%)
+  const karmaDrop = Math.min(0.5, karma * 0.005); // economy karmaMult 아이템 획득률 보너스(+최대 +50%)
+  const stoneGain = stats.stoneGain;              // 영석 획득률(min3, base+bonus; karma 미포함)
 
   const rows = [
     ['공격', fmt(stats.atk), stats.bonus.atk ? `+${pct(stats.bonus.atk)}` : ''],
     ['방어', fmt(stats.def), stats.bonus.def ? `+${pct(stats.bonus.def)}` : ''],
-    ['생명', `${fmt(Math.ceil(p.hp))} / ${fmt(stats.maxHp)}`, stats.bonus.maxHp ? `+${pct(stats.bonus.maxHp)}` : ''],
     ['속도', `${stats.spd.toFixed(2)}/초`, stats.bonus.spd ? `+${pct(stats.bonus.spd)}` : ''],
-    ['치명', pct(stats.crit), karmaCrit && pct(karmaCrit) !== '0%' ? `인과 +${pct(karmaCrit)}` : ''],
-    ['드랍', `+${pct(karmaDrop)}`, '인과'],
+    ['치명', pct(stats.crit), ''], // 합산: base+장비/보너스+인과(min.15,karma*.002; cap.75)
+    ['드랍', `아이템 +${pct(karmaDrop)} · 영석 ×${stoneGain.toFixed(2)}`, ''], // 아이템 획득률 + 영석 획득률
     ['영력', `${fmt(stats.spiritRate)}/초`, stats.bonus.spiritRate ? `+${pct(stats.bonus.spiritRate)}` : ''],
-    ['영석', `×${stats.stoneGain.toFixed(2)}`, ''],
     ['오행', `+${pct(stats.elementDmg)}`, ''],
   ];
 
@@ -203,6 +201,7 @@ export function renderLedger(state) {
       <div class="ledger-head">수련 장부 <span>修練帳</span></div>
       <dl style="margin:0">
         <div class="kv"><dt>수명</dt><dd class="v" id="lg-life">${Math.round(p.age || 0)} / ${Math.round(p.lifespanMax || 150)}</dd></div>
+        <div class="kv"><dt>생명</dt><dd class="v">${fmt(Math.ceil(p.hp))} / ${fmt(stats.maxHp)}${stats.bonus.maxHp ? ` <small>+${pct(stats.bonus.maxHp)}</small>` : ''}</dd></div>
         ${rows
           .map(
             ([k, v, b]) => `<div class="kv"><dt>${k}</dt><dd class="v">${v}${b ? ` <small>${b}</small>` : ''}</dd></div>`,
