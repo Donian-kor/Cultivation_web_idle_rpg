@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "serve": "python -m http.server 8000",
-    "gen:content": "node scripts/gen-content.mjs"
+    "gen:content": "node scripts/gen-content.mjs",
+    "build": "node scripts/build.mjs"
   }
 }

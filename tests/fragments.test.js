@@ -22,12 +22,13 @@ test('fragmentGain counts new conquests, bosses, events, and breakthroughs', () 
   state.player.spirit = spiritNeed(2, 12, 0) + 1;
   state.player.stones = breakthroughStoneCost(2) + 1;
   state.progress.tribulationFailStreak = 5;
+  const random = Math.random;
   Math.random = () => 0.1; // 천겁 확정 성공
   try {
     const result = doBreakthrough(state);
     assert.equal(result.ok, true);
   } finally {
-    Math.random = Math.random;
+    Math.random = random;
   }
   // 새 정복 1×6 + 보스 2×10 + 기연 1×3 + 돌파 1×6 = 35
   assert.equal(fragmentGain(state), 35);
