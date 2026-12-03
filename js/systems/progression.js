@@ -70,7 +70,7 @@ export function fragmentGain(state) {
   );
 }
 
-// 조각 정산 — 생이 끝나는 모든 순간(환생·비슷)에 호출한다. 누적 조각에 더하고 이번 생 카운터를 비운다. §14
+// 조각 정산 — 생이 끝나는 모든 순간(환생·비승)에 호출한다. 누적 조각에 더하고 이번 생 카운터를 비운다. §14
 export function settleFragments(state) {
   const gain = fragmentGain(state);
   state.stats.fragments = (state.stats.fragments || 0) + gain;
@@ -206,10 +206,10 @@ export function doBreakthrough(state) {
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;
   state.player.qi = 100;
-  // 대승 → 진선 돌파는 비슷(飛昇)이다 — 하계를 벗어나 선계로 오른다. §수명기획서 15
+  // 대승 → 진선 돌파는 비승(飛昇)이다 — 하계를 벗어나 선계로 오른다. §수명기획서 15
   const ascension = state.player.realm === 8;
   if (ascension) {
-    pushLog('system', '비슷(飛昇) — 대천겁을 견디고 하계를 벗어나 선계로 올랐다. 진선(眞仙)의 경지가 열렸다.');
+    pushLog('system', '비승(飛昇) — 대천겁을 견디고 하계를 벗어나 선계로 올랐다. 진선(眞仙)의 경지가 열렸다.');
     record(state, `ascension-${state.player.reincarnations}`, `대천겁을 견디고 선계로 오르다. 진선의 경지가 열렸다.`);
   } else {
     pushLog('cultivate', `경지 돌파 — ${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja})에 올랐다.`);
