@@ -106,7 +106,16 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
     pill = PILLS[id].name;
   }
 
-  return { stones, item, pill };
+  // 연명단(延命丹) — 보스 처치 1만 마리당 1개(0.01%). 일반·정예에서는 나오지 않는다. §수명기획서 6.1
+  let lifePill = false;
+  if (boss && Math.random() < 1 / 10000) {
+    state.cave.reagents = state.cave.reagents || {};
+    state.cave.reagents.yeonmyeong = (state.cave.reagents.yeonmyeong || 0) + 1;
+    lifePill = true;
+    pushLog('loot', '연명단(延命丹)을 얻었다 — 복용하면 수명이 11년 늘어난다.');
+  }
+
+  return { stones, item, pill, lifePill };
 }
 
 export function equipItem(state, uid) {

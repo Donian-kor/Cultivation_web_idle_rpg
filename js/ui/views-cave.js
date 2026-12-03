@@ -35,13 +35,17 @@ export function renderAlchemy(state) {
   const reagents = REAGENTS.map((r) => {
     const have = state.cave.reagents[r.id] || 0;
     const cost = craftCost(state, r.id);
+    // 연명단 — 제작 불가(보스 처치 드랍 전용), 복용만 가능. §수명기획서 6.1
+    const craftable = r.craftable !== false;
     return `<div class="facility-row">
       <div class="facility-info">
         <div class="facility-name">${r.name} <small>${r.hanja} · 보유 ${have}</small></div>
         <div class="hint">${r.desc}</div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-sm" type="button" data-action="reagent-craft" data-id="${r.id}"${alchemy < 1 ? ' disabled' : ''}>조제 · ${fmt(cost)}</button>
+        ${craftable
+          ? `<button class="btn btn-sm" type="button" data-action="reagent-craft" data-id="${r.id}"${alchemy < 1 ? ' disabled' : ''}>조제 · ${fmt(cost)}</button>`
+          : ''}
         <button class="btn btn-sm" type="button" data-action="reagent-use" data-id="${r.id}"${have < 1 ? ' disabled' : ''}>복용</button>
       </div>
     </div>`;

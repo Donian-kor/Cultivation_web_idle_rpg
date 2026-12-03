@@ -45,6 +45,10 @@ export function craftCost(state, id) {
 export function craftReagent(state, id) {
   const r = reagentById(id);
   if (!r) return { ok: false, msg: '알 수 없는 재료다.' };
+  // 연명단은 제작 불가 — 보스 처치로만 획득한다. §수명기획서 6.1
+  if (r.craftable === false) {
+    return { ok: false, msg: `${r.name}은 조제할 수 없다. 보스를 처치해야 얻는다.` };
+  }
   if ((state.cave.facilities.yeondan || 0) < 1) {
     return { ok: false, msg: '연단실을 먼저 지어야 한다.' };
   }
@@ -75,6 +79,11 @@ export function useReagent(state, id) {
     state.player.qi = 100;
     state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.2);
     text = '기와 생명이 회복되었다';
+  } else if (id === 'yeonmyeong') {
+    // 연명단 — 쓴 수명을 되돌려 남은 수명을 늘린다(최대수명을 넘을 수는 없다). §수명기획서 6.1
+    const years = 11 * ((state.daeins && state.daeins.yeonmyeong) ? 2 : 1);
+    state.player.age = Math.max(0, (state.player.age || 0) - years);
+    text = `수명 ${years}년 연장`;
   } else if (id === 'perfect') {
     const gain = Math.round(stats.spiritRate * 60);
     state.player.spirit += gain;
