@@ -1,6 +1,6 @@
 // 저장 · 불러오기 · 오프라인 정산
 
-import { createInitialState, computeStats, SAVE_VERSION } from './state.js';
+import { createInitialState, computeStats, SAVE_VERSION, YEAR_SECONDS, REALM_LIFESPAN } from './state.js';
 import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
@@ -109,6 +109,11 @@ function sanitizeItem(item) {
 
 function sanitizeState(parsed) {
   const clean = sanitizeStrings(parsed);
+  // 수명 시스템 이전 세이브 마이그레이션 — age/lifespanMax 필드가 없던 세이브는 현재 경지의 천수로 채운다. §수명기획서 9
+  if (clean.player && clean.player.lifespanMax === undefined) {
+    clean.player.age = 0;
+    clean.player.lifespanMax = REALM_LIFESPAN[Math.min(REALM_LIFESPAN.length - 1, Math.max(0, Math.floor(clean.player.realm) || 0))];
+  }
   const state = mergeDefaults(clean, createInitialState());
   const player = state.player;
   const defaults = createInitialState();
@@ -117,6 +122,9 @@ function sanitizeState(parsed) {
   player.avatar = player.avatar === 'female' ? 'female' : 'male';
   player.realm = Math.floor(finiteNumber(player.realm, 0, 0, MAX_REALM));
   player.star = Math.floor(finiteNumber(player.star, 1, 1, MAX_STAR));
+  // 수명 정합 — 비정상 세이브 방지. lifespanMax가 저장된 경우 그 값을 존중하고, 없거나 비정상이면 현 경지 한도를 쓴다.
+  player.age = finiteNumber(player.age, 0, 0, Number.MAX_SAFE_INTEGER);
+  player.lifespanMax = finiteNumber(player.lifespanMax, REALM_LIFESPAN[player.realm] || REALM_LIFESPAN[0], 1, Number.MAX_SAFE_INTEGER);
   player.element = Object.hasOwn(ELEMENTS, player.element) ? player.element : '화';
   const slots = SLOTS.map((slot) => slot.id);
   for (const key of ['spirit', 'stones', 'hp', 'dao', 'reincarnations', 'karma']) {
@@ -292,10 +300,13 @@ export function settleOffline(state) {
 
   const stats = computeStats(state);
   const gain = Math.floor((stats.spiritRate * elapsed) / 1000 * OFFLINE_EFFICIENCY);
-  if (gain <= 0) return null;
+  // 오프라인 수명 소진 — 영력 획득 효율(0.8)과 동일하게, 오프라인 중 세계의 시간도 80% 속도로 흐른다. §수명기획서 4.3
+  const lifeDrained = (elapsed / 1000) * OFFLINE_EFFICIENCY / YEAR_SECONDS;
+  state.player.age = (state.player.age || 0) + lifeDrained;
+  if (gain <= 0 && lifeDrained <= 0) return null;
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
-  return { ms: elapsed, gain, rate: stats.spiritRate };
+  return { ms: elapsed, gain, rate: stats.spiritRate, lifeDrained };
 }
 
 export function writeSave(state) {

@@ -10,6 +10,8 @@ import {
   spiritNeed,
   breakthroughStoneCost,
   currentSpiritNeed,
+  YEAR_SECONDS,
+  REALM_LIFESPAN,
 } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
@@ -47,12 +49,33 @@ export function specIndex(state) {
   return reinc * (1 + 0.05 * spiritLv);
 }
 
+// 수명(天數) 소진 — 실시간 seconds초 경과 시 age가 seconds/YEAR_SECONDS년 늘어난다. §수명기획서 4.1·4.3
+export function drainLifespan(state, seconds) {
+  const p = state.player;
+  p.age = (p.age || 0) + seconds / YEAR_SECONDS;
+  return p.age;
+}
+
+// 천수 완료 판정 — 쓴 수명(age)이 최대수명(lifespanMax)에 이르렀는가. §수명기획서 4.4
+export function lifespanExpired(state) {
+  const p = state.player;
+  return (p.age || 0) >= (p.lifespanMax || REALM_LIFESPAN[0]);
+}
+
+// 수명 소진에 의한 강제 윤회 — 게이트(B-23)·일일 횟수를 우회한다(수명 최소 150년 = 25h이라 스팸이 구조적으로 불가능). §4.4
+export function forceReincarnate(state) {
+  pushLog('system', '수명이 다하여 천수를 누리고 윤회에 들었다.');
+  return reincarnate(state, true);
+}
+
 export function tickCultivation(state, dt) {
   const stats = computeStats(state);
   const gain = stats.spiritRate * dt;
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
   state.stats.playtime += dt;
+  // 수명 소진 — 실시간 dt초 경과 시 age가 dt/YEAR_SECONDS년 늘어난다. §수명기획서 4.1·4.3
+  drainLifespan(state, dt);
 
   // 12성 + 경지 돌파 가능: 영력을 돌파 필요량 이상으로 쌓지 않음
   if (state.player.star >= MAX_STAR && state.player.realm < MAX_REALM) {
@@ -152,7 +175,10 @@ export function doBreakthrough(state) {
     state.player.star = Math.max(1, state.player.star - 2);
     state.progress.tribulationFailStreak = streak + 1;
     state.progress.breakthroughCooldownUntil = Date.now() + 60 * 1000;
-    return { ok: false, msg: `천겁을 견디지 못했다. (성공 확률 ${Math.round(chance * 100)}%, 연속 실패 ${streak + 1}회)`, tribulation: true, success: false };
+    // 천겁 실패의 대가 — 최대수명의 1~3%를 랜덤으로 깎는다(쓴 수명 age가 늘어난다). §수명기획서 4.3
+    const damage = (state.player.lifespanMax || REALM_LIFESPAN[0]) * (0.01 + Math.random() * 0.02);
+    state.player.age = (state.player.age || 0) + damage;
+    return { ok: false, msg: `천겁을 견디지 못했다. 수명이 ${damage.toFixed(1)}년 줄었다. (성공 확률 ${Math.round(chance * 100)}%, 연속 실패 ${streak + 1}회)`, tribulation: true, success: false };
   }
 
   // 성공: 연속 실패 카운트 초기화
@@ -161,6 +187,8 @@ export function doBreakthrough(state) {
   state.player.stones -= info.stone;
   state.player.realm += 1;
   state.player.star = 1;
+  // 새 경지의 천수로 상승 — 쓴 수명(age)은 그대로다. §수명기획서 4.2
+  state.player.lifespanMax = REALM_LIFESPAN[Math.min(MAX_REALM, state.player.realm)];
   // 경지당 60초 쿨다운 (B-20)
   state.progress.breakthroughCooldownUntil = Date.now() + 60 * 1000;
   const stats = computeStats(state);
@@ -262,8 +290,9 @@ export function canReincarnate(state) {
   return reincarnationBlockReason(state) === null;
 }
 
-export function reincarnate(state) {
-  const reason = reincarnationBlockReason(state);
+export function reincarnate(state, forced = false) {
+  // 수명 소진(§4.4)에 의한 강제 윤회는 게이트·일일 횟수를 우회한다.
+  const reason = forced ? null : reincarnationBlockReason(state);
   if (reason) {
     return { ok: false, msg: reason };
   }
@@ -301,6 +330,9 @@ export function reincarnate(state) {
   state.player.spirit = 0;
   state.player.stones = 0;
   state.player.qi = 100;
+  // 윤회는 새로운 첫걸음 — 쓴 수명을 비우고 연기의 천수로 돌아간다. §4.4
+  state.player.age = 0;
+  state.player.lifespanMax = REALM_LIFESPAN[0];
   state.equipment = { weapon: null, armor: null, talisman: null, jade: null };
   delete state.player.equipment;
   for (const g of GONGFA) state.player.gongfa.levels[g.id] = 0;

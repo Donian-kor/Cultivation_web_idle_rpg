@@ -45,6 +45,8 @@ import {
   setRegion,
   breakthroughInfo,
   canReincarnate,
+  lifespanExpired,
+  forceReincarnate,
 } from './systems/progression.js';
 import { updateCombat, challengeBoss, resetCombat, enemyStatsForRegion } from './systems/combat.js';
 import {
@@ -339,7 +341,8 @@ function openOfflineReport(report) {
     body: `
       <p class="hint" style="font-size:13px;line-height:1.9">
         ${formatDuration(report.ms)} 동안 자리를 비웠다.<br />
-        영력 <b class="cinnabar">${fmt(report.gain)}</b>이 쌓였다.
+        영력 <b class="cinnabar">${fmt(report.gain)}</b>이 쌓였다.<br />
+        ${report.lifeDrained ? `세계의 시간이 <b class="cinnabar">${report.lifeDrained.toFixed(1)}년</b>만큼 흘렀다. (수명 −${report.lifeDrained.toFixed(1)}년)` : ''}
       </p>
       <p class="hint" style="margin-top:10px">
         돌파 가능: <b>${breakthroughInfo(state).canBreak ? '예' : '아니오'}</b><br />
@@ -1102,6 +1105,8 @@ function gameTick() {
   if (document.hidden) return;
 
   tickCultivation(state, dt);
+  // 천수 완료 — 수명이 다하면 자동으로 윤회한다(게이트·일일 횟수 우회). §수명기획서 4.4
+  if (lifespanExpired(state)) forceReincarnate(state);
   // 인과(행운) 자연 감쇠: 시간이 지나면 조금씩 줄어든다
   state.player.karma = Math.max(0, (state.player.karma || 0) - 0.01 * dt);
   tickDaily(state, dt);
