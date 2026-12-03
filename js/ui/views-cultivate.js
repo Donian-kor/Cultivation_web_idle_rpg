@@ -92,7 +92,6 @@ export function renderCultivate(state) {
           <div class="bar is-life"><div class="bar-fill" id="cv-life-bar"></div></div>
           <div class="bar-caption">
             <span id="cv-life-label">수명 : 0 / 150</span>
-            <span id="cv-life-remain"></span>
           </div>
         </div>
         <div class="hero-actions">
@@ -143,14 +142,6 @@ export function updateCultivate(state) {
     lifeBar.classList.toggle('is-low', ratio <= 0.1);
     const label = document.getElementById('cv-life-label');
     if (label) label.textContent = `수명 : ${Math.round(age)} / ${Math.round(maxL)}`;
-    const remainEl = document.getElementById('cv-life-remain');
-    if (remainEl) {
-      // 게임 1년 = 실시간 10분 → 잔여 시간(시간 단위) = 잔여년 × 10 ÷ 60. 24시간 이상이면 일 단위로 표기한다.
-      const remainHours = remain * 10 / 60;
-      remainEl.textContent = ratio > 0
-        ? (remainHours >= 24 ? `약 ${(remainHours / 24).toFixed(1)}일 남음` : `약 ${remainHours.toFixed(1)}시간 남음`)
-        : '천수가 다했다';
-    }
   }
 
   const stars = document.getElementById('cv-stars');
