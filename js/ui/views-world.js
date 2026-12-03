@@ -661,7 +661,6 @@ export function renderReincarnation(state) {
       <div class="passive-info">
         <div class="passive-name">${d.name} <span class="hj">${d.hanja}</span></div>
         <div class="passive-desc">${d.desc}</div>
-        <div class="passive-lv">영구 · 도행 ${fmt(d.cost)}</div>
       </div>
       <button class="btn btn-sm ${owned ? 'is-owned' : (affordable ? 'btn-seal' : 'is-locked')}" type="button" data-action="buy-daein" data-id="${d.id}"
         ${owned || !affordable ? 'disabled' : ''}>${owned ? '✓ 보유' : `${fmt(d.cost)} 도행`}</button>
