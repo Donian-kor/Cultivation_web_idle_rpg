@@ -71,6 +71,10 @@ export function createInitialState() {
       kills: 0,
       regionKills: {},
       bossKilled: {},
+      lifeBossKills: 0,     // 이번 생에 처치한 보스 수(재처치 포함) — 기억 조각 정산용. §수명기획서 14.1
+      lifeEvents: 0,        // 이번 생에 겪은 기연 수
+      lifeBreakthroughs: 0, // 이번 생에 성공한 경지 돌파 수
+      lifeStartCleared: 0,  // 생 시작 시점의 누적 정복 지역 수 — 이번 생 "새로" 정복한 지역 계산용
       streak: 0,
       eliteCounter: 0,
       cultivateCooldownUntil: 0,
@@ -99,6 +103,7 @@ export function createInitialState() {
       clicks: 0,
       deaths: 0,
       reincarnationHistory: [],
+      fragments: 0,         // 기억 조각(記憶) 누적 — 환생 후에도 유지. 천관 인장의 화폐. §수명기획서 14
     },
     log: [],
     settings: { logFilter: 'all', compact: false, autoAdvance: true, sound: true, qiColor: '#e6c35f', fireColor: '#ff8c1a', tribulationFlash: true, tribulationShake: true, tribulationCount: 30 },

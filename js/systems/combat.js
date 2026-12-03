@@ -284,6 +284,7 @@ function onEnemyDeath(state, stats) {
     progressMission(state, 'boss', 1);
     state.progress.bossKilled[enemy.regionId] = true;
     state.stats.bossKills = (state.stats.bossKills || 0) + 1;
+    state.progress.lifeBossKills = (state.progress.lifeBossKills || 0) + 1; // 이번 생 보스 처치 — 기억 조각 정산용. §수명기획서 14.1
     const region = regionOf(state);
     const next = REGIONS[region.index + 1];
     if (state.progress.unlocked < region.index + 2 && region.index + 2 <= REGIONS.length) {
