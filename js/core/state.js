@@ -6,6 +6,9 @@ import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
 import { itemStatsTotal } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 
+// 도인(道印) 트리의 유틸 라인 — 구매한 인장 id 집합. 환생 후에도 유지된다. §수명기획서 13
+export const UTIL_DAEIN_IDS = ['yeongmaek', 'ungi', 'dogam', 'offline', 'yeonmyeong'];
+
 export const SAVE_VERSION = 3;
 // 기본 초당 영력 — 대승 경지 구간(1성→12성) 순수 수련 목표 7일에 맞춘 값(§수명기획서 1.1 실측).
 export const BASE_SPIRIT_RATE = 17.25;
@@ -92,6 +95,8 @@ export function createInitialState() {
     events: { pending: null, nextAt: now + 2 * 60 * 1000, cooldownUntil: 0, resolved: 0, history: [] },
     daily: { date: '', spirit: 0, events: 0, kills: 0, claimed: [] },
     cave: { facilities, reagents },
+    daeins: {},           // 구매한 유틸 도인 — { id: true }. 환생 후 유지. §수명기획서 13
+    celestGates: {},      // 구매한 천관 인장 — { id: true }. 선계 관문. 4차에서 구매 로직 추가
     logbook: { entries: [] },
     story: { seen: [] },
     graph: { points: [] },
@@ -213,9 +218,10 @@ export function computeStats(state) {
     }
   }
 
-  // 동부 시설 — 영맥·수련실이 영력 흐름을 돕는다
+  // 동부 시설 — 영맥·수련실이 영력 흐름을 돕는다. 도인 「영맥 통달」은 영맥 효과를 10% 더 끌어올린다. §수명기획서 13
   const facilityLevels = state.cave?.facilities || {};
-  bonus.spiritRate += (facilityLevels.maek || 0) * 0.05;
+  const maekBonus = 0.05 * (state.daeins && state.daeins.yeongmaek ? 1.1 : 1);
+  bonus.spiritRate += (facilityLevels.maek || 0) * maekBonus;
   bonus.spiritRate += (facilityLevels.suryeon || 0) * 0.05;
 
   // 장비 비율 옵션
