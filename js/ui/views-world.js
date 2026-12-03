@@ -594,11 +594,13 @@ function inheritanceLabel(state) {
   }
   if (inh.kind === 'gongfa') {
     const g = GONGFA.find((x) => x.id === inh.id);
-    return g ? `공법: ${g.name} ${inh.level}단` : '없음';
+    const lv = state.player.gongfa.levels[inh.id] || 0; // set-inheritance는 level을 저장하지 않음 — 현재 단계를 읽는다
+    return g ? `공법: ${g.name} ${lv}단` : '없음';
   }
   if (inh.kind === 'facility') {
     const f = FACILITIES.find((x) => x.id === inh.id);
-    return f ? `동부: ${f.name} ${inh.level}단` : '없음';
+    const lv = state.cave?.facilities?.[inh.id] || 0; // 현재 단계를 읽는다
+    return f ? `동부: ${f.name} ${lv}단` : '없음';
   }
   return '없음';
 }
