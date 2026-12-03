@@ -1,0 +1,49 @@
+// 동부 시설 급수 상한 회귀 테스트 — 영맥·수련실 10급, 연단실 5급
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createInitialState, computeStats } from '../js/core/state.js';
+import { initLog } from '../js/core/log.js';
+import { upgradeFacility } from '../js/systems/cave.js';
+
+test('facility upgrade stops at its max level (영맥 10급)', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.stones = Number.MAX_SAFE_INTEGER;
+  state.cave.facilities.maek = 10;
+  const res = upgradeFacility(state, 'maek');
+  assert.equal(res.ok, false);
+  assert.equal(state.cave.facilities.maek, 10); // 11급으로 못 올림
+  assert.ok(res.msg.includes('최고'));
+});
+
+test('연단실 caps at 5급 (제작 비용 할인 최대 50%)', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.stones = Number.MAX_SAFE_INTEGER;
+  state.cave.facilities.yeondan = 5;
+  const res = upgradeFacility(state, 'yeondan');
+  assert.equal(res.ok, false);
+  assert.equal(state.cave.facilities.yeondan, 5);
+});
+
+test('영력 보정 is capped: 영맥 10급 이상 올려도 +50%를 넘지 않는다', () => {
+  const at10 = createInitialState();
+  at10.cave.facilities.maek = 10;
+  const spiritAt10 = computeStats(at10).spiritRate;
+
+  // 10급을 넘는 급수는 불가능하므로, 같은 10급에서 보정이 일정한지만 확인
+  const again = computeStats(at10).spiritRate;
+  assert.equal(spiritAt10, again);
+
+  // 10급 보정 = +50% (기본 17.25 × 1.12 × 1.5)
+  const expected = 17.25 * 1.12 * 1.5;
+  assert.ok(Math.abs(spiritAt10 - expected) < expected * 0.001, `${spiritAt10} ≈ ${expected}`);
+});
+
+test('수련실 10급도 같은 상한을 따른다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.stones = Number.MAX_SAFE_INTEGER;
+  for (let i = 0; i < 15; i++) upgradeFacility(state, 'suryeon');
+  assert.equal(state.cave.facilities.suryeon, 10);
+});

@@ -8,13 +8,16 @@ import { fmt } from '../core/util.js';
 export function renderCave(state) {
   const facilities = FACILITIES.map((f) => {
     const lv = state.cave.facilities[f.id] || 0;
+    const maxed = f.max && lv >= f.max;
     const cost = facilityCost(state, f.id);
     return `<div class="facility-row">
       <div class="facility-info">
-        <div class="facility-name">${f.name} <small>${f.hanja} · ${lv}급</small></div>
+        <div class="facility-name">${f.name} <small>${f.hanja} · ${lv}${f.max ? `/${f.max}` : ''}급</small></div>
         <div class="hint">${f.desc} — ${f.effect}</div>
       </div>
-      <button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="${f.id}">확장 · ${fmt(cost)}</button>
+      ${maxed
+        ? '<span class="hint">최고급 도달</span>'
+        : `<button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="${f.id}">확장 · ${fmt(cost)}</button>`}
     </div>`;
   }).join('');
 
