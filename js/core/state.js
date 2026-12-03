@@ -245,7 +245,8 @@ export function computeStats(state) {
     spd: base.spd * (1 + bonus.spd),
     crit: Math.min(0.75, base.crit + flatCrit + bonus.crit + Math.min(0.15, (p.karma || 0) * 0.002)),
     spiritRate: base.spiritRate * (1 + bonus.spiritRate),
-    stoneGain: Math.min(3, base.stoneGain + bonus.stoneGain),
+    // 영석 획득률: min3 base+bonus 에 인과→드랍+(karmaDrop=min.5,karma*.005, +최대 +50%) 배율 적용 (드랍+10%→영석+10%)
+    stoneGain: Math.min(3, base.stoneGain + bonus.stoneGain) * (1 + Math.min(0.5, (p.karma || 0) * 0.005)),
     elementDmg: bonus.elementDmg,
     bonus,
   };
