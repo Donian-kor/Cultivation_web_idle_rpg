@@ -258,7 +258,6 @@ export function renderBattle(state) {
               <div class="bar-meta"><span>기(氣)</span><span class="value" id="bt-qi-text">—</span></div>
               <div class="bar is-qi"><div class="bar-fill" id="bt-qi" style="width:100%"></div></div>
             </div>
-            <div class="brush-rule" style="margin:6px 0"></div>
             <div class="spell-slots" id="bt-spells"></div>
           </div>
         </div>
