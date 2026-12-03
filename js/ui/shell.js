@@ -110,6 +110,14 @@ export function mountShell() {
       <span class="res-seal" aria-hidden="true">道</span>
       <span class="res-text"><span class="res-label">도행</span><span class="res-value" id="res-dao">0</span></span>
     </div>
+    <div class="res is-fragment">
+      <span class="res-seal" aria-hidden="true">記</span>
+      <span class="res-text"><span class="res-label">기억 조각</span><span class="res-value" id="res-fragments">0</span></span>
+    </div>
+    <div class="res is-karma">
+      <span class="res-seal" aria-hidden="true">因</span>
+      <span class="res-text"><span class="res-label">인과</span><span class="res-value" id="res-karma">0</span></span>
+    </div>
   `;
 }
 
@@ -137,10 +145,14 @@ export function updateTopbar(state) {
   const rate = document.getElementById('res-rate');
   const stones = document.getElementById('res-stones');
   const dao = document.getElementById('res-dao');
+  const fragments = document.getElementById('res-fragments');
+  const karma = document.getElementById('res-karma');
   if (spirit) spirit.textContent = fmt(state.player.spirit);
   if (rate) rate.innerHTML = `${fmt(stats.spiritRate)}<small>/초</small>`;
   if (stones) stones.textContent = fmt(state.player.stones);
   if (dao) dao.textContent = fmt(state.player.dao);
+  if (fragments) fragments.textContent = fmt(state.stats?.fragments || 0);
+  if (karma) karma.textContent = fmt(state.player.karma || 0);
 }
 
 export function renderLedger(state) {
