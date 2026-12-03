@@ -167,14 +167,13 @@ export function renderLedger(state) {
   // 인과(karma) — header로 이동. 인과로 오르는 양은 합산값에 이미 포함된다(별도 '인과' 표기 없음).
   const karma = p.karma || 0;
   const karmaDrop = Math.min(0.5, karma * 0.005); // economy karmaMult 아이템 획득률 보너스(+최대 +50%)
-  const stoneGain = stats.stoneGain;              // 영석 획득률(min3, base+bonus; karma 미포함)
 
   const rows = [
     ['공격', fmt(stats.atk), stats.bonus.atk ? `+${pct(stats.bonus.atk)}` : ''],
     ['방어', fmt(stats.def), stats.bonus.def ? `+${pct(stats.bonus.def)}` : ''],
     ['속도', `${stats.spd.toFixed(2)}/초`, stats.bonus.spd ? `+${pct(stats.bonus.spd)}` : ''],
     ['치명', pct(stats.crit), ''], // 합산: base+장비/보너스+인과(min.15,karma*.002; cap.75)
-    ['드랍', `아이템 +${pct(karmaDrop)} · 영석 ×${stoneGain.toFixed(2)}`, ''], // 아이템 획득률 + 영석 획득률
+    ['드랍', `+${pct(karmaDrop)}`, ''], // 아이템 획득률(karma→karmaMult); 영석×Y 표기 제외
     ['영력', `${fmt(stats.spiritRate)}/초`, stats.bonus.spiritRate ? `+${pct(stats.bonus.spiritRate)}` : ''],
     ['오행', `+${pct(stats.elementDmg)}`, ''],
   ];
