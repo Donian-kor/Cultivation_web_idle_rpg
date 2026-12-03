@@ -1218,6 +1218,9 @@ function boot() {
   window.__createInitialState = createInitialState;
   window.__writeSave = writeSave;
   const entered = sessionStorage.getItem('seonro.entered') === '1';
+  // 오프라인(폐관수련) 리포트 — loadState에서 정산된 offline 또는 flags에 보관된 리포트를 사용한다.
+  // (타이틀 화면을 거쳐 reload하면 offline가 null이 되므로 flags.offlineReport로 이어받는다.)
+  const pendingOffline = offline || state.flags?.offlineReport || null;
   if (!entered || !state.characters?.some(Boolean)) {
     showTitleScreen(() => {
       sessionStorage.setItem('seonro.entered', '1');
@@ -1238,9 +1241,11 @@ function boot() {
     pushLog('system', '선로에 첫 발을 디뎠다.');
     pushLog('cultivate', '영력이 저절로 흐르기 시작했다.');
     openIntro();
-  } else if (offline) {
-    pushLog('cultivate', `폐관수련 — 영력 ${fmt(offline.gain)} 획득.`);
-    openOfflineReport(offline);
+  } else if (pendingOffline) {
+    pushLog('cultivate', `폐관수련 — 영력 ${fmt(pendingOffline.gain)} 획득.`);
+    openOfflineReport(pendingOffline);
+    // 리포트는 1회만 — flags에서 비워 다음 reload에서 재표시되지 않게 한다.
+    if (state.flags) { state.flags.offlineReport = null; writeSave(state); }
   }
 
   setInterval(gameTick, 100);

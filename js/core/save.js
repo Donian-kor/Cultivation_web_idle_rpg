@@ -313,7 +313,11 @@ export function settleOffline(state) {
   if (gain <= 0 && lifeDrained <= 0) return null;
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
-  return { ms: elapsed, gain, rate: stats.spiritRate, lifeDrained };
+  const report = { ms: elapsed, gain, rate: stats.spiritRate, lifeDrained };
+  // 타이틀 화면을 거쳐 reload되어도 리포트가 사라지지 않도록 flags에 보관한다(§오프라인 리포트).
+  state.flags = state.flags || {};
+  state.flags.offlineReport = report;
+  return report;
 }
 
 export function writeSave(state) {
