@@ -1,0 +1,69 @@
+{
+  "NAME_POOL": {
+    "weapon": [
+      ["청강검", "靑鋼劍"],
+      ["유운도", "流雲刀"],
+      ["혈아검", "血牙劍"],
+      ["뇌명창", "雷鳴槍"],
+      ["적소궁", "赤霄弓"],
+      ["만검갑", "萬劍匣"],
+      ["빙혼검", "氷魂劍"],
+      ["흑린도", "黑鱗刀"]
+    ],
+    "armor": [
+      ["소림도포", "素林道袍"],
+      ["금강갑", "金剛甲"],
+      ["운무의", "雲霧衣"],
+      ["흑린갑", "黑鱗甲"],
+      ["설령옷", "雪嶺衣"],
+      ["화운포", "火雲袍"],
+      ["성흔의", "星痕衣"]
+    ],
+    "talisman": [
+      ["진화부", "鎭火符"],
+      ["뇌격부", "雷擊符"],
+      ["호신부", "護身符"],
+      ["혈인부", "血印符"],
+      ["빙결부", "氷結符"],
+      ["천강부", "天罡符"]
+    ],
+    "jade": [
+      ["청옥패", "靑玉佩"],
+      ["태을옥", "太乙玉"],
+      ["혼원옥", "混元玉"],
+      ["성흔옥", "星痕玉"],
+      ["혈옥", "血玉"],
+      ["선인옥", "仙人玉"]
+    ]
+  },
+  "RARITY_PREFIX": ["낡은", "빛나는", "고대의", "선계의", "천외의"],
+  "ARTIFACT_IMAGE_ID": {
+    "weapon:靑鋼劍": "cheongganggeom",
+    "weapon:流雲刀": "yuundo",
+    "weapon:血牙劍": "hyeolageom",
+    "weapon:雷鳴槍": "noemyeongchang",
+    "weapon:赤霄弓": "jeoksogung",
+    "weapon:萬劍匣": "mangeomgap",
+    "weapon:氷魂劍": "binghongeom",
+    "weapon:黑鱗刀": "heukrindo",
+    "armor:素林道袍": "sorimdopo",
+    "armor:金剛甲": "geumganggap",
+    "armor:雲霧衣": "unmuui",
+    "armor:黑鱗甲": "heukringap",
+    "armor:雪嶺衣": "seollyeongot",
+    "armor:火雲袍": "hwaunpo",
+    "armor:星痕衣": "seongheunui",
+    "talisman:鎭火符": "jinhwabu",
+    "talisman:雷擊符": "noegyeokbu",
+    "talisman:護身符": "hosinbu",
+    "talisman:血印符": "hyeolinbu",
+    "talisman:氷結符": "binggyeolbu",
+    "talisman:天罡符": "cheongangbu",
+    "jade:靑玉佩": "cheongokpae",
+    "jade:太乙玉": "taeeulok",
+    "jade:混元玉": "honwonok",
+    "jade:星痕玉": "seongheunok",
+    "jade:血玉": "hyeolok",
+    "jade:仙人玉": "seoninok"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "hoegi": {
+    "id": "hoegi",
+    "name": "회기단",
+    "hanja": "回氣丹",
+    "desc": "생명의 45%를 즉시 회복한다.",
+    "color": "#5b8763",
+    "price": 120
+  },
+  "chukgi": {
+    "id": "chukgi",
+    "name": "축기단",
+    "hanja": "築基丹",
+    "desc": "현재 초당 영력의 90초 분량을 즉시 얻는다.",
+    "color": "#4a7196",
+    "price": 200
+  },
+  "paegi": {
+    "id": "paegi",
+    "name": "폐기단",
+    "hanja": "閉氣丹",
+    "desc": "10분간 공격력이 35% 상승한다.",
+    "color": "#a33327",
+    "price": 320
+  }
+}

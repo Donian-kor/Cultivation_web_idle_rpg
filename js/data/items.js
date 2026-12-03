@@ -1,119 +1,12 @@
 // 법보(法寶) 등급·부위·생성 풀, 단약(丹藥)
+// 데이터(등급·슬롯·이름풀·접두사·이미지ID·단약)는 data/content/*.json → content.generated.js 에서 관리한다.
+// (JSON 편집 후 `npm run gen:content` 실행.)
 
-export const RARITIES = [
-  { id: 0, name: '범', hanja: '凡', label: '범품', color: '#8d8679', mult: 1.0 },
-  { id: 1, name: '령', hanja: '靈', label: '영품', color: '#5b8763', mult: 1.32 },
-  { id: 2, name: '보', hanja: '寶', label: '보품', color: '#4a7196', mult: 1.75 },
-  { id: 3, name: '선', hanja: '仙', label: '선품', color: '#75598f', mult: 2.4 },
-  { id: 4, name: '신', hanja: '神', label: '신품', color: '#a67f2c', mult: 3.5 },
-];
+import { RARITIES, SLOTS, NAME_POOL, RARITY_PREFIX, PILLS, ARTIFACT_IMAGE_ID } from './content.generated.js';
 
-export const SLOTS = [
-  { id: 'weapon', name: '무기', hanja: '兵器', icon: '劍' },
-  { id: 'armor', name: '법의', hanja: '法衣', icon: '衣' },
-  { id: 'talisman', name: '부적', hanja: '符籍', icon: '符' },
-  { id: 'jade', name: '옥패', hanja: '玉佩', icon: '玉' },
-];
+export { RARITIES, SLOTS, PILLS };
 
 export const SLOT_MAP = Object.fromEntries(SLOTS.map((s) => [s.id, s]));
-
-const NAME_POOL = {
-  weapon: [
-    ['청강검', '靑鋼劍'],
-    ['유운도', '流雲刀'],
-    ['혈아검', '血牙劍'],
-    ['뇌명창', '雷鳴槍'],
-    ['적소궁', '赤霄弓'],
-    ['만검갑', '萬劍匣'],
-    ['빙혼검', '氷魂劍'],
-    ['흑린도', '黑鱗刀'],
-  ],
-  armor: [
-    ['소림도포', '素林道袍'],
-    ['금강갑', '金剛甲'],
-    ['운무의', '雲霧衣'],
-    ['흑린갑', '黑鱗甲'],
-    ['설령옷', '雪嶺衣'],
-    ['화운포', '火雲袍'],
-    ['성흔의', '星痕衣'],
-  ],
-  talisman: [
-    ['진화부', '鎭火符'],
-    ['뇌격부', '雷擊符'],
-    ['호신부', '護身符'],
-    ['혈인부', '血印符'],
-    ['빙결부', '氷結符'],
-    ['천강부', '天罡符'],
-  ],
-  jade: [
-    ['청옥패', '靑玉佩'],
-    ['태을옥', '太乙玉'],
-    ['혼원옥', '混元玉'],
-    ['성흔옥', '星痕玉'],
-    ['혈옥', '血玉'],
-    ['선인옥', '仙人玉'],
-  ],
-};
-
-const RARITY_PREFIX = ['낡은', '빛나는', '고대의', '선계의', '천외의'];
-
-export const PILLS = {
-  hoegi: {
-    id: 'hoegi',
-    name: '회기단',
-    hanja: '回氣丹',
-    desc: '생명의 45%를 즉시 회복한다.',
-    color: '#5b8763',
-    price: 120,
-  },
-  chukgi: {
-    id: 'chukgi',
-    name: '축기단',
-    hanja: '築基丹',
-    desc: '현재 초당 영력의 90초 분량을 즉시 얻는다.',
-    color: '#4a7196',
-    price: 200,
-  },
-  paegi: {
-    id: 'paegi',
-    name: '폐기단',
-    hanja: '閉氣丹',
-    desc: '10분간 공격력이 35% 상승한다.',
-    color: '#a33327',
-    price: 320,
-  },
-};
-
-// 슬롯+한자(기본명) → 이미지 파일 ID
-const ARTIFACT_IMAGE_ID = {
-  'weapon:靑鋼劍': 'cheongganggeom',
-  'weapon:流雲刀': 'yuundo',
-  'weapon:血牙劍': 'hyeolageom',
-  'weapon:雷鳴槍': 'noemyeongchang',
-  'weapon:赤霄弓': 'jeoksogung',
-  'weapon:萬劍匣': 'mangeomgap',
-  'weapon:氷魂劍': 'binghongeom',
-  'weapon:黑鱗刀': 'heukrindo',
-  'armor:素林道袍': 'sorimdopo',
-  'armor:金剛甲': 'geumganggap',
-  'armor:雲霧衣': 'unmuui',
-  'armor:黑鱗甲': 'heukringap',
-  'armor:雪嶺衣': 'seollyeongot',
-  'armor:火雲袍': 'hwaunpo',
-  'armor:星痕衣': 'seongheunui',
-  'talisman:鎭火符': 'jinhwabu',
-  'talisman:雷擊符': 'noegyeokbu',
-  'talisman:護身符': 'hosinbu',
-  'talisman:血印符': 'hyeolinbu',
-  'talisman:氷結符': 'binggyeolbu',
-  'talisman:天罡符': 'cheongangbu',
-  'jade:靑玉佩': 'cheongokpae',
-  'jade:太乙玉': 'taeeulok',
-  'jade:混元玉': 'honwonok',
-  'jade:星痕玉': 'seongheunok',
-  'jade:血玉': 'hyeolok',
-  'jade:仙人玉': 'seoninok',
-};
 
 export function itemImageFile(item) {
   if (!item) return '';

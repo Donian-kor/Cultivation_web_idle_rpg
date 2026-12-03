@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "serve": "python -m http.server 8000"
+    "serve": "python -m http.server 8000",
+    "gen:content": "node scripts/gen-content.mjs"
   }
 }

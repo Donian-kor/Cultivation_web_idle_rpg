@@ -7,12 +7,13 @@ import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
+import { BALANCE } from '../data/content.generated.js';
 
 export const SAVE_KEY = 'seonro.save.v3';
 export const BACKUP_KEY = 'seonro.save.backup';
 export const MAX_IMPORT_FILE_SIZE_BYTES = 2 * 1024 * 1024;
-const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
-const OFFLINE_EFFICIENCY = 0.8;
+const OFFLINE_CAP_MS = BALANCE.offline.capMs;
+const OFFLINE_EFFICIENCY = BALANCE.offline.efficiency;
 const SAFE_TEXT_CHARS = { '&': '＆', '<': '‹', '>': '›', '"': '＂', "'": '＇', '`': '｀' };
 const ITEM_STAT_KEYS = ['atk', 'def', 'maxHp', 'crit', 'spd', 'spiritRate', 'stoneGain', 'elementDmg'];
 
@@ -133,7 +134,7 @@ function sanitizeState(parsed) {
   player.element = Object.hasOwn(ELEMENTS, player.element) ? player.element : '화';
   const slots = SLOTS.map((slot) => slot.id);
   for (const key of ['spirit', 'stones', 'hp', 'dao', 'reincarnations', 'karma']) {
-    player[key] = finiteNumber(player[key], defaults.player[key], 0, key === 'karma' ? 100 : Number.MAX_SAFE_INTEGER);
+    player[key] = finiteNumber(player[key], defaults.player[key], 0, key === 'karma' ? BALANCE.karma.max : Number.MAX_SAFE_INTEGER);
   }
   player.qi = finiteNumber(player.qi, defaults.player.qi, 0, 100);
 

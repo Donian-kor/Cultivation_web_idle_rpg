@@ -1,0 +1,7 @@
+[
+  { "id": 0, "name": "범", "hanja": "凡", "label": "범품", "color": "#8d8679", "mult": 1.0 },
+  { "id": 1, "name": "령", "hanja": "靈", "label": "영품", "color": "#5b8763", "mult": 1.32 },
+  { "id": 2, "name": "보", "hanja": "寶", "label": "보품", "color": "#4a7196", "mult": 1.75 },
+  { "id": 3, "name": "선", "hanja": "仙", "label": "선품", "color": "#75598f", "mult": 2.4 },
+  { "id": 4, "name": "신", "hanja": "神", "label": "신품", "color": "#a67f2c", "mult": 3.5 }
+]

@@ -18,6 +18,7 @@ import {
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
+import { BALANCE } from '../data/content.generated.js';
 
 export const INVENTORY_PAGE_SIZE = 40;
 export const INVENTORY_MAX_PAGES = 10;
@@ -83,12 +84,12 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
 
   // 인과(행운): 처치 시 조금씩 쌓인다 (상한 100)
   const karmaGain = boss ? 0.2 : elite ? 0.1 : 0.01;
-  state.player.karma = Math.min(100, (state.player.karma || 0) + karmaGain);
+  state.player.karma = Math.min(BALANCE.karma.max, (state.player.karma || 0) + karmaGain);
 
   let item = null;
   let pill = null;
 
-  const karmaMult = 1 + Math.min(0.5, (state.player.karma || 0) * 0.005);
+  const karmaMult = 1 + Math.min(BALANCE.karma.dropMax, (state.player.karma || 0) * BALANCE.karma.dropPerPoint);
   const itemChance = (boss ? 1 : elite ? 0.5 : 0.16) * DROP_RATE_SCALE * karmaMult;
   if (Math.random() < itemChance) {
     const luck = boss ? 0.3 : elite ? 0.12 : 0;

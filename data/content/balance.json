@@ -1,0 +1,33 @@
+{
+  "yearSeconds": 600,
+  "baseSpiritRate": 1.725,
+  "spiritNeedBase": 20.5,
+  "spiritNeedReincPer": 0.05,
+  "breakthroughStoneBase": 120,
+  "breakthroughStoneGrowth": 2.2,
+  "realmGrowth": [1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588, 1.2588],
+  "reincSpiritPer": 0.04,
+  "breakthrough": {
+    "base": 0.75,
+    "perRealm": -0.05,
+    "floor": 0.05,
+    "karmaPerPoint": 0.002,
+    "karmaMax": 0.15,
+    "reincPer": 0.02,
+    "reincMax": 0.10,
+    "failPerStreak": 0.01,
+    "failMax": 0.15,
+    "cap": 0.95
+  },
+  "offline": {
+    "capMs": 28800000,
+    "efficiency": 0.8
+  },
+  "karma": {
+    "max": 100,
+    "critPerPoint": 0.002,
+    "critMax": 0.15,
+    "dropPerPoint": 0.005,
+    "dropMax": 0.5
+  }
+}
