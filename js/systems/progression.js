@@ -206,10 +206,17 @@ export function doBreakthrough(state) {
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;
   state.player.qi = 100;
-  pushLog('cultivate', `경지 돌파 — ${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja})에 올랐다.`);
-  record(state, `breakthrough-${state.player.realm}-${state.player.reincarnations}`, `${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja}) 경지를 열었다.`);
+  // 대승 → 진선 돌파는 비슷(飛昇)이다 — 하계를 벗어나 선계로 오른다. §수명기획서 15
+  const ascension = state.player.realm === 8;
+  if (ascension) {
+    pushLog('system', '비슷(飛昇) — 대천겁을 견디고 하계를 벗어나 선계로 올랐다. 진선(眞仙)의 경지가 열렸다.');
+    record(state, `ascension-${state.player.reincarnations}`, `대천겁을 견디고 선계로 오르다. 진선의 경지가 열렸다.`);
+  } else {
+    pushLog('cultivate', `경지 돌파 — ${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja})에 올랐다.`);
+    record(state, `breakthrough-${state.player.realm}-${state.player.reincarnations}`, `${REALMS[state.player.realm].name}(${REALMS[state.player.realm].hanja}) 경지를 열었다.`);
+  }
   hooks.render();
-  return { ok: true, realm: state.player.realm, tribulation: true, success: true };
+  return { ok: true, realm: state.player.realm, tribulation: true, success: true, ascension };
 }
 
 // 남은 쿨타임(ms). 0이면 사용 가능.

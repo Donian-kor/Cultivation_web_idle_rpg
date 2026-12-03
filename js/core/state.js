@@ -17,6 +17,9 @@ export const BASE_SPIRIT_RATE = 17.25;
 export const YEAR_SECONDS = 600;
 // 경지별 최대수명(연) — 경지 돌파 성공 시 해당 경지의 천수로 상승한다. §수명기획서 4.2 한도표.
 export const REALM_LIFESPAN = [150, 300, 500, 800, 1200, 2000, 3200, 5000, 7500, 10000, 15000, 25000, 50000];
+// 경지별 요구 성장률 — 하계(0~7)와 선계(8~12)를 분리 튜닝할 수 있게 데이터화했다. §수명기획서 15.3
+// 현재는 전 경지 동일(1.2588 — 대승 구간 7일 확정치). 선계 밸런스 정비 시 이 표만 조정한다.
+export const REALM_GROWTH = Array(13).fill(1.2588);
 
 export function createInitialState() {
   const gongfaLevels = {};
@@ -119,8 +122,9 @@ export function createInitialState() {
 
 export function spiritNeed(realm, star, reincarnations = 0) {
   // 성장률 1.2588 — 대승 경지 구간(1성→12성) 순수 수련이 약 7일이 되도록 맞춘 값(§수명기획서 1.1 실측).
-  // 이전 1.252에서는 대승 구간 4.25일로 목표(7일)에 미달했다.
-  const base = Math.floor(205 * Math.pow(1.2588, 12 * realm + star - 1));
+  // 경지별 성장률(REALM_GROWTH)로 데이터화 — 선계 밸런스 분리 시 이 표만 조정한다.
+  const growth = REALM_GROWTH[Math.min(REALM_GROWTH.length - 1, realm)] || 1.2588;
+  const base = Math.floor(205 * Math.pow(growth, 12 * realm + star - 1));
   // 환생할수록 요구량을 더 키워 1생 길이가 줄어들지 않게 한다
   return Math.floor(base * (1 + 0.05 * (reincarnations || 0)));
 }
