@@ -1,7 +1,6 @@
 // 패치 내역 화면 — 커뮤니티 게시판 형태로 버전별 변경사항을 보여준다.
 
 import { PATCHES } from '../data/patches.js';
-import { getAppVersion, formatVersion } from '../core/version.js';
 
 function cmpVersion(a, b) {
   return b.localeCompare(a, undefined, { numeric: true });
@@ -26,11 +25,9 @@ export function renderPatchNotes() {
     .map((p, i) => postHtml(p, i === 0))
     .join('');
 
-  const ver = formatVersion(getAppVersion());
   return `<div class="view" data-view="patchnotes">
     <div class="view-head">
       <h2 class="view-title">패치 내역 <small>更新錄</small></h2>
-      <p class="view-desc">버전이 바뀔 때마다 무엇이 달라졌는지 적어 둔다. · 현재 버전 <b class="mono">${ver}</b></p>
     </div>
     <div class="board">
       ${posts || '<p class="empty">아직 패치 내역이 없다.</p>'}
