@@ -322,6 +322,7 @@ export function settleOffline(state) {
 }
 
 export function writeSave(state) {
+  const prevSavedAt = state.savedAt;
   state.savedAt = Date.now();
   try {
     const payload = JSON.stringify(state);
@@ -336,6 +337,7 @@ export function writeSave(state) {
     localStorage.setItem(SAVE_KEY, payload);
     return true;
   } catch (err) {
+    state.savedAt = prevSavedAt; // 저장 실패 시 savedAt 되돌림(오프라인 정산 시각 오염 방지)
     console.warn('저장에 실패했습니다.', err);
     return false;
   }

@@ -49,6 +49,7 @@ import {
   canReincarnate,
   lifespanExpired,
   forceReincarnate,
+  REINCARNATE_DAILY_LIMIT,
 } from './systems/progression.js';
 import { updateCombat, challengeBoss, resetCombat, enemyStatsForRegion } from './systems/combat.js';
 import {
@@ -334,6 +335,17 @@ function openIntro() {
     `,
     actions: '<button class="btn btn-primary" type="button" data-action="close-modal">첫 걸음을 딛는다</button>',
   });
+}
+
+// 수명 만료(강제 윤회) — 남은 환생 횟수를 5초간 작은 모달로 알렸다가 사라진다.
+function openReincCountModal(remain, limit) {
+  openModal({
+    title: '수명 만료 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">壽終</span>',
+    sub: '수명이 다해 윤회했다',
+    body: `<p class="hint" style="font-size:13px">오늘 남은 환생 횟수 <b class="cinnabar">${remain}</b> / ${limit}회</p>`,
+    actions: '<button class="btn" type="button" data-action="close-modal">확인</button>',
+  });
+  setTimeout(() => closeModal(), 5000);
 }
 
 function openOfflineReport(report) {
@@ -1077,6 +1089,7 @@ document.addEventListener('change', (event) => {
       const next = importSave(String(reader.result));
       // 새로고침 전 pagehide/beforeunload가 옛 state를 덮어쓰지 않도록 메모리 상태도 교체한다
       state = next;
+      initLog(next); // 로그 모듈의 stateRef를 새 상태로 갱신(0.6초 내 pushLog 오염 방지)
       writeSave(state);
       toast('저장을 불러왔다. 새로고침한다.', 'good');
       setTimeout(() => location.reload(), 600);
@@ -1144,7 +1157,13 @@ function gameTick() {
 
   tickCultivation(state, dt);
   // 천수 완료 — 수명이 다하면 자동으로 윤회한다(게이트·일일 횟수 우회). §수명기획서 4.4
-  if (lifespanExpired(state)) forceReincarnate(state);
+  if (lifespanExpired(state)) {
+    const res = forceReincarnate(state);
+    if (res && res.ok) {
+      const used = state.player.reincarnationDaily?.count || 0;
+      openReincCountModal(Math.max(0, REINCARNATE_DAILY_LIMIT - used), REINCARNATE_DAILY_LIMIT);
+    }
+  }
   // 인과(행운) 자연 감쇠: 시간이 지나면 조금씩 줄어든다
   state.player.karma = Math.max(0, (state.player.karma || 0) - 0.01 * dt);
   tickDaily(state, dt);

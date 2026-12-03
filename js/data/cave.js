@@ -10,7 +10,7 @@ export const FACILITIES = [
 export const REAGENTS = [
   { id: 'condense', name: '응축단', hanja: '凝縮丹', base: 200, desc: '복용하면 2분치 영력을 즉시 얻는다.' },
   { id: 'purify', name: '정화령', hanja: '淨化靈', base: 350, desc: '기를 가득 채우고 생명을 20% 회복한다.' },
-  { id: 'perfect', name: '원만단', hanja: '圓滿丹', base: 500, desc: '오래 참은 끝에 도행 15를 얻는다.' },
+  { id: 'perfect', name: '원만단', hanja: '圓滿丹', base: 500, desc: '복용하면 영력 1분 분량을 즉시 얻는다.' },
   // 연명단 — 제작 불가, 보스 처치 시에만 드랍(1만 마리당 1개). 복용 시 수명 +11년. §수명기획서 6.1·14
   { id: 'yeonmyeong', name: '연명단', hanja: '延命丹', base: 0, craftable: false, desc: '복용하면 수명이 11년 늘어난다. 보스를 처치해야 얻는다.' },
 ];

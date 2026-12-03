@@ -33,7 +33,7 @@ export const REINCARNATE_MIN_BOSS_KILLS = 1;
 export const REINCARNATE_MIN_CODEX = 0;
 export const REINCARNATE_MIN_REGIONS = 0;
 export const REINCARNATE_MIN_PLAYTIME_SEC = 0;
-export const REINCARNATE_DAILY_LIMIT = 3;
+export const REINCARNATE_DAILY_LIMIT = 12;
 
 // 스펙 지수 — 환생 배율 × 영기순환 배율(도행으로 만 단계까지 반영). 영력 스펙의 크기를 나타내는 지표.
 export function specIndex(state) {
