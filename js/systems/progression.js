@@ -13,6 +13,7 @@ import {
   YEAR_SECONDS,
   REALM_LIFESPAN,
 } from '../core/state.js';
+import { UTIL_DAEINS, utilDaeinById } from '../data/daeins.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
@@ -243,8 +244,10 @@ export function cultivateClick(state) {
   const stats = computeStats(state);
   // 쿨타임 랜덤 1~5분. 쿨타임이 길수록 모은 영력도 늘어난다
   // (1분 쿨타임 = 25초 분량 영력 기준, 쿨타임(초)/2.4)
-  const cooldownMs = CULTIVATE_COOLDOWN_MIN_MS
-    + Math.random() * (CULTIVATE_COOLDOWN_MAX_MS - CULTIVATE_COOLDOWN_MIN_MS);
+  // 도인 「운기 심화」 — 쿨타임 30% 단축. §수명기획서 13
+  const ungiScale = hasUngiSimhwa(state) ? 0.7 : 1;
+  const cooldownMs = (CULTIVATE_COOLDOWN_MIN_MS
+    + Math.random() * (CULTIVATE_COOLDOWN_MAX_MS - CULTIVATE_COOLDOWN_MIN_MS)) * ungiScale;
   const gain = stats.spiritRate * (cooldownMs / 1000 / 2.4);
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
@@ -266,7 +269,8 @@ export function codexCount(state) {
 
 export function daoGainFor(state) {
   const cleared = clearedRegionCount(state);
-  const codex = codexCount(state);
+  // 도인 「도감 통달」 — 도감이 주는 도행이 두 배. §수명기획서 13
+  const codex = codexCount(state) * (hasDogamTongdal(state) ? 2 : 1);
   const bosses = state.stats.bossKills || 0;
   return Math.floor(5 + state.player.realm * 5 + state.player.star * 1 + cleared * 2 + codex / 4 + bosses * 1);
 }
@@ -398,6 +402,48 @@ export function reincarnate(state, forced = false) {
 export function passiveCost(state, passive) {
   const lv = state.player.passives[passive.id] || 0;
   return Math.floor(passive.baseCost * Math.pow(passive.growth, lv));
+}
+
+// ── 도인(道印) 트리 — 유틸 라인. 도행 1회성 구매, 환생 후 유지. §수명기획서 13 ──
+
+export function hasDaein(state, id) {
+  return !!(state.daeins && state.daeins[id]);
+}
+
+export function buyDaein(state, id) {
+  const daein = utilDaeinById(id);
+  if (!daein) return { ok: false, msg: '알 수 없는 도인이다.' };
+  if (hasDaein(state, id)) return { ok: false, msg: '이미 새긴 도인이다.' };
+  if (state.player.dao < daein.cost) {
+    return { ok: false, msg: `도행이 부족하다. ${fmt(daein.cost - state.player.dao)} 더 필요하다.` };
+  }
+  state.player.dao -= daein.cost;
+  state.daeins[id] = true;
+  pushLog('system', `도인 「${daein.name}」${daein.hanja ? `(${daein.hanja})` : ''}을 새겼다.`);
+  record(state, `daein-${id}-${state.player.reincarnations}`, `도인 「${daein.name}」을 새겼다.`);
+  hooks.render();
+  return { ok: true };
+}
+
+// 유틸 도인 효과 헬퍼
+export function hasYeongmaekTongdal(state) {
+  return hasDaein(state, 'yeongmaek');
+}
+
+export function hasUngiSimhwa(state) {
+  return hasDaein(state, 'ungi');
+}
+
+export function hasDogamTongdal(state) {
+  return hasDaein(state, 'dogam');
+}
+
+export function hasOfflineSimhwa(state) {
+  return hasDaein(state, 'offline');
+}
+
+export function hasYeonmyeongSimhwa(state) {
+  return hasDaein(state, 'yeonmyeong');
 }
 
 export function buyPassive(state, passiveId) {

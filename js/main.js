@@ -41,6 +41,7 @@ import {
   cultivateClick,
   reincarnate,
   buyPassive,
+  buyDaein,
   canEnterRegion,
   setRegion,
   breakthroughInfo,
@@ -583,6 +584,13 @@ function handleAction(action, target) {
 
     case 'buy-passive': {
       const res = buyPassive(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else openReincarnation();
+      break;
+    }
+
+    case 'buy-daein': {
+      const res = buyDaein(state, target.dataset.id);
       if (!res.ok) toast(res.msg, 'warn');
       else openReincarnation();
       break;

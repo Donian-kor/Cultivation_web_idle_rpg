@@ -5,10 +5,11 @@ import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH
 import { PASSIVES, REALMS } from '../data/realms.js';
 import { GONGFA } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
+import { UTIL_DAEINS } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
-import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain } from '../systems/progression.js';
+import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein } from '../systems/progression.js';
 let codexRealmIndex = 0;
 let ruinSelectedId = RUINS[0].id;
 let bondSelectedId = BONDS[0].id;
@@ -692,10 +693,21 @@ export function renderReincarnation(state) {
 
     <div class="panel">
       <div class="panel-head">
-        <h3 class="panel-title">도행 패시브 <span>道行</span></h3>
+        <h3 class="panel-title">도인 트리 <span>道印</span></h3>
         <span class="panel-aside">영구 · 환생 후에도 유지</span>
       </div>
-      <div class="panel-body"><div class="passive-list">${passives}</div></div>
+      <div class="panel-body">
+        <div class="passive-list">${passives}</div>
+        <div class="brush-rule"></div>
+        <p class="hint" style="margin:10px 0 6px">유틸 라인 — 도행 ${fmt(state.player.dao)}으로 새기는 영구 인장</p>
+        <div class="btn-row" style="flex-wrap:wrap">
+          ${UTIL_DAEINS.map((d) => {
+            const owned = hasDaein(state, d.id);
+            return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-daein" data-id="${d.id}" ${owned ? 'disabled' : ''} title="${d.desc}">${owned ? '✓ ' : ''}${d.name}${owned ? '' : ` (${fmt(d.cost)})`}</button>`;
+          }).join('')}
+        </div>
+        ${UTIL_DAEINS.filter((d) => !hasDaein(state, d.id)).map((d) => `<p class="hint" style="margin:4px 0 0">${d.name}${d.hanja ? `(${d.hanja})` : ''} — ${d.desc}</p>`).join('')}
+      </div>
     </div>
   `;
 }
