@@ -31,7 +31,6 @@ function storyBlock(state) {
   <div class="quote-block story-block">
     <div class="story-head"><b>제${snap.chapter >= 1 ? Math.floor(snap.chapter) : 1}장</b> · 제${snap.life}생 · ${snap.realmName}(${snap.realmHanja}) · ${escapeHtml(snap.regionName)}</div>
     <p class="story-line">“${escapeHtml(snap.motto)}”</p>
-    <div class="brush-rule"></div>
     <p class="story-goal"><b>다음 걸음</b> — ${escapeHtml(g.label)}<br /><span class="hint">${escapeHtml(g.reason)}</span></p>
     <span class="who">— ${escapeHtml(snap.epithet)}</span>
   </div>`;
@@ -103,8 +102,8 @@ export function renderCultivate(state) {
           ${(() => {
             const gate = p.realm + 1 <= MAX_REALM && hasGate(state, p.realm + 1);
             return gate
-              ? `<div class="brush-rule"></div><p class="story-goal hint">${next.name}의 문은 열려 있다.</p>`
-              : `<div class="brush-rule"></div><p class="story-goal hint">${next.name}의 문이 닫혀 있다 — 수행록에서 기억 조각으로 천관을 열어야 한다.</p>`;
+              ? `<p class="story-goal hint">${next.name}의 문은 열려 있다.</p>`
+              : `<p class="story-goal hint">${next.name}의 문이 닫혀 있다 — 수행록에서 기억 조각으로 천관을 열어야 한다.</p>`;
           })()}
           <span class="who">— 수행록</span>
         </div>
