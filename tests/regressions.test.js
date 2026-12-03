@@ -5,7 +5,7 @@ import { importSave, isImportFileSizeAllowed, MAX_IMPORT_FILE_SIZE_BYTES } from 
 import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
-import { cultivateClick, doBreakthrough, reincarnate } from '../js/systems/progression.js';
+import { cultivateClick, doBreakthrough, reincarnate, buyCelestGate } from '../js/systems/progression.js';
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
 
 test('tribulation cloud stop height uses its image aspect ratio at each viewport', () => {
@@ -167,7 +167,7 @@ test('boss kill advances both kill and boss sect missions', () => {
   assert.equal(state.sect.missions[1].progress, 1);
 });
 
-test('spec gate blocks breakthrough to advanced realms until enough reincarnations', () => {
+test('celest gate blocks breakthrough to advanced realms until the gate is bought', () => {
   const state = createInitialState();
   initLog(state);
   state.player.realm = REINCARNATE_REALM; // 대승
@@ -176,20 +176,21 @@ test('spec gate blocks breakthrough to advanced realms until enough reincarnatio
   state.player.stones = breakthroughStoneCost(7) + 1;
   state.progress.tribulationFailStreak = 5; // 천겁 확정 성공(연속 실패 5회 → 100%)
 
-  // 환생 0회: 스펙 지수 1.12 × 1.5 = 1.68 < 진선 요구 1.83 → 차단
+  // 진선의 문 미보유 → 비슷(진선 진입) 차단
   const blocked = doBreakthrough(state);
   assert.equal(blocked.ok, false);
-  assert.equal(blocked.specGate, true);
-  assert.ok(blocked.msg.includes('스펙'));
+  assert.equal(blocked.celestGate, true);
+  assert.ok(blocked.msg.includes('닫혀 있다'));
   assert.equal(state.player.realm, REINCARNATE_REALM);
 
-  // 5환생 + 영기순환 15단계: 스펙 지수 2.13 ≥ 1.83 → 통과
-  state.player.reincarnations = 5;
-  state.player.passives.spirit = 15;
-  state.player.spirit = spiritNeed(7, 12, 5) + 1; // 환생 반동이 반영된 요구량
+  // 진선의 문 구매(기억 조각 1,000) → 통과
+  state.stats.fragments = 1000;
+  state.progress.lifeStartCleared = 0;
+  const res = buyCelestGate(state, 'jinsun');
+  assert.equal(res.ok, true);
   const allowed = doBreakthrough(state);
   assert.equal(allowed.ok, true);
-  assert.equal(state.player.realm, 8); // 진선
+  assert.equal(state.player.realm, 8); // 진선 — 비슷
 });
 
 test('tribulation first bolt starts before cloud descent finishes and waves accelerate', () => {

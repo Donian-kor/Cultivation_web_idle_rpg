@@ -6,7 +6,7 @@ import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
-import { daoGainFor, cultivateReady, cultivateCooldownRemaining, specIndex, REALM_SPEC_GATE } from '../systems/progression.js';
+import { daoGainFor, cultivateReady, cultivateCooldownRemaining, hasGate } from '../systems/progression.js';
 import { storySnapshot } from '../systems/story.js';
 import { showFire, hideFire } from '../systems/fire-effect.js';
 
@@ -108,12 +108,10 @@ export function renderCultivate(state) {
         <div class="quote-block hud-quote">
           ${next ? `다음 경지는 <b>${next.name}(${next.hanja})</b> — ${next.epithet}.<br />${next.desc}` : '이미 도조의 끝에 섰다. 이제 환생하여 도행을 쌓을 수 있다.'}
           ${(() => {
-            const gate = REALM_SPEC_GATE[p.realm + 1];
-            if (!gate || p.realm + 1 > MAX_REALM) return '';
-            const idx = specIndex(state);
-            return idx >= gate
-              ? `<div class="brush-rule"></div><p class="story-goal hint">스펙 지수 <b>${idx.toFixed(2)}</b> — ${next.name}의 문을 견딜 만하다. (요구 ${gate.toFixed(2)})</p>`
-              : `<div class="brush-rule"></div><p class="story-goal hint">스펙 지수 <b>${idx.toFixed(2)}</b> / ${next.name} 요구 <b>${gate.toFixed(2)}</b> — 윤회를 거듭해 성장이 쌓여야 문이 열린다.</p>`;
+            const gate = p.realm + 1 <= MAX_REALM && hasGate(state, p.realm + 1);
+            return gate
+              ? `<div class="brush-rule"></div><p class="story-goal hint">${next.name}의 문은 열려 있다.</p>`
+              : `<div class="brush-rule"></div><p class="story-goal hint">${next.name}의 문이 닫혀 있다 — 수행록에서 기억 조각으로 천관을 열어야 한다.</p>`;
           })()}
           <span class="who">— 수행록</span>
         </div>

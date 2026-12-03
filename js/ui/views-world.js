@@ -5,11 +5,11 @@ import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH
 import { PASSIVES, REALMS } from '../data/realms.js';
 import { GONGFA } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
-import { UTIL_DAEINS } from '../data/daeins.js';
+import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
-import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein } from '../systems/progression.js';
+import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein, hasGate, buyCelestGate } from '../systems/progression.js';
 let codexRealmIndex = 0;
 let ruinSelectedId = RUINS[0].id;
 let bondSelectedId = BONDS[0].id;
@@ -707,6 +707,15 @@ export function renderReincarnation(state) {
           }).join('')}
         </div>
         ${UTIL_DAEINS.filter((d) => !hasDaein(state, d.id)).map((d) => `<p class="hint" style="margin:4px 0 0">${d.name}${d.hanja ? `(${d.hanja})` : ''} — ${d.desc}</p>`).join('')}
+        <div class="brush-rule"></div>
+        <p class="hint" style="margin:10px 0 6px">천관 라인 — 기억 조각 <b class="cinnabar">${fmt(state.stats.fragments || 0)}개</b>로 여는 선계 관문. 윤회를 거듭한 수련자만 통과한다.</p>
+        <div class="btn-row" style="flex-wrap:wrap">
+          ${CELEST_GATES.map((g) => {
+            const owned = hasGate(state, g.realm);
+            return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-gate" data-id="${g.id}" ${owned ? 'disabled' : ''}>${owned ? '✓ ' : ''}${g.name}${owned ? '' : ` (${fmt(g.cost)} 조각)`}</button>`;
+          }).join('')}
+        </div>
+        <p class="hint" style="margin:4px 0 0">문을 열어야 다음 선계 경지로 돌파할 수 있다. 비슷(대승 → 진선)에도 진선의 문이 필요하다.</p>
       </div>
     </div>
   `;
