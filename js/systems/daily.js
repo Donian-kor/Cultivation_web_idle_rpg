@@ -7,7 +7,7 @@ import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
 
 export const DAILY_GOALS = [
-  { key: 'spirit', label: '오늘의 영력', need: 50000, stones: 200, dao: 1 },
+  { key: 'spirit', label: '오늘의 영력', need: 5000, stones: 200, dao: 1 },
   { key: 'events', label: '기연 조우', need: 1, stones: 150, dao: 5 },
   { key: 'kills', label: '요괴 처치', need: 20, stones: 150, dao: 2 },
 ];

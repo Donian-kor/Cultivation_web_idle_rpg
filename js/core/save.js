@@ -114,6 +114,11 @@ function sanitizeState(parsed) {
     clean.player.age = 0;
     clean.player.lifespanMax = REALM_LIFESPAN[Math.min(REALM_LIFESPAN.length - 1, Math.max(0, Math.floor(clean.player.realm) || 0))];
   }
+  // 영력 스케일 1/10 마이그레이션(v3 이하) — 요구량·획득량을 같은 비율로 줄였으므로 보유 영력도 1/10로 맞춘다.
+  if (clean && (clean.version || 0) < 4) {
+    if (clean.player && typeof clean.player.spirit === 'number') clean.player.spirit /= 10;
+    if (clean.stats && typeof clean.stats.totalSpirit === 'number') clean.stats.totalSpirit /= 10;
+  }
   const state = mergeDefaults(clean, createInitialState());
   const player = state.player;
   const defaults = createInitialState();

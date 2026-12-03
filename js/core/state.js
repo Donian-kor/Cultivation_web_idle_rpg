@@ -9,9 +9,9 @@ import { FACILITIES, REAGENTS } from '../data/cave.js';
 // 도인(道印) 트리의 유틸 라인 — 구매한 인장 id 집합. 환생 후에도 유지된다. §수명기획서 13
 export const UTIL_DAEIN_IDS = ['yeongmaek', 'ungi', 'dogam', 'offline', 'yeonmyeong'];
 
-export const SAVE_VERSION = 3;
-// 기본 초당 영력 — 대승 경지 구간(1성→12성) 순수 수련 목표 7일에 맞춘 값(§수명기획서 1.1 실측).
-export const BASE_SPIRIT_RATE = 17.25;
+export const SAVE_VERSION = 4;
+// 영력 스케일 — 기존 수치의 1/10(요구량·획득량을 같은 비율로 줄여 시간·성장곡선은 불변). §수명기획서 4.1
+export const BASE_SPIRIT_RATE = 1.725;
 
 // 수명(天數) — 게임 세계관 연(年) 단위. 게임 1년 = 실시간 10분(YEAR_SECONDS 600초). §수명기획서 4.1·5.
 export const YEAR_SECONDS = 600;
@@ -122,9 +122,9 @@ export function createInitialState() {
 
 export function spiritNeed(realm, star, reincarnations = 0) {
   // 성장률 1.2588 — 대승 경지 구간(1성→12성) 순수 수련이 약 7일이 되도록 맞춘 값(§수명기획서 1.1 실측).
-  // 경지별 성장률(REALM_GROWTH)로 데이터화 — 선계 밸런스 분리 시 이 표만 조정한다.
+  // 기본 요구량 20.5 — 영력 스케일 1/10(요구·획득을 같은 비율로 줄여 기간·곡선은 불변).
   const growth = REALM_GROWTH[Math.min(REALM_GROWTH.length - 1, realm)] || 1.2588;
-  const base = Math.floor(205 * Math.pow(growth, 12 * realm + star - 1));
+  const base = Math.floor(20.5 * Math.pow(growth, 12 * realm + star - 1));
   // 환생할수록 요구량을 더 키워 1생 길이가 줄어들지 않게 한다
   return Math.floor(base * (1 + 0.05 * (reincarnations || 0)));
 }
