@@ -7,7 +7,8 @@ import { itemStatsTotal } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 
 export const SAVE_VERSION = 3;
-export const BASE_SPIRIT_RATE = 15;
+// 기본 초당 영력 — 대승 경지 구간(1성→12성) 순수 수련 목표 7일에 맞춘 값(§수명기획서 1.1 실측).
+export const BASE_SPIRIT_RATE = 17.25;
 
 export function createInitialState() {
   const gongfaLevels = {};
@@ -100,7 +101,9 @@ export function createInitialState() {
 }
 
 export function spiritNeed(realm, star, reincarnations = 0) {
-  const base = Math.floor(205 * Math.pow(1.252, 12 * realm + star - 1));
+  // 성장률 1.2588 — 대승 경지 구간(1성→12성) 순수 수련이 약 7일이 되도록 맞춘 값(§수명기획서 1.1 실측).
+  // 이전 1.252에서는 대승 구간 4.25일로 목표(7일)에 미달했다.
+  const base = Math.floor(205 * Math.pow(1.2588, 12 * realm + star - 1));
   // 환생할수록 요구량을 더 키워 1생 길이가 줄어들지 않게 한다
   return Math.floor(base * (1 + 0.05 * (reincarnations || 0)));
 }
@@ -225,8 +228,9 @@ export function computeStats(state) {
     bonus,
   };
 
-  // 환생할수록 영력의 흐름이 깊어지지만 상한을 둔다(스노우볼 방지)
-  stats.spiritRate *= 1 + Math.min(0.5, 0.04 * (p.reincarnations || 0));
+  // 환생할수록 영력의 흐름이 깊어진다 — 지수 성장으로 선계(진선~도조) 스펙 게이트(§수명기획서 4.6)와 맞물린다.
+  // 선계 요구치는 환생 배율 × 영기순환 배율(스펙 지수) 기준이므로, 여러 윤회를 거친 수련자만 통과할 수 있다.
+  stats.spiritRate *= Math.pow(1.04, p.reincarnations || 0);
   // 밸런스 실험실 배율은 미리보기 전용이며 실제 진행에는 영향을 주지 않는다.
 
   return stats;

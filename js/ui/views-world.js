@@ -595,10 +595,6 @@ function inheritanceLabel(state) {
     const g = GONGFA.find((x) => x.id === inh.id);
     return g ? `공법: ${g.name} ${inh.level}단` : '없음';
   }
-  if (inh.kind === 'passive') {
-    const ps = PASSIVES.find((x) => x.id === inh.id);
-    return ps ? `패시브: ${ps.name} ${inh.level}단` : '없음';
-  }
   if (inh.kind === 'facility') {
     const f = FACILITIES.find((x) => x.id === inh.id);
     return f ? `동부: ${f.name} ${inh.level}단` : '없음';
@@ -618,12 +614,6 @@ function renderInheritanceOptions(state) {
     const lv = state.player.gongfa.levels[g.id] || 0;
     if (lv > 0) {
       opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="gongfa" data-id="${g.id}">공법: ${g.name} ${lv}단</button>`);
-    }
-  }
-  for (const ps of PASSIVES) {
-    const lv = state.player.passives[ps.id] || 0;
-    if (lv > 0) {
-      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="passive" data-id="${ps.id}">패시브: ${ps.name} ${lv}단</button>`);
     }
   }
   for (const f of FACILITIES) {
@@ -669,7 +659,7 @@ export function renderReincarnation(state) {
     </div>
 
     <p class="hint" style="margin-bottom:12px">
-      환생하면 경지·성·영력·영석이 초기화되지만, 도감·인연·문파·법보·법술은 그대로 남는다.
+      환생하면 경지·성·영력·영석·법보·공법·법술·동부가 초기화되지만, 도감·인연·문파·도행 패시브는 그대로 남는다.
       이번 환생으로 얻을 도행은 <b class="cinnabar">${fmt(gain)}</b>.
     </p>
 

@@ -45,15 +45,15 @@ function hoursText(hours) {
 export function verifyBalance(params = {}) {
   const rows = simulate(params);
   const first = rows[0]?.hours ?? 0; // 연기 12성
-  const life7 = rows[7]?.hours ?? 0; // 대승 12성 (1생)
+  const daeseung = (rows[7]?.hours ?? 0) - (rows[6]?.hours ?? 0); // 대승 구간(1성→12성)
   return {
     rows,
     first,
-    life7,
+    life7: daeseung,
     full: rows[MAX_REALM]?.hours ?? 0,
     checks: [
-      { label: '첫 돌파(연기 12성) 1시간 이내', ok: first <= 1, value: hoursText(first) },
-      { label: '1생(대승 12성) 7일 이내', ok: life7 <= 7 * 24, value: hoursText(life7) },
+      { label: '첫 돌파(연기 12성) 15분 이내', ok: first <= 0.25, value: hoursText(first) },
+      { label: '대승 구간(1성→12성) 7일 이내', ok: daeseung <= 7 * 24, value: hoursText(daeseung) },
       {
         label: '경지별 소요 시간이 단조 증가',
         ok: rows.every((row, i) => i === 0 || row.hours >= rows[i - 1].hours),

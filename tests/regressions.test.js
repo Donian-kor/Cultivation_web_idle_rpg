@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createInitialState, computeStats, spiritNeed, spiritNeedFor } from '../js/core/state.js';
+import { createInitialState, computeStats, spiritNeed, spiritNeedFor, breakthroughStoneCost } from '../js/core/state.js';
 import { importSave, isImportFileSizeAllowed, MAX_IMPORT_FILE_SIZE_BYTES } from '../js/core/save.js';
 import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
-import { cultivateClick, reincarnate } from '../js/systems/progression.js';
+import { cultivateClick, doBreakthrough, reincarnate } from '../js/systems/progression.js';
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
 
 test('tribulation cloud stop height uses its image aspect ratio at each viewport', () => {
@@ -75,6 +75,8 @@ test('reincarnation resets equipment and restores only the selected item', () =>
   state.equipment.armor = { type: 'artifact', slot: 'armor', stats: { def: 20 } };
   state.player.equipment = { weapon: null };
   state.player.inheritance = { kind: 'equipment', slot: 'weapon' };
+  // 도행 패시브는 환생 후에도 유지되어야 한다 (영구 · 환생 후에도 유지)
+  state.player.passives.spirit = 3;
 
   const result = reincarnate(state);
 
@@ -82,6 +84,8 @@ test('reincarnation resets equipment and restores only the selected item', () =>
   assert.equal(state.equipment.weapon, inherited);
   assert.equal(state.equipment.armor, null);
   assert.equal('equipment' in state.player, false);
+  assert.equal(state.player.passives.spirit, 3);
+  assert.equal(state.player.inheritance, null);
 });
 
 test('spirit requirement includes reincarnations and cultivate advances sect mission', () => {
@@ -161,6 +165,31 @@ test('boss kill advances both kill and boss sect missions', () => {
 
   assert.equal(state.sect.missions[0].progress, 1);
   assert.equal(state.sect.missions[1].progress, 1);
+});
+
+test('spec gate blocks breakthrough to advanced realms until enough reincarnations', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.realm = REINCARNATE_REALM; // 대승
+  state.player.star = MAX_STAR;
+  state.player.spirit = spiritNeed(7, 12, 0) + 1;
+  state.player.stones = breakthroughStoneCost(7) + 1;
+  state.progress.tribulationFailStreak = 5; // 천겁 확정 성공(연속 실패 5회 → 100%)
+
+  // 환생 0회: 스펙 지수 1.12 × 1.5 = 1.68 < 진선 요구 1.83 → 차단
+  const blocked = doBreakthrough(state);
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.specGate, true);
+  assert.ok(blocked.msg.includes('스펙'));
+  assert.equal(state.player.realm, REINCARNATE_REALM);
+
+  // 5환생 + 영기순환 15단계: 스펙 지수 2.13 ≥ 1.83 → 통과
+  state.player.reincarnations = 5;
+  state.player.passives.spirit = 15;
+  state.player.spirit = spiritNeed(7, 12, 5) + 1; // 환생 반동이 반영된 요구량
+  const allowed = doBreakthrough(state);
+  assert.equal(allowed.ok, true);
+  assert.equal(state.player.realm, 8); // 진선
 });
 
 test('tribulation first bolt starts before cloud descent finishes and waves accelerate', () => {
