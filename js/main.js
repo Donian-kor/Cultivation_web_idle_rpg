@@ -1,6 +1,6 @@
 // 선로(仙路) — 부트스트랩 · 게임 루프 · 조작
 
-import { loadState, writeSave, clearSave, exportSave, importSave, isImportFileSizeAllowed } from './core/save.js';
+import { loadState, writeSave, exportSave, importSave, isImportFileSizeAllowed } from './core/save.js';
 import { computeStats, realmLabel, createInitialState } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
@@ -461,6 +461,28 @@ function showEventModal(event) {
       resolveEventChoice(pick);
     }
   }, 100);
+}
+
+// 처음부터(설정): 전체 초기화가 아니라 현재 플레이 중 캐릭터 슬롯 하나만 초기화한다.
+// 다른 캐릭터 슬롯(characters[] 메타데이터 + 빈 슬롯 null) · activeCharacter · 현재 캐릭터 이름/성별은 보존한다.
+// (그 슬롯의 진행·영력·도행·기억 조각·도인·동부·도감·인과·수명 등은 초기화.)
+function resetActiveSlot() {
+  const cur = window.__gameState;
+  if (!cur) return;
+  const prevChars = Array.isArray(cur.characters) ? cur.characters.slice(0, 3) : [];
+  while (prevChars.length < 3) prevChars.push(null); // 고정 3슬롯, 빈 자리 null 보존
+  const active = cur.activeCharacter;
+  const name = cur.player?.name || '무명';
+  const avatar = cur.player?.avatar === 'female' ? 'female' : 'male';
+
+  const fresh = createInitialState();
+  fresh.characters = prevChars;                      // 모든 슬롯 + 다른 슬롯 보존
+  fresh.activeCharacter = active >= 0 ? active : -1; // 현재 슬롯 유지
+  fresh.player.name = name;                          // 현재 캐릭터 이름/성별 유지
+  fresh.player.avatar = avatar;
+
+  window.__gameState = fresh;
+  writeSave(fresh);
 }
 
 function handleAction(action, target) {
@@ -978,7 +1000,7 @@ function handleAction(action, target) {
 
     case 'confirm-reset': {
       resetting = true;
-      clearSave();
+      resetActiveSlot(); // 전체 초기화가 아니라 현재 플레이 중 캐릭터 슬롯만 초기화 (다른 슬롯 보존)
       sessionStorage.removeItem('seonro.entered');
       location.reload();
       break;
@@ -1192,7 +1214,7 @@ function boot() {
 
   // 타이틀 화면: 새 세션이거나 캐릭터 미선택 시
   window.__gameState = state;
-  window.__saveState = () => writeSave(state);
+  window.__saveState = () => { if (resetting) return; writeSave(window.__gameState || state); };
   window.__createInitialState = createInitialState;
   window.__writeSave = writeSave;
   const entered = sessionStorage.getItem('seonro.entered') === '1';
