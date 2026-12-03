@@ -299,7 +299,9 @@ export function settleOffline(state) {
   if (elapsed < 60 * 1000) return null;
 
   const stats = computeStats(state);
-  const gain = Math.floor((stats.spiritRate * elapsed) / 1000 * OFFLINE_EFFICIENCY);
+  // 도인 「폐관 심화」 — 오프라인 효율 +10%p. §수명기획서 13
+  const offlineEfficiency = OFFLINE_EFFICIENCY + ((state.daeins && state.daeins.offline) ? 0.1 : 0);
+  const gain = Math.floor((stats.spiritRate * elapsed) / 1000 * offlineEfficiency);
   // 오프라인 수명 소진 — 영력 획득 효율(0.8)과 동일하게, 오프라인 중 세계의 시간도 80% 속도로 흐른다. §수명기획서 4.3
   const lifeDrained = (elapsed / 1000) * OFFLINE_EFFICIENCY / YEAR_SECONDS;
   state.player.age = (state.player.age || 0) + lifeDrained;
