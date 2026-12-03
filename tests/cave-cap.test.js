@@ -35,8 +35,8 @@ test('영력 보정 is capped: 영맥 10급 이상 올려도 +50%를 넘지 않�
   const again = computeStats(at10).spiritRate;
   assert.equal(spiritAt10, again);
 
-  // 10급 보정 = +50% — 청운 1단계(+12%)와 합산: BASE × (1 + 0.12 + 0.50)
-  const expected = BASE_SPIRIT_RATE * (1 + 0.12 + 0.5);
+  // 10급 보정 = +50% — 청운심법 1단계(+1.2%, 스펙업 1/10 적용)와 합산: BASE × (1 + 0.012 + 0.50)
+  const expected = BASE_SPIRIT_RATE * (1 + 0.012 + 0.5);
   assert.ok(Math.abs(spiritAt10 - expected) < expected * 0.001, `${spiritAt10} ≈ ${expected}`);
 });
 
