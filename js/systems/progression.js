@@ -13,7 +13,7 @@ import {
   YEAR_SECONDS,
   REALM_LIFESPAN,
 } from '../core/state.js';
-import { UTIL_DAEINS, utilDaeinById } from '../data/daeins.js';
+import { UTIL_DAEINS, utilDaeinById, CELEST_GATES, celestGateForRealm, celestGateById } from '../data/daeins.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
@@ -31,19 +31,7 @@ export const REINCARNATE_MIN_REGIONS = 0;
 export const REINCARNATE_MIN_PLAYTIME_SEC = 0;
 export const REINCARNATE_DAILY_LIMIT = 3;
 
-// 선계 스펙 게이트 (§수명기획서 4.6) — 진선 이상 경지로의 돌파는 스펙 지수가 요구치에 이르러야 한다.
-// 스펙 지수 = 환생 배율(1.04^환생차) × 영기순환 배율(1 + 0.05 × 단계) — 여러 윤회를 거쳐 쌓은 성장의 총량.
-// 요구치는 "환생 n회차 + 영기순환 만렙(15)"에서 정확히 통과되도록 산출했다:
-//   진선 5환생 / 금선 15환생 / 태을선 30환생 / 대라선 45환생 / 도조 60환생
-export const REALM_SPEC_GATE = {
-  8: 1.83,   // 진선  — 5환생차 (1.04^5 × 1.75)
-  9: 3.15,   // 금선  — 15환생차 (1.04^15 × 1.75)
-  10: 5.68,  // 태을선 — 30환생차 (1.04^30 × 1.75)
-  11: 10.2,  // 대라선 — 45환생차 (1.04^45 × 1.75)
-  12: 18.4,  // 도조  — 60환생차 (1.04^60 × 1.75)
-};
-
-// 스펙 지수 — 환생 배율 × 영기순환 배율(도행으로 만 단계까지 반영)
+// 스펙 지수 — 환생 배율 × 영기순환 배율(도행으로 만 단계까지 반영). 영력 스펙의 크기를 나타내는 지표.
 export function specIndex(state) {
   const reinc = Math.pow(1.04, state.player.reincarnations || 0);
   const spiritLv = state.player.passives.spirit || 0;
@@ -142,18 +130,16 @@ export function breakthroughInfo(state) {
   const isMax = realm >= MAX_REALM;
   const need = spiritNeed(realm, MAX_STAR, state.player.reincarnations);
   const stone = breakthroughStoneCost(realm);
-  const nextGate = REALM_SPEC_GATE[realm + 1] ?? null;
-  const index = specIndex(state);
-  const specOk = nextGate === null || index >= nextGate;
+  const nextCelestGate = celestGateForRealm(realm + 1);
+  const gateOwned = hasGate(state, realm + 1);
   return {
     isMax,
     atTwelve: state.player.star >= MAX_STAR,
     need,
     stone,
-    specIndex: index,
-    nextGate,
-    specOk,
-    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need && state.player.stones >= stone && specOk,
+    nextCelestGate,
+    gateOwned,
+    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need && state.player.stones >= stone && gateOwned,
     nextRealm: isMax ? null : REALMS[realm + 1],
   };
 }
@@ -178,12 +164,12 @@ export function doBreakthrough(state) {
   if (state.player.stones < info.stone) {
     return { ok: false, msg: `영석이 부족하다. ${fmt(info.stone - state.player.stones)} 더 필요하다.` };
   }
-  // 선계 스펙 게이트 — 여러 윤회를 거쳐 쌓은 성장(스펙 지수)이 요구치에 이르러야 문이 열린다
-  if (info.nextGate !== null && !info.specOk) {
+  // 선계 천관 — 기억 조각으로 연 문만 통과할 수 있다. §수명기획서 15.1
+  if (info.nextCelestGate && !info.gateOwned) {
     return {
       ok: false,
-      msg: `스펙이 아직 ${info.nextRealm.name}의 문을 견딜 만큼 쌓이지 않았다. (스펙 지수 ${info.specIndex.toFixed(2)} / 요구 ${info.nextGate.toFixed(2)})`,
-      specGate: true,
+      msg: `${info.nextCelestGate.name}이 닫혀 있다. 기억 조각 ${fmt(info.nextCelestGate.cost)}개로 문을 열어야 한다.`,
+      celestGate: true,
     };
   }
 
@@ -444,6 +430,35 @@ export function hasOfflineSimhwa(state) {
 
 export function hasYeonmyeongSimhwa(state) {
   return hasDaein(state, 'yeonmyeong');
+}
+
+// ── 천관(天關) 라인 — 선계 관문. 기억 조각으로 구매한다. §수명기획서 14.2 ──
+
+export function hasGate(state, realm) {
+  const gate = celestGateForRealm(realm);
+  if (!gate) return true; // 게이트가 없는 경지는 자유 진입
+  return !!(state.celestGates && state.celestGates[gate.id]);
+}
+
+export function buyCelestGate(state, id) {
+  const gate = celestGateById(id);
+  if (!gate) return { ok: false, msg: '알 수 없는 천관이다.' };
+  if (hasGate(state, gate.realm)) return { ok: false, msg: '이미 연 문이다.' };
+  // 순차 개방 — 이전 선계 관문을 먼저 열어야 한다
+  const prevGate = CELEST_GATES[CELEST_GATES.findIndex((g) => g.id === gate.id) - 1];
+  if (prevGate && !hasGate(state, prevGate.realm)) {
+    return { ok: false, msg: `${prevGate.name}을 먼저 열어야 한다.` };
+  }
+  const frag = state.stats.fragments || 0;
+  if (frag < gate.cost) {
+    return { ok: false, msg: `기억 조각이 부족하다. ${fmt(gate.cost - frag)}개 더 필요하다.` };
+  }
+  state.stats.fragments -= gate.cost;
+  state.celestGates[gate.id] = true;
+  pushLog('system', `천관 「${gate.name}」${gate.hanja ? `(${gate.hanja})` : ''}이 열렸다.`);
+  record(state, `gate-${gate.id}-${state.player.reincarnations}`, `천관 「${gate.name}」을 열었다.`);
+  hooks.render();
+  return { ok: true };
 }
 
 export function buyPassive(state, passiveId) {

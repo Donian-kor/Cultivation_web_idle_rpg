@@ -42,6 +42,7 @@ import {
   reincarnate,
   buyPassive,
   buyDaein,
+  buyCelestGate,
   canEnterRegion,
   setRegion,
   breakthroughInfo,
@@ -591,6 +592,13 @@ function handleAction(action, target) {
 
     case 'buy-daein': {
       const res = buyDaein(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else openReincarnation();
+      break;
+    }
+
+    case 'buy-gate': {
+      const res = buyCelestGate(state, target.dataset.id);
       if (!res.ok) toast(res.msg, 'warn');
       else openReincarnation();
       break;
