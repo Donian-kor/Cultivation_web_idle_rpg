@@ -144,7 +144,13 @@ export function updateCultivate(state) {
     const label = document.getElementById('cv-life-label');
     if (label) label.textContent = `수명 : ${Math.round(age)} / ${Math.round(maxL)}`;
     const remainEl = document.getElementById('cv-life-remain');
-    if (remainEl) remainEl.textContent = ratio > 0 ? `약 ${(remain * 10 / 60).toFixed(1)}일 남음` : '천수가 다했다';
+    if (remainEl) {
+      // 게임 1년 = 실시간 10분 → 잔여 시간(시간 단위) = 잔여년 × 10 ÷ 60. 24시간 이상이면 일 단위로 표기한다.
+      const remainHours = remain * 10 / 60;
+      remainEl.textContent = ratio > 0
+        ? (remainHours >= 24 ? `약 ${(remainHours / 24).toFixed(1)}일 남음` : `약 ${remainHours.toFixed(1)}시간 남음`)
+        : '천수가 다했다';
+    }
   }
 
   const stars = document.getElementById('cv-stars');
