@@ -10,6 +10,11 @@ export const SAVE_VERSION = 3;
 // 기본 초당 영력 — 대승 경지 구간(1성→12성) 순수 수련 목표 7일에 맞춘 값(§수명기획서 1.1 실측).
 export const BASE_SPIRIT_RATE = 17.25;
 
+// 수명(天數) — 게임 세계관 연(年) 단위. 게임 1년 = 실시간 10분(YEAR_SECONDS 600초). §수명기획서 4.1·5.
+export const YEAR_SECONDS = 600;
+// 경지별 최대수명(연) — 경지 돌파 성공 시 해당 경지의 천수로 상승한다. §수명기획서 4.2 한도표.
+export const REALM_LIFESPAN = [150, 300, 500, 800, 1200, 2000, 3200, 5000, 7500, 10000, 15000, 25000, 50000];
+
 export function createInitialState() {
   const gongfaLevels = {};
   for (const g of GONGFA) gongfaLevels[g.id] = 0;
@@ -46,6 +51,8 @@ export function createInitialState() {
       qi: 100,
       element: '화',
       dao: 0,
+      age: 0,               // 이번 생에 이미 쓴 수명(연) — 소진으로만 증가. §수명기획서 4.1
+      lifespanMax: 150,     // 현재 경지의 최대수명(연) — 경지 돌파 성공 시 상승
       reincarnations: 0,
       inheritance: null,
       reincarnationDaily: { date: '', count: 0 },

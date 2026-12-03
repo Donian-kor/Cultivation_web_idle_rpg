@@ -654,9 +654,13 @@ export function renderReincarnation(state) {
       </div>
       <div style="text-align:right">
         <div class="hint">환생 ${state.player.reincarnations}회</div>
-        <div class="mono" style="font-size:12px">영력 ×${(1 + Math.min(0.5, 0.04 * state.player.reincarnations)).toFixed(2)}</div>
+        <div class="mono" style="font-size:12px">영력 ×${Math.pow(1.04, state.player.reincarnations || 0).toFixed(2)}</div>
       </div>
     </div>
+
+    <p class="hint" style="margin-bottom:12px">
+      이번 생 수명 잔여 <b>${Math.max(0, Math.round((state.player.lifespanMax || 150) - (state.player.age || 0))).toLocaleString('ko-KR')}년</b> — 자발적 윤회는 남은 수명을 버린다.
+    </p>
 
     <p class="hint" style="margin-bottom:12px">
       환생하면 경지·성·영력·영석·법보·공법·법술·동부가 초기화되지만, 도감·인연·문파·도행 패시브는 그대로 남는다.
