@@ -1,7 +1,7 @@
 // 동부 시설 급수 상한 회귀 테스트 — 영맥·수련실 10급, 연단실 5급
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createInitialState, computeStats } from '../js/core/state.js';
+import { createInitialState, computeStats, BASE_SPIRIT_RATE } from '../js/core/state.js';
 import { initLog } from '../js/core/log.js';
 import { upgradeFacility } from '../js/systems/cave.js';
 
@@ -35,8 +35,8 @@ test('영력 보정 is capped: 영맥 10급 이상 올려도 +50%를 넘지 않�
   const again = computeStats(at10).spiritRate;
   assert.equal(spiritAt10, again);
 
-  // 10급 보정 = +50% — 청운 1단계(+12%)와 합산: 17.25 × (1 + 0.12 + 0.50)
-  const expected = 17.25 * (1 + 0.12 + 0.5);
+  // 10급 보정 = +50% — 청운 1단계(+12%)와 합산: BASE × (1 + 0.12 + 0.50)
+  const expected = BASE_SPIRIT_RATE * (1 + 0.12 + 0.5);
   assert.ok(Math.abs(spiritAt10 - expected) < expected * 0.001, `${spiritAt10} ≈ ${expected}`);
 });
 

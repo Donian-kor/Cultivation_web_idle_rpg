@@ -1,7 +1,7 @@
 // 도인(道印) 트리 — 유틸 라인 회귀 테스트 — §수명기획서 13
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createInitialState, computeStats } from '../js/core/state.js';
+import { createInitialState, computeStats, BASE_SPIRIT_RATE } from '../js/core/state.js';
 import { initLog } from '../js/core/log.js';
 import { cultivateClick, buyDaein, hasDaein, daoGainFor, codexCount } from '../js/systems/progression.js';
 
@@ -41,7 +41,7 @@ test('영맥 통달 boosts the spirit-gate facility effect by 10%', () => {
   const base = computeStats(plain).spiritRate;
   const withDaein = computeStats(boosted).spiritRate;
   // 영맥 보정분(+5%×10급 = +50%)이 통달로 +55%가 된다 — 증가분 = BASE × 0.05 × 10급 × 10%
-  const expectedGain = 17.25 * 0.05 * 10 * 0.1; // 0.8625/s
+  const expectedGain = BASE_SPIRIT_RATE * 0.05 * 10 * 0.1;
   assert.ok(Math.abs((withDaein - base) - expectedGain) < 0.001, `base ${base} → ${withDaein} (증가 ${withDaein - base})`);
 });
 
