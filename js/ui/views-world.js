@@ -629,6 +629,8 @@ function renderInheritanceOptions(state) {
 export function renderReincarnation(state) {
   const ready = canReincarnate(state);
   const gain = daoGainFor(state);
+  const fragGain = fragmentGain(state);
+  const remainYears = Math.max(0, Math.round((state.player.lifespanMax || 150) - (state.player.age || 0)));
   const stats = computeStats(state);
 
   const passives = PASSIVES.map((ps) => {
@@ -647,6 +649,17 @@ export function renderReincarnation(state) {
   }).join('');
 
   return `
+    <div class="reinc-modal">
+    <details class="reinc-help">
+      <summary><span class="reinc-help-btn">?</span><span class="reinc-help-label">환생이 처음이라면 — 여기를 눌러 보세요</span></summary>
+      <div class="reinc-help-body">
+        <p><b>환생이란?</b> — 한 생을 마치고 새 생을 시작하는 것입니다.</p>
+        <p>환생하면 경지·영력·장비는 처음으로 돌아가지만, <b>도행(道行)</b>과 <b>기억 조각(記憶)</b>은 그대로 남아 다음 생을 더 빠르게 만들어 줍니다. 도인(道印)으로 산 영구 인장도 유지됩니다.</p>
+        <p>쌓인 <b>도행</b>으로는 도인(스펙 인장)을 살 수 있고, <b>기억 조각</b>으로는 다음 경지로 통하는 <b>문</b>을 열 수 있습니다. 윤회를 거듭할수록 더 높은 경지까지 갈 수 있게 됩니다.</p>
+        <p class="hint">환생은 손해가 아니라, 다음 생을 위한 준비입니다.</p>
+      </div>
+    </details>
+
     <div class="dao-hero">
       <div class="seal seal-lg seal-fill">輪</div>
       <div style="flex:1 1 auto">
@@ -654,69 +667,65 @@ export function renderReincarnation(state) {
         <div class="dao-value">${fmt(state.player.dao)}</div>
       </div>
       <div style="text-align:right">
+        <div class="hint">기억 조각 · 記憶</div>
+        <div class="dao-value">${fmt(state.stats.fragments || 0)}</div>
+      </div>
+      <div style="text-align:right">
         <div class="hint">환생 ${state.player.reincarnations}회</div>
         <div class="mono" style="font-size:12px">영력 ×${Math.pow(1.04, state.player.reincarnations || 0).toFixed(2)}</div>
       </div>
     </div>
 
-    <p class="hint" style="margin-bottom:12px">
-      이번 생 수명 잔여 <b>${Math.max(0, Math.round((state.player.lifespanMax || 150) - (state.player.age || 0))).toLocaleString('ko-KR')}년</b> — 자발적 윤회는 남은 수명을 버린다.
-      환생 시 기억 조각 <b class="cinnabar">${fmt(fragmentGain(state))}개</b> 정산. (보유 ${fmt(state.stats.fragments || 0)}개)
-    </p>
-
-    <p class="hint" style="margin-bottom:12px">
-      환생하면 경지·성·영력·영석·법보·공법·법술·동부가 초기화되지만, 도감·인연·문파·도행 패시브는 그대로 남는다.
-      이번 환생으로 얻을 도행은 <b class="cinnabar">${fmt(gain)}</b>.
-    </p>
-
-    <div class="panel" style="margin-bottom:14px">
-      <div class="panel-head"><h3 class="panel-title">내실의 유산 <span>遺産</span></h3></div>
-      <div class="panel-body">
-        <p class="hint">환생 시 <b>딱 1개</b>만 다음 생으로 계승한다. 나머지는 모두 초기화된다.</p>
-        <div class="btn-row" style="margin-top:10px; flex-wrap:wrap">
+    <div class="reinc-grid">
+      <div class="reinc-card">
+        <div class="reinc-card-head">이번 생의 정산</div>
+        <div class="reinc-rows">
+          <div class="kv"><dt>환생 시 도행</dt><dd class="v cinnabar">+${fmt(gain)}</dd></div>
+          <div class="kv"><dt>환생 시 기억 조각</dt><dd class="v cinnabar">+${fmt(fragGain)}개</dd></div>
+          <div class="kv"><dt>이번 생 수명 잔여</dt><dd class="v">${remainYears.toLocaleString('ko-KR')}년</dd></div>
+        </div>
+        <p class="hint" style="margin:6px 0 0">자발적 윤회는 남은 수명을 버린다 — 대신 다음 생의 밑천이 된다.</p>
+      </div>
+      <div class="reinc-card">
+        <div class="reinc-card-head">내실의 유산 <span>遺産</span></div>
+        <p class="hint" style="margin:0 0 6px">환생 시 <b>딱 1개</b>만 다음 생으로 계승한다.</p>
+        <div class="btn-row" style="flex-wrap:wrap">
           <button class="btn btn-sm ${!state.player.inheritance ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="none">계승 안 함</button>
           ${renderInheritanceOptions(state)}
         </div>
-        <p class="hint" style="margin-top:8px">현재 계승: <b>${inheritanceLabel(state)}</b></p>
+        <p class="hint" style="margin:8px 0 0">현재 계승: <b>${inheritanceLabel(state)}</b></p>
       </div>
     </div>
 
-    <div class="panel" style="margin-bottom:14px">
-      <div class="panel-head"><h3 class="panel-title">환생 <span>還生</span></h3></div>
-      <div class="panel-body">
-        <p class="hint">${ready ? '조건을 갖추었다. 환생하면 즉시 연기의 자리로 돌아간다.' : (reincarnationBlockReason(state) || '대승 12성에 이르면 환생할 수 있다.')}</p>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn btn-seal" type="button" data-action="do-reincarnate" ${ready ? '' : 'disabled'}>환생한다</button>
-        </div>
+    <div class="reinc-card" style="margin-top:12px">
+      <div class="reinc-card-head">도인 트리 <span>道印</span> <small class="hint">— 도행으로 사는 영구 인장 · 환생 후에도 유지</small></div>
+      <div class="passive-list">${passives}</div>
+      <p class="hint" style="margin:10px 0 6px">유틸 라인 — 도행 ${fmt(state.player.dao)}으로 새기는 영구 인장</p>
+      <div class="btn-row" style="flex-wrap:wrap">
+        ${UTIL_DAEINS.map((d) => {
+          const owned = hasDaein(state, d.id);
+          return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-daein" data-id="${d.id}" ${owned ? 'disabled' : ''} title="${d.desc}">${owned ? '✓ ' : ''}${d.name}${owned ? '' : ` (${fmt(d.cost)})`}</button>`;
+        }).join('')}
+      </div>
+      ${UTIL_DAEINS.filter((d) => !hasDaein(state, d.id)).map((d) => `<p class="hint" style="margin:4px 0 0">${d.name}${d.hanja ? `(${d.hanja})` : ''} — ${d.desc}</p>`).join('')}
+    </div>
+
+    <div class="reinc-card" style="margin-top:12px">
+      <div class="reinc-card-head">천관 라인 <span>天關</span> <small class="hint">— 기억 조각 ${fmt(state.stats.fragments || 0)}개로 여는 선계 관문</small></div>
+      <p class="hint" style="margin:0 0 6px">문을 열어야 다음 선계 경지로 돌파할 수 있다. 비승(대승 → 진선)에도 진선의 문이 필요하다.</p>
+      <div class="btn-row" style="flex-wrap:wrap">
+        ${CELEST_GATES.map((g) => {
+          const owned = hasGate(state, g.realm);
+          return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-gate" data-id="${g.id}" ${owned ? 'disabled' : ''}>${owned ? '✓ ' : ''}${g.name}${owned ? '' : ` (${fmt(g.cost)} 조각)`}</button>`;
+        }).join('')}
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h3 class="panel-title">도인 트리 <span>道印</span></h3>
-        <span class="panel-aside">영구 · 환생 후에도 유지</span>
-      </div>
-      <div class="panel-body">
-        <div class="passive-list">${passives}</div>
-        <div class="brush-rule"></div>
-        <p class="hint" style="margin:10px 0 6px">유틸 라인 — 도행 ${fmt(state.player.dao)}으로 새기는 영구 인장</p>
-        <div class="btn-row" style="flex-wrap:wrap">
-          ${UTIL_DAEINS.map((d) => {
-            const owned = hasDaein(state, d.id);
-            return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-daein" data-id="${d.id}" ${owned ? 'disabled' : ''} title="${d.desc}">${owned ? '✓ ' : ''}${d.name}${owned ? '' : ` (${fmt(d.cost)})`}</button>`;
-          }).join('')}
-        </div>
-        ${UTIL_DAEINS.filter((d) => !hasDaein(state, d.id)).map((d) => `<p class="hint" style="margin:4px 0 0">${d.name}${d.hanja ? `(${d.hanja})` : ''} — ${d.desc}</p>`).join('')}
-        <div class="brush-rule"></div>
-        <p class="hint" style="margin:10px 0 6px">천관 라인 — 기억 조각 <b class="cinnabar">${fmt(state.stats.fragments || 0)}개</b>로 여는 선계 관문. 윤회를 거듭한 수련자만 통과한다.</p>
-        <div class="btn-row" style="flex-wrap:wrap">
-          ${CELEST_GATES.map((g) => {
-            const owned = hasGate(state, g.realm);
-            return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-gate" data-id="${g.id}" ${owned ? 'disabled' : ''}>${owned ? '✓ ' : ''}${g.name}${owned ? '' : ` (${fmt(g.cost)} 조각)`}</button>`;
-          }).join('')}
-        </div>
-        <p class="hint" style="margin:4px 0 0">문을 열어야 다음 선계 경지로 돌파할 수 있다. 비승(대승 → 진선)에도 진선의 문이 필요하다.</p>
-      </div>
+    <div class="reinc-card reinc-run" style="margin-top:12px">
+      <div class="reinc-card-head">환생 <span>還生</span></div>
+      <p class="hint" style="margin:0 0 8px">${ready ? '조건을 갖추었다. 환생하면 즉시 연기의 자리로 돌아간다.' : (reincarnationBlockReason(state) || '대승 12성에 이르면 환생할 수 있다.')}</p>
+      <button class="btn btn-seal btn-fill" type="button" data-action="do-reincarnate" ${ready ? '' : 'disabled'}>환생한다</button>
+    </div>
     </div>
   `;
 }
