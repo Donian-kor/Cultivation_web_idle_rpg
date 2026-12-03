@@ -164,16 +164,21 @@ export function renderLedger(state) {
 
   const pips = Array.from({ length: MAX_STAR }, (_, i) => `<span class="pip ${i < p.star ? 'is-on' : ''}"></span>`).join('');
 
+  // 인과(karma) — 화폐가 아니라 header로 이동. 인과로 오르는 부분만 기존 항목/신규 드랍에 표기한다.
+  const karma = p.karma || 0;
+  const karmaCrit = Math.min(0.15, karma * 0.002); // computeStats crit 보너스(+최대 +15%)
+  const karmaDrop = Math.min(0.5, karma * 0.005);  // economy karmaMult 드랍 보너스(+최대 +50%)
+
   const rows = [
     ['공격', fmt(stats.atk), stats.bonus.atk ? `+${pct(stats.bonus.atk)}` : ''],
     ['방어', fmt(stats.def), stats.bonus.def ? `+${pct(stats.bonus.def)}` : ''],
     ['생명', `${fmt(Math.ceil(p.hp))} / ${fmt(stats.maxHp)}`, stats.bonus.maxHp ? `+${pct(stats.bonus.maxHp)}` : ''],
     ['속도', `${stats.spd.toFixed(2)}/초`, stats.bonus.spd ? `+${pct(stats.bonus.spd)}` : ''],
-    ['치명', pct(stats.crit), ''],
+    ['치명', pct(stats.crit), karmaCrit && pct(karmaCrit) !== '0%' ? `인과 +${pct(karmaCrit)}` : ''],
+    ['드랍', `+${pct(karmaDrop)}`, '인과'],
     ['영력', `${fmt(stats.spiritRate)}/초`, stats.bonus.spiritRate ? `+${pct(stats.bonus.spiritRate)}` : ''],
     ['영석', `×${stats.stoneGain.toFixed(2)}`, ''],
     ['오행', `+${pct(stats.elementDmg)}`, ''],
-    ['인과', fmt(p.karma || 0), `치명 +${pct((p.karma || 0) * 0.002)} · 드랍 +${pct((p.karma || 0) * 0.005)}`],
   ];
 
   const avatar = p.avatar === 'female' ? 'female' : 'male';
