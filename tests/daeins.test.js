@@ -13,15 +13,15 @@ function stateWithDao(dao) {
 }
 
 test('buyDaein spends dao, marks ownership, and refuses duplicates', () => {
-  const state = stateWithDao(500);
+  const state = stateWithDao(3000); // 영맥 통달 도행 3,000 (10배 상향)
   const res = buyDaein(state, 'yeongmaek');
   assert.equal(res.ok, true);
-  assert.equal(state.player.dao, 200);
+  assert.equal(state.player.dao, 0);
   assert.equal(hasDaein(state, 'yeongmaek'), true);
 
   const again = buyDaein(state, 'yeongmaek');
   assert.equal(again.ok, false); // 중복 구매 거부
-  assert.equal(state.player.dao, 200);
+  assert.equal(state.player.dao, 0);
 });
 
 test('buyDaein rejects unknown seals and insufficient dao', () => {
@@ -59,7 +59,7 @@ test('운기 심화 shortens the cultivate cooldown by 30%', () => {
     buyDaein(state, 'ungi'); // 도행 부족 → 실패해야 정상
     assert.equal(hasDaein(state, 'ungi'), false); // 도행 0이라 구매 불가 확인
     // 도행을 채우고 구매
-    state.player.dao = 1000;
+    state.player.dao = 10000; // 운기 심화 도행 5,000 (10배 상향)
     assert.equal(buyDaein(state, 'ungi').ok, true);
     state.progress.cultivateCooldownUntil = 0;
     const r2 = cultivateClick(state);
