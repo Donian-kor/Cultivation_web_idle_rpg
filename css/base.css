@@ -3,14 +3,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root {
-  /* 한지와 먹 */
+  /* 한지와 먹 — 글자는 모두 또렷한 검정(사용자 요청: 회색 계열 제거) */
   --paper: #f3ecdd;
   --paper-2: #ece3d1;
   --paper-3: #e4d9c3;
-  --ink: #1c1a17;
-  --ink-soft: #46423a;
-  --ink-faint: #756f63;
-  --ink-ghost: #a39b8c;
+  --ink: #000;
+  --ink-soft: #000;
+  --ink-faint: #000;
+  --ink-ghost: #000;
   --line: rgba(28, 26, 23, 0.2);
   --line-soft: rgba(28, 26, 23, 0.11);
 
