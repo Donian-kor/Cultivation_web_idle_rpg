@@ -5,6 +5,7 @@ import { REALMS, MAX_STAR, ELEMENTS, ELEMENT_KEYS } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 import { clearedRegionCount } from '../systems/progression.js';
+import { RESOURCES } from '../data/content.generated.js';
 
 // 메인 메뉴와 하위 메뉴. 메인을 펼치면 하위 항목이 나타나고,
 // 하위 항목을 고르면 그 콘텐츠만 작업 영역에 보인다(세로 스크롤 제거).
@@ -93,32 +94,13 @@ export function mountShell() {
     </div>`,
   ).join('')}`;
 
-  refs.resources.innerHTML = `
-    <div class="res is-spirit">
-      <span class="res-seal" aria-hidden="true">靈</span>
-      <span class="res-text"><span class="res-label">영력</span><span class="res-value" id="res-spirit">0</span></span>
-    </div>
-    <div class="res">
-      <span class="res-seal" aria-hidden="true">息</span>
-      <span class="res-text"><span class="res-label">초당 영력</span><span class="res-value" id="res-rate">0<small>/초</small></span></span>
-    </div>
-    <div class="res">
-      <span class="res-seal" aria-hidden="true">石</span>
-      <span class="res-text"><span class="res-label">영석</span><span class="res-value" id="res-stones">0</span></span>
-    </div>
-    <div class="res is-dao">
-      <span class="res-seal" aria-hidden="true">道</span>
-      <span class="res-text"><span class="res-label">도행</span><span class="res-value" id="res-dao">0</span></span>
-    </div>
-    <div class="res is-fragment">
-      <span class="res-seal" aria-hidden="true">記</span>
-      <span class="res-text"><span class="res-label">기억 조각</span><span class="res-value" id="res-fragments">0</span></span>
-    </div>
-    <div class="res is-karma">
-      <span class="res-seal" aria-hidden="true">因</span>
-      <span class="res-text"><span class="res-label">인과</span><span class="res-value" id="res-karma">0</span></span>
-    </div>
-  `;
+  refs.resources.innerHTML = RESOURCES.map(
+    (r) => `
+    <div class="res ${r.class || ''}">
+      <span class="res-seal" aria-hidden="true">${r.seal}</span>
+      <span class="res-text"><span class="res-label">${r.name}</span><span class="res-value" id="res-${r.id}">0${r.perSec ? '<small>/초</small>' : ''}</span></span>
+    </div>`,
+  ).join('');
 }
 
 export function renderTabs(activeMain, activeSub) {
@@ -141,18 +123,20 @@ export function renderTabs(activeMain, activeSub) {
 
 export function updateTopbar(state) {
   const stats = computeStats(state);
-  const spirit = document.getElementById('res-spirit');
-  const rate = document.getElementById('res-rate');
-  const stones = document.getElementById('res-stones');
-  const dao = document.getElementById('res-dao');
-  const fragments = document.getElementById('res-fragments');
-  const karma = document.getElementById('res-karma');
-  if (spirit) spirit.textContent = fmt(state.player.spirit);
-  if (rate) rate.innerHTML = `${fmt(stats.spiritRate)}<small>/초</small>`;
-  if (stones) stones.textContent = fmt(state.player.stones);
-  if (dao) dao.textContent = fmt(state.player.dao);
-  if (fragments) fragments.textContent = fmt(state.stats?.fragments || 0);
-  if (karma) karma.textContent = fmt(state.player.karma || 0);
+  const values = {
+    spirit: state.player.spirit,
+    rate: stats.spiritRate,
+    stones: state.player.stones,
+    dao: state.player.dao,
+    fragments: state.stats?.fragments || 0,
+    karma: state.player.karma || 0,
+  };
+  for (const r of RESOURCES) {
+    const el = document.getElementById(`res-${r.id}`);
+    if (!el) continue;
+    if (r.perSec) el.innerHTML = `${fmt(values[r.id] || 0)}<small>/초</small>`;
+    else el.textContent = fmt(values[r.id] || 0);
+  }
 }
 
 export function renderLedger(state) {

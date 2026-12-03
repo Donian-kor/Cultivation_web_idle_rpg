@@ -19,6 +19,7 @@ import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
 import { progressMission } from './world.js';
+import { BALANCE } from '../data/content.generated.js';
 
 // 연허(煉虛) 경지 인덱스 — 도행·기억 조각 환생 보상은 이 경지 1성 이상에서 사망해야 지급된다(노가다 차단).
 const YEONHEO_REALM = 5;
@@ -178,13 +179,14 @@ export function doBreakthrough(state) {
 
   // 천겁( 돌파 시도 ): 확률 판정 (B-26/B-27)
   const streak = state.progress.tribulationFailStreak || 0;
-  // 경지별 기본 확률 — 연기 75% 기준, 경지당 -5%p(5% 단위), 5% 하한. (B-26/B-27)
-  const baseChance = Math.max(0.05, 0.75 - 0.05 * state.player.realm);
-  const karmaBonus = Math.min(0.15, (state.player.karma || 0) * 0.002);
-  const reincBonus = Math.min(0.1, (state.player.reincarnations || 0) * 0.02);
-  // 실패할 때마다 +1%p(최대 +15%p) — 5연속 100% 확정(무조건 성공)은 스탯 미올림 노가다 악용 방지 위해 제거. §B-26/B-27
-  const failBonus = Math.min(0.15, streak * 0.01);
-  const chance = Math.min(0.95, baseChance + karmaBonus + reincBonus + failBonus);
+  const bt = BALANCE.breakthrough;
+  // 경지별 기본 확률 — 연기 base 기준, 경지당 perRealm(5% 단위), floor 하한. (B-26/B-27)
+  const baseChance = Math.max(bt.floor, bt.base + bt.perRealm * state.player.realm);
+  const karmaBonus = Math.min(bt.karmaMax, (state.player.karma || 0) * bt.karmaPerPoint);
+  const reincBonus = Math.min(bt.reincMax, (state.player.reincarnations || 0) * bt.reincPer);
+  // 실패할 때마다 +failPerStreak(최대 failMax) — 5연속 100% 확정(무조건 성공)은 스탯 미올림 노가다 악용 방지 위해 제거. §B-26/B-27
+  const failBonus = Math.min(bt.failMax, streak * bt.failPerStreak);
+  const chance = Math.min(bt.cap, baseChance + karmaBonus + reincBonus + failBonus);
   const roll = Math.random();
   if (roll > chance) {
     // 실패: 소경계 2성 하락, 쿨다운 1분, 연속 실패 카운트 증가
@@ -362,7 +364,7 @@ export function reincarnate(state, forced = false) {
   state.player.dao += gain;
   state.player.reincarnations += 1;
   // 인과(행운) 자원: 환생해도 유지되며, 환생할수록 조금씩 쌓인다
-  state.player.karma = Math.min(100, (state.player.karma || 0) + 10 + state.player.reincarnations * 2);
+  state.player.karma = Math.min(BALANCE.karma.max, (state.player.karma || 0) + 10 + state.player.reincarnations * 2);
   state.stats.reincarnationHistory = state.stats.reincarnationHistory || [];
   state.stats.reincarnationHistory.push(state.stats.playtime || 0);
 

@@ -1,0 +1,16 @@
+{
+  "resources": [
+    { "id": "spirit", "name": "영력", "hanja": "靈", "seal": "靈", "class": "is-spirit", "initial": 0, "max": null },
+    { "id": "rate", "name": "초당 영력", "hanja": "息", "seal": "息", "class": "", "initial": 0, "max": null, "perSec": true },
+    { "id": "stones", "name": "영석", "hanja": "石", "seal": "石", "class": "", "initial": 0, "max": null },
+    { "id": "dao", "name": "도행", "hanja": "道", "seal": "道", "class": "is-dao", "initial": 0, "max": null },
+    { "id": "fragments", "name": "기억 조각", "hanja": "記", "seal": "記", "class": "is-fragment", "initial": 0, "max": null },
+    { "id": "karma", "name": "인과", "hanja": "因", "seal": "因", "class": "is-karma", "initial": 0, "max": 100 }
+  ],
+  "lifespan": {
+    "name": "수명",
+    "unit": "년",
+    "initial": 150,
+    "perRealm": [150, 300, 500, 800, 1200, 2000, 3200, 5000, 7500, 10000, 15000, 25000, 50000]
+  }
+}

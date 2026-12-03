@@ -1,0 +1,6 @@
+[
+  { "id": "weapon", "name": "무기", "hanja": "兵器", "icon": "劍" },
+  { "id": "armor", "name": "법의", "hanja": "法衣", "icon": "衣" },
+  { "id": "talisman", "name": "부적", "hanja": "符籍", "icon": "符" },
+  { "id": "jade", "name": "옥패", "hanja": "玉佩", "icon": "玉" }
+]
