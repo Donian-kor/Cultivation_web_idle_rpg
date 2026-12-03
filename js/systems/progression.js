@@ -20,6 +20,9 @@ import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
 import { progressMission } from './world.js';
 
+// 연허(煉虛) 경지 인덱스 — 도행·기억 조각 환생 보상은 이 경지 1성 이상에서 사망해야 지급된다(노가다 차단).
+const YEONHEO_REALM = 5;
+
 // 운기(運氣) 쿨타임 — 한 번 쓰면 랜덤 2~5분 후 다시 사용 가능. (저장되는 진행 상태에 보관)
 export const CULTIVATE_COOLDOWN_MIN_MS = 1 * 60 * 1000;
 export const CULTIVATE_COOLDOWN_MAX_MS = 5 * 60 * 1000;
@@ -324,9 +327,23 @@ export function reincarnate(state, forced = false) {
     state.player.reincarnationDaily = { date: today, count: 0 };
   }
   state.player.reincarnationDaily.count += 1;
-  const gain = daoGainFor(state);
-  // 기억 조각 정산 — 생이 끝나는 모든 경로(수동·강제)에서 이번 생 성과를 조각으로 바꾼다. §수명기획서 14
-  const fragGain = settleFragments(state);
+  // 도행·기억 조각 환생 반복 노가다 차단 — 연허(煉虛) 1성 이상에서 사망해야 보상을 준다.
+  // 그 전(연허 1성 미만) 사망/환생은 도행·기억 조각 지급 없음. (수동 대승·강제 수명 소진 동일 기준 · 환생·비승 모두 해당)
+  const realmAtDeath = state.player.realm;
+  const rewarded = realmAtDeath >= YEONHEO_REALM;
+  let gain = 0;
+  let fragGain = 0;
+  if (rewarded) {
+    gain = daoGainFor(state);
+    // 기억 조각 정산 — 생이 끝나는 모든 경로(수동·강제)에서 이번 생 성과를 조각으로 바꾼다. §수명기획서 14
+    fragGain = settleFragments(state);
+  } else {
+    // 보상 없음 — 이번 생 카운터는 비워 다음 생으로 넘기지 않는다 (settleFragments의 리셋만 수행)
+    state.progress.lifeBossKills = 0;
+    state.progress.lifeEvents = 0;
+    state.progress.lifeBreakthroughs = 0;
+    state.progress.lifeStartCleared = clearedRegionCount(state);
+  }
 
   // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다.
   // 도행 패시브는 환생 후에도 유지되므로 계승 대상에서 제외한다.
