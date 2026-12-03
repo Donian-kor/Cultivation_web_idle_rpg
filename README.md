@@ -20,8 +20,6 @@ npm run serve
 ├── favicon.png
 ├── icon-192.png
 ├── icon-512.png
-├── app.config.ts           배포 플랫폼 설정
-├── manus-routes.json       배포 라우트 목록
 ├── package.json            실행 스크립트
 │
 ├── css/                    스타일
