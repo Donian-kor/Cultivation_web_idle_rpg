@@ -17,6 +17,11 @@ export function facilityCost(state, id) {
 export function upgradeFacility(state, id) {
   const f = facilityById(id);
   if (!f) return { ok: false, msg: '알 수 없는 시설이다.' };
+  const lv = state.cave.facilities[id] || 0;
+  // 시설 급수 상한 — 무한 성장으로 한 생 여정이 붕괴하지 않게 한다. §수명기획서 밸런스 점검
+  if (f.max && lv >= f.max) {
+    return { ok: false, msg: `「${f.name}」은 이미 ${f.max}급으로 최고다.` };
+  }
   const cost = facilityCost(state, id);
   if (state.player.stones < cost) {
     return { ok: false, msg: `영석이 부족하다. ${fmt(cost - state.player.stones)} 더 필요하다.` };
