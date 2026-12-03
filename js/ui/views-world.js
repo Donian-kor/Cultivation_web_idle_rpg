@@ -715,7 +715,7 @@ export function renderReincarnation(state) {
             return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-gate" data-id="${g.id}" ${owned ? 'disabled' : ''}>${owned ? '✓ ' : ''}${g.name}${owned ? '' : ` (${fmt(g.cost)} 조각)`}</button>`;
           }).join('')}
         </div>
-        <p class="hint" style="margin:4px 0 0">문을 열어야 다음 선계 경지로 돌파할 수 있다. 비슷(대승 → 진선)에도 진선의 문이 필요하다.</p>
+        <p class="hint" style="margin:4px 0 0">문을 열어야 다음 선계 경지로 돌파할 수 있다. 비승(대승 → 진선)에도 진선의 문이 필요하다.</p>
       </div>
     </div>
   `;

@@ -45,7 +45,7 @@ export function utilDaeinById(id) {
   return UTIL_DAEINS.find((d) => d.id === id) || null;
 }
 
-// 천관(天關) 라인 — 선계 관문. **기억 조각**으로 구매하며, 해당 경지로의 돌파(비슷 포함)를 허가한다. §수명기획서 14.2
+// 천관(天關) 라인 — 선계 관문. **기억 조각**으로 구매하며, 해당 경지로의 돌파(비승 포함)를 허가한다. §수명기획서 14.2
 // 가격은 "n환생차 + 영기순환 만렙" 리듬에 맞춘 초안(진선 5 / 금선 15 / 태을선 30 / 대라선 45 / 도조 60환생).
 export const CELEST_GATES = [
   { id: 'jinsun', name: '진선의 문', hanja: '眞仙門', cost: 1000, realm: 8 },

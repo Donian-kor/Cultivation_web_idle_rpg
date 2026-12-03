@@ -176,7 +176,7 @@ test('celest gate blocks breakthrough to advanced realms until the gate is bough
   state.player.stones = breakthroughStoneCost(7) + 1;
   state.progress.tribulationFailStreak = 5; // 천겁 확정 성공(연속 실패 5회 → 100%)
 
-  // 진선의 문 미보유 → 비슷(진선 진입) 차단
+  // 진선의 문 미보유 → 비승(진선 진입) 차단
   const blocked = doBreakthrough(state);
   assert.equal(blocked.ok, false);
   assert.equal(blocked.celestGate, true);
@@ -190,7 +190,7 @@ test('celest gate blocks breakthrough to advanced realms until the gate is bough
   assert.equal(res.ok, true);
   const allowed = doBreakthrough(state);
   assert.equal(allowed.ok, true);
-  assert.equal(state.player.realm, 8); // 진선 — 비슷
+  assert.equal(state.player.realm, 8); // 진선 — 비승
 });
 
 test('tribulation first bolt starts before cloud descent finishes and waves accelerate', () => {

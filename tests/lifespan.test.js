@@ -8,7 +8,7 @@ import { tickCultivation, doBreakthrough, reincarnate, drainLifespan, forceReinc
 import { settleOffline } from '../js/core/save.js';
 
 function readyState() {
-  // 비슷 직전 상태 — 대승 12성, 천겁 확정(연속 실패 5회), 5환생 스펙(진선 게이트 통과)
+  // 비승 직전 상태 — 대승 12성, 천겁 확정(연속 실패 5회), 5환생 스펙(진선 게이트 통과)
   const state = createInitialState();
   initLog(state);
   state.player.realm = REINCARNATE_REALM;
@@ -17,7 +17,7 @@ function readyState() {
   state.player.passives.spirit = 15;
   state.player.age = 0;
   state.player.lifespanMax = REALM_LIFESPAN[7]; // 대승에 도달한 세이브는 대승의 천수를 가진다
-  state.celestGates.jinsun = true; // 진선의 문 보유 — 비슷 직전 상태(5환생 스펙)
+  state.celestGates.jinsun = true; // 진선의 문 보유 — 비승 직전 상태(5환생 스펙)
   state.player.spirit = spiritNeed(7, 12, 5) + 1;
   state.player.stones = breakthroughStoneCost(7) + 1;
   state.progress.tribulationFailStreak = 5;
