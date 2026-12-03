@@ -3762,3 +3762,16 @@ body {
 .reinc-modal .cinnabar { color: var(--ink); }
 .reinc-modal .kv .v { color: var(--ink); }
 .btn-fill { display: block; width: 100%; }
+
+/* 도인 트리 통합 — 도인·유틸 라인을 한 2열 그리드(.passive-list)로, 압축, 버튼 상태 명시 */
+.reinc-modal .reinc-daein-list { gap: 4px 20px; margin-top: 6px; }
+.reinc-modal .reinc-daein-list.reinc-daein-list { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+.reinc-modal .daein-row { padding: 7px 0; gap: 8px; align-items: center; }
+.reinc-modal .daein-row .passive-name { font-size: 12.5px; }
+.reinc-modal .daein-row .passive-desc { font-size: 10px; line-height: 1.45; }
+.reinc-modal .daein-row .passive-lv { color: var(--ink); }
+.reinc-modal .daein-row .btn { min-width: 82px; justify-content: center; white-space: nowrap; }
+.reinc-modal .daein-row .btn-seal { font-weight: 700; box-shadow: inset 0 0 0 1px rgba(163, 51, 39, 0.5); }
+.reinc-modal .daein-row .btn.is-owned { opacity: 1; color: var(--ink); border-color: var(--line); background: var(--paper-3); }
+.reinc-modal .daein-row .btn.is-locked { opacity: 0.45; }
+.reinc-modal .reinc-daein-legend { margin: 4px 0 0; font-size: 10.5px; }

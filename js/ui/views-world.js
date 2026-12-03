@@ -639,14 +639,32 @@ export function renderReincarnation(state) {
     const lv = state.player.passives[ps.id] || 0;
     const cost = passiveCost(state, ps);
     const maxed = lv >= ps.max;
-    return `<div class="passive-row">
+    const affordable = state.player.dao >= cost;
+    return `<div class="passive-row daein-row ${maxed ? 'is-owned' : (affordable ? 'is-ready' : 'is-locked')}">
       <div class="passive-info">
         <div class="passive-name">${ps.name} <span class="hj">${ps.hanja}</span></div>
         <div class="passive-desc">${ps.desc}</div>
         <div class="passive-lv">${lv} / ${ps.max}단 · 현재 +${pct(ps.per * lv)}</div>
       </div>
-      <button class="btn btn-sm ${state.player.dao >= cost && !maxed ? 'btn-seal' : ''}" type="button" data-action="buy-passive" data-id="${ps.id}"
-        ${maxed || state.player.dao < cost ? 'disabled' : ''}>${maxed ? '완성' : fmt(cost)}</button>
+      <button class="btn btn-sm ${maxed ? 'is-owned' : (affordable ? 'btn-seal' : 'is-locked')}" type="button" data-action="buy-passive" data-id="${ps.id}"
+        ${maxed || !affordable ? 'disabled' : ''}>${maxed ? '✓ 완성' : fmt(cost)}</button>
+    </div>`;
+  }).join('');
+
+  // 유틸 라인 — 기존 도인(PASSIVES)과 동일한 .passive-row/.passive-list 구조로 통일해 2열 그리드에 합류시킨다
+  const dao = state.player.dao;
+  const utilRows = UTIL_DAEINS.map((d) => {
+    const owned = hasDaein(state, d.id);
+    const affordable = dao >= d.cost;
+    const rowState = owned ? 'is-owned' : (affordable ? 'is-ready' : 'is-locked');
+    return `<div class="passive-row daein-row ${rowState}">
+      <div class="passive-info">
+        <div class="passive-name">${d.name} <span class="hj">${d.hanja}</span></div>
+        <div class="passive-desc">${d.desc}</div>
+        <div class="passive-lv">영구 · 도행 ${fmt(d.cost)}</div>
+      </div>
+      <button class="btn btn-sm ${owned ? 'is-owned' : (affordable ? 'btn-seal' : 'is-locked')}" type="button" data-action="buy-daein" data-id="${d.id}"
+        ${owned || !affordable ? 'disabled' : ''}>${owned ? '✓ 보유' : `${fmt(d.cost)} 도행`}</button>
     </div>`;
   }).join('');
 
@@ -700,16 +718,9 @@ export function renderReincarnation(state) {
     </div>
 
     <div class="reinc-card" style="margin-top:12px">
-      <div class="reinc-card-head">도인 트리 <span>道印</span> <small class="hint">— 도행으로 사는 영구 인장 · 환생 후에도 유지</small></div>
-      <div class="passive-list">${passives}</div>
-      <p class="hint" style="margin:10px 0 6px">유틸 라인 — 도행 ${fmt(state.player.dao)}으로 새기는 영구 인장</p>
-      <div class="btn-row" style="flex-wrap:wrap">
-        ${UTIL_DAEINS.map((d) => {
-          const owned = hasDaein(state, d.id);
-          return `<button class="btn btn-sm ${owned ? '' : 'btn-ghost'}" type="button" data-action="buy-daein" data-id="${d.id}" ${owned ? 'disabled' : ''} title="${d.desc}">${owned ? '✓ ' : ''}${d.name}${owned ? '' : ` (${fmt(d.cost)})`}</button>`;
-        }).join('')}
-      </div>
-      ${UTIL_DAEINS.filter((d) => !hasDaein(state, d.id)).map((d) => `<p class="hint" style="margin:4px 0 0">${d.name}${d.hanja ? `(${d.hanja})` : ''} — ${d.desc}</p>`).join('')}
+      <div class="reinc-card-head">도인 트리 <span>道印</span> <small class="hint">— 도행으로 사는 영구 인장 · 환생 후에도 유지 · 보유 도행 ${fmt(dao)}</small></div>
+      <p class="hint reinc-daein-legend">구매 가능 = 강조된 버튼(클릭) · ✓ 완성/보유 = 이미 보유 · 흐릿함 = 도행 부족 · 비용은 버튼에 표시</p>
+      <div class="passive-list reinc-daein-list">${passives}${utilRows}</div>
     </div>
 
     <div class="reinc-card" style="margin-top:12px">
