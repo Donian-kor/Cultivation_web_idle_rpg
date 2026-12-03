@@ -178,12 +178,13 @@ export function doBreakthrough(state) {
 
   // 천겁( 돌파 시도 ): 확률 판정 (B-26/B-27)
   const streak = state.progress.tribulationFailStreak || 0;
-  const guaranteed = streak >= 5;
   // 경지별 기본 확률 — 연기 75% 기준, 경지당 -5%p(5% 단위), 5% 하한. (B-26/B-27)
   const baseChance = Math.max(0.05, 0.75 - 0.05 * state.player.realm);
   const karmaBonus = Math.min(0.15, (state.player.karma || 0) * 0.002);
   const reincBonus = Math.min(0.1, (state.player.reincarnations || 0) * 0.02);
-  const chance = guaranteed ? 1 : Math.min(0.95, baseChance + karmaBonus + reincBonus);
+  // 실패할 때마다 +1%p(최대 +15%p) — 5연속 100% 확정(무조건 성공)은 스탯 미올림 노가다 악용 방지 위해 제거. §B-26/B-27
+  const failBonus = Math.min(0.15, streak * 0.01);
+  const chance = Math.min(0.95, baseChance + karmaBonus + reincBonus + failBonus);
   const roll = Math.random();
   if (roll > chance) {
     // 실패: 소경계 2성 하락, 쿨다운 1분, 연속 실패 카운트 증가

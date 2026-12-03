@@ -174,7 +174,7 @@ test('celest gate blocks breakthrough to advanced realms until the gate is bough
   state.player.star = MAX_STAR;
   state.player.spirit = spiritNeed(7, 12, 0) + 1;
   state.player.stones = breakthroughStoneCost(7) + 1;
-  state.progress.tribulationFailStreak = 5; // 천겁 확정 성공(연속 실패 5회 → 100%)
+  state.progress.tribulationFailStreak = 5; // (5연속 100% 확정은 제거됨 — 실패당 +1%p)
 
   // 진선의 문 미보유 → 비승(진선 진입) 차단
   const blocked = doBreakthrough(state);
@@ -188,7 +188,15 @@ test('celest gate blocks breakthrough to advanced realms until the gate is bough
   state.progress.lifeStartCleared = 0;
   const res = buyCelestGate(state, 'jinsun');
   assert.equal(res.ok, true);
-  const allowed = doBreakthrough(state);
+  // 성공 확정(roll 0) — 5연속 100% 제거로 확률이 40%+5%p가 되었으므로.
+  const random = Math.random;
+  Math.random = () => 0;
+  let allowed;
+  try {
+    allowed = doBreakthrough(state);
+  } finally {
+    Math.random = random;
+  }
   assert.equal(allowed.ok, true);
   assert.equal(state.player.realm, 8); // 진선 — 비승
 });
