@@ -88,12 +88,6 @@ export function renderCultivate(state) {
             <span id="cv-need">0</span>
           </div>
         </div>
-        <div class="hero-progress" aria-label="수명">
-          <div class="bar is-life"><div class="bar-fill" id="cv-life-bar"></div></div>
-          <div class="bar-caption">
-            <span id="cv-life-label">수명 : 0 / 150</span>
-          </div>
-        </div>
         <div class="hero-actions">
           <button class="btn btn-seal-fill" type="button" data-action="cultivate" id="cv-cultivate">운기</button>
           <button class="btn btn-seal" type="button" data-action="advance" id="cv-advance">승급</button>
@@ -130,19 +124,6 @@ export function updateCultivate(state) {
   const needEl = document.getElementById('cv-need');
   if (spiritEl) spiritEl.textContent = Math.round(p.spirit).toLocaleString('ko-KR');
   if (needEl) needEl.textContent = p.star >= MAX_STAR ? `돌파까지 ${fmt(need)}` : `${fmt(need)}`;
-
-  // 수명 바 — 쓴 수명 / 최대수명(§수명기획서 4.1·4.5). 잔여 10% 이하면 주사색으로 경고한다.
-  const lifeBar = document.getElementById('cv-life-bar');
-  if (lifeBar) {
-    const maxL = p.lifespanMax || 150;
-    const age = p.age || 0;
-    const remain = Math.max(0, maxL - age);
-    const ratio = remain / maxL;
-    lifeBar.style.width = `${Math.min(100, ratio * 100)}%`;
-    lifeBar.classList.toggle('is-low', ratio <= 0.1);
-    const label = document.getElementById('cv-life-label');
-    if (label) label.textContent = `수명 : ${Math.round(age)} / ${Math.round(maxL)}`;
-  }
 
   const stars = document.getElementById('cv-stars');
   if (stars && stars.children.length === MAX_STAR) {

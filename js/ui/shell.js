@@ -185,6 +185,7 @@ export function renderLedger(state) {
     <div class="ledger-block">
       <div class="ledger-head">수련 장부 <span>修練帳</span></div>
       <dl style="margin:0">
+        <div class="kv"><dt>수명</dt><dd class="v" id="lg-life">${Math.round(p.age || 0)} / ${Math.round(p.lifespanMax || 150)}</dd></div>
         ${rows
           .map(
             ([k, v, b]) => `<div class="kv"><dt>${k}</dt><dd class="v">${v}${b ? ` <small>${b}</small>` : ''}</dd></div>`,
@@ -238,6 +239,9 @@ export function updateLedger(state) {
   if (pips) {
     [...pips.children].forEach((el, i) => el.classList.toggle('is-on', i < state.player.star));
   }
+  // 수명 — 쓴 수명 / 최대수명을 장부에 표시한다. §수명기획서 4.1·8
+  const life = document.getElementById('lg-life');
+  if (life) life.textContent = `${Math.round(state.player.age || 0)} / ${Math.round(state.player.lifespanMax || 150)}`;
 }
 
 export function setWorkspace(html) {
