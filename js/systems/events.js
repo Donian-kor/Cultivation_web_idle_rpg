@@ -107,6 +107,7 @@ export function resolveEvent(state, index) {
   box.pending = null;
   box.cooldownUntil = Date.now() + EVENT_COOLDOWN;
   box.resolved += 1;
+  state.progress.lifeEvents = (state.progress.lifeEvents || 0) + 1; // 이번 생 기연 — 기억 조각 정산용. §수명기획서 14.1
   box.history.unshift({ id: event.id, title: event.title, choice: choice.label, text: choice.text, at: Date.now() });
   box.history = box.history.slice(0, 20);
   schedule(state);

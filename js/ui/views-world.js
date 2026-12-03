@@ -8,7 +8,7 @@ import { FACILITIES } from '../data/cave.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
-import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost } from '../systems/progression.js';
+import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain } from '../systems/progression.js';
 let codexRealmIndex = 0;
 let ruinSelectedId = RUINS[0].id;
 let bondSelectedId = BONDS[0].id;
@@ -660,6 +660,7 @@ export function renderReincarnation(state) {
 
     <p class="hint" style="margin-bottom:12px">
       이번 생 수명 잔여 <b>${Math.max(0, Math.round((state.player.lifespanMax || 150) - (state.player.age || 0))).toLocaleString('ko-KR')}년</b> — 자발적 윤회는 남은 수명을 버린다.
+      환생 시 기억 조각 <b class="cinnabar">${fmt(fragmentGain(state))}개</b> 정산. (보유 ${fmt(state.stats.fragments || 0)}개)
     </p>
 
     <p class="hint" style="margin-bottom:12px">

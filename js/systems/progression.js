@@ -68,6 +68,30 @@ export function forceReincarnate(state) {
   return reincarnate(state, true);
 }
 
+// 기억 조각(記憶) — 한 생의 질을 정산한다. §수명기획서 14.1
+// 새로 정복한 지역 ×6 + 이번 생 보스 처치 ×10 + 이번 생 기연 ×3 + 이번 생 돌파 성공 ×6
+export function fragmentGain(state) {
+  const p = state.progress;
+  const newCleared = Math.max(0, clearedRegionCount(state) - (p.lifeStartCleared || 0));
+  return (
+    newCleared * 6 +
+    (p.lifeBossKills || 0) * 10 +
+    (p.lifeEvents || 0) * 3 +
+    (p.lifeBreakthroughs || 0) * 6
+  );
+}
+
+// 조각 정산 — 생이 끝나는 모든 순간(환생·비슷)에 호출한다. 누적 조각에 더하고 이번 생 카운터를 비운다. §14
+export function settleFragments(state) {
+  const gain = fragmentGain(state);
+  state.stats.fragments = (state.stats.fragments || 0) + gain;
+  state.progress.lifeBossKills = 0;
+  state.progress.lifeEvents = 0;
+  state.progress.lifeBreakthroughs = 0;
+  state.progress.lifeStartCleared = clearedRegionCount(state);
+  return gain;
+}
+
 export function tickCultivation(state, dt) {
   const stats = computeStats(state);
   const gain = stats.spiritRate * dt;
@@ -187,6 +211,7 @@ export function doBreakthrough(state) {
   state.player.stones -= info.stone;
   state.player.realm += 1;
   state.player.star = 1;
+  state.progress.lifeBreakthroughs = (state.progress.lifeBreakthroughs || 0) + 1; // 이번 생 돌파 성공 — 기억 조각 정산용. §14.1
   // 새 경지의 천수로 상승 — 쓴 수명(age)은 그대로다. §수명기획서 4.2
   state.player.lifespanMax = REALM_LIFESPAN[Math.min(MAX_REALM, state.player.realm)];
   // 경지당 60초 쿨다운 (B-20)
@@ -303,6 +328,8 @@ export function reincarnate(state, forced = false) {
   }
   state.player.reincarnationDaily.count += 1;
   const gain = daoGainFor(state);
+  // 기억 조각 정산 — 생이 끝나는 모든 경로(수동·강제)에서 이번 생 성과를 조각으로 바꾼다. §수명기획서 14
+  const fragGain = settleFragments(state);
 
   // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다.
   // 도행 패시브는 환생 후에도 유지되므로 계승 대상에서 제외한다.
@@ -362,10 +389,10 @@ export function reincarnate(state, forced = false) {
 
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;
-  pushLog('system', `환생(還生) — 도행 ${fmt(gain)}을 얻고 다시 연기의 자리로 돌아왔다.`);
-  record(state, `reincarnate-${state.player.reincarnations - 1}`, `한 생을 마치고 도행 ${fmt(gain)}을 품고 다시 태어났다.`);
+  pushLog('system', `환생(還生) — 도행 ${fmt(gain)}과 기억 조각 ${fmt(fragGain)}을 얻고 다시 연기의 자리로 돌아왔다.`);
+  record(state, `reincarnate-${state.player.reincarnations - 1}`, `한 생을 마치고 도행 ${fmt(gain)}과 기억 조각 ${fmt(fragGain)}을 품고 다시 태어났다.`);
   hooks.render();
-  return { ok: true, gain };
+  return { ok: true, gain, fragGain };
 }
 
 export function passiveCost(state, passive) {

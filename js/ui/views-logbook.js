@@ -2,7 +2,8 @@
 
 import { groupedEntries } from '../systems/logbook.js';
 import { pageSlice, pagerHtml } from './pager.js';
-import { escapeHtml } from '../core/util.js';
+import { escapeHtml, fmt } from '../core/util.js';
+import { fragmentGain } from '../systems/progression.js';
 
 function timeText(at) {
   const d = new Date(at);
@@ -29,6 +30,9 @@ export function renderLogbook(state) {
       <h2 class="view-title">수련 기록 <small>修練記錄</small></h2>
       <p class="view-desc">오늘의 한 줄이 도가 된다.</p>
       <div class="btn-row"><button class="btn btn-sm" type="button" data-action="logbook-story">한 줄 적는다</button></div>
+    </div>
+    <div class="panel">
+      <div class="panel-body"><span class="hint">기억 조각 <b class="cinnabar">${fmt(state.stats.fragments || 0)}개</b> — 이번 생 정산 예상 ${fmt(fragmentGain(state))}개</span></div>
     </div>
     <div class="panel">
       <div class="panel-body">${body}</div>
