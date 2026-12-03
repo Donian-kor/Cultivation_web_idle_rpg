@@ -149,11 +149,9 @@ function sanitizeState(parsed) {
       ? slots.includes(inheritance.slot)
       : inheritance.kind === 'gongfa'
         ? GONGFA.some((item) => item.id === inheritance.id)
-        : inheritance.kind === 'passive'
-          ? PASSIVES.some((item) => item.id === inheritance.id)
-          : inheritance.kind === 'facility'
-            ? FACILITIES.some((item) => item.id === inheritance.id)
-            : false;
+        : inheritance.kind === 'facility'
+          ? FACILITIES.some((item) => item.id === inheritance.id)
+          : false;
     if (!valid) player.inheritance = null;
   } else {
     player.inheritance = null;

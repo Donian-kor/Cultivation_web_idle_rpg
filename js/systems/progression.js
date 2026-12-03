@@ -28,6 +28,25 @@ export const REINCARNATE_MIN_REGIONS = 0;
 export const REINCARNATE_MIN_PLAYTIME_SEC = 0;
 export const REINCARNATE_DAILY_LIMIT = 3;
 
+// 선계 스펙 게이트 (§수명기획서 4.6) — 진선 이상 경지로의 돌파는 스펙 지수가 요구치에 이르러야 한다.
+// 스펙 지수 = 환생 배율(1.04^환생차) × 영기순환 배율(1 + 0.05 × 단계) — 여러 윤회를 거쳐 쌓은 성장의 총량.
+// 요구치는 "환생 n회차 + 영기순환 만렙(15)"에서 정확히 통과되도록 산출했다:
+//   진선 5환생 / 금선 15환생 / 태을선 30환생 / 대라선 45환생 / 도조 60환생
+export const REALM_SPEC_GATE = {
+  8: 1.83,   // 진선  — 5환생차 (1.04^5 × 1.75)
+  9: 3.15,   // 금선  — 15환생차 (1.04^15 × 1.75)
+  10: 5.68,  // 태을선 — 30환생차 (1.04^30 × 1.75)
+  11: 10.2,  // 대라선 — 45환생차 (1.04^45 × 1.75)
+  12: 18.4,  // 도조  — 60환생차 (1.04^60 × 1.75)
+};
+
+// 스펙 지수 — 환생 배율 × 영기순환 배율(도행으로 만 단계까지 반영)
+export function specIndex(state) {
+  const reinc = Math.pow(1.04, state.player.reincarnations || 0);
+  const spiritLv = state.player.passives.spirit || 0;
+  return reinc * (1 + 0.05 * spiritLv);
+}
+
 export function tickCultivation(state, dt) {
   const stats = computeStats(state);
   const gain = stats.spiritRate * dt;
@@ -75,12 +94,18 @@ export function breakthroughInfo(state) {
   const isMax = realm >= MAX_REALM;
   const need = spiritNeed(realm, MAX_STAR, state.player.reincarnations);
   const stone = breakthroughStoneCost(realm);
+  const nextGate = REALM_SPEC_GATE[realm + 1] ?? null;
+  const index = specIndex(state);
+  const specOk = nextGate === null || index >= nextGate;
   return {
     isMax,
     atTwelve: state.player.star >= MAX_STAR,
     need,
     stone,
-    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need && state.player.stones >= stone,
+    specIndex: index,
+    nextGate,
+    specOk,
+    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need && state.player.stones >= stone && specOk,
     nextRealm: isMax ? null : REALMS[realm + 1],
   };
 }
@@ -104,6 +129,14 @@ export function doBreakthrough(state) {
   }
   if (state.player.stones < info.stone) {
     return { ok: false, msg: `영석이 부족하다. ${fmt(info.stone - state.player.stones)} 더 필요하다.` };
+  }
+  // 선계 스펙 게이트 — 여러 윤회를 거쳐 쌓은 성장(스펙 지수)이 요구치에 이르러야 문이 열린다
+  if (info.nextGate !== null && !info.specOk) {
+    return {
+      ok: false,
+      msg: `스펙이 아직 ${info.nextRealm.name}의 문을 견딜 만큼 쌓이지 않았다. (스펙 지수 ${info.specIndex.toFixed(2)} / 요구 ${info.nextGate.toFixed(2)})`,
+      specGate: true,
+    };
   }
 
   // 천겁( 돌파 시도 ): 확률 판정 (B-26/B-27)
@@ -242,15 +275,14 @@ export function reincarnate(state) {
   state.player.reincarnationDaily.count += 1;
   const gain = daoGainFor(state);
 
-  // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다
+  // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다.
+  // 도행 패시브는 환생 후에도 유지되므로 계승 대상에서 제외한다.
   const inherit = state.player.inheritance || null;
   let carried = null;
   if (inherit && inherit.kind === 'equipment' && inherit.slot && state.equipment[inherit.slot]) {
     carried = { kind: 'equipment', slot: inherit.slot, item: state.equipment[inherit.slot] };
   } else if (inherit && inherit.kind === 'gongfa' && inherit.id && (state.player.gongfa.levels[inherit.id] || 0) > 0) {
     carried = { kind: 'gongfa', id: inherit.id, level: state.player.gongfa.levels[inherit.id] };
-  } else if (inherit && inherit.kind === 'passive' && inherit.id && (state.player.passives[inherit.id] || 0) > 0) {
-    carried = { kind: 'passive', id: inherit.id, level: state.player.passives[inherit.id] };
   } else if (inherit && inherit.kind === 'facility' && inherit.id && (state.cave?.facilities?.[inherit.id] || 0) > 0) {
     carried = { kind: 'facility', id: inherit.id, level: state.cave.facilities[inherit.id] };
   }
@@ -262,7 +294,8 @@ export function reincarnate(state) {
   state.stats.reincarnationHistory = state.stats.reincarnationHistory || [];
   state.stats.reincarnationHistory.push(state.stats.playtime || 0);
 
-  // 환생 리셋 (B-21): 경지·성·영력·영석·장비·공법·법술·패시브·동부·지역·해금 초기화
+  // 환생 리셋 (B-21): 경지·성·영력·영석·장비·공법·법술·동부·지역·해금 초기화.
+  // 도행 패시브는 메타 성장이므로 초기화하지 않고 환생 후에도 유지한다(기획서 §5.1 ④계층).
   state.player.realm = 0;
   state.player.star = 1;
   state.player.spirit = 0;
@@ -275,7 +308,6 @@ export function reincarnate(state) {
   state.player.gongfa.main = 'cheongun';
   for (const s of SPELLS) state.player.spells.levels[s.id] = 0;
   state.player.spells.levels.yeomgu = 1;
-  for (const p of PASSIVES) state.player.passives[p.id] = 0;
   if (state.cave?.facilities) {
     for (const f of FACILITIES) state.cave.facilities[f.id] = 0;
   }
@@ -290,8 +322,6 @@ export function reincarnate(state) {
     } else if (carried.kind === 'gongfa') {
       state.player.gongfa.levels[carried.id] = carried.level;
       state.player.gongfa.main = carried.id;
-    } else if (carried.kind === 'passive') {
-      state.player.passives[carried.id] = carried.level;
     } else if (carried.kind === 'facility') {
       state.cave.facilities[carried.id] = carried.level;
     }
