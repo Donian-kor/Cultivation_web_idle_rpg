@@ -1161,7 +1161,9 @@ function gameTick() {
     const res = forceReincarnate(state);
     if (res && res.ok) {
       const used = state.player.reincarnationDaily?.count || 0;
-      openReincCountModal(Math.max(0, REINCARNATE_DAILY_LIMIT - used), REINCARNATE_DAILY_LIMIT);
+      const remain = Math.max(0, REINCARNATE_DAILY_LIMIT - used);
+      // 환생 서사 모달이 먼저 뜬 뒤 0.6초 후 남은 횟수 모달을 띄운다(5초 후 자동 닫힘).
+      setTimeout(() => openReincCountModal(remain, REINCARNATE_DAILY_LIMIT), 600);
     }
   }
   // 인과(행운) 자연 감쇠: 시간이 지나면 조금씩 줄어든다
