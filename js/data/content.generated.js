@@ -229,23 +229,249 @@ export const PILLS = {
     "hanja": "回氣丹",
     "desc": "생명의 45%를 즉시 회복한다.",
     "color": "#5b8763",
-    "price": 120
+    "price": 120,
+    "kind": "shop",
+    "craftable": false
   },
   "chukgi": {
     "id": "chukgi",
-    "name": "축기단",
+    "name": "축기단(구)",
     "hanja": "築基丹",
-    "desc": "현재 초당 영력의 90초 분량을 즉시 얻는다.",
+    "desc": "현재 초당 영력의 90초 분량을 즉시 얻는다. 상점에서는 판매하지 않는다.",
     "color": "#4a7196",
-    "price": 200
+    "price": 200,
+    "kind": "legacy",
+    "craftable": false
   },
   "paegi": {
     "id": "paegi",
-    "name": "폐기단",
-    "hanja": "閉氣丹",
-    "desc": "10분간 공격력이 35% 상승한다.",
+    "name": "강공단",
+    "hanja": "强攻丹",
+    "desc": "10분간 공격력이 10% 상승한다.",
     "color": "#a33327",
-    "price": 320
+    "price": 320,
+    "kind": "shop",
+    "craftable": false
+  },
+  "eumchuk": {
+    "id": "eumchuk",
+    "name": "응축단",
+    "hanja": "凝縮丹",
+    "desc": "영력을 즉시 120초 분량 얻는다.",
+    "color": "#3f5f52",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "yeonggi": {
+    "id": "yeonggi",
+    "name": "영기단",
+    "hanja": "靈氣丹",
+    "desc": "영력을 즉시 60초 분량 얻는다.",
+    "color": "#a33327",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "jeonghwa": {
+    "id": "jeonghwa",
+    "name": "정화령",
+    "hanja": "淨化靈",
+    "desc": "기를 가득 채우고 생명을 20% 회복한다.",
+    "color": "#4a5f7a",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "ganggol": {
+    "id": "ganggol",
+    "name": "강골단",
+    "hanja": "强骨丹",
+    "desc": "10분간 방어 +9%.",
+    "color": "#a8823c",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "pungsin": {
+    "id": "pungsin",
+    "name": "풍신단",
+    "hanja": "風身丹",
+    "desc": "10분간 공격 속도 +7.5%.",
+    "color": "#3f5f52",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "yeri": {
+    "id": "yeri",
+    "name": "예리단",
+    "hanja": "銳利丹",
+    "desc": "10분간 치명타 +4.5%.",
+    "color": "#6f6a5f",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "hwanggeum": {
+    "id": "hwanggeum",
+    "name": "황금단",
+    "hanja": "黄金丹",
+    "desc": "10분간 영석 획득 +15%.",
+    "color": "#a8823c",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "hwangol": {
+    "id": "hwangol",
+    "name": "환골단",
+    "hanja": "換骨丹",
+    "desc": "10분간 오행 피해 +9%.",
+    "color": "#a33327",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "jingi": {
+    "id": "jingi",
+    "name": "진기단",
+    "hanja": "眞氣丹",
+    "desc": "10분간 초당 영력 +15%.",
+    "color": "#4a5f7a",
+    "price": 0,
+    "kind": "common",
+    "craftable": true
+  },
+  "foundation_pill": {
+    "id": "foundation_pill",
+    "name": "축기단",
+    "hanja": "築基丹",
+    "desc": "연기 → 축기 경지 돌파에 사용한다.",
+    "color": "#3f5f52",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "core_pill": {
+    "id": "core_pill",
+    "name": "결금단",
+    "hanja": "結金丹",
+    "desc": "축기 → 금단 경지 돌파에 사용한다.",
+    "color": "#a33327",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "nascent_pill": {
+    "id": "nascent_pill",
+    "name": "원영단",
+    "hanja": "元嬰丹",
+    "desc": "금단 → 원영 경지 돌파에 사용한다.",
+    "color": "#a8823c",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "transformation_pill": {
+    "id": "transformation_pill",
+    "name": "화신단",
+    "hanja": "化神丹",
+    "desc": "원영 → 화신 경지 돌파에 사용한다.",
+    "color": "#6f6a5f",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "void_pill": {
+    "id": "void_pill",
+    "name": "연허단",
+    "hanja": "煉虛丹",
+    "desc": "화신 → 연허 경지 돌파에 사용한다.",
+    "color": "#4a5f7a",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "union_pill": {
+    "id": "union_pill",
+    "name": "합체단",
+    "hanja": "合體丹",
+    "desc": "연허 → 합체 경지 돌파에 사용한다.",
+    "color": "#3f5f52",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "maha_pill": {
+    "id": "maha_pill",
+    "name": "대승단",
+    "hanja": "大乘丹",
+    "desc": "합체 → 대승 경지 돌파에 사용한다.",
+    "color": "#a33327",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "tribulation_pill": {
+    "id": "tribulation_pill",
+    "name": "도겁단",
+    "hanja": "渡劫丹",
+    "desc": "대승 → 도겁 경지 돌파에 사용한다.",
+    "color": "#a8823c",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "true_immortal_pill": {
+    "id": "true_immortal_pill",
+    "name": "진선단",
+    "hanja": "眞仙丹",
+    "desc": "도겁 → 진선 경지 돌파에 사용한다.",
+    "color": "#6f6a5f",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "golden_pill": {
+    "id": "golden_pill",
+    "name": "금선단",
+    "hanja": "金仙丹",
+    "desc": "진선 → 금선 경지 돌파에 사용한다.",
+    "color": "#a8823c",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "taiyi_pill": {
+    "id": "taiyi_pill",
+    "name": "태을단",
+    "hanja": "太乙丹",
+    "desc": "금선 → 태을 경지 돌파에 사용한다.",
+    "color": "#6f6a5f",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "da_luo_pill": {
+    "id": "da_luo_pill",
+    "name": "대라단",
+    "hanja": "大羅丹",
+    "desc": "태을 → 대라 경지 돌파에 사용한다.",
+    "color": "#4a5f7a",
+    "price": 0,
+    "kind": "breakthrough",
+    "craftable": true
+  },
+  "yeonmyeong": {
+    "id": "yeonmyeong",
+    "name": "연명단",
+    "hanja": "延命丹",
+    "desc": "복용하면 수명이 11년 늘어난다. 보스 처치로만 얻는다.",
+    "color": "#a8823c",
+    "price": 0,
+    "kind": "special",
+    "craftable": false
   }
 };
 export const GONGFA = [
@@ -650,4 +876,1563 @@ export const BALANCE = {
     "dropPerPoint": 0.005,
     "dropMax": 0.5
   }
+};
+export const MATERIALS = {
+  "elements": [
+    {
+      "id": "목",
+      "hanja": "木",
+      "color": "#3f5f52"
+    },
+    {
+      "id": "화",
+      "hanja": "火",
+      "color": "#a33327"
+    },
+    {
+      "id": "토",
+      "hanja": "土",
+      "color": "#a8823c"
+    },
+    {
+      "id": "금",
+      "hanja": "金",
+      "color": "#6f6a5f"
+    },
+    {
+      "id": "수",
+      "hanja": "水",
+      "color": "#4a5f7a"
+    }
+  ],
+  "regionElements": {
+    "r0": "목",
+    "r1": "목",
+    "r4": "목",
+    "r6": "목",
+    "r7": "목",
+    "r20": "목",
+    "r23": "목",
+    "r8": "화",
+    "r16": "화",
+    "r17": "화",
+    "r19": "화",
+    "r24": "화",
+    "r25": "화",
+    "r34": "화",
+    "r3": "토",
+    "r9": "토",
+    "r10": "토",
+    "r15": "토",
+    "r21": "토",
+    "r31": "토",
+    "r36": "토",
+    "r2": "금",
+    "r5": "금",
+    "r11": "금",
+    "r13": "금",
+    "r14": "금",
+    "r29": "금",
+    "r32": "금",
+    "r12": "수",
+    "r18": "수",
+    "r22": "수",
+    "r26": "수",
+    "r27": "수",
+    "r30": "수",
+    "r33": "수"
+  },
+  "neutralRegions": [
+    "r28",
+    "r35",
+    "r37",
+    "r38"
+  ],
+  "drop": {
+    "element": 0.1,
+    "region": 0.01,
+    "furnacePart": 0.03
+  },
+  "gradeChances": {
+    "1": 0.4,
+    "2": 0.3,
+    "3": 0.18,
+    "4": 0.09,
+    "5": 0.03
+  },
+  "items": {
+    "mok_01": {
+      "id": "mok_01",
+      "name": "청목초",
+      "hanja": "靑木草",
+      "element": "목",
+      "grade": 1,
+      "kind": "element"
+    },
+    "mok_02": {
+      "id": "mok_02",
+      "name": "영련",
+      "hanja": "靈蓮",
+      "element": "목",
+      "grade": 1,
+      "kind": "element"
+    },
+    "mok_03": {
+      "id": "mok_03",
+      "name": "죽순",
+      "hanja": "竹筍",
+      "element": "목",
+      "grade": 2,
+      "kind": "element"
+    },
+    "mok_04": {
+      "id": "mok_04",
+      "name": "목련",
+      "hanja": "木蓮",
+      "element": "목",
+      "grade": 2,
+      "kind": "element"
+    },
+    "mok_05": {
+      "id": "mok_05",
+      "name": "청등",
+      "hanja": "靑藤",
+      "element": "목",
+      "grade": 3,
+      "kind": "element"
+    },
+    "mok_06": {
+      "id": "mok_06",
+      "name": "삼초",
+      "hanja": "蔘草",
+      "element": "목",
+      "grade": 3,
+      "kind": "element"
+    },
+    "mok_07": {
+      "id": "mok_07",
+      "name": "유목",
+      "hanja": "柳木",
+      "element": "목",
+      "grade": 4,
+      "kind": "element"
+    },
+    "mok_08": {
+      "id": "mok_08",
+      "name": "목심",
+      "hanja": "木心",
+      "element": "목",
+      "grade": 4,
+      "kind": "element"
+    },
+    "mok_09": {
+      "id": "mok_09",
+      "name": "청련",
+      "hanja": "靑蓮",
+      "element": "목",
+      "grade": 5,
+      "kind": "element"
+    },
+    "mok_10": {
+      "id": "mok_10",
+      "name": "신목",
+      "hanja": "神木",
+      "element": "목",
+      "grade": 5,
+      "kind": "element"
+    },
+    "hwa_01": {
+      "id": "hwa_01",
+      "name": "화삼",
+      "hanja": "火蔘",
+      "element": "화",
+      "grade": 1,
+      "kind": "element"
+    },
+    "hwa_02": {
+      "id": "hwa_02",
+      "name": "염초",
+      "hanja": "炎草",
+      "element": "화",
+      "grade": 1,
+      "kind": "element"
+    },
+    "hwa_03": {
+      "id": "hwa_03",
+      "name": "적련",
+      "hanja": "赤蓮",
+      "element": "화",
+      "grade": 2,
+      "kind": "element"
+    },
+    "hwa_04": {
+      "id": "hwa_04",
+      "name": "화옥",
+      "hanja": "火玉",
+      "element": "화",
+      "grade": 2,
+      "kind": "element"
+    },
+    "hwa_05": {
+      "id": "hwa_05",
+      "name": "염화",
+      "hanja": "炎花",
+      "element": "화",
+      "grade": 3,
+      "kind": "element"
+    },
+    "hwa_06": {
+      "id": "hwa_06",
+      "name": "적목",
+      "hanja": "赤木",
+      "element": "화",
+      "grade": 3,
+      "kind": "element"
+    },
+    "hwa_07": {
+      "id": "hwa_07",
+      "name": "화심",
+      "hanja": "火心",
+      "element": "화",
+      "grade": 4,
+      "kind": "element"
+    },
+    "hwa_08": {
+      "id": "hwa_08",
+      "name": "적련화",
+      "hanja": "赤蓮花",
+      "element": "화",
+      "grade": 4,
+      "kind": "element"
+    },
+    "hwa_09": {
+      "id": "hwa_09",
+      "name": "염삼",
+      "hanja": "炎蔘",
+      "element": "화",
+      "grade": 5,
+      "kind": "element"
+    },
+    "hwa_10": {
+      "id": "hwa_10",
+      "name": "화령",
+      "hanja": "火靈",
+      "element": "화",
+      "grade": 5,
+      "kind": "element"
+    },
+    "to_01": {
+      "id": "to_01",
+      "name": "황토",
+      "hanja": "黄土",
+      "element": "토",
+      "grade": 1,
+      "kind": "element"
+    },
+    "to_02": {
+      "id": "to_02",
+      "name": "지련",
+      "hanja": "地蓮",
+      "element": "토",
+      "grade": 1,
+      "kind": "element"
+    },
+    "to_03": {
+      "id": "to_03",
+      "name": "토삼",
+      "hanja": "土蔘",
+      "element": "토",
+      "grade": 2,
+      "kind": "element"
+    },
+    "to_04": {
+      "id": "to_04",
+      "name": "황옥",
+      "hanja": "黄土玉",
+      "element": "토",
+      "grade": 2,
+      "kind": "element"
+    },
+    "to_05": {
+      "id": "to_05",
+      "name": "니토",
+      "hanja": "泥土",
+      "element": "토",
+      "grade": 3,
+      "kind": "element"
+    },
+    "to_06": {
+      "id": "to_06",
+      "name": "지심",
+      "hanja": "地心",
+      "element": "토",
+      "grade": 3,
+      "kind": "element"
+    },
+    "to_07": {
+      "id": "to_07",
+      "name": "황련",
+      "hanja": "黄蓮",
+      "element": "토",
+      "grade": 4,
+      "kind": "element"
+    },
+    "to_08": {
+      "id": "to_08",
+      "name": "토령",
+      "hanja": "土靈",
+      "element": "토",
+      "grade": 4,
+      "kind": "element"
+    },
+    "to_09": {
+      "id": "to_09",
+      "name": "적토",
+      "hanja": "赤土",
+      "element": "토",
+      "grade": 5,
+      "kind": "element"
+    },
+    "to_10": {
+      "id": "to_10",
+      "name": "황금",
+      "hanja": "黄金",
+      "element": "토",
+      "grade": 5,
+      "kind": "element"
+    },
+    "geum_01": {
+      "id": "geum_01",
+      "name": "금철",
+      "hanja": "金鐵",
+      "element": "금",
+      "grade": 1,
+      "kind": "element"
+    },
+    "geum_02": {
+      "id": "geum_02",
+      "name": "백금",
+      "hanja": "白金",
+      "element": "금",
+      "grade": 1,
+      "kind": "element"
+    },
+    "geum_03": {
+      "id": "geum_03",
+      "name": "금련",
+      "hanja": "金蓮",
+      "element": "금",
+      "grade": 2,
+      "kind": "element"
+    },
+    "geum_04": {
+      "id": "geum_04",
+      "name": "철심",
+      "hanja": "鐵心",
+      "element": "금",
+      "grade": 2,
+      "kind": "element"
+    },
+    "geum_05": {
+      "id": "geum_05",
+      "name": "백옥",
+      "hanja": "白玉",
+      "element": "금",
+      "grade": 3,
+      "kind": "element"
+    },
+    "geum_06": {
+      "id": "geum_06",
+      "name": "금령",
+      "hanja": "金靈",
+      "element": "금",
+      "grade": 3,
+      "kind": "element"
+    },
+    "geum_07": {
+      "id": "geum_07",
+      "name": "서금",
+      "hanja": "犀金",
+      "element": "금",
+      "grade": 4,
+      "kind": "element"
+    },
+    "geum_08": {
+      "id": "geum_08",
+      "name": "금설",
+      "hanja": "金雪",
+      "element": "금",
+      "grade": 4,
+      "kind": "element"
+    },
+    "geum_09": {
+      "id": "geum_09",
+      "name": "백련",
+      "hanja": "白蓮",
+      "element": "금",
+      "grade": 5,
+      "kind": "element"
+    },
+    "geum_10": {
+      "id": "geum_10",
+      "name": "철령",
+      "hanja": "鐵靈",
+      "element": "금",
+      "grade": 5,
+      "kind": "element"
+    },
+    "su_01": {
+      "id": "su_01",
+      "name": "빙련",
+      "hanja": "氷蓮",
+      "element": "수",
+      "grade": 1,
+      "kind": "element"
+    },
+    "su_02": {
+      "id": "su_02",
+      "name": "수초",
+      "hanja": "水草",
+      "element": "수",
+      "grade": 1,
+      "kind": "element"
+    },
+    "su_03": {
+      "id": "su_03",
+      "name": "청수",
+      "hanja": "淸水",
+      "element": "수",
+      "grade": 2,
+      "kind": "element"
+    },
+    "su_04": {
+      "id": "su_04",
+      "name": "빙설",
+      "hanja": "氷雪",
+      "element": "수",
+      "grade": 2,
+      "kind": "element"
+    },
+    "su_05": {
+      "id": "su_05",
+      "name": "수옥",
+      "hanja": "水玉",
+      "element": "수",
+      "grade": 3,
+      "kind": "element"
+    },
+    "su_06": {
+      "id": "su_06",
+      "name": "청련",
+      "hanja": "淸蓮",
+      "element": "수",
+      "grade": 3,
+      "kind": "element"
+    },
+    "su_07": {
+      "id": "su_07",
+      "name": "수심",
+      "hanja": "水深",
+      "element": "수",
+      "grade": 4,
+      "kind": "element"
+    },
+    "su_08": {
+      "id": "su_08",
+      "name": "빙령",
+      "hanja": "氷靈",
+      "element": "수",
+      "grade": 4,
+      "kind": "element"
+    },
+    "su_09": {
+      "id": "su_09",
+      "name": "청설",
+      "hanja": "淸雪",
+      "element": "수",
+      "grade": 5,
+      "kind": "element"
+    },
+    "su_10": {
+      "id": "su_10",
+      "name": "수령",
+      "hanja": "水靈",
+      "element": "수",
+      "grade": 5,
+      "kind": "element"
+    },
+    "azure_stone": {
+      "id": "azure_stone",
+      "name": "청석",
+      "hanja": "靑石",
+      "element": "목",
+      "grade": 1,
+      "kind": "region",
+      "region": "r0",
+      "realm": 0
+    },
+    "mud_pearl": {
+      "id": "mud_pearl",
+      "name": "진주",
+      "hanja": "泥珠",
+      "element": "토",
+      "grade": 1,
+      "kind": "region",
+      "region": "r3",
+      "realm": 1
+    },
+    "red_leaf": {
+      "id": "red_leaf",
+      "name": "홍엽",
+      "hanja": "紅葉",
+      "element": "목",
+      "grade": 2,
+      "kind": "region",
+      "region": "r6",
+      "realm": 2
+    },
+    "relic_shard": {
+      "id": "relic_shard",
+      "name": "파편",
+      "hanja": "遺蹟片",
+      "element": "토",
+      "grade": 2,
+      "kind": "region",
+      "region": "r9",
+      "realm": 3
+    },
+    "glacier_crystal": {
+      "id": "glacier_crystal",
+      "name": "결정",
+      "hanja": "氷河結晶",
+      "element": "수",
+      "grade": 2,
+      "kind": "region",
+      "region": "r12",
+      "realm": 4
+    },
+    "white_bone": {
+      "id": "white_bone",
+      "name": "백골",
+      "hanja": "白骨",
+      "element": "토",
+      "grade": 2,
+      "kind": "region",
+      "region": "r15",
+      "realm": 5
+    },
+    "lost_soul_lamp": {
+      "id": "lost_soul_lamp",
+      "name": "망혼등",
+      "hanja": "亡魂燈",
+      "element": "수",
+      "grade": 3,
+      "kind": "region",
+      "region": "r18",
+      "realm": 6
+    },
+    "sky_stone": {
+      "id": "sky_stone",
+      "name": "천공석",
+      "hanja": "天空石",
+      "element": "토",
+      "grade": 3,
+      "kind": "region",
+      "region": "r21",
+      "realm": 7
+    },
+    "devil_flame": {
+      "id": "devil_flame",
+      "name": "마염",
+      "hanja": "魔炎",
+      "element": "화",
+      "grade": 3,
+      "kind": "region",
+      "region": "r24",
+      "realm": 8
+    },
+    "ghost_flute": {
+      "id": "ghost_flute",
+      "name": "귀곡소",
+      "hanja": "鬼谷簫",
+      "element": "수",
+      "grade": 4,
+      "kind": "region",
+      "region": "r27",
+      "realm": 9
+    },
+    "star_mark": {
+      "id": "star_mark",
+      "name": "성흔",
+      "hanja": "星痕",
+      "element": "수",
+      "grade": 4,
+      "kind": "region",
+      "region": "r30",
+      "realm": 10
+    },
+    "void_essence": {
+      "id": "void_essence",
+      "name": "허무",
+      "hanja": "虛無",
+      "element": "수",
+      "grade": 4,
+      "kind": "region",
+      "region": "r33",
+      "realm": 11
+    },
+    "cheongdong_pyeon": {
+      "id": "cheongdong_pyeon",
+      "name": "청동편",
+      "hanja": "靑銅片",
+      "element": "금",
+      "grade": 1,
+      "kind": "furnace",
+      "realm": 0
+    },
+    "hwaryeongseok": {
+      "id": "hwaryeongseok",
+      "name": "화령석",
+      "hanja": "火靈石",
+      "element": "화",
+      "grade": 2,
+      "kind": "furnace",
+      "realm": 1
+    },
+    "hyeoncheolsim": {
+      "id": "hyeoncheolsim",
+      "name": "현철심",
+      "hanja": "玄鐵心",
+      "element": "금",
+      "grade": 3,
+      "kind": "furnace",
+      "realm": 2
+    },
+    "jageumjeong": {
+      "id": "jageumjeong",
+      "name": "자금정",
+      "hanja": "紫金精",
+      "element": "토",
+      "grade": 4,
+      "kind": "furnace",
+      "realm": 3
+    },
+    "cheongongjeong": {
+      "id": "cheongongjeong",
+      "name": "천공정",
+      "hanja": "天空精",
+      "element": "목",
+      "grade": 5,
+      "kind": "furnace",
+      "realm": 4
+    },
+    "seoncheondopyeon": {
+      "id": "seoncheondopyeon",
+      "name": "선천도편",
+      "hanja": "先天道片",
+      "element": "수",
+      "grade": 5,
+      "kind": "furnace",
+      "realm": 5
+    }
+  }
+};
+export const RECIPES = {
+  "time": {
+    "baseSeconds": 3,
+    "perRealmSeconds": 2
+  },
+  "stoneRealmMultiplier": [
+    1,
+    2.5,
+    6,
+    15,
+    38,
+    95,
+    240,
+    600,
+    1500,
+    3750,
+    9400,
+    24000,
+    60000
+  ],
+  "common": {
+    "eumchuk": {
+      "id": "eumchuk",
+      "name": "응축단",
+      "hanja": "凝縮丹",
+      "kind": "common",
+      "element": "목",
+      "desc": "영력을 즉시 120초 분량 얻는다.",
+      "qi": 0.1,
+      "stone": 90,
+      "effect": {
+        "kind": "spirit",
+        "seconds": 120
+      },
+      "materialsByGrade": {
+        "1": {
+          "mok_01": 3
+        },
+        "2": {
+          "mok_03": 2
+        },
+        "3": {
+          "mok_05": 2
+        },
+        "4": {
+          "mok_07": 1
+        },
+        "5": {
+          "mok_09": 1
+        }
+      }
+    },
+    "yeonggi": {
+      "id": "yeonggi",
+      "name": "영기단",
+      "hanja": "靈氣丹",
+      "kind": "common",
+      "element": "화",
+      "desc": "영력을 즉시 60초 분량 얻는다.",
+      "qi": 0.15,
+      "stone": 120,
+      "effect": {
+        "kind": "spirit",
+        "seconds": 60
+      },
+      "materialsByGrade": {
+        "1": {
+          "hwa_01": 3
+        },
+        "2": {
+          "hwa_03": 2
+        },
+        "3": {
+          "hwa_05": 2
+        },
+        "4": {
+          "hwa_07": 1
+        },
+        "5": {
+          "hwa_09": 1
+        }
+      }
+    },
+    "jeonghwa": {
+      "id": "jeonghwa",
+      "name": "정화령",
+      "hanja": "淨化靈",
+      "kind": "common",
+      "element": "수",
+      "desc": "기를 가득 채우고 생명을 20% 회복한다.",
+      "qi": 0.1,
+      "stone": 100,
+      "effect": {
+        "kind": "qiHp",
+        "hpRatio": 0.2
+      },
+      "materialsByGrade": {
+        "1": {
+          "su_01": 3
+        },
+        "2": {
+          "su_03": 2
+        },
+        "3": {
+          "su_05": 2
+        },
+        "4": {
+          "su_07": 1
+        },
+        "5": {
+          "su_09": 1
+        }
+      }
+    },
+    "ganggol": {
+      "id": "ganggol",
+      "name": "강골단",
+      "hanja": "强骨丹",
+      "kind": "common",
+      "element": "토",
+      "desc": "10분간 방어 +9%.",
+      "qi": 0.1,
+      "stone": 140,
+      "effect": {
+        "kind": "buff",
+        "stat": "def",
+        "value": 0.09,
+        "minutes": 10
+      },
+      "materialsByGrade": {
+        "1": {
+          "to_01": 3
+        },
+        "2": {
+          "to_03": 2
+        },
+        "3": {
+          "to_05": 2
+        },
+        "4": {
+          "to_07": 1
+        },
+        "5": {
+          "to_09": 1
+        }
+      }
+    },
+    "pungsin": {
+      "id": "pungsin",
+      "name": "풍신단",
+      "hanja": "風身丹",
+      "kind": "common",
+      "element": "목",
+      "desc": "10분간 공격 속도 +7.5%.",
+      "qi": 0.1,
+      "stone": 140,
+      "effect": {
+        "kind": "buff",
+        "stat": "spd",
+        "value": 0.075,
+        "minutes": 10
+      },
+      "materialsByGrade": {
+        "1": {
+          "mok_02": 3
+        },
+        "2": {
+          "mok_04": 2
+        },
+        "3": {
+          "mok_06": 2
+        },
+        "4": {
+          "mok_08": 1
+        },
+        "5": {
+          "mok_10": 1
+        }
+      }
+    },
+    "yeri": {
+      "id": "yeri",
+      "name": "예리단",
+      "hanja": "銳利丹",
+      "kind": "common",
+      "element": "금",
+      "desc": "10분간 치명타 +4.5%.",
+      "qi": 0.12,
+      "stone": 160,
+      "effect": {
+        "kind": "buff",
+        "stat": "crit",
+        "value": 0.045,
+        "minutes": 10
+      },
+      "materialsByGrade": {
+        "1": {
+          "geum_01": 3
+        },
+        "2": {
+          "geum_03": 2
+        },
+        "3": {
+          "geum_05": 2
+        },
+        "4": {
+          "geum_07": 1
+        },
+        "5": {
+          "geum_09": 1
+        }
+      }
+    },
+    "hwanggeum": {
+      "id": "hwanggeum",
+      "name": "황금단",
+      "hanja": "黄金丹",
+      "kind": "common",
+      "element": "토",
+      "desc": "10분간 영석 획득 +15%.",
+      "qi": 0.12,
+      "stone": 180,
+      "effect": {
+        "kind": "buff",
+        "stat": "stoneGain",
+        "value": 0.15,
+        "minutes": 10
+      },
+      "materialsByGrade": {
+        "1": {
+          "to_02": 3
+        },
+        "2": {
+          "to_04": 2
+        },
+        "3": {
+          "to_06": 2
+        },
+        "4": {
+          "to_08": 1
+        },
+        "5": {
+          "to_10": 1
+        }
+      }
+    },
+    "hwangol": {
+      "id": "hwangol",
+      "name": "환골단",
+      "hanja": "換骨丹",
+      "kind": "common",
+      "element": "화",
+      "desc": "10분간 오행 피해 +9%.",
+      "qi": 0.12,
+      "stone": 180,
+      "effect": {
+        "kind": "buff",
+        "stat": "elementDmg",
+        "value": 0.09,
+        "minutes": 10
+      },
+      "materialsByGrade": {
+        "1": {
+          "hwa_02": 3
+        },
+        "2": {
+          "hwa_04": 2
+        },
+        "3": {
+          "hwa_06": 2
+        },
+        "4": {
+          "hwa_08": 1
+        },
+        "5": {
+          "hwa_10": 1
+        }
+      }
+    },
+    "jingi": {
+      "id": "jingi",
+      "name": "진기단",
+      "hanja": "眞氣丹",
+      "kind": "common",
+      "element": "수",
+      "desc": "10분간 초당 영력 +15%.",
+      "qi": 0.15,
+      "stone": 200,
+      "effect": {
+        "kind": "buff",
+        "stat": "spiritRate",
+        "value": 0.15,
+        "minutes": 10
+      },
+      "materialsByGrade": {
+        "1": {
+          "su_02": 3
+        },
+        "2": {
+          "su_04": 2
+        },
+        "3": {
+          "su_06": 2
+        },
+        "4": {
+          "su_08": 1
+        },
+        "5": {
+          "su_10": 1
+        }
+      }
+    }
+  },
+  "breakthrough": {
+    "foundation_pill": {
+      "id": "foundation_pill",
+      "name": "축기단",
+      "hanja": "築基丹",
+      "kind": "breakthrough",
+      "element": "목",
+      "grade": 1,
+      "regionMaterial": "azure_stone",
+      "required": 1,
+      "qi": 0.2,
+      "stone": 250,
+      "desc": "연기 → 축기 돌파에 1개가 필요하다.",
+      "materialsByGrade": {
+        "1": {
+          "mok_01": 4
+        }
+      }
+    },
+    "core_pill": {
+      "id": "core_pill",
+      "name": "결금단",
+      "hanja": "結金丹",
+      "kind": "breakthrough",
+      "element": "화",
+      "grade": 1,
+      "regionMaterial": "mud_pearl",
+      "required": 1,
+      "qi": 0.2,
+      "stone": 600,
+      "desc": "축기 → 금단 돌파에 1개가 필요하다.",
+      "materialsByGrade": {
+        "1": {
+          "hwa_01": 4
+        }
+      }
+    },
+    "nascent_pill": {
+      "id": "nascent_pill",
+      "name": "원영단",
+      "hanja": "元嬰丹",
+      "kind": "breakthrough",
+      "element": "토",
+      "grade": 2,
+      "regionMaterial": "red_leaf",
+      "required": 2,
+      "qi": 0.2,
+      "stone": 1500,
+      "desc": "금단 → 원영 돌파에 2개가 필요하다.",
+      "materialsByGrade": {
+        "2": {
+          "to_03": 4
+        }
+      }
+    },
+    "transformation_pill": {
+      "id": "transformation_pill",
+      "name": "화신단",
+      "hanja": "化神丹",
+      "kind": "breakthrough",
+      "element": "금",
+      "grade": 2,
+      "regionMaterial": "relic_shard",
+      "required": 2,
+      "qi": 0.2,
+      "stone": 3500,
+      "desc": "원영 → 화신 돌파에 2개가 필요하다.",
+      "materialsByGrade": {
+        "2": {
+          "geum_03": 4
+        }
+      }
+    },
+    "void_pill": {
+      "id": "void_pill",
+      "name": "연허단",
+      "hanja": "煉虛丹",
+      "kind": "breakthrough",
+      "element": "수",
+      "grade": 2,
+      "regionMaterial": "glacier_crystal",
+      "required": 3,
+      "qi": 0.2,
+      "stone": 8000,
+      "desc": "화신 → 연허 돌파에 3개가 필요하다.",
+      "materialsByGrade": {
+        "2": {
+          "su_03": 4
+        }
+      }
+    },
+    "union_pill": {
+      "id": "union_pill",
+      "name": "합체단",
+      "hanja": "合體丹",
+      "kind": "breakthrough",
+      "element": "목",
+      "grade": 3,
+      "regionMaterial": "white_bone",
+      "required": 3,
+      "qi": 0.2,
+      "stone": 18000,
+      "desc": "연허 → 합체 돌파에 3개가 필요하다.",
+      "materialsByGrade": {
+        "3": {
+          "mok_05": 3
+        }
+      }
+    },
+    "maha_pill": {
+      "id": "maha_pill",
+      "name": "대승단",
+      "hanja": "大乘丹",
+      "kind": "breakthrough",
+      "element": "화",
+      "grade": 3,
+      "regionMaterial": "lost_soul_lamp",
+      "required": 4,
+      "qi": 0.2,
+      "stone": 40000,
+      "desc": "합체 → 대승 돌파에 4개가 필요하다.",
+      "materialsByGrade": {
+        "3": {
+          "hwa_05": 3
+        }
+      }
+    },
+    "tribulation_pill": {
+      "id": "tribulation_pill",
+      "name": "도겁단",
+      "hanja": "渡劫丹",
+      "kind": "breakthrough",
+      "element": "오행",
+      "grade": 3,
+      "regionMaterial": "sky_stone",
+      "required": 5,
+      "qi": 0.2,
+      "stone": 90000,
+      "desc": "대승 → 도겁 돌파에 5개가 필요하다.",
+      "materialsByGrade": {
+        "3": {
+          "mok_05": 1,
+          "hwa_05": 1,
+          "to_05": 1,
+          "geum_05": 1,
+          "su_05": 1
+        }
+      }
+    },
+    "true_immortal_pill": {
+      "id": "true_immortal_pill",
+      "name": "진선단",
+      "hanja": "眞仙丹",
+      "kind": "breakthrough",
+      "element": "오행",
+      "grade": 3,
+      "regionMaterial": "devil_flame",
+      "required": 6,
+      "qi": 0.2,
+      "stone": 200000,
+      "desc": "도겁 → 진선 돌파에 6개가 필요하다.",
+      "materialsByGrade": {
+        "3": {
+          "mok_06": 1,
+          "hwa_06": 1,
+          "to_06": 1,
+          "geum_06": 1,
+          "su_06": 1
+        }
+      }
+    },
+    "golden_pill": {
+      "id": "golden_pill",
+      "name": "금선단",
+      "hanja": "金仙丹",
+      "kind": "breakthrough",
+      "element": "토",
+      "grade": 4,
+      "regionMaterial": "ghost_flute",
+      "required": 7,
+      "qi": 0.2,
+      "stone": 450000,
+      "desc": "진선 → 금선 돌파에 7개가 필요하다.",
+      "materialsByGrade": {
+        "4": {
+          "to_07": 3
+        }
+      }
+    },
+    "taiyi_pill": {
+      "id": "taiyi_pill",
+      "name": "태을단",
+      "hanja": "太乙丹",
+      "kind": "breakthrough",
+      "element": "금",
+      "grade": 4,
+      "regionMaterial": "star_mark",
+      "required": 8,
+      "qi": 0.2,
+      "stone": 1000000,
+      "desc": "금선 → 태을 돌파에 8개가 필요하다.",
+      "materialsByGrade": {
+        "4": {
+          "geum_07": 3
+        }
+      }
+    },
+    "da_luo_pill": {
+      "id": "da_luo_pill",
+      "name": "대라단",
+      "hanja": "大羅丹",
+      "kind": "breakthrough",
+      "element": "수",
+      "grade": 4,
+      "regionMaterial": "void_essence",
+      "required": 10,
+      "qi": 0.2,
+      "stone": 2200000,
+      "desc": "태을 → 대라 돌파에 10개가 필요하다.",
+      "materialsByGrade": {
+        "4": {
+          "su_07": 3
+        }
+      }
+    }
+  },
+  "realmMap": [
+    {
+      "from": 0,
+      "to": 1,
+      "pill": "foundation_pill",
+      "qty": 1,
+      "regionMaterial": "azure_stone"
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "pill": "core_pill",
+      "qty": 1,
+      "regionMaterial": "mud_pearl"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "pill": "nascent_pill",
+      "qty": 2,
+      "regionMaterial": "red_leaf"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "pill": "transformation_pill",
+      "qty": 2,
+      "regionMaterial": "relic_shard"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "pill": "void_pill",
+      "qty": 3,
+      "regionMaterial": "glacier_crystal"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "pill": "union_pill",
+      "qty": 3,
+      "regionMaterial": "white_bone"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "pill": "maha_pill",
+      "qty": 4,
+      "regionMaterial": "lost_soul_lamp"
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "pill": "tribulation_pill",
+      "qty": 5,
+      "regionMaterial": "sky_stone"
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "pill": "true_immortal_pill",
+      "qty": 6,
+      "regionMaterial": "devil_flame"
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "pill": "golden_pill",
+      "qty": 7,
+      "regionMaterial": "ghost_flute"
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "pill": "taiyi_pill",
+      "qty": 8,
+      "regionMaterial": "star_mark"
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "pill": "da_luo_pill",
+      "qty": 10,
+      "regionMaterial": "void_essence"
+    }
+  ]
+};
+export const FURNACE = {
+  "baseFailure": {
+    "common": 0.1,
+    "breakthrough": 0.35
+  },
+  "failureFloor": {
+    "common": 0,
+    "breakthrough": 0.1
+  },
+  "successInternal": {
+    "common": 0.9
+  },
+  "greatSuccess": {
+    "chance": 0.1,
+    "amounts": [
+      {
+        "qty": 3,
+        "chance": 0.8
+      },
+      {
+        "qty": 4,
+        "chance": 0.15
+      },
+      {
+        "qty": 5,
+        "chance": 0.05
+      }
+    ]
+  },
+  "processes": [
+    {
+      "id": "mix",
+      "name": "배합",
+      "ratio": 0.1,
+      "minMs": 500
+    },
+    {
+      "id": "preheat",
+      "name": "예열",
+      "ratio": 0.1
+    },
+    {
+      "id": "refine",
+      "name": "정련",
+      "ratio": 0.6
+    },
+    {
+      "id": "combine",
+      "name": "합약",
+      "ratio": 0.2
+    },
+    {
+      "id": "cool",
+      "name": "냉각·수령",
+      "ratio": 0.1,
+      "minMs": 500
+    }
+  ],
+  "masteryLevels": [
+    {
+      "level": 1,
+      "count": 10,
+      "desc": "해당 오행 레시피 제작 시간 -2%"
+    },
+    {
+      "level": 2,
+      "count": 30,
+      "desc": "해당 오행 재료 소모량 1% 절감(올림)"
+    },
+    {
+      "level": 3,
+      "count": 70,
+      "desc": "해당 오행 단약 실패율 -1%p"
+    },
+    {
+      "level": 4,
+      "count": 150,
+      "desc": "해당 오행 레시피 영석 비용 -3%"
+    },
+    {
+      "level": 5,
+      "count": 300,
+      "desc": "도감 칭호·추가 영석 보상"
+    }
+  ],
+  "precision": {
+    "commonMax": 0.03,
+    "breakthroughMax": 0.05,
+    "trainingStone": 500
+  },
+  "durability": {
+    "lowThreshold": 0.2,
+    "lowPenalty": 0.03,
+    "craftCost": 0.01,
+    "finishCost": 0.01,
+    "timePenalty": 0.25
+  },
+  "heat": {
+    "max": 100,
+    "initial": 60,
+    "regenPerSecond": 0.1,
+    "overheatDecayPerSecond": 0.1,
+    "coolCost": 50,
+    "coolAmount": 0.05,
+    "boostCost": 10,
+    "warnThreshold": 0.8,
+    "timePenaltyWhenHot": 0.5
+  },
+  "grades": [
+    {
+      "grade": 1,
+      "name": "약동로",
+      "hanja": "藥童爐",
+      "recommendedRealm": 0,
+      "timeReduction": 0,
+      "stoneReduction": 0,
+      "commonFailReduction": 0,
+      "breakthroughFailReduction": 0,
+      "queueSlots": 1,
+      "upgrade": null
+    },
+    {
+      "grade": 2,
+      "name": "청동로",
+      "hanja": "靑銅爐",
+      "recommendedRealm": 1,
+      "timeReduction": 0.05,
+      "stoneReduction": 0.03,
+      "commonFailReduction": 0,
+      "breakthroughFailReduction": 0,
+      "queueSlots": 2,
+      "upgrade": {
+        "stones": 2000,
+        "part": "cheongdong_pyeon",
+        "partQty": 10,
+        "regionMaterial": "azure_stone",
+        "regionQty": 2,
+        "realm": 0,
+        "mastery": 0,
+        "process": "예열 공정"
+      }
+    },
+    {
+      "grade": 3,
+      "name": "적염로",
+      "hanja": "赤炎爐",
+      "recommendedRealm": 3,
+      "timeReduction": 0.1,
+      "stoneReduction": 0.05,
+      "commonFailReduction": 0.02,
+      "breakthroughFailReduction": 0,
+      "queueSlots": 3,
+      "upgrade": {
+        "stones": 8000,
+        "part": "hwaryeongseok",
+        "partQty": 15,
+        "regionMaterial": "red_leaf",
+        "regionQty": 4,
+        "realm": 1,
+        "mastery": 1,
+        "process": "화력 조절"
+      }
+    },
+    {
+      "grade": 4,
+      "name": "현철로",
+      "hanja": "玄鐵爐",
+      "recommendedRealm": 5,
+      "timeReduction": 0.1,
+      "stoneReduction": 0.08,
+      "commonFailReduction": 0.02,
+      "breakthroughFailReduction": 0.05,
+      "queueSlots": 4,
+      "upgrade": {
+        "stones": 30000,
+        "part": "hyeoncheolsim",
+        "partQty": 20,
+        "regionMaterial": "relic_shard",
+        "regionQty": 6,
+        "realm": 2,
+        "mastery": 2,
+        "process": "정밀 압력"
+      }
+    },
+    {
+      "grade": 5,
+      "name": "자금로",
+      "hanja": "紫金爐",
+      "recommendedRealm": 7,
+      "timeReduction": 0.1,
+      "stoneReduction": 0.1,
+      "commonFailReduction": 0.05,
+      "breakthroughFailReduction": 0.1,
+      "queueSlots": 5,
+      "upgrade": {
+        "stones": 100000,
+        "part": "jageumjeong",
+        "partQty": 30,
+        "regionMaterial": "sky_stone",
+        "regionQty": 8,
+        "realm": 3,
+        "mastery": 3,
+        "process": "돌파단 전용 도가니"
+      }
+    },
+    {
+      "grade": 6,
+      "name": "천공로",
+      "hanja": "天空爐",
+      "recommendedRealm": 9,
+      "timeReduction": 0.2,
+      "stoneReduction": 0.12,
+      "commonFailReduction": 0.05,
+      "breakthroughFailReduction": 0.1,
+      "queueSlots": 6,
+      "upgrade": {
+        "stones": 300000,
+        "part": "cheongongjeong",
+        "partQty": 40,
+        "regionMaterial": "star_mark",
+        "regionQty": 10,
+        "realm": 4,
+        "mastery": 4,
+        "process": "오행 동시 배합"
+      }
+    },
+    {
+      "grade": 7,
+      "name": "선천로",
+      "hanja": "先天爐",
+      "recommendedRealm": 11,
+      "timeReduction": 0.2,
+      "stoneReduction": 0.15,
+      "commonFailReduction": 0.1,
+      "breakthroughFailReduction": 0.2,
+      "queueSlots": 8,
+      "upgrade": {
+        "stones": 1000000,
+        "part": "seoncheondopyeon",
+        "partQty": 50,
+        "regionMaterial": "void_essence",
+        "regionQty": 15,
+        "realm": 5,
+        "mastery": 5,
+        "process": "선천 봉인 해제"
+      }
+    }
+  ]
+};
+export const YAKJEON = {
+  "max": 10,
+  "baseCost": 600,
+  "growth": 1.7,
+  "manualUntil": 4,
+  "manual": {
+    "rolls": 3,
+    "chance": 0.1,
+    "grades": [
+      1,
+      2
+    ]
+  },
+  "auto": {
+    "5": 6,
+    "6": 12,
+    "7": 24,
+    "8": 48,
+    "9": 96,
+    "10": 192
+  },
+  "autoOfflineEfficiency": 0.8,
+  "desc": "약전(藥田) — 1~4급은 수동 채집, 5급부터는 시간당 자동 채집(오프라인 정산 포함)."
 };

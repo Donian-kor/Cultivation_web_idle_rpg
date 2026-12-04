@@ -1,0 +1,32 @@
+{
+  "baseFailure": { "common": 0.1, "breakthrough": 0.35 },
+  "failureFloor": { "common": 0, "breakthrough": 0.1 },
+  "successInternal": { "common": 0.9 },
+  "greatSuccess": { "chance": 0.1, "amounts": [{ "qty": 3, "chance": 0.8 }, { "qty": 4, "chance": 0.15 }, { "qty": 5, "chance": 0.05 }] },
+  "processes": [
+    { "id": "mix", "name": "배합", "ratio": 0.1, "minMs": 500 },
+    { "id": "preheat", "name": "예열", "ratio": 0.1 },
+    { "id": "refine", "name": "정련", "ratio": 0.6 },
+    { "id": "combine", "name": "합약", "ratio": 0.2 },
+    { "id": "cool", "name": "냉각·수령", "ratio": 0.1, "minMs": 500 }
+  ],
+  "masteryLevels": [
+    { "level": 1, "count": 10, "desc": "해당 오행 레시피 제작 시간 -2%" },
+    { "level": 2, "count": 30, "desc": "해당 오행 재료 소모량 1% 절감(올림)" },
+    { "level": 3, "count": 70, "desc": "해당 오행 단약 실패율 -1%p" },
+    { "level": 4, "count": 150, "desc": "해당 오행 레시피 영석 비용 -3%" },
+    { "level": 5, "count": 300, "desc": "도감 칭호·추가 영석 보상" }
+  ],
+  "precision": { "commonMax": 0.03, "breakthroughMax": 0.05, "trainingStone": 500 },
+  "durability": { "lowThreshold": 0.2, "lowPenalty": 0.03, "craftCost": 0.01, "finishCost": 0.01, "timePenalty": 0.25 },
+  "heat": { "max": 100, "initial": 60, "regenPerSecond": 0.1, "overheatDecayPerSecond": 0.1, "coolCost": 50, "coolAmount": 0.05, "boostCost": 10, "warnThreshold": 0.8, "timePenaltyWhenHot": 0.5 },
+  "grades": [
+    { "grade": 1, "name": "약동로", "hanja": "藥童爐", "recommendedRealm": 0, "timeReduction": 0, "stoneReduction": 0, "commonFailReduction": 0, "breakthroughFailReduction": 0, "queueSlots": 1, "upgrade": null },
+    { "grade": 2, "name": "청동로", "hanja": "靑銅爐", "recommendedRealm": 1, "timeReduction": 0.05, "stoneReduction": 0.03, "commonFailReduction": 0, "breakthroughFailReduction": 0, "queueSlots": 2, "upgrade": { "stones": 2000, "part": "cheongdong_pyeon", "partQty": 10, "regionMaterial": "azure_stone", "regionQty": 2, "realm": 0, "mastery": 0, "process": "예열 공정" } },
+    { "grade": 3, "name": "적염로", "hanja": "赤炎爐", "recommendedRealm": 3, "timeReduction": 0.1, "stoneReduction": 0.05, "commonFailReduction": 0.02, "breakthroughFailReduction": 0, "queueSlots": 3, "upgrade": { "stones": 8000, "part": "hwaryeongseok", "partQty": 15, "regionMaterial": "red_leaf", "regionQty": 4, "realm": 1, "mastery": 1, "process": "화력 조절" } },
+    { "grade": 4, "name": "현철로", "hanja": "玄鐵爐", "recommendedRealm": 5, "timeReduction": 0.1, "stoneReduction": 0.08, "commonFailReduction": 0.02, "breakthroughFailReduction": 0.05, "queueSlots": 4, "upgrade": { "stones": 30000, "part": "hyeoncheolsim", "partQty": 20, "regionMaterial": "relic_shard", "regionQty": 6, "realm": 2, "mastery": 2, "process": "정밀 압력" } },
+    { "grade": 5, "name": "자금로", "hanja": "紫金爐", "recommendedRealm": 7, "timeReduction": 0.1, "stoneReduction": 0.1, "commonFailReduction": 0.05, "breakthroughFailReduction": 0.1, "queueSlots": 5, "upgrade": { "stones": 100000, "part": "jageumjeong", "partQty": 30, "regionMaterial": "sky_stone", "regionQty": 8, "realm": 3, "mastery": 3, "process": "돌파단 전용 도가니" } },
+    { "grade": 6, "name": "천공로", "hanja": "天空爐", "recommendedRealm": 9, "timeReduction": 0.2, "stoneReduction": 0.12, "commonFailReduction": 0.05, "breakthroughFailReduction": 0.1, "queueSlots": 6, "upgrade": { "stones": 300000, "part": "cheongongjeong", "partQty": 40, "regionMaterial": "star_mark", "regionQty": 10, "realm": 4, "mastery": 4, "process": "오행 동시 배합" } },
+    { "grade": 7, "name": "선천로", "hanja": "先天爐", "recommendedRealm": 11, "timeReduction": 0.2, "stoneReduction": 0.15, "commonFailReduction": 0.1, "breakthroughFailReduction": 0.2, "queueSlots": 8, "upgrade": { "stones": 1000000, "part": "seoncheondopyeon", "partQty": 50, "regionMaterial": "void_essence", "regionQty": 15, "realm": 5, "mastery": 5, "process": "선천 봉인 해제" } }
+  ]
+}

@@ -1,26 +1,127 @@
 {
   "hoegi": {
-    "id": "hoegi",
-    "name": "회기단",
-    "hanja": "回氣丹",
-    "desc": "생명의 45%를 즉시 회복한다.",
-    "color": "#5b8763",
-    "price": 120
+    "id": "hoegi", "name": "회기단", "hanja": "回氣丹",
+    "desc": "생명의 45%를 즉시 회복한다.", "color": "#5b8763", "price": 120,
+    "kind": "shop", "craftable": false
   },
   "chukgi": {
-    "id": "chukgi",
-    "name": "축기단",
-    "hanja": "築基丹",
-    "desc": "현재 초당 영력의 90초 분량을 즉시 얻는다.",
-    "color": "#4a7196",
-    "price": 200
+    "id": "chukgi", "name": "축기단(구)", "hanja": "築基丹",
+    "desc": "현재 초당 영력의 90초 분량을 즉시 얻는다. 상점에서는 판매하지 않는다.", "color": "#4a7196", "price": 200,
+    "kind": "legacy", "craftable": false
   },
   "paegi": {
-    "id": "paegi",
-    "name": "폐기단",
-    "hanja": "閉氣丹",
-    "desc": "10분간 공격력이 35% 상승한다.",
-    "color": "#a33327",
-    "price": 320
+    "id": "paegi", "name": "강공단", "hanja": "强攻丹",
+    "desc": "10분간 공격력이 10% 상승한다.", "color": "#a33327", "price": 320,
+    "kind": "shop", "craftable": false
+  },
+  "eumchuk": {
+    "id": "eumchuk", "name": "응축단", "hanja": "凝縮丹",
+    "desc": "영력을 즉시 120초 분량 얻는다.", "color": "#3f5f52", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "yeonggi": {
+    "id": "yeonggi", "name": "영기단", "hanja": "靈氣丹",
+    "desc": "영력을 즉시 60초 분량 얻는다.", "color": "#a33327", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "jeonghwa": {
+    "id": "jeonghwa", "name": "정화령", "hanja": "淨化靈",
+    "desc": "기를 가득 채우고 생명을 20% 회복한다.", "color": "#4a5f7a", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "ganggol": {
+    "id": "ganggol", "name": "강골단", "hanja": "强骨丹",
+    "desc": "10분간 방어 +9%.", "color": "#a8823c", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "pungsin": {
+    "id": "pungsin", "name": "풍신단", "hanja": "風身丹",
+    "desc": "10분간 공격 속도 +7.5%.", "color": "#3f5f52", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "yeri": {
+    "id": "yeri", "name": "예리단", "hanja": "銳利丹",
+    "desc": "10분간 치명타 +4.5%.", "color": "#6f6a5f", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "hwanggeum": {
+    "id": "hwanggeum", "name": "황금단", "hanja": "黄金丹",
+    "desc": "10분간 영석 획득 +15%.", "color": "#a8823c", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "hwangol": {
+    "id": "hwangol", "name": "환골단", "hanja": "換骨丹",
+    "desc": "10분간 오행 피해 +9%.", "color": "#a33327", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "jingi": {
+    "id": "jingi", "name": "진기단", "hanja": "眞氣丹",
+    "desc": "10분간 초당 영력 +15%.", "color": "#4a5f7a", "price": 0,
+    "kind": "common", "craftable": true
+  },
+  "foundation_pill": {
+    "id": "foundation_pill", "name": "축기단", "hanja": "築基丹",
+    "desc": "연기 → 축기 경지 돌파에 사용한다.", "color": "#3f5f52", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "core_pill": {
+    "id": "core_pill", "name": "결금단", "hanja": "結金丹",
+    "desc": "축기 → 금단 경지 돌파에 사용한다.", "color": "#a33327", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "nascent_pill": {
+    "id": "nascent_pill", "name": "원영단", "hanja": "元嬰丹",
+    "desc": "금단 → 원영 경지 돌파에 사용한다.", "color": "#a8823c", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "transformation_pill": {
+    "id": "transformation_pill", "name": "화신단", "hanja": "化神丹",
+    "desc": "원영 → 화신 경지 돌파에 사용한다.", "color": "#6f6a5f", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "void_pill": {
+    "id": "void_pill", "name": "연허단", "hanja": "煉虛丹",
+    "desc": "화신 → 연허 경지 돌파에 사용한다.", "color": "#4a5f7a", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "union_pill": {
+    "id": "union_pill", "name": "합체단", "hanja": "合體丹",
+    "desc": "연허 → 합체 경지 돌파에 사용한다.", "color": "#3f5f52", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "maha_pill": {
+    "id": "maha_pill", "name": "대승단", "hanja": "大乘丹",
+    "desc": "합체 → 대승 경지 돌파에 사용한다.", "color": "#a33327", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "tribulation_pill": {
+    "id": "tribulation_pill", "name": "도겁단", "hanja": "渡劫丹",
+    "desc": "대승 → 도겁 경지 돌파에 사용한다.", "color": "#a8823c", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "true_immortal_pill": {
+    "id": "true_immortal_pill", "name": "진선단", "hanja": "眞仙丹",
+    "desc": "도겁 → 진선 경지 돌파에 사용한다.", "color": "#6f6a5f", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "golden_pill": {
+    "id": "golden_pill", "name": "금선단", "hanja": "金仙丹",
+    "desc": "진선 → 금선 경지 돌파에 사용한다.", "color": "#a8823c", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "taiyi_pill": {
+    "id": "taiyi_pill", "name": "태을단", "hanja": "太乙丹",
+    "desc": "금선 → 태을 경지 돌파에 사용한다.", "color": "#6f6a5f", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "da_luo_pill": {
+    "id": "da_luo_pill", "name": "대라단", "hanja": "大羅丹",
+    "desc": "태을 → 대라 경지 돌파에 사용한다.", "color": "#4a5f7a", "price": 0,
+    "kind": "breakthrough", "craftable": true
+  },
+  "yeonmyeong": {
+    "id": "yeonmyeong", "name": "연명단", "hanja": "延命丹",
+    "desc": "복용하면 수명이 11년 늘어난다. 보스 처치로만 얻는다.", "color": "#a8823c", "price": 0,
+    "kind": "special", "craftable": false
   }
 }
