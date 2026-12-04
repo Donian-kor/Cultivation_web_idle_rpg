@@ -125,7 +125,10 @@ npm run serve
 
 ## 에셋·라이선스
 
-- 폰트: Google Fonts (Gowun Batang, Gowun Dodum, IBM Plex Mono) — SIL Open Font License 1.1
+- 폰트: 자체 호스팅
+  - 제목·큰 분류: **솔뫼 김대건 Light** (`fonts/SsolmweKimDaegeon-Light.ttf`)
+  - 본문·기본 문자열: **Gowun Batang** (`fonts/GowunBatang-Regular.ttf`)
+  - 두 폰트 모두 무료 오픈소스 폰트입니다.
 - 배경·몬스터 이미지: `img/` 폴더 참고 (프로젝트 내 에셋)
 - 번개 이펙트: `img/lightning/` 프레임 시퀀스
 

@@ -1,12 +1,14 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v49';
+const VERSION = 'seonro-v50';
 const PRECACHE = [
   './',
   './index.html',
   './css/base.css',
   './css/components.css',
   './css/views.css',
+  './fonts/GowunBatang-Regular.ttf',
+  './fonts/SsolmweKimDaegeon-Light.ttf',
   './js/main.js',
   './js/core/util.js',
   './js/core/state.js',
