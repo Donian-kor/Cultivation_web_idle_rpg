@@ -5,6 +5,7 @@ import { PILLS, MATERIALS, RECIPES, FURNACE } from '../data/content.generated.js
 import { fmt } from '../core/util.js';
 import { REAGENTS } from '../data/cave.js';
 import { craftCost } from '../systems/cave.js';
+import { itemImageFile } from '../data/items.js';
 import {
   ELEMENT_IDS,
   MATERIAL_IDS,
@@ -19,15 +20,12 @@ import {
   masteryLevel,
   furnaceMasteryTotal,
   failureRates,
-  yakjeonCost,
-  breakthroughRequirement,
 } from '../systems/alchemy.js';
 
 // 연단 작업공간 안의 섹션 탭 — 한 화면에 전부 쌓지 않고 탭으로 구분한다.
+// 약전은 동부(洞府) 화면에서, 제작 큐는 가마 패널 안에서 다룬다.
 export const ALCHEMY_TABS = [
   { id: 'craft', name: '가마 · 제작', hanja: '丹' },
-  { id: 'queue', name: '제작 큐', hanja: '爐' },
-  { id: 'yakjeon', name: '약전', hanja: '田' },
   { id: 'store', name: '보관함', hanja: '庫' },
   { id: 'codex', name: '도감', hanja: '鑑' },
 ];
@@ -36,9 +34,20 @@ let activeTab = 'craft';
 let selectedKind = 'common';
 let selectedRecipe = 'eumchuk';
 let selectedGrade = 1;
+let selectedStoredPill = null;
+let storePage = 0;
 
 export function setAlchemyTab(tab) {
   if (ALCHEMY_TABS.some((section) => section.id === tab)) activeTab = tab;
+}
+
+export function setAlchemyStoredPill(id) {
+  if (PILLS[id]) selectedStoredPill = id;
+}
+
+export function setAlchemyStorePage(page) {
+  const value = Number(page);
+  if (Number.isInteger(value) && value >= 0) storePage = value;
 }
 
 export function setAlchemyKind(kind) {
@@ -131,7 +140,10 @@ function furnacePanel(state) {
           <span>내구도 <b id="al-durability">${Math.round(f.durability)}</b>% <small id="al-durability-label">${f.durability < 20 ? '주의' : '양호'}</small></span>${bar(f.durability, 100, 'is-durability')}
         </div>
       </div>
-      <div class="alchemy-status-line" id="al-status" role="status">${status.label}</div>
+      <div class="alchemy-furnace-queue">
+        <div class="alchemy-furnace-queue-head"><span>제작 큐 <small>丹爐</small></span><small class="mono">${status.queue}/${status.queueSlots}칸</small></div>
+        ${queueRowsHtml(state)}
+      </div>
       <div class="alchemy-facts">
         <span>가마 숙련 <b>${furnaceMasteryTotal(state)}/25</b></span>
         <span>정밀도 <b>${(f.precision * 100).toFixed(0)}%</b></span>
@@ -152,10 +164,11 @@ function furnacePanel(state) {
   </section>`;
 }
 
-function queuePanel(state) {
+function queueRowsHtml(state) {
   const jobs = state.alchemy.craftQueue;
   const now = Date.now();
-  const rows = jobs.length ? jobs.map((job, i) => {
+  if (!jobs.length) return '<p class="hint">제작 중인 단약이 없다.</p>';
+  return jobs.map((job, i) => {
     const total = Math.max(1, job.finishAt - job.startedAt);
     const progress = Math.max(0, Math.min(100, ((now - job.startedAt) / total) * 100));
     const pill = PILLS[job.pillId];
@@ -171,48 +184,117 @@ function queuePanel(state) {
         <span class="hint">등록 시 실패율 ${(job.failureRate * 100).toFixed(1)}% · 가마 ${job.furnaceGrade}급</span>
       </div>
     </div>`;
-  }).join('') : '<p class="hint">제작 중인 단약이 없다.</p>';
-  return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">제작 큐 <small>丹爐</small></div><span class="panel-aside">${jobs.length}/${furnaceGradeData(state).queueSlots}칸</span></div>
-    <div class="panel-body">${rows}</div>
-  </section>`;
+  }).join('');
 }
 
-function yakjeonPanel(state) {
-  const level = state.cave.facilities.yakjeon || 0;
-  const auto = level > 4;
-  const element = state.alchemy.yakjeon.element;
-  const req = breakthroughRequirement(state.player.realm);
-  return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">약전 <small>藥田</small></div><span class="panel-aside">${level}급${level > 4 ? ' · 자동' : ' · 수동'}</span></div>
-    <div class="panel-body">
-      <p class="hint">오행 재료를 기르는 밭. 1~4급은 수동 채집, 5급부터는 시간당 자동 채집(오프라인 포함).</p>
-      ${level > 0 ? `<div class="alchemy-elements">${ELEMENT_IDS.map((el) => `<button class="chip is-element ${element === el ? 'is-active' : ''}" style="--el-color:${ELEMENT_COLOR[el]}" type="button" data-action="alchemy-element" data-id="${el}">${el}</button>`).join('')}</div>
-      ${!auto ? `<button class="btn btn-sm" type="button" data-action="alchemy-collect">${element} 재료 채집</button>` : '<p class="hint">자동 채집 중 — 잠시 후 재료가 쌓인다.</p>'}` : '<p class="hint">동부에서 약전을 지어야 한다.</p>'}
-      <div class="btn-row"><button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="yakjeon">약전 확장 · ${fmt(yakjeonCost(level))}</button></div>
-      ${req ? `<p class="hint">다음 돌파단: ${PILLS[req.pill]?.name} · ${materialById(req.regionMaterial)?.name} 필요</p>` : ''}
-    </div>
-  </section>`;
+const BUFF_STAT_LABEL = {
+  def: '방어',
+  spd: '공격 속도',
+  crit: '치명타',
+  stoneGain: '영석 획득',
+  elementDmg: '오행 피해',
+  spiritRate: '초당 영력',
+};
+
+function pillEffectText(recipe) {
+  const effect = recipe?.effect;
+  if (!effect) return '경지 돌파에 사용하는 단약 — 대성공 판정이 없다.';
+  if (effect.kind === 'spirit') return `복용 시 영력 ${effect.seconds}초 분량 획득`;
+  if (effect.kind === 'qiHp') return `복용 시 기를 가득 채우고 생명 ${Math.round(effect.hpRatio * 100)}% 회복`;
+  if (effect.kind === 'buff') return `복용 시 ${effect.minutes}분간 ${BUFF_STAT_LABEL[effect.stat] || effect.stat} +${Math.round(effect.value * 100)}%`;
+  return '효과 없음';
 }
 
+function pillImage(id) {
+  return itemImageFile({ type: 'pill', pillId: id });
+}
+
+// 법보 보관함과 같은 격자·감정 UI (inv-cell / item-detail 재사용)
+// 페이지당 40칸(8×5) — 기본 2페이지, 상한 10. 8페이지부터는 결제 연동 전까지 숨긴다.
 function inventoryPanel(state) {
-  const entries = Object.entries(state.alchemy.pills).filter(([, count]) => count > 0);
-  const rows = entries.length ? entries.map(([id, count]) => {
+  const owned = Object.entries(state.alchemy.pills).filter(([, count]) => count > 0);
+  if (selectedStoredPill && !owned.some(([id]) => id === selectedStoredPill)) {
+    selectedStoredPill = owned[0]?.[0] || null;
+  }
+  if (!selectedStoredPill && owned.length) selectedStoredPill = owned[0][0];
+
+  const unlocked = Math.max(1, Math.floor(state.alchemy.pagesUnlocked || 2));
+  const pages = Array.from({ length: unlocked }, () => []);
+  for (const entry of owned) {
+    const target = pages.find((list) => list.length < 40) || pages[pages.length - 1];
+    target.push(entry);
+  }
+  const pageIndex = Math.max(0, Math.min(storePage, pages.length - 1));
+  storePage = pageIndex;
+  const page = pages[pageIndex] || [];
+
+  const cells = page.map(([id, count]) => {
     const pill = PILLS[id];
-    const recipe = recipeById(id);
-    const usable = recipe?.kind === 'common';
-    return `<div class="facility-row alchemy-owned">
-      <div class="facility-info">
-        <div class="facility-name">${pill?.name || id} <small>${pill?.hanja || ''} · ${count}개</small></div>
-        <div class="hint">${pill?.desc || ''}</div>
+    const isSel = id === selectedStoredPill;
+    const src = pillImage(id);
+    return `<button class="inv-cell has-item${isSel ? ' is-selected' : ''}" type="button"
+      style="--rarity:${pill?.color || '#8d8679'}" data-action="alchemy-select-pill" data-id="${id}"
+      title="${pill?.name || id}">
+      ${src ? `<img class="inv-img" src="${src}" alt="" loading="lazy" onerror="this.style.display='none'" />` : '<span class="inv-glyph">丹</span>'}
+      ${count > 1 ? `<span class="inv-qty">${count}</span>` : ''}
+    </button>`;
+  });
+  for (let i = page.length; i < 40; i += 1) cells.push('<div class="inv-cell is-empty" aria-hidden="true"></div>');
+
+  // 8페이지부터는 결제 기능 연동 전까지 페이지 탭에서 숨긴다.
+  const visiblePages = Math.min(pages.length, 7);
+  const pageTabs = Array.from({ length: visiblePages }, (_, i) =>
+    `<button class="inv-page-btn${i === pageIndex ? ' is-active' : ''}" type="button" data-action="alchemy-store-page" data-page="${i}">${i + 1}</button>`).join('');
+
+  const detail = selectedStoredPill ? storeDetail(state, selectedStoredPill) : '<div class="empty">연단에서 단약을 빚으면 여기에 쌓인다.</div>';
+
+  return `<div class="alchemy-store-layout">
+    <div class="alchemy-store-grid">
+      <div class="inv-toolbar">
+        <span class="inv-count">연단 보관함 ${owned.length} / ${pages.length * 40}칸</span>
+        <div class="inv-pages" aria-label="보관함 페이지">${pageTabs}</div>
       </div>
-      ${usable ? `<button class="btn btn-sm btn-seal" type="button" data-action="alchemy-use-pill" data-id="${id}">복용</button>` : '<span class="badge">돌파용</span>'}
-    </div>`;
-  }).join('') : '<p class="hint">보유한 연단 단약이 없다.</p>';
-  return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">연단 보관함 <small>丹藥</small></div><span class="panel-aside">${entries.length}종</span></div>
-    <div class="panel-body">${rows}</div>
-  </section>`;
+      <div class="inv-grid">${cells.join('')}</div>
+    </div>
+    <div class="alchemy-store-side">
+      <div class="detail-scroll-head">감정 <span>鑑定</span></div>
+      ${detail}
+      <svg class="brush-line" aria-hidden="true"><use href="#brush-rule"></use></svg>
+      <div class="detail-scroll-head">구 연단 재료 <span>舊丹方</span></div>
+      ${legacyRows(state)}
+    </div>
+  </div>`;
+}
+
+function storeDetail(state, id) {
+  const pill = PILLS[id];
+  const recipe = recipeById(id);
+  const count = pillCount(state, id);
+  const grades = Object.entries(state.alchemy.pillGrades[id] || {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => Number(a[0]) - Number(b[0]));
+  const src = pillImage(id);
+  const visual = src
+    ? `<div class="item-visual" style="--rarity:${pill?.color}"><img src="${src}" alt="${pill?.name || id}" loading="lazy" onerror="this.style.display='none'" /></div>`
+    : `<div class="item-glyph-lg" style="--rarity:${pill?.color}">丹</div>`;
+  const usable = recipe?.kind === 'common';
+  return `<div class="item-detail" style="--rarity:${pill?.color}">
+    ${src ? visual : ''}
+    <div class="item-detail-head">
+      ${src ? '' : visual}
+      <div>
+        <div class="item-name">${pill?.name || id} ×${count}</div>
+        <div class="item-sub">단약 · ${pill?.hanja || ''}${usable ? '' : ' · 돌파용'}</div>
+      </div>
+    </div>
+    <div class="tag-row" style="margin:10px 0">${grades.map(([grade, n]) => `<span class="chip">${grade}급 ×${n}</span>`).join('') || '<span class="chip">등급 미상</span>'}</div>
+    <p class="hint" style="margin-bottom:10px">${pillEffectText(recipe)} · 등급 1↑당 효과 +50%</p>
+    <div class="btn-row">
+      ${usable
+        ? '<button class="btn btn-sm btn-seal" type="button" data-action="alchemy-use-pill" data-id="' + id + '">복용</button>'
+        : '<span class="badge">경지 돌파 시 소모 — 복용 불가</span>'}
+    </div>
+  </div>`;
 }
 
 function codexPanel(state) {
@@ -244,8 +326,8 @@ function codexPanel(state) {
   </section>`;
 }
 
-function legacyPanel(state) {
-  const rows = REAGENTS.map((r) => {
+function legacyRows(state) {
+  return REAGENTS.map((r) => {
     const have = state.cave.reagents[r.id] || 0;
     return `<div class="facility-row">
       <div class="facility-info"><div class="facility-name">${r.name} <small>${r.hanja} · 보유 ${have}</small></div><div class="hint">${r.desc}</div></div>
@@ -255,10 +337,6 @@ function legacyPanel(state) {
       </div>
     </div>`;
   }).join('');
-  return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">구 연단 재료 <small>舊丹方</small></div><span class="panel-aside">이전 저장 호환</span></div>
-    <div class="panel-body">${rows}</div>
-  </section>`;
 }
 
 function alchemyTabsHtml() {
@@ -286,13 +364,11 @@ export function renderAlchemy(state) {
       <div class="alchemy-craft-col">${furnacePanel(state)}</div>
       <div class="alchemy-craft-col alchemy-craft-col--recipes">
         <section class="panel">
-          <div class="panel-head"><div class="panel-title">단약 제작 <small>丹方</small></div><span class="panel-aside" id="al-ready-hint">${ready > 0 ? `완료 ${ready}개 · 제작 큐 탭에서 수령` : '좌 이미지 자리 · 우 4행'}</span></div>
+          <div class="panel-head"><div class="panel-title">단약 제작 <small>丹方</small></div><span class="panel-aside" id="al-ready-hint">${ready > 0 ? `완료 ${ready}개 · 가마 큐에서 수령` : '좌 이미지 자리 · 우 4행'}</span></div>
           <div class="panel-body">${kinds}${selectedKind === 'common' ? grades : ''}<div class="alchemy-recipes">${recipeRows(state)}</div></div>
         </section>
       </div>`,
-    queue: queuePanel(state),
-    yakjeon: yakjeonPanel(state),
-    store: `${inventoryPanel(state)}${legacyPanel(state)}`,
+    store: inventoryPanel(state),
     codex: codexPanel(state),
   };
   return `<div class="view" data-view="alchemy">
@@ -315,13 +391,12 @@ export function updateAlchemy(state) {
   setText('al-durability', Math.round(f.durability));
   setText('al-overheat-label', f.overheat >= 100 ? '잠금' : f.overheat >= 80 ? '주의' : '안전');
   setText('al-durability-label', f.durability < 20 ? '주의' : '양호');
-  setText('al-status', status.label);
   const panel = document.querySelector('.alchemy-furnace');
   if (panel) panel.className = `panel alchemy-furnace ${statusClass(status.status)}`;
   const readyHint = document.getElementById('al-ready-hint');
   if (readyHint) {
     const ready = state.alchemy.craftQueue.filter((job) => job.ready).length;
-    const text = ready > 0 ? `완료 ${ready}개 · 제작 큐 탭에서 수령` : '좌 이미지 자리 · 우 4행';
+    const text = ready > 0 ? `완료 ${ready}개 · 가마 큐에서 수령` : '좌 이미지 자리 · 우 4행';
     if (readyHint.textContent !== text) readyHint.textContent = text;
   }
   const now = Date.now();

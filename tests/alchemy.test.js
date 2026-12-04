@@ -112,6 +112,7 @@ test('SAVE 4→5 마이그레이션은 기존 재료를 이관하고 멱등하�
   assert.equal(migrated.version, 5);
   assert.equal(migrated.alchemy.pills.eumchuk, 3);
   assert.equal(migrated.alchemy.pills.yeonmyeong, 1);
+  assert.equal(migrated.alchemy.pagesUnlocked, 2); // 기본 2페이지
   // 기존 보유 인벤토리 단약은 그대로 남아 복용 가능하다.
   assert.equal(migrated.inventory.length, 1);
   assert.equal(migrated.inventory[0].qty, 2);

@@ -239,6 +239,8 @@ function sanitizeState(parsed) {
     sanitizeNumberMap(gradeSource[pillId], ['1', '2', '3', '4', '5']),
   ]));
   alchemy.discovered = sanitizeNumberMap(alchemy.discovered, MATERIAL_IDS);
+  // 보관함 페이지 — 기본 2, 상한 10. 8~10페이지는 결제 연동 전까지 UI에서 숨긴다. §연단 보관함
+  alchemy.pagesUnlocked = Math.floor(finiteNumber(alchemy.pagesUnlocked, 2, 1, 10));
   const recipeIds = new Set([...Object.keys(RECIPES.common), ...Object.keys(RECIPES.breakthrough)]);
   alchemy.craftQueue = (Array.isArray(alchemy.craftQueue) ? alchemy.craftQueue : []).slice(0, FURNACE.grades.length).map((job) => {
     if (!isObject(job) || !recipeIds.has(job.recipeId)) return null;

@@ -3794,6 +3794,10 @@ body {
 }
 .alchemy-craft-col { display: grid; gap: 18px; align-content: start; min-width: 0; min-height: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; }
 .alchemy-craft-col--recipes { border-left: 1px solid var(--line); padding-left: 22px; padding-right: 2px; }
+/* 보관함 탭 — 법보 보관함과 같은 격자·감정 배치 */
+.alchemy-store-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.alchemy-store-grid, .alchemy-store-side { min-width: 0; }
+.alchemy-store-side { border-left: 1px solid var(--line); padding-left: 22px; }
 .alchemy-furnace.is-overheatWarn { border-left: 3px solid var(--gold); }
 .alchemy-furnace.is-overheatLock, .alchemy-furnace.is-broken { border-left: 3px solid var(--cinnabar); }
 .alchemy-furnace.is-durabilityWarn { border-left: 3px solid var(--gold); }
@@ -3806,7 +3810,10 @@ body {
 .alchemy-bar.is-overheat > span { background: var(--gold); }
 .alchemy-bar.is-durability > span { background: var(--jade); }
 .alchemy-bar.is-queue > span { background: var(--cinnabar); }
-.alchemy-status-line { margin-top: 10px; padding: 7px 10px; border: 1px solid var(--line); background: var(--paper-2); font-family: var(--serif); }
+.alchemy-furnace-queue { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+.alchemy-furnace-queue-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 13px; margin-bottom: 4px; }
+.alchemy-furnace-queue-head small { color: var(--ink-faint); font-family: var(--mono); font-size: 10.5px; }
+.yakjeon-controls { margin-top: 6px; }
 .alchemy-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 11.5px; }
 .alchemy-element-mastery { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11px; }
 .alchemy-element-mastery [style] { border-left: 2px solid var(--el-color); padding-left: 5px; }
@@ -3839,6 +3846,8 @@ body {
   .alchemy-craft-col,
   .alchemy-section[data-section='craft'] .alchemy-craft-col { overflow: visible; padding-right: 0; }
   .alchemy-craft-col--recipes { border-left: 0; padding-left: 0; }
+  .alchemy-store-layout { grid-template-columns: 1fr; }
+  .alchemy-store-side { border-left: 0; padding-left: 0; }
   .alchemy-row { grid-template-columns: 1fr 56px; }
   .pill-placeholder { width: 56px; height: 56px; }
 }
