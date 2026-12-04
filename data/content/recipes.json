@@ -336,7 +336,7 @@
       "name": "결금단",
       "hanja": "結金丹",
       "kind": "breakthrough",
-      "element": "화",
+      "element": "금",
       "grade": 1,
       "regionMaterial": "mud_pearl",
       "required": 1,
@@ -345,7 +345,7 @@
       "desc": "축기 → 금단 돌파에 1개가 필요하다.",
       "materialsByGrade": {
         "1": {
-          "hwa_01": 10
+          "geum_01": 10
         }
       },
       "regionQty": 3

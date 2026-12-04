@@ -14,7 +14,8 @@
     "r12": "수", "r18": "수", "r22": "수", "r26": "수", "r27": "수", "r30": "수", "r33": "수"
   },
   "neutralRegions": ["r28", "r35", "r37", "r38"],
-  "drop": { "element": 0.1, "region": 0.01, "furnacePart": 0.03 },
+  "drop": { "element": 0.1, "region": 0.01, "furnacePart": 0.03, "quantityByGrade": { "1": 3, "2": 2, "3": 1, "4": 1, "5": 1 } },
+  "pityKills": 300,
   "gradeChances": { "1": 0.4, "2": 0.3, "3": 0.18, "4": 0.09, "5": 0.03 },
   "items": {
     "mok_01": { "id": "mok_01", "name": "청목초", "hanja": "靑木草", "element": "목", "grade": 1, "kind": "element" },
