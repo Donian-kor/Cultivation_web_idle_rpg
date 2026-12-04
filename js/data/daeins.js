@@ -39,6 +39,13 @@ export const UTIL_DAEINS = [
     cost: 12000,
     desc: '연명단(延命丹)의 효과가 두 배가 된다. (연명단 도입 시 적용)',
   },
+  {
+    id: 'yeondan',
+    name: '연단 심화',
+    hanja: '鍊丹深化',
+    cost: 9000,
+    desc: '연단 제작의 영석 비용이 10%p 줄어든다.',
+  },
 ];
 
 export function utilDaeinById(id) {

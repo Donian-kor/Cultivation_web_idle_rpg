@@ -4,7 +4,7 @@
   "successInternal": { "common": 0.9 },
   "greatSuccess": { "chance": 0.1, "amounts": [{ "qty": 3, "chance": 0.8 }, { "qty": 4, "chance": 0.15 }, { "qty": 5, "chance": 0.05 }] },
   "processes": [
-    { "id": "mix", "name": "배합", "ratio": 0.1, "minMs": 500 },
+    { "id": "mix", "name": "배합", "ratio": 0, "minMs": 500 },
     { "id": "preheat", "name": "예열", "ratio": 0.1 },
     { "id": "refine", "name": "정련", "ratio": 0.6 },
     { "id": "combine", "name": "합약", "ratio": 0.2 },

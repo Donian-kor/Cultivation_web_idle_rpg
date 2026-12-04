@@ -5,6 +5,8 @@ import { MATERIALS, RECIPES, FURNACE, YAKJEON, PILLS } from '../data/content.gen
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
+import { computeStats } from '../core/state.js';
+import { nextUid } from '../data/items.js';
 
 export const MATERIAL_IDS = Object.keys(MATERIALS.items);
 export const ELEMENT_IDS = MATERIALS.elements.map((e) => e.id);
@@ -178,5 +180,394 @@ export function settleAlchemyOffline(state, elapsedMs, efficiency = 1) {
   settleCraftQueue(state, Date.now());
 }
 
-// S2에서 구현되는 제작 큐 정산 자리 — 아직 큐가 없으면 아무 일도 하지 않는다.
-export function settleCraftQueue() {}
+/* ── 제작 규칙 · 가마 보정 ─────────────────────────── */
+
+export function recipeById(id) {
+  return RECIPES.common[id] || RECIPES.breakthrough[id] || null;
+}
+
+export function furnaceGradeData(state) {
+  const grade = Math.min(FURNACE.grades.length, Math.max(1, Math.floor(state.alchemy?.furnace?.grade || 1)));
+  return FURNACE.grades[grade - 1];
+}
+
+export function masteryLevel(state, element) {
+  const count = state.alchemy?.furnace?.mastery?.[element] || 0;
+  let level = 0;
+  for (const step of FURNACE.masteryLevels) if (count >= step.count) level = step.level;
+  return level;
+}
+
+export function furnaceMasteryTotal(state) {
+  return ELEMENT_IDS.reduce((sum, element) => sum + masteryLevel(state, element), 0);
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+// 가마 등급·화력·숙련·시설·도인을 합산한 비용/시간 보정. §연단기획서 4.3·4.3.4
+export function craftModifiers(state, element = null) {
+  const grade = furnaceGradeData(state);
+  const furnace = state.alchemy.furnace;
+  const level = element ? masteryLevel(state, element) : 0;
+  const heatBonus = Math.min(0.2, (furnace.heat / FURNACE.heat.max) * 0.2);
+  const overheated = furnace.overheat >= FURNACE.heat.warnThreshold * 100;
+  const timeReduction = clamp(
+    grade.timeReduction + heatBonus + (level >= 1 ? 0.02 : 0) + (level >= 4 ? 0.02 : 0),
+    0,
+    0.8,
+  ) * (overheated ? FURNACE.heat.timePenaltyWhenHot : 1);
+  const yeondan = Math.floor(state.cave?.facilities?.yeondan || 0);
+  const facilityDiscount = clamp((yeondan - 1) * 0.1, 0, 0.5);
+  const daeinDiscount = state.daeins?.yeondan ? 0.1 : 0;
+  return {
+    timeReduction,
+    stoneReduction: clamp(grade.stoneReduction + facilityDiscount + daeinDiscount + (level >= 4 ? 0.03 : 0), 0, 0.95),
+    materialReduction: level >= 2 ? 0.01 : 0,
+    failReduction: level >= 3 ? 0.01 : 0,
+    overheated,
+  };
+}
+
+// 가마 등급·정밀도·숙련·내구度的 실패율. 판정률은 큐 등록 시 확정한다. §연단기획서 4.3.3
+export function failureRates(state, recipe) {
+  const furnace = state.alchemy.furnace;
+  const grade = furnaceGradeData(state);
+  const element = recipe?.element && recipe.element !== '오행' ? recipe.element : null;
+  const level = element ? masteryLevel(state, element) : 0;
+  const lowDurability = furnace.durability < FURNACE.durability.lowThreshold * 100 ? FURNACE.durability.lowPenalty : 0;
+  return {
+    common: clamp(
+      FURNACE.baseFailure.common - grade.commonFailReduction - (level >= 3 ? 0.01 : 0)
+        - Math.min(furnace.precision, FURNACE.precision.commonMax) + lowDurability,
+      FURNACE.failureFloor.common,
+      1,
+    ),
+    breakthrough: clamp(
+      FURNACE.baseFailure.breakthrough - grade.breakthroughFailReduction - (level >= 3 ? 0.01 : 0)
+        - Math.min(furnace.precision, FURNACE.precision.breakthroughMax) + lowDurability,
+      FURNACE.failureFloor.breakthrough,
+      1,
+    ),
+  };
+}
+
+export function craftTimeMs(state, quantity, modifiers = craftModifiers(state)) {
+  const realm = clamp(Math.floor(state.player.realm || 0), 0, RECIPES.stoneRealmMultiplier.length - 1);
+  const base = (RECIPES.time.baseSeconds + realm * RECIPES.time.perRealmSeconds) * 1000 * quantity;
+  const penalty = state.alchemy.furnace.durability <= 0 ? 1 + FURNACE.durability.timePenalty : 1;
+  return Math.max(500, Math.round(base * (1 - modifiers.timeReduction) * penalty));
+}
+
+// 공정 비율 합계는 100%. 배합·수령은 최소 0.5초를 보장한다. §연단기획서 4.3.6
+export function craftProcessBreakdown(totalMs) {
+  return FURNACE.processes.map((process) => ({
+    id: process.id,
+    name: process.name,
+    ms: Math.max(process.minMs || 0, Math.round(totalMs * process.ratio)),
+  }));
+}
+
+// 제작 비용 미리보기 — 실제 등록 시에도 같은 함수를 사용해 금액을 확정한다.
+export function craftCostPreview(state, recipeId, grade = 1, quantity = 1) {
+  const recipe = recipeById(recipeId);
+  if (!recipe) return { ok: false, msg: '알 수 없는 레시피다.' };
+  if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, msg: '수량은 1 이상의 정수여야 한다.' };
+  const tier = recipe.materialsByGrade[String(grade)];
+  if (!tier) return { ok: false, msg: '선택한 등급의 레시피가 없다.' };
+  const element = recipe.element === '오행' ? null : recipe.element;
+  const modifiers = craftModifiers(state, element);
+  const materials = {};
+  for (const [id, amount] of Object.entries(tier)) {
+    materials[id] = Math.max(1, Math.ceil(amount * quantity * (1 - modifiers.materialReduction)));
+  }
+  if (recipe.kind === 'breakthrough' && recipe.regionMaterial) {
+    const id = recipe.regionMaterial;
+    materials[id] = (materials[id] || 0) + Math.max(1, Math.ceil(2 * quantity * (1 - modifiers.materialReduction)));
+  }
+  const realm = clamp(Math.floor(state.player.realm || 0), 0, RECIPES.stoneRealmMultiplier.length - 1);
+  const stones = Math.round(recipe.stone * RECIPES.stoneRealmMultiplier[realm] * quantity * (1 - modifiers.stoneReduction));
+  // 영력은 제작 시작 시점 현재 영력의 비율 — 수량과 무관하게 한 번 차감한다.
+  const qiCost = Math.ceil(state.player.qi * recipe.qi);
+  const rates = failureRates(state, recipe);
+  const failureRate = recipe.kind === 'breakthrough' ? rates.breakthrough : rates.common;
+  const timeMs = craftTimeMs(state, quantity, modifiers);
+  return {
+    ok: true,
+    recipe,
+    grade,
+    quantity,
+    materials,
+    stones,
+    qiCost,
+    failureRate,
+    timeMs,
+    processes: craftProcessBreakdown(timeMs),
+    modifiers,
+  };
+}
+
+// 제작 큐 등록 — 재료·영석·영력·화력을 선차감하고 판정률을 확정 저장한다.
+export function startCraft(state, recipeId, grade = 1, quantity = 1) {
+  const preview = craftCostPreview(state, recipeId, grade, quantity);
+  if (!preview.ok) return preview;
+  const furnace = state.alchemy.furnace;
+  const gradeData = furnaceGradeData(state);
+  if (furnace.overheat >= 100) return { ok: false, msg: '가마가 과열되어 제작할 수 없다.' };
+  if (furnace.durability <= 0) return { ok: false, msg: '가마가 파손되어 제작할 수 없다.' };
+  if (furnace.heat <= 0) return { ok: false, msg: '화력이 없다. 화력을 보충해야 한다.' };
+  const queue = state.alchemy.craftQueue;
+  if (queue.length >= gradeData.queueSlots) return { ok: false, msg: '제작 슬롯이 가득 찼다.' };
+  if (state.player.stones < preview.stones) return { ok: false, msg: '영석이 부족하다.' };
+  if (state.player.qi < preview.qiCost) return { ok: false, msg: '영력이 부족하다.' };
+  for (const [id, amount] of Object.entries(preview.materials)) {
+    if (materialCount(state, id) < amount) return { ok: false, msg: `${MATERIALS.items[id].name}이 부족하다.` };
+  }
+
+  for (const [id, amount] of Object.entries(preview.materials)) {
+    state.alchemy.materials[id] = materialCount(state, id) - amount;
+  }
+  state.player.stones -= preview.stones;
+  state.player.qi -= preview.qiCost;
+  const heatCost = Math.min(20, 2 + quantity * 2);
+  furnace.heat = Math.max(0, furnace.heat - heatCost);
+  furnace.overheat = Math.min(100, furnace.overheat + heatCost);
+  furnace.durability = Math.max(0, furnace.durability - FURNACE.durability.craftCost * 100);
+
+  const now = Date.now();
+  const job = {
+    id: nextUid(),
+    recipeId,
+    pillId: preview.recipe.id,
+    element: preview.recipe.element === '오행' ? '목' : preview.recipe.element,
+    grade: Number(grade),
+    quantity,
+    startedAt: now,
+    finishAt: now + preview.timeMs,
+    failureRate: preview.failureRate,
+    furnaceGrade: furnace.grade,
+    stones: preview.stones,
+    qiSpent: preview.qiCost,
+    ready: false,
+    result: null,
+  };
+  queue.push(job);
+  pushLog('cultivate', `${preview.recipe.name} ${quantity}개 제작 시작 — 영석 ${fmt(preview.stones)} · 실패율 ${(preview.failureRate * 100).toFixed(1)}%.`);
+  hooks.render?.();
+  return { ok: true, job, preview };
+}
+
+function chooseGreatSuccessAmount(rng) {
+  let acc = 0;
+  const roll = rng();
+  for (const entry of FURNACE.greatSuccess.amounts) {
+    acc += entry.chance;
+    if (roll < acc) return entry.qty;
+  }
+  return FURNACE.greatSuccess.amounts.at(-1).qty;
+}
+
+// 판정은 3단계 — 실패 → 일반/대성공 → 대성공 내부 수량. 돌파단은 대성공 없음. §연단기획서 6
+export function resolveCraftResult(job, rng = Math.random) {
+  const recipe = recipeById(job.recipeId);
+  if (rng() < job.failureRate) return { outcome: 'fail', qty: 0 };
+  if (recipe?.kind === 'breakthrough') return { outcome: 'success', qty: job.quantity };
+  if (rng() < FURNACE.successInternal.common) return { outcome: 'success', qty: job.quantity };
+  return { outcome: 'great', qty: chooseGreatSuccessAmount(rng) * job.quantity };
+}
+
+export function settleCraftQueue(state, now = Date.now(), rng = Math.random) {
+  const queue = state?.alchemy?.craftQueue;
+  if (!Array.isArray(queue)) return [];
+  const completed = [];
+  for (const job of queue) {
+    if (job.ready || now < job.finishAt) continue;
+    job.result = resolveCraftResult(job, rng);
+    job.ready = true;
+    completed.push(job);
+  }
+  return completed;
+}
+
+export function claimCraft(state, id) {
+  const index = state.alchemy.craftQueue.findIndex((job) => job.id === id);
+  if (index < 0) return { ok: false, msg: '제작 작업을 찾을 수 없다.' };
+  const job = state.alchemy.craftQueue[index];
+  if (!job.ready || !job.result) return { ok: false, msg: '아직 완료되지 않았다.' };
+  const qty = Math.max(0, Math.floor(job.result.qty || 0));
+  if (qty > 0) {
+    const pillId = job.pillId;
+    state.alchemy.pills[pillId] = Math.min(999999, pillCount(state, pillId) + qty);
+    const grades = state.alchemy.pillGrades[pillId] || (state.alchemy.pillGrades[pillId] = {});
+    const key = String(job.grade);
+    grades[key] = Math.min(999999, (grades[key] || 0) + qty);
+    const element = job.element;
+    if (ELEMENT_IDS.includes(element)) {
+      state.alchemy.furnace.mastery[element] = (state.alchemy.furnace.mastery[element] || 0) + job.quantity;
+    }
+  }
+  state.alchemy.furnace.overheat = Math.max(0, state.alchemy.furnace.overheat - 5);
+  state.alchemy.furnace.durability = Math.max(0, state.alchemy.furnace.durability - FURNACE.durability.finishCost * 100);
+  state.alchemy.craftQueue.splice(index, 1);
+  const pill = PILLS[job.pillId];
+  pushLog('loot', `${pill?.name || '단약'} 수령 — ${qty}개${job.result.outcome === 'great' ? ' (대성공)' : ''}.`);
+  hooks.render?.();
+  return { ok: true, qty, outcome: job.result.outcome };
+}
+
+export function cancelCraft(state, id) {
+  const index = state.alchemy.craftQueue.findIndex((job) => job.id === id);
+  if (index < 0) return { ok: false, msg: '제작 작업을 찾을 수 없다.' };
+  state.alchemy.craftQueue.splice(index, 1);
+  pushLog('system', '제작을 취소했다. 투입한 재료는 돌아오지 않는다.');
+  hooks.render?.();
+  return { ok: true };
+}
+
+/* ── 단약 복용 · 가마 조작 ─────────────────────────── */
+
+export function gradeScale(grade) {
+  return 1 + 0.5 * (Math.max(1, Math.min(5, grade)) - 1);
+}
+
+function applyPillEffect(state, recipe, scale) {
+  const stats = computeStats(state);
+  const effect = recipe.effect || {};
+  if (effect.kind === 'spirit') {
+    const gain = Math.round(stats.spiritRate * effect.seconds * scale);
+    state.player.spirit += gain;
+    state.stats.totalSpirit += gain;
+    return `영력 ${fmt(gain)} 획득`;
+  }
+  if (effect.kind === 'qiHp') {
+    state.player.qi = 100;
+    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * effect.hpRatio * scale);
+    return '기와 생명 회복';
+  }
+  if (effect.kind === 'buff') {
+    const buffs = state.player.buffs;
+    buffs[effect.stat] = effect.value * scale;
+    buffs[`${effect.stat}Until`] = Date.now() + effect.minutes * 60 * 1000;
+    return `${effect.minutes}분간 효과 지속`;
+  }
+  return '효과 없음';
+}
+
+export function useAlchemyPill(state, pillId, grade = null) {
+  const recipe = recipeById(pillId);
+  if (!recipe || recipe.kind !== 'common') return { ok: false, msg: '복용할 수 없는 단약이다.' };
+  if (pillCount(state, pillId) < 1) return { ok: false, msg: '단약이 없다.' };
+  const grades = state.alchemy.pillGrades[pillId] || {};
+  let chosen = Number(grade);
+  if (!Number.isInteger(chosen) || !(grades[chosen] > 0)) {
+    const available = Object.entries(grades).filter(([, count]) => count > 0).sort((a, b) => Number(b[0]) - Number(a[0]));
+    chosen = available.length ? Number(available[0][0]) : 1;
+  }
+  grades[chosen] = Math.max(0, (grades[chosen] || 0) - 1);
+  state.alchemy.pills[pillId] = Math.max(0, pillCount(state, pillId) - 1);
+  const text = applyPillEffect(state, recipe, gradeScale(chosen));
+  pushLog('cultivate', `${recipe.name}(${chosen}급) 복용 — ${text}.`);
+  hooks.renderStats?.();
+  return { ok: true, text };
+}
+
+export function upgradeFurnace(state) {
+  const furnace = state.alchemy.furnace;
+  if (furnace.grade >= FURNACE.grades.length) return { ok: false, msg: '이미 최고 등급의 가마다.' };
+  const next = FURNACE.grades[furnace.grade]; // grade+1의 승급 비용
+  const up = next.upgrade;
+  if (!up) return { ok: false, msg: '승급 정보가 없다.' };
+  if ((state.player.realm || 0) < up.realm) return { ok: false, msg: '경지가 아직 낮다.' };
+  if (furnaceMasteryTotal(state) < up.mastery) return { ok: false, msg: '가마 숙련이 부족하다.' };
+  if (state.player.stones < up.stones) return { ok: false, msg: '영석이 부족하다.' };
+  if (materialCount(state, up.part) < up.partQty) return { ok: false, msg: `${MATERIALS.items[up.part].name}이 부족하다.` };
+  if (materialCount(state, up.regionMaterial) < up.regionQty) return { ok: false, msg: `${MATERIALS.items[up.regionMaterial].name}이 부족하다.` };
+  state.player.stones -= up.stones;
+  state.alchemy.materials[up.part] -= up.partQty;
+  state.alchemy.materials[up.regionMaterial] -= up.regionQty;
+  furnace.grade += 1;
+  furnace.overheat = 0;
+  furnace.durability = 100;
+  pushLog('system', `가마 승급 — ${next.name}(${next.hanja}) ${furnace.grade}급. ${up.process} 해금.`);
+  hooks.render?.();
+  return { ok: true, grade: furnace.grade };
+}
+
+export function coolFurnace(state) {
+  const furnace = state.alchemy.furnace;
+  if (furnace.overheat <= 0) return { ok: false, msg: '이미 식어 있다.' };
+  if (state.player.stones < FURNACE.heat.coolCost) return { ok: false, msg: '영석이 부족하다.' };
+  state.player.stones -= FURNACE.heat.coolCost;
+  furnace.overheat = Math.max(0, furnace.overheat - FURNACE.heat.coolAmount * 100);
+  hooks.render?.();
+  return { ok: true };
+}
+
+export function boostHeat(state) {
+  const furnace = state.alchemy.furnace;
+  const material = 'hwa_01';
+  if (materialCount(state, material) < 1) return { ok: false, msg: '화속성 재료가 없다.' };
+  if (furnace.heat >= FURNACE.heat.max) return { ok: false, msg: '화력이 이미 가득하다.' };
+  state.alchemy.materials[material] -= 1;
+  furnace.heat = Math.min(FURNACE.heat.max, furnace.heat + FURNACE.heat.boostCost);
+  furnace.overheat = Math.min(100, furnace.overheat + 2);
+  hooks.render?.();
+  return { ok: true };
+}
+
+export function repairFurnace(state) {
+  const furnace = state.alchemy.furnace;
+  if (furnace.durability >= 100) return { ok: false, msg: '수리할 필요가 없다.' };
+  const stones = Math.round(50 + (100 - furnace.durability) * 3);
+  if (state.player.stones < stones) return { ok: false, msg: '영석이 부족하다.' };
+  if (materialCount(state, 'to_03') < 2) return { ok: false, msg: '정비 재료(토삼)가 부족하다.' };
+  state.player.stones -= stones;
+  state.alchemy.materials.to_03 -= 2;
+  furnace.durability = 100;
+  hooks.render?.();
+  return { ok: true, stones };
+}
+
+export function trainPrecision(state) {
+  const furnace = state.alchemy.furnace;
+  const max = Math.max(FURNACE.precision.commonMax, FURNACE.precision.breakthroughMax);
+  if (furnace.precision >= max) return { ok: false, msg: '정밀도가 이미 최대다.' };
+  if (state.player.stones < FURNACE.precision.trainingStone) return { ok: false, msg: '영석이 부족하다.' };
+  if (materialCount(state, 'geum_03') < 2) return { ok: false, msg: '정밀 부품(금련)이 부족하다.' };
+  state.player.stones -= FURNACE.precision.trainingStone;
+  state.alchemy.materials.geum_03 -= 2;
+  furnace.precision = Math.min(max, Math.round((furnace.precision + 0.01) * 100) / 100);
+  hooks.render?.();
+  return { ok: true };
+}
+
+// 한 화면 판단용 상태 — 색상만으로 전달하지 않고 문구·수치를 함께 제공한다. §연단기획서 4.3.7
+export function furnaceStatus(state, recipe = null) {
+  const furnace = state.alchemy.furnace;
+  const grade = furnaceGradeData(state);
+  const rates = failureRates(state, recipe);
+  const queueFull = state.alchemy.craftQueue.length >= grade.queueSlots;
+  let status = 'normal';
+  let label = '제작 가능';
+  if (furnace.overheat >= 100) { status = 'overheatLock'; label = '가마가 과열되어 제작할 수 없습니다'; }
+  else if (furnace.overheat >= FURNACE.heat.warnThreshold * 100) { status = 'overheatWarn'; label = '과열로 시간 단축 효과 50% 감소'; }
+  else if (furnace.durability <= 0) { status = 'broken'; label = '가마가 파손되어 제작할 수 없습니다'; }
+  else if (furnace.durability < FURNACE.durability.lowThreshold * 100) { status = 'durabilityWarn'; label = '내구도 부족 · 실패율 +3%p'; }
+  else if (queueFull) { status = 'queueFull'; label = '제작 슬롯이 가득 찼습니다'; }
+  return {
+    status,
+    label,
+    grade: furnace.grade,
+    gradeName: grade.name,
+    heat: furnace.heat,
+    overheat: furnace.overheat,
+    durability: furnace.durability,
+    precision: furnace.precision,
+    queue: state.alchemy.craftQueue.length,
+    queueSlots: grade.queueSlots,
+    commonFailure: rates.common,
+    breakthroughFailure: rates.breakthrough,
+    canCraft: ['normal', 'overheatWarn', 'durabilityWarn'].includes(status),
+  };
+}
