@@ -30,6 +30,7 @@ import {
   furnaceStatus,
   recipeById,
   breakthroughRequirement,
+  pityRemaining,
 } from '../js/systems/alchemy.js';
 import { breakthroughInfo, doBreakthrough } from '../js/systems/progression.js';
 import { spiritNeed, breakthroughStoneCost } from '../js/core/state.js';
@@ -69,12 +70,12 @@ test('전투 드랍은 오행 10%, 지역 특수 1% 확률로 재료를 준다',
   initLog(state);
   const region = { id: 'r0', tier: 1 };
 
-  // 오행 성공(0.05 < 0.1) · 등급 1 · 첫 재료 · 지역 실패 · 부품 실패
+  // 오행 성공(0.05 < 0.1) · 등급 1(3개 지급) · 첫 재료 · 지역 실패 · 부품 실패
   const gains = dropMaterials(state, region, {}, rngOf([0.05, 0, 0, 0.99, 0.99]));
   assert.equal(gains.length, 1);
   assert.equal(MATERIALS.items[gains[0]].element, '목');
   assert.equal(MATERIALS.items[gains[0]].grade, 1);
-  assert.equal(materialCount(state, gains[0]), 1);
+  assert.equal(materialCount(state, gains[0]), 3);
 
   // 오행 실패 · 지역 특수 성공(0.005 < 0.01)
   const localState = createInitialState();
@@ -240,6 +241,26 @@ test('상점은 회기단·강공단 2종만 팔고 재고와 쿨타임을 적�
   state.alchemy.shop.cooldownUntil.hoegi = 0;
   assert.equal(buyPill(state, 'hoegi').ok, false); // 오늘 재고 소진
   assert.equal(shopInfo(state, 'hoegi').stock, 0);
+});
+
+test('지역 특수재료는 Pity 보장(300킬)이 있고 자연 드랍 시 카운터가 초기화된다', () => {
+  const state = createInitialState();
+  initLog(state);
+  const region = { id: 'r0', tier: 1 };
+  // 299킬 — 전부 미드랍(rng 0.99)
+  for (let i = 0; i < 299; i += 1) dropMaterials(state, region, {}, () => 0.99);
+  assert.equal(materialCount(state, 'azure_stone'), 0);
+  assert.equal(pityRemaining(state, 'r0'), 1);
+
+  // 300킬째 — Pity 보장 드랍
+  dropMaterials(state, region, {}, () => 0.99);
+  assert.equal(materialCount(state, 'azure_stone'), 1);
+  assert.equal(pityRemaining(state, 'r0'), 300); // 카운터 리셋
+
+  // 자연 드랍(rng 0.005 < 1%)이 나오면 카운터도 초기화
+  dropMaterials(state, region, {}, rngOf([0.99, 0.005, 0.99, 0.99]));
+  assert.equal(materialCount(state, 'azure_stone'), 2);
+  assert.equal(pityRemaining(state, 'r0'), 300);
 });
 
 test('경지 돌파는 돌파단 N개를 요구하고 성공 시 원자적으로 소모한다', () => {

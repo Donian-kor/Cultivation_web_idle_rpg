@@ -126,7 +126,7 @@ export function renderSpells(state) {
             ? `<button class="btn btn-sm ${affordable ? 'btn-seal' : ''}" type="button" data-action="buy-spell" data-id="${s.id}" ${affordable ? '' : 'disabled'}>
                 ${lv === 0 ? '습득' : `승급 ${lv + 1}단`} <span class="cost">${fmt(cost)}</span>
               </button>`
-            : `<button class="btn btn-sm" type="button" disabled>${s.unlockRealm + 1}경지 ${s.unlockStar}성 해금</button>`
+            : `<button class="btn btn-sm" type="button" disabled data-tip="${s.unlockRealm + 1}경지 ${s.unlockStar}성에서 배울 수 있다">${s.unlockRealm + 1}경지 ${s.unlockStar}성 해금</button>`
         }
       </div>
     </div>`;
@@ -263,7 +263,7 @@ export function renderArtifacts(state) {
   const equipCells = SLOTS.map((slot) => {
     const item = state.equipment[slot.id];
     if (!item) {
-      return `<button class="equip-slot" type="button" disabled>
+      return `<button class="equip-slot" type="button" disabled data-tip="비어 있는 부위다 — 장비 화면에서 장착할 수 있다">
         <span class="slot-label">${slot.name} · ${slot.hanja}</span>
         <span class="slot-name" style="color:var(--ink-ghost)">비어 있음</span>
       </button>`;

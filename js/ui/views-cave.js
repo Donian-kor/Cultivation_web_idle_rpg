@@ -26,6 +26,9 @@ export function renderCave(state) {
     const lv = state.cave.facilities[f.id] || 0;
     const maxed = f.max && lv >= f.max;
     const cost = facilityCost(state, f.id);
+    // 영석이 모자라면 확장 버튼을 비활성화한다 — 눌러야 안내를 듣는 일이 없게.
+    const affordable = state.player.stones >= cost;
+    const tip = affordable ? '' : ` title="영석이 부족하다 — ${fmt(cost - state.player.stones)} 더 필요하다."`;
     return `<div class="facility-row">
       <div class="facility-info">
         <div class="facility-name">${f.name} <small>${f.hanja} · ${lv}${f.max ? `/${f.max}` : ''}급</small></div>
@@ -34,7 +37,7 @@ export function renderCave(state) {
       </div>
       ${maxed
         ? '<span class="hint">최고급 도달</span>'
-        : `<button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="${f.id}">확장 · ${fmt(cost)}</button>`}
+        : `<button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="${f.id}"${affordable ? '' : ' disabled'}${tip}>확장 · ${fmt(cost)}</button>`}
     </div>`;
   }).join('');
 

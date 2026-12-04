@@ -8,6 +8,7 @@ import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
 import { daoGainFor, cultivateReady, cultivateCooldownRemaining, hasGate, breakthroughInfo } from '../systems/progression.js';
 import { storySnapshot } from '../systems/story.js';
+import { patchElement } from './shell.js';
 import { showFire, hideFire } from '../systems/fire-effect.js';
 
 let breakthroughFlashUntil = 0;
@@ -31,7 +32,7 @@ function storyBlock(state) {
   <div class="quote-block story-block">
     <div class="story-head"><b>제${snap.chapter >= 1 ? Math.floor(snap.chapter) : 1}장</b> · 제${snap.life}생 · ${snap.realmName}(${snap.realmHanja}) · ${escapeHtml(snap.regionName)}</div>
     <p class="story-line">“${escapeHtml(snap.motto)}”</p>
-    <p class="story-goal"><b>다음 걸음</b> — ${escapeHtml(g.label)}<br /><span class="hint">${escapeHtml(g.reason)}</span></p>
+    <p class="story-goal"><b>다음 걸음</b> — ${escapeHtml(g.label)}<br /><span class="hint">${escapeHtml(g.reason).replace(/\n/g, '<br />')}</span></p>
     <span class="who">— ${escapeHtml(snap.epithet)}</span>
   </div>`;
 }
@@ -179,7 +180,7 @@ export function updateCultivate(state) {
   // 서사 칸 실시간 갱신 — 자동 승급(autoAdvance)·경지 변화에 따라
   // 현재 성·경지에 맞는 "다음 걸음"이 항상 반영되게 한다.
   const storyEl = document.querySelector('.story-block');
-  if (storyEl) storyEl.outerHTML = storyBlock(state);
+  if (storyEl) patchElement(storyEl, storyBlock(state));
 }
 
 /* 전투 */
@@ -200,8 +201,11 @@ export function renderBattle(state) {
   const chips = REGIONS.map((r, i) => {
     const locked = i >= state.progress.unlocked || state.player.realm < r.requireRealm;
     const active = i === state.progress.region;
+    const lockTip = state.player.realm < r.requireRealm
+      ? `${(REALMS[r.requireRealm] || REALMS[0]).name} 경지에서 해금된다`
+      : '이전 지역의 보스를 토벌하면 열린다';
     return `<button class="region-chip ${active ? 'is-active' : ''} ${locked ? 'is-locked' : ''}" type="button"
-      ${locked ? 'disabled' : `data-action="select-region" data-index="${i}"`} title="${r.desc}">
+      ${locked ? `disabled data-tip="${lockTip}"` : `data-action="select-region" data-index="${i}"`} title="${r.desc}">
       <span class="idx">${String(i + 1).padStart(2, '0')}</span>
       <span class="nm">${r.name}</span>
       <span class="el">${r.hanja} · ${r.element}</span>
@@ -335,7 +339,8 @@ export function updateBattle(state) {
       }
       frame?.classList.toggle('is-boss', !!C.boss);
     } else if (img) {
-      frame.innerHTML = `<span class="enemy-sigil" id="bt-sigil">${ELEMENTS[enemy.element].hanja}</span>`;
+      const sigilHtml = `<span class="enemy-sigil" id="bt-sigil">${ELEMENTS[enemy.element].hanja}</span>`;
+      if (frame.innerHTML !== sigilHtml) frame.innerHTML = sigilHtml;
       frame.classList.remove('is-boss');
     } else if (sigil) {
       sigil.textContent = ELEMENTS[enemy.element].hanja;
@@ -343,12 +348,13 @@ export function updateBattle(state) {
 
     const tags = document.getElementById('bt-tags');
     if (tags) {
-      tags.innerHTML = `
+      const tagsHtml = `
         <span class="chip is-element" style="--el-color:${ELEMENTS[enemy.element].color}">${enemy.element} ${ELEMENTS[enemy.element].hanja}</span>
         ${C.boss ? `<span class="chip is-cinnabar">보스</span>` : ''}
         ${C.elite ? '<span class="chip">정예</span>' : ''}
         ${C.boss && C.trait && BOSS_TRAITS[C.trait] ? `<span class="chip">${BOSS_TRAITS[C.trait].desc}</span>` : ''}
       `;
+      if (tags.innerHTML !== tagsHtml) tags.innerHTML = tagsHtml;
     }
   } else {
     name.textContent = '적을 기다리는 중';
@@ -365,9 +371,10 @@ export function updateBattle(state) {
   if (spellWrap) {
     const learned = SPELLS.filter((s) => (state.player.spells.levels[s.id] || 0) > 0);
     if (!learned.length) {
-      spellWrap.innerHTML = '<p class="hint">아직 익힌 법술이 없다. 법술 화면에서 습득하라.</p>';
+      const emptyHtml = '<p class="hint">아직 익힌 법술이 없다. 법술 화면에서 습득하라.</p>';
+      if (spellWrap.innerHTML !== emptyHtml) spellWrap.innerHTML = emptyHtml;
     } else {
-      spellWrap.innerHTML = learned
+      const spellsHtml = learned
         .map((s) => {
           const cdLeft = Math.max(0, (C.cooldowns[s.id] || 0) - Date.now());
           const ratio = cdLeft > 0 ? cdLeft / (s.cd * 1000) : 0;
@@ -379,6 +386,8 @@ export function updateBattle(state) {
           </div>`;
         })
         .join('');
+      // 쿨타임 게이지는 매 틱 값이 바뀌지만 구조는 같다 — 구조가 변했을 때만 다시 그린다.
+      if (spellWrap.innerHTML !== spellsHtml) spellWrap.innerHTML = spellsHtml;
     }
   }
 

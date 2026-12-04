@@ -21,6 +21,7 @@ import {
   MAIN_DEFAULT,
 } from './ui/shell.js';
 import { renderSubView, updateSubView } from './ui/views-combined.js';
+import { initTips } from './ui/tips.js';
 import { triggerBreakthroughFlash } from './ui/views-cultivate.js';
 import { setFireColor } from './systems/fire-effect.js';
 import { showTitleScreen, isTitleVisible } from './ui/title-screen.js';
@@ -50,6 +51,7 @@ import {
   furnaceMasteryTotal,
   materialCount,
   materialById,
+  regionMaterialProgressText,
   recipeById,
 } from './systems/alchemy.js';
 import {
@@ -331,13 +333,13 @@ function openMonsterCodex(id) {
   if (!m) return;
   const region = REGIONS.find((r) => r.id === m.regionId);
   const kills = state.codex.monsters[id] || 0;
-  const stats = enemyStatsForRegion(m, region, { boss: m.isBoss });
+  const stats = enemyStatsForRegion(m, region, { boss: m.isBoss, star: state.player.star });
   openModal({
     title: `${m.name} <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${m.hanja}</span>`,
     sub: `${region?.name || ''} · ${m.isBoss ? `보스 · ${m.title}` : '요괴'} · 처치 ${kills}회`,
     body: `
       <p class="hint" style="margin-bottom:12px">${m.lore}</p>
-      <p class="hint" style="margin-bottom:12px">전투 수치는 지역 기준으로 고정됩니다. 장비·공법·환생으로 강해지면 상대가 쉬워집니다.</p>
+      <p class="hint" style="margin-bottom:12px">전투 수치는 현재 경지의 소경지(성)에 맞춰 함께 강해집니다. 장비·공법·환생으로 앞서 나가면 상대가 쉬워집니다.</p>
       <div class="kv"><dt>생명</dt><dd class="v">${fmt(stats.maxHp)}</dd></div>
       <div class="kv"><dt>공격</dt><dd class="v">${fmt(stats.atk)}</dd></div>
       <div class="kv"><dt>방어</dt><dd class="v">${fmt(stats.def)}</dd></div>
@@ -607,29 +609,7 @@ function handleAction(action, target) {
       if (!info.atTwelve) { toast('12성에 이르러야 돌파할 수 있다.', 'warn'); break; }
       const cd = state.progress.breakthroughCooldownUntil || 0;
       if (Date.now() < cd) { toast('돌파 쿨다운 중이다.', 'warn'); break; }
-      const mark = (ok) => (ok ? '✅' : '❌');
-      const pillName = info.pillId ? (PILLS[info.pillId]?.name || info.pillId) : '돌파단';
-      openModal({
-        title: '경지 돌파',
-        sub: `${info.nextRealm?.name || ''} · 체크리스트`,
-        body: `<div class="breakthrough-check">
-          <div>${mark(state.player.stones >= info.stone)} 영석 ${fmt(state.player.stones)} / ${fmt(info.stone)}</div>
-          <div>${mark(state.player.spirit >= info.need)} 영력 ${fmt(state.player.spirit)} / ${fmt(info.need)}</div>
-          <div>${mark(info.pillOk)} ${pillName} ${info.pillHave} / ${info.pillQty}</div>
-          ${info.nextCelestGate && !info.gateOwned ? `<div>❌ ${info.nextCelestGate.name}이 닫혀 있다</div>` : ''}
-        </div>
-        <p class="hint">돌파단이 부족하면 연단에서, 영석은 전투·상점에서, 영력은 수련에서 채운다.</p>`,
-        actions: `
-          <button class="btn" type="button" data-action="close-modal">취소</button>
-          <button class="btn btn-seal-fill" type="button" data-action="confirm-breakthrough" ${info.canBreak ? '' : 'disabled'}>돌파한다</button>
-        `,
-      });
-      break;
-    }
-
-    case 'confirm-breakthrough': {
-      if (tribulationActive) break;
-      closeModal();
+      // 준비물 체크리스트는 수련 화면 서사("다음 걸음")에 있다 — 조건이 갖춰지면 바로 연출로 들어간다.
       tribulationActive = true;
       startFlashyTribulation(() => {
         const res = doBreakthrough(state);
@@ -650,7 +630,8 @@ function handleAction(action, target) {
       });
       break;
     }
-
+  
+  
     case 'reincarnate':
       openReincarnation();
       break;
@@ -1010,8 +991,11 @@ function handleAction(action, target) {
 
     case 'alchemy-claim': {
       const res = claimCraft(state, target.dataset.id);
+      // 판정 결과를 톤과 문구로 확실히 구분한다 — 실패는 경고, 대성공은 강조. §연단기획서 6
       if (!res.ok) toast(res.msg, 'warn');
-      else toast(`단약 ${res.qty}개 수령${res.outcome === 'great' ? ' · 대성공!' : ''}`, 'good');
+      else if (res.outcome === 'fail') toast(`${res.pillName || '단약'} 제작 실패 — 단약을 얻지 못했다.`, 'warn');
+      else if (res.outcome === 'great') toast(`${res.pillName || '단약'} ${res.qty}개 수령 — 대성공!`, 'good');
+      else toast(`${res.pillName || '단약'} ${res.qty}개 수령 — 성공`, 'good');
       renderActiveView();
       break;
     }
@@ -1424,6 +1408,7 @@ function boot() {
 
   // 타이틀 화면: 새 세션이거나 캐릭터 미선택 시
   window.__gameState = state;
+  initTips(() => window.__gameState || state);
   window.__saveState = () => { if (resetting) return; writeSave(window.__gameState || state); };
   window.__createInitialState = createInitialState;
   window.__writeSave = writeSave;

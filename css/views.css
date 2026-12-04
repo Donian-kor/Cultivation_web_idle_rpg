@@ -2747,6 +2747,25 @@
   color: var(--cinnabar);
   line-height: 1.1;
 }
+/* 보유 도행·기억 조각 — 가운데 여백 없이 좌우로 붙여 배열 */
+.dao-hero { flex-wrap: wrap; }
+.dao-pair { display: flex; gap: 0; }
+.dao-pair .dao-cell { padding: 0 14px; }
+.dao-pair .dao-cell + .dao-cell { border-left: 1px solid var(--line); }
+/* 환생·보유 도행·기억 조각 — 같은 카드 UI(라벨 → 큰 숫자 → 작은 보조) */
+.dao-cell { padding: 0 14px; }
+.dao-label { font-family: var(--serif); font-size: 12px; letter-spacing: 0.08em; color: var(--ink-faint); margin-bottom: 2px; }
+.dao-label small { color: var(--ink-ghost); }
+.dao-value small { font-size: 14px; color: var(--ink-faint); margin-left: 2px; }
+.dao-sub { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+/* 이번 생의 정산 — 제목 라벨 + 가로 3칸 */
+.settle-inline { display: flex; flex-direction: column; gap: 4px; margin-left: auto; }
+.settle-title { font-family: var(--serif); font-size: 12px; letter-spacing: 0.08em; color: var(--ink-faint); text-align: right; }
+.settle-cells { display: flex; gap: 0; }
+.settle-cell { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 2px 10px; min-width: 0; white-space: nowrap; text-align: right; }
+.settle-cell + .settle-cell { border-left: 1px solid var(--line-soft); }
+.settle-cell span { font-size: 11px; color: var(--ink-faint); }
+.settle-cell b { font-family: var(--serif); font-size: 14px; }
 
 /* ── 기연 · 오늘의 수련 · 동부 ───────────────────── */
 
@@ -3840,6 +3859,25 @@ body {
 .alchemy-mat.is-short { color: var(--cinnabar); }
 .badge { display: inline-block; border: 1px solid var(--line); border-radius: 2px; padding: 0 5px; font-size: 10px; color: var(--ink-faint); }
 .alchemy-queue-row { padding: 8px 0; border-bottom: 1px solid var(--line-soft); display: grid; gap: 5px; }
+/* 내실의 유산 — 분류(장비·공법·동부)를 가로로 나열하고, 각 분류 아래 품목을 세로로 정렬 */
+.inh-groups { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-top: 8px; }
+.inh-group { flex: 1 1 140px; min-width: 0; }
+.inh-group-label { font-family: var(--serif); font-size: 12px; letter-spacing: 0.08em; color: var(--ink-faint); margin-bottom: 4px; }
+.inh-group-label small { color: var(--ink-ghost); }
+.inh-group-btns { display: flex; flex-direction: column; gap: 6px; }
+.inh-group-btns .btn { width: 100%; justify-content: center; }
+/* 비활성 버튼·UI — 마우스를 올리면 이유를 팝업으로 */
+.ui-tip {
+  position: fixed; z-index: 10005; max-width: 280px;
+  padding: 6px 10px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink); font-family: var(--serif); font-size: 12px; line-height: 1.6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none;
+}
+/* 제작 판정 결과 배지 — 실패(주사)·성공(옥)·대성공(금) */
+.alchemy-result { display: inline-block; margin-right: 6px; padding: 1px 7px; border: 1px solid var(--line); font-family: var(--serif); font-size: 11px; letter-spacing: 0.08em; vertical-align: 1px; }
+.alchemy-result.is-fail { color: var(--cinnabar); border-color: var(--cinnabar); background: rgba(163, 51, 39, 0.08); }
+.alchemy-result.is-success { color: var(--jade); border-color: var(--jade); background: rgba(63, 95, 82, 0.1); }
+.alchemy-result.is-great { color: var(--gold); border-color: var(--gold); background: rgba(168, 130, 60, 0.14); }
 .alchemy-queue-row:last-child { border-bottom: 0; }
 /* 도감 — 지역 블록 하단의 재료 발견 현황 */
 .codex-materials { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line-soft); }

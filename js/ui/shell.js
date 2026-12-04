@@ -134,8 +134,14 @@ export function updateTopbar(state) {
   for (const r of RESOURCES) {
     const el = document.getElementById(`res-${r.id}`);
     if (!el) continue;
-    if (r.perSec) el.innerHTML = `${fmt(values[r.id] || 0)}<small>/초</small>`;
-    else el.textContent = fmt(values[r.id] || 0);
+    const text = fmt(values[r.id] || 0);
+    // /초 같은 꼬리표는 그대로 두고 숫자 텍스트 노드만 고친다 — 틱마다 innerHTML을 다시 그리지 않는다.
+    const node = el.firstChild;
+    if (node && node.nodeType === 3) {
+      if (node.nodeValue !== text) node.nodeValue = text;
+    } else if (el.textContent !== text) {
+      el.textContent = text;
+    }
   }
 }
 
@@ -164,7 +170,7 @@ export function renderLedger(state) {
 
   const avatar = p.avatar === 'female' ? 'female' : 'male';
 
-  refs.ledger.innerHTML = `
+  const ledgerHtml = `
     <div class="ledger-block">
       <div class="realm-card">
         <div class="ledger-avatar">
@@ -223,6 +229,7 @@ export function renderLedger(state) {
       <p class="hint">${realm.desc}</p>
     </div>
   `;
+  patchElement(refs.ledger, ledgerHtml);
 }
 
 export function updateLedger(state) {
@@ -244,8 +251,86 @@ export function updateLedger(state) {
 }
 
 export function setWorkspace(html) {
-  refs.workspace.innerHTML = html;
-  refs.workspace.scrollTop = 0;
+  const ws = refs.workspace;
+  const top = ws.scrollTop;
+  const left = ws.scrollLeft;
+  const winTop = window.scrollY; // 모바일 — 창 스크롤
+
+  // 같은 내용이면 손대지 않는다 — 변한 게 없는 재렌더는 깜빡임 자체가 없다.
+  if (ws.innerHTML === html) return;
+
+  // 루트 태그가 같으면 화면이 바뀌어도 바뀐 노드만 고친다 — 통째로 다시 그리지 않는다.
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html.trim();
+  const newRoots = [...tpl.content.childNodes];
+  const oldRoots = [...ws.childNodes];
+  if (oldRoots.length === 1 && newRoots.length === 1
+      && oldRoots[0].nodeType === 1 && newRoots[0].nodeType === 1
+      && oldRoots[0].tagName === newRoots[0].tagName) {
+    patchNode(oldRoots[0], newRoots[0]);
+  } else {
+    ws.innerHTML = html;
+  }
+
+  // 어떤 동작에서도 스크롤을 맨 위로 튀기지 않는다 — 재렌더·화면 전환 모두 위치를 지킨다.
+  ws.scrollTop = top;
+  ws.scrollLeft = left;
+  window.scrollTo(0, winTop);
+}
+
+/* ── DOM 패치 — outerHTML이 같은 노드는 그대로 둔다 ── */
+
+function syncAttributes(target, source) {
+  for (const attr of [...target.attributes]) {
+    if (!source.hasAttribute(attr.name)) target.removeAttribute(attr.name);
+  }
+  for (const attr of source.attributes) {
+    if (target.getAttribute(attr.name) !== attr.value) target.setAttribute(attr.name, attr.value);
+  }
+}
+
+function patchNode(oldNode, newNode) {
+  if (oldNode.nodeType !== 1) {
+    if (oldNode.nodeValue !== newNode.nodeValue) oldNode.nodeValue = newNode.nodeValue;
+    return;
+  }
+  if (oldNode.outerHTML === newNode.outerHTML) return; // 변한 게 없다 — 손대지 않는다
+  syncAttributes(oldNode, newNode);
+  patchChildren(oldNode, newNode);
+}
+
+// 하나의 요소를 html 문자열로 최소한만 고친다 — 내용이 같으면 아무 것도 하지 않는다.
+// 단일 루트(같은 태그)면 요소 속성까지 맞추고, 여러 루트면 자식만 맞춘다.
+export function patchElement(target, html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html.trim();
+  const first = tpl.content.firstElementChild;
+  const singleRoot = first && !first.nextSibling && first.tagName === target.tagName;
+  if (singleRoot) {
+    syncAttributes(target, first);
+    patchChildren(target, first);
+  } else {
+    patchChildren(target, tpl.content);
+  }
+}
+
+function patchChildren(oldParent, newParent) {
+  const oldKids = [...oldParent.childNodes];
+  const newKids = [...newParent.childNodes];
+  const count = Math.max(oldKids.length, newKids.length);
+  for (let i = 0; i < count; i += 1) {
+    const o = oldKids[i];
+    const n = newKids[i];
+    if (o && !n) { o.remove(); continue; }
+    if (!o && n) { oldParent.appendChild(n); continue; }
+    if (o.nodeType !== n.nodeType) { o.replaceWith(n); continue; }
+    if (o.nodeType === 1) {
+      if (o.tagName !== n.tagName) { o.replaceWith(n); continue; }
+      patchNode(o, n);
+    } else if (o.nodeValue !== n.nodeValue) {
+      o.nodeValue = n.nodeValue;
+    }
+  }
 }
 
 export function getWorkspace() {

@@ -27,6 +27,25 @@ export function regionMaterialOf(regionId) {
   return MATERIAL_LIST.find((m) => m.kind === 'region' && m.region === regionId) || null;
 }
 
+export const PITY_KILLS = MATERIALS.pityKills || 0;
+
+// 해당 지역의 다음 Pity 보장까지 남은 킬 수
+export function pityRemaining(state, regionId) {
+  if (!PITY_KILLS) return 0;
+  const count = state.alchemy?.pity?.[regionId] || 0;
+  return Math.max(0, PITY_KILLS - count);
+}
+
+// 돌파단 레시피의 지역 특수재료 수집 진행 문구 (예: "청석 1/3 · 보장까지 87킬")
+export function regionMaterialProgressText(state, recipeId) {
+  const recipe = recipeById(recipeId);
+  if (!recipe || recipe.kind !== 'breakthrough' || !recipe.regionMaterial) return '';
+  const material = materialById(recipe.regionMaterial);
+  const have = materialCount(state, recipe.regionMaterial);
+  const left = pityRemaining(state, material?.region);
+  return `${material?.name || recipe.regionMaterial} ${have}/${recipe.regionQty} · 보장까지 ${left}킬`;
+}
+
 export function elementOfRegion(regionId) {
   const mapped = MATERIALS.regionElements[regionId];
   if (mapped) return mapped;
@@ -47,8 +66,10 @@ export function grantMaterial(state, id, qty = 1, reason = '') {
   state.alchemy = state.alchemy || {};
   state.alchemy.materials = state.alchemy.materials || {};
   state.alchemy.discovered = state.alchemy.discovered || {};
+  const first = !(state.alchemy.discovered[id] > 0);
   state.alchemy.materials[id] = materialCount(state, id) + amount;
   state.alchemy.discovered[id] = (state.alchemy.discovered[id] || 0) + amount;
+  if (first) pushLog('loot', `도감 — ${MATERIALS.items[id].name}(${MATERIALS.items[id].hanja})을 처음 발견했다.`);
   if (reason) pushLog('loot', `${reason} — ${MATERIALS.items[id].name} ${amount}개 획득.`);
   return amount;
 }
@@ -77,17 +98,34 @@ export function dropMaterials(state, region, { boss = false, elite = false } = {
     element = pick(ELEMENT_IDS, rng); // 중립 지역은 5속성 중 하나
   }
   if (element && rng() < MATERIALS.drop.element) {
-    const material = pick(materialsOf(element, rollGrade(rng)), rng);
+    const grade = rollGrade(rng);
+    const material = pick(materialsOf(element, grade), rng);
     if (material) {
-      grantMaterial(state, material.id, 1);
+      // 저등급 오행 재료는 여러 개씩 — 지역 특수재료(1%)와 희소성 차이를 확실히 벌린다. §연단기획서 3
+      const qty = MATERIALS.drop.quantityByGrade?.[grade] || 1;
+      grantMaterial(state, material.id, qty);
       gains.push(material.id);
     }
   }
   const local = regionMaterialOf(regionId);
+  // Pity — 같은 지역에서 pityKills 킬이면 무조건 1개. 자연 드랍 시 카운터 리셋. (평균 속도는 유지, 불운만 캡)
+  state.alchemy.pity = state.alchemy.pity || {};
+  const pityKills = MATERIALS.pityKills || 0;
+  state.alchemy.pity[regionId] = (state.alchemy.pity[regionId] || 0) + 1;
+  let localGained = false;
   if (local && rng() < MATERIALS.drop.region) {
     grantMaterial(state, local.id, 1);
     gains.push(local.id);
+    pushLog('loot', `✦ ${local.name}(${local.hanja}) — ${region.name}의 희귀 재료를 발견했다.`);
+    localGained = true;
   }
+  if (local && !localGained && pityKills > 0 && state.alchemy.pity[regionId] >= pityKills) {
+    grantMaterial(state, local.id, 1);
+    gains.push(local.id);
+    pushLog('loot', `보장 — 오랜 사냥 끝에 ${local.name}을 손에 넣었다.`);
+    localGained = true;
+  }
+  if (local && localGained) state.alchemy.pity[regionId] = 0;
   const realm = Math.max(0, (region.tier || 1) - 1);
   const parts = MATERIAL_LIST.filter((m) => m.kind === 'furnace' && (m.realm || 0) <= realm);
   if (parts.length && rng() < MATERIALS.drop.furnacePart) {
@@ -430,9 +468,12 @@ export function claimCraft(state, id) {
   state.alchemy.furnace.durability = Math.max(0, state.alchemy.furnace.durability - FURNACE.durability.finishCost * 100);
   state.alchemy.craftQueue.splice(index, 1);
   const pill = PILLS[job.pillId];
-  pushLog('loot', `${pill?.name || '단약'} 수령 — ${qty}개${job.result.outcome === 'great' ? ' (대성공)' : ''}.`);
+  const pillName = pill?.name || '단약';
+  // 판정 결과를 로그에서도 확실히 구분한다. §연단기획서 6
+  if (job.result.outcome === 'fail') pushLog('loot', `${pillName} 제작 실패 — 단약을 얻지 못했다.`);
+  else pushLog('loot', `${pillName} 수령 — ${qty}개${job.result.outcome === 'great' ? ' (대성공)' : ''}.`);
   hooks.render?.();
-  return { ok: true, qty, outcome: job.result.outcome };
+  return { ok: true, qty, outcome: job.result.outcome, pillName };
 }
 
 export function cancelCraft(state, id) {
