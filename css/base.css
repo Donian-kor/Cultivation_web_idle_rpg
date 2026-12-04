@@ -28,7 +28,7 @@
   /* 셸 치수 */
   --topbar-h: 64px;
   --dock-h: 120px;
-  --rail-w: 76px;
+  --rail-w: 92px;
   --ledger-w: 280px;
 
   --serif: 'Gowun Batang', 'Nanum Myeongjo', 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
@@ -379,10 +379,20 @@ img {
 }
 
 .tab-hanja {
-  font-family: var(--serif);
-  font-size: 21px;
-  line-height: 1.05;
-  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.tab-hanja-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0) opacity(0.52);
+  transition: filter 0.22s var(--ease), transform 0.22s var(--ease);
 }
 
 .tab-name {
@@ -391,16 +401,20 @@ img {
   color: var(--ink-faint);
 }
 
-.tab:hover .tab-hanja {
-  color: var(--ink);
+.tab:hover .tab-hanja-img {
+  filter: invert(16%) sepia(58%) saturate(3200%) hue-rotate(348deg) brightness(82%) contrast(112%);
+}
+
+.tab:hover .tab-dot {
+  border-color: var(--cinnabar);
 }
 
 .tab.is-active {
   color: var(--ink);
 }
 
-.tab.is-active .tab-hanja {
-  color: var(--cinnabar);
+.tab.is-active .tab-hanja-img {
+  filter: brightness(0) opacity(1);
 }
 
 .tab.is-active .tab-dot {
@@ -766,7 +780,7 @@ img {
 /* 1600보다 작은 PC 창: 글자는 그대로 두고 여백·폭만 줄인다 */
 @media (max-width: 1500px) {
   :root {
-    --rail-w: 64px;
+    --rail-w: 78px;
     --ledger-w: 252px;
     --dock-h: 116px;
   }
@@ -783,7 +797,7 @@ img {
 
 @media (max-width: 1180px) {
   :root {
-    --rail-w: 60px;
+    --rail-w: 74px;
     --ledger-w: 232px;
   }
 }
@@ -880,7 +894,8 @@ img {
   }
 
   .tab-hanja {
-    font-size: 16px;
+    width: 30px;
+    height: 30px;
   }
 
   .tab-name {
