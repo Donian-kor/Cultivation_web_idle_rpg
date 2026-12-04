@@ -1,6 +1,20 @@
 /* 선로(仙路) — 한지 바탕 · 셸 그리드 · 타이포그래피 */
 
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@font-face {
+  font-family: 'Ssolmwe Kim Daegeon';
+  src: url('../fonts/SsolmweKimDaegeon-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Gowun Batang';
+  src: url('../fonts/GowunBatang-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* 한지와 먹 — 글자는 모두 또렷한 검정(사용자 요청: 회색 계열 제거) */
@@ -32,8 +46,9 @@
   --ledger-w: 280px;
 
   --serif: 'Gowun Batang', 'Nanum Myeongjo', 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
-  --sans: 'Gowun Dodum', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --mono: 'IBM Plex Mono', 'D2Coding', ui-monospace, monospace;
+  --sans: 'Gowun Batang', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --mono: 'Gowun Batang', ui-monospace, monospace;
+  --display: 'Ssolmwe Kim Daegeon', 'Gowun Batang', serif;
   --radius: 3px;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
@@ -213,6 +228,25 @@ img {
   padding: 1px 4px;
   border: 1px solid var(--line-soft);
   border-radius: 3px;
+}
+
+/* 제목·큰 분류 — 솔뫼 김대건 */
+.brand-title,
+.tab-name,
+.tab-hanja,
+.view-title,
+.panel-title,
+.realm-name,
+.hero-realm-name,
+.ledger-head,
+.modal-title,
+.title-main,
+.title-sub,
+.title-chars,
+.board-post-title,
+.patch-title,
+.patch-version {
+  font-family: var(--display);
 }
 
 .resources {
