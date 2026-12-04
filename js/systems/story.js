@@ -4,8 +4,9 @@
 import { STORY_BEATS } from '../data/story.js';
 import { REALMS, MAX_REALM, MAX_STAR } from '../data/realms.js';
 import { REGIONS } from '../data/regions.js';
-import { spiritNeedFor, breakthroughStoneCost } from '../core/state.js';
-import { canReincarnate } from './progression.js';
+import { PILLS } from '../data/content.generated.js';
+import { spiritNeedFor } from '../core/state.js';
+import { canReincarnate, breakthroughInfo } from './progression.js';
 import { fmt } from '../core/util.js';
 import { pushLog } from '../core/log.js';
 import { record } from './logbook.js';
@@ -105,35 +106,32 @@ export function nextGoal(state) {
     };
   }
 
-  // 12성: 경지 돌파 조건 확인
-  const breakNeed = spiritNeedFor(state, p.realm, MAX_STAR);
-  const stoneCost = breakthroughStoneCost(p.realm);
-  const nextRealm = REALMS[p.realm + 1];
+  // 12성: 경지 돌파 — 준비물(영력·영석·돌파단·천관)을 한 문장 + 짧은 목록으로 안내한다.
+  const info = breakthroughInfo(state);
 
-  if (p.spirit < breakNeed) {
-    return {
-      key: 'break-spirit',
-      view: 'cultivate',
-      label: `돌파 영력 ${fmt(breakNeed - p.spirit)} 더 필요`,
-      reason: `12성에 닿았다. 영력을 ${fmt(breakNeed)}까지 채우면 ${nextRealm?.name || '다음 경지'}의 문이 열린다.`,
-    };
+  const spiritOk = p.spirit >= info.need;
+  const stoneOk = p.stones >= info.stone;
+  const pill = info.pillId ? PILLS[info.pillId] : null;
+
+  // 준비물 목록 — 한 줄에 항목·수량·획득처만.
+  const lines = [
+    `${spiritOk ? '✓' : '✗'} 돌파 영력 ${fmt(p.spirit)} / ${fmt(info.need)} — 수련`,
+    `${stoneOk ? '✓' : '✗'} 영석 ${fmt(p.stones)} / ${fmt(info.stone)} — 전투·보스`,
+  ];
+  if (pill) {
+    lines.push(`${info.pillOk ? '✓' : '✗'} ${pill.name} ${fmt(info.pillHave)} / ${fmt(info.pillQty)} — 연단실`);
   }
-
-  if (p.stones < stoneCost) {
-    const left = stoneCost - p.stones;
-    return {
-      key: 'break-stones',
-      view: 'battle',
-      label: `돌파 영석 ${fmt(left)} 더 필요 — 전투·보스로 모으자`,
-      reason: '경지 돌파에는 영력과 영석이 함께 든다. 요괴를 베고 보스를 토벌하면 영석이 쌓인다.',
-    };
+  if (info.nextCelestGate) {
+    lines.push(info.gateOwned
+      ? `✓ ${info.nextCelestGate.name} — 개방`
+      : `✗ ${info.nextCelestGate.name} — 기억 조각 ${fmt(info.nextCelestGate.cost)}개 · 환생 창`);
   }
 
   return {
     key: 'break',
     view: 'cultivate',
-    label: `경지 돌파 준비 완료 → ${nextRealm?.name || '다음 경지'}`,
-    reason: '영력과 영석이 모두 갖춰졌다. 돌파하면 이야기의 다음 장이 열린다.',
+    label: '경지 돌파에 필요한 재료가 준비되었는지 확인하여라.',
+    reason: lines.join('\n'),
   };
 }
 

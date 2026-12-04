@@ -35,6 +35,7 @@ export function createAlchemyState(now = Date.now()) {
     pillGrades: {},
     craftQueue: [],
     pagesUnlocked: 2,
+    pity: {},
     discovered: {},
     yakjeon: { element: '목', lastCollectAt: 0, lastTickAt: now, progress: 0 },
     furnace: {

@@ -21,7 +21,7 @@ export function showTitleScreen(onStart) {
           ${renderCharSlots(onStart)}
         </div>
         <div class="title-actions">
-          <button class="btn btn-seal-fill title-start" type="button" id="title-start-btn" disabled>수련 시작</button>
+          <button class="btn btn-seal-fill title-start" type="button" id="title-start-btn" disabled data-tip="캐릭터를 먼저 선택하거나 새로 생성하라">수련 시작</button>
         </div>
         <p class="title-hint">캐릭터를 선택하거나 새로 생성하세요 · 최대 3명</p>
       </div>

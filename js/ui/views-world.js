@@ -5,7 +5,7 @@ import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH
 import { PASSIVES, REALMS } from '../data/realms.js';
 import { GONGFA } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
-import { MATERIALS } from '../data/content.generated.js';
+import { MATERIALS, SLOTS } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
@@ -508,7 +508,7 @@ export function renderRuins(state) {
     const on = r.id === shown.id;
     const running = !!active && active.ruinId === r.id;
     return `<button class="ruin-chip ${on ? 'is-active' : ''} ${locked ? 'is-locked' : ''}" type="button"
-      ${locked ? 'disabled' : `data-action="select-ruin" data-id="${r.id}"`} title="${r.desc}">
+      ${locked ? `disabled data-tip="${(REALMS[r.minRealm] || REALMS[0]).name} 경지에서 탐험할 수 있다"` : `data-action="select-ruin" data-id="${r.id}"`} title="${r.desc}">
       <span class="idx">${String(i + 1).padStart(2, '0')}</span>
       <span class="nm">${r.name}</span>
       <span class="el">${r.hanja}${running ? ' · 탐험 중' : ''}</span>
@@ -636,26 +636,39 @@ function inheritanceLabel(state) {
 }
 
 function renderInheritanceOptions(state) {
-  const opts = [];
-  for (const slot of ['weapon', 'armor', 'talisman', 'jade']) {
-    const item = state.equipment[slot];
-    if (item) {
-      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="equipment" data-slot="${slot}">장비: ${item.name}</button>`);
-    }
+  const inh = state.player.inheritance || null;
+  const isSel = (kind, id) => !!inh && inh.kind === kind
+    && (kind === 'equipment' ? inh.slot === id : inh.id === id);
+  const btn = (kind, id, label, sel) =>
+    `<button class="btn btn-sm ${sel ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="${kind}" ${kind === 'equipment' ? `data-slot="${id}"` : `data-id="${id}"`}>${label}</button>`;
+
+  // 섹션별로 묶어서 보여준다 — 장비 · 공법 · 동부
+  const groups = [];
+
+  const eqBtns = [];
+  for (const slot of SLOTS) {
+    const item = state.equipment[slot.id];
+    if (item) eqBtns.push(btn('equipment', slot.id, `${slot.name} · ${item.name}`, isSel('equipment', slot.id)));
   }
-  for (const g of GONGFA) {
-    const lv = state.player.gongfa.levels[g.id] || 0;
-    if (lv > 0) {
-      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="gongfa" data-id="${g.id}">공법: ${g.name} ${lv}단</button>`);
-    }
-  }
-  for (const f of FACILITIES) {
-    const lv = state.cave?.facilities?.[f.id] || 0;
-    if (lv > 0) {
-      opts.push(`<button class="btn btn-sm" type="button" data-action="set-inheritance" data-kind="facility" data-id="${f.id}">동부: ${f.name} ${lv}단</button>`);
-    }
-  }
-  return opts.join('');
+  if (eqBtns.length) groups.push({ label: '장비', hanja: '裝備', btns: eqBtns });
+
+  const gongfaBtns = GONGFA
+    .filter((g) => (state.player.gongfa.levels[g.id] || 0) > 0)
+    .map((g) => btn('gongfa', g.id, `${g.name} ${state.player.gongfa.levels[g.id]}단`, isSel('gongfa', g.id)));
+  if (gongfaBtns.length) groups.push({ label: '공법', hanja: '心法', btns: gongfaBtns });
+
+  const facilityBtns = FACILITIES
+    .filter((f) => (state.cave?.facilities?.[f.id] || 0) > 0)
+    .map((f) => btn('facility', f.id, `${f.name} ${state.cave.facilities[f.id]}단`, isSel('facility', f.id)));
+  if (facilityBtns.length) groups.push({ label: '동부', hanja: '洞府', btns: facilityBtns });
+
+  if (!groups.length) return '<p class="hint">아직 계승할 수 있는 것이 없다 — 장비를 갖추고 공법을 익혀라.</p>';
+
+  return `<div class="inh-groups">${groups.map((g) => `
+    <div class="inh-group">
+      <div class="inh-group-label">${g.label} <small>${g.hanja}</small></div>
+      <div class="inh-group-btns">${g.btns.join('')}</div>
+    </div>`).join('')}</div>`;
 }
 
 export function renderReincarnation(state) {
@@ -711,40 +724,40 @@ export function renderReincarnation(state) {
 
     <div class="dao-hero">
       <div class="seal seal-lg seal-fill">輪</div>
-      <div style="flex:1 1 auto">
-        <div class="hint">보유 도행 · 道行</div>
-        <div class="dao-value">${fmt(state.player.dao)}</div>
+      <div class="dao-cell dao-life">
+        <div class="dao-label"><span>환생</span> <small>還生</small></div>
+        <div class="dao-value">${state.player.reincarnations}<small>회</small></div>
+        <div class="dao-sub">영력 ×${Math.pow(1.04, state.player.reincarnations || 0).toFixed(2)}</div>
       </div>
-      <div style="text-align:right">
-        <div class="hint">기억 조각 · 記憶</div>
-        <div class="dao-value">${fmt(state.stats.fragments || 0)}</div>
+      <div class="dao-pair">
+        <div class="dao-cell">
+          <div class="dao-label">보유 도행 <small>道行</small></div>
+          <div class="dao-value">${fmt(state.player.dao)}</div>
+        </div>
+        <div class="dao-cell">
+          <div class="dao-label">기억 조각 <small>記憶</small></div>
+          <div class="dao-value">${fmt(state.stats.fragments || 0)}</div>
+        </div>
       </div>
-      <div style="text-align:right">
-        <div class="hint">환생 ${state.player.reincarnations}회</div>
-        <div class="mono" style="font-size:12px">영력 ×${Math.pow(1.04, state.player.reincarnations || 0).toFixed(2)}</div>
+      <div class="settle-inline">
+        <div class="settle-title">이번 생의 정산</div>
+        <div class="settle-cells">
+          <div class="settle-cell"><span>도행</span><b class="cinnabar">+${fmt(gain)}</b></div>
+          <div class="settle-cell"><span>기억 조각</span><b class="cinnabar">+${fmt(fragGain)}개</b></div>
+          <div class="settle-cell"><span>수명 잔여</span><b>${remainYears.toLocaleString('ko-KR')}년</b></div>
+        </div>
       </div>
     </div>
 
-    <div class="reinc-grid">
-      <div class="reinc-card">
-        <div class="reinc-card-head">이번 생의 정산</div>
-        <div class="reinc-rows">
-          <div class="kv"><dt>환생 시 도행</dt><dd class="v cinnabar">+${fmt(gain)}</dd></div>
-          <div class="kv"><dt>환생 시 기억 조각</dt><dd class="v cinnabar">+${fmt(fragGain)}개</dd></div>
-          <div class="kv"><dt>이번 생 수명 잔여</dt><dd class="v">${remainYears.toLocaleString('ko-KR')}년</dd></div>
-        </div>
-        <p class="hint" style="margin:6px 0 0">자발적 윤회는 남은 수명을 버린다 — 대신 다음 생의 밑천이 된다.</p>
-      </div>
-      <div class="reinc-card">
-        <div class="reinc-card-head">내실의 유산 <span>遺産</span></div>
+    <div class="reinc-card" style="margin-top:12px">
+      <div class="reinc-card-head">내실의 유산 <span>遺産</span></div>
         <p class="hint" style="margin:0 0 6px">환생 시 <b>딱 1개</b>만 다음 생으로 계승한다.</p>
-        <div class="btn-row" style="flex-wrap:wrap">
+        <div class="btn-row" style="margin-bottom:6px">
           <button class="btn btn-sm ${!state.player.inheritance ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="none">계승 안 함</button>
-          ${renderInheritanceOptions(state)}
         </div>
+        ${renderInheritanceOptions(state)}
         <p class="hint" style="margin:8px 0 0">현재 계승: <b>${inheritanceLabel(state)}</b></p>
       </div>
-    </div>
 
     <div class="reinc-card" style="margin-top:12px">
       <div class="reinc-card-head">도인 트리 <span>道印</span> <small class="hint">— 도행으로 사는 영구 인장 · 환생 후에도 유지 · 보유 도행 ${fmt(dao)}</small></div>
