@@ -1,12 +1,12 @@
 // 수련 화면 · 전투 화면
 
-import { computeStats, spiritNeedFor, breakthroughStoneCost } from '../core/state.js';
+import { computeStats, spiritNeedFor } from '../core/state.js';
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
 import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
-import { daoGainFor, cultivateReady, cultivateCooldownRemaining, hasGate } from '../systems/progression.js';
+import { daoGainFor, cultivateReady, cultivateCooldownRemaining, hasGate, breakthroughInfo } from '../systems/progression.js';
 import { storySnapshot } from '../systems/story.js';
 import { showFire, hideFire } from '../systems/fire-effect.js';
 
@@ -143,8 +143,8 @@ export function updateCultivate(state) {
   }
   const breakBtn = document.getElementById('cv-break');
   if (breakBtn) {
-    const info = p.star >= MAX_STAR && p.realm < MAX_REALM;
-    breakBtn.disabled = !(info && p.spirit >= spiritNeedFor(state, p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm));
+    const bt = breakthroughInfo(state);
+    breakBtn.disabled = !(bt.atTwelve && !bt.isMax && bt.canBreak);
     breakBtn.textContent = p.realm >= MAX_REALM ? '도조의 끝' : p.star >= MAX_STAR ? '경지 돌파' : '12성 필요';
   }
 
@@ -153,7 +153,7 @@ export function updateCultivate(state) {
   if (art) {
     const isBreakthrough = p.star >= MAX_STAR && p.realm < MAX_REALM;
     const isFlash = Date.now() < breakthroughFlashUntil;
-    const isReady = isBreakthrough && p.spirit >= spiritNeedFor(state, p.realm, MAX_STAR) && p.stones >= breakthroughStoneCost(p.realm);
+    const isReady = isBreakthrough && breakthroughInfo(state).canBreak;
     art.classList.toggle('is-breakthrough', isBreakthrough);
     art.classList.toggle('is-breakthrough-flash', isFlash);
     art.classList.toggle('is-breakthrough-ready', isReady);

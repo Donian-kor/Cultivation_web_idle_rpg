@@ -577,11 +577,31 @@ function handleAction(action, target) {
       const info = breakthroughInfo(state);
       if (info.isMax) { toast('이미 도조의 끝에 섰다.', 'warn'); break; }
       if (!info.atTwelve) { toast('12성에 이르러야 돌파할 수 있다.', 'warn'); break; }
-      if (state.player.spirit < info.need) { toast('영력이 부족하다.', 'warn'); break; }
-      if (state.player.stones < info.stone) { toast('영석이 부족하다.', 'warn'); break; }
       const cd = state.progress.breakthroughCooldownUntil || 0;
       if (Date.now() < cd) { toast('돌파 쿨다운 중이다.', 'warn'); break; }
+      const mark = (ok) => (ok ? '✅' : '❌');
+      const pillName = info.pillId ? (PILLS[info.pillId]?.name || info.pillId) : '돌파단';
+      openModal({
+        title: '경지 돌파',
+        sub: `${info.nextRealm?.name || ''} · 체크리스트`,
+        body: `<div class="breakthrough-check">
+          <div>${mark(state.player.stones >= info.stone)} 영석 ${fmt(state.player.stones)} / ${fmt(info.stone)}</div>
+          <div>${mark(state.player.spirit >= info.need)} 영력 ${fmt(state.player.spirit)} / ${fmt(info.need)}</div>
+          <div>${mark(info.pillOk)} ${pillName} ${info.pillHave} / ${info.pillQty}</div>
+          ${info.nextCelestGate && !info.gateOwned ? `<div>❌ ${info.nextCelestGate.name}이 닫혀 있다</div>` : ''}
+        </div>
+        <p class="hint">돌파단이 부족하면 연단에서, 영석은 전투·상점에서, 영력은 수련에서 채운다.</p>`,
+        actions: `
+          <button class="btn" type="button" data-action="close-modal">취소</button>
+          <button class="btn btn-seal-fill" type="button" data-action="confirm-breakthrough" ${info.canBreak ? '' : 'disabled'}>돌파한다</button>
+        `,
+      });
+      break;
+    }
 
+    case 'confirm-breakthrough': {
+      if (tribulationActive) break;
+      closeModal();
       tribulationActive = true;
       startFlashyTribulation(() => {
         const res = doBreakthrough(state);
