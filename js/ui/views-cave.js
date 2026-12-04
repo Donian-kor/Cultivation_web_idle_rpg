@@ -1,9 +1,25 @@
-// 동부(洞府) 화면 — 시설 확장
+// 동부(洞府) 화면 — 시설 확장 · 약전 채집
 // 연단(鍊丹) 화면은 js/ui/views-alchemy.js 로 분리되어 있다.
 
 import { FACILITIES } from '../data/cave.js';
+import { MATERIALS } from '../data/content.generated.js';
 import { facilityCost } from '../systems/cave.js';
+import { ELEMENT_IDS, collectYakjeon, setYakjeonElement } from '../systems/alchemy.js';
 import { fmt } from '../core/util.js';
+
+const ELEMENT_COLOR = Object.fromEntries(MATERIALS.elements.map((e) => [e.id, e.color]));
+
+// 약전 — 1~4급 수동 채집, 5급+ 자동. 채집할 오행을 고른다.
+function yakjeonControls(state) {
+  const level = state.cave.facilities.yakjeon || 0;
+  if (level < 1) return '<p class="hint">약전을 지으면 오행 재료를 거둘 수 있다.</p>';
+  const element = state.alchemy?.yakjeon?.element || '목';
+  const chips = ELEMENT_IDS.map((el) => `<button class="chip is-element ${element === el ? 'is-active' : ''}" style="--el-color:${ELEMENT_COLOR[el]}" type="button" data-action="alchemy-element" data-id="${el}" aria-label="${el} 약전">${el}</button>`).join('');
+  const action = level > 4
+    ? '<span class="hint">자동 채집 중 — 시간이 지나면 재료가 쌓인다(오프라인 포함).</span>'
+    : `<button class="btn btn-sm" type="button" data-action="alchemy-collect">${element} 재료 채집</button>`;
+  return `<div class="yakjeon-controls"><div class="alchemy-elements">${chips}</div>${action}</div>`;
+}
 
 export function renderCave(state) {
   const facilities = FACILITIES.map((f) => {
@@ -14,6 +30,7 @@ export function renderCave(state) {
       <div class="facility-info">
         <div class="facility-name">${f.name} <small>${f.hanja} · ${lv}${f.max ? `/${f.max}` : ''}급</small></div>
         <div class="hint">${f.desc} — ${f.effect}</div>
+        ${f.id === 'yakjeon' ? yakjeonControls(state) : ''}
       </div>
       ${maxed
         ? '<span class="hint">최고급 도달</span>'

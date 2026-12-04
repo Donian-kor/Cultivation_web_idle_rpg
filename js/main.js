@@ -54,6 +54,8 @@ import {
   setAlchemyKind,
   setAlchemyRecipe,
   setAlchemyGrade,
+  setAlchemyStoredPill,
+  setAlchemyStorePage,
   alchemySelected,
 } from './ui/views-alchemy.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
@@ -964,6 +966,18 @@ function handleAction(action, target) {
 
     case 'alchemy-kind': {
       setAlchemyKind(target.dataset.kind);
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-select-pill': {
+      setAlchemyStoredPill(target.dataset.id);
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-store-page': {
+      setAlchemyStorePage(target.dataset.page);
       renderActiveView();
       break;
     }
