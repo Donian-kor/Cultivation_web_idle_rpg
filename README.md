@@ -78,7 +78,10 @@ npm run serve
 ├── favicon.png
 ├── icon-192.png
 ├── icon-512.png
-├── package.json            실행 스크립트
+├── package.json            실행 스크립트 · 버전(1.4.0-alpha)
+├── README.md
+├── .gitignore
+├── .nojekyll
 │
 ├── css/                    스타일
 │   ├── base.css            변수 · 타이포 · 레이아웃 · 한지 질감 · 천겁 연출
@@ -86,19 +89,32 @@ npm run serve
 │   ├── title.css           타이틀 화면 · 아바타 · 장부
 │   └── views.css           화면별 배치
 │
+├── data/
+│   └── content/            게임 데이터 JSON (balance · furnace · gongfa · items · materials · pills · rarities · recipes · resources · slots · spells · yakjeon)
+│
 ├── js/
 │   ├── main.js             부트스트랩 · 게임 루프 · 액션 디스패치
-│   ├── core/               상태 · 저장 · 기록 · 런타임 · 유틸 · 사운드
-│   ├── data/               경지 · 지역(39) · 공법/법술 · item · 기연 · 동부
-│   ├── systems/            수련 · 전투 · 경제 · 연단 · 세계 · 기연 · 일일 · 동부 · 기록 · 그래프 · 검증
-│   └── ui/                 셸 · 수련/전투 · 성장 · 연단 · 세계 · 기연 · 일일 · 동부 · 기록 · 그래프 · 시스템 · 통합뷰
+│   ├── tribulation-fx.js   천겁 연출
+│   ├── core/               audio · log · runtime · save · state · util · version
+│   ├── data/               cave · content.generated · daeins · events · items · patches · realms · regions · story · techniques · world
+│   ├── systems/            alchemy · cave · combat · daily · devtools · economy · events · fire-effect · graph · logbook · progression · story · world
+│   ├── ui/                 pager · shell · tips · title-screen · views-alchemy · views-cave · views-combined · views-cultivate · views-daily · views-events · views-graph · views-growth · views-logbook · views-patches · views-share · views-system · views-world
+│   └── vendor/             three.module.js · THREE-LICENSE.txt
 │
 ├── img/                    게임 이미지
-│   ├── *.webp              배경 · 보스 · 주인공 · 타이틀
-│   ├── lightning/          번개 이펙트 프레임 (frame01~18)
-│   └── monsters/           지역별 몬스터·보스 초상 156장 (r0~r38)
+│   ├── *.webp / *.png      배경 · 보스 · 주인공 · 타이틀 · 아바타
+│   ├── fabao/              법보·재료 이미지 119장
+│   ├── lightning/          번개 이펙트 프레임 28장 (frame01~18 + 원본)
+│   ├── monsters/           지역별 몬스터·보스 초상 156장 (r0~r38)
+│   ├── npc/                NPC 초상 45장
+│   ├── sect/               문파 이미지 6장
+│   └── yaodonglu/          약동로 이미지 7장
 │
-└── docs/                   기획서·검토 문서 (참고용, 게임 실행과 무관)
+├── dist/                   배포용 정적 파일 (index.html · css · js · img · sw.js 등)
+├── docs/                   기획서·검토 문서 (참고용, 게임 실행과 무관)
+├── output/                 생성물/출력 폴더
+├── scripts/                build.mjs · gen-content.mjs
+└── tests/                  alchemy · cave-cap · daeins · fragments · life-pill · lifespan · regressions 테스트
 ```
 
 ## 개발·디버그
