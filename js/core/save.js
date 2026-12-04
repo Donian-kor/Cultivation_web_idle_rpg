@@ -266,6 +266,7 @@ function sanitizeState(parsed) {
   furnace.durability = finiteNumber(furnace.durability, furnaceDefaults.durability, 0, 100);
   furnace.precision = finiteNumber(furnace.precision, 0, 0, Math.max(FURNACE.precision.commonMax, FURNACE.precision.breakthroughMax));
   furnace.mastery = sanitizeNumberMap(furnace.mastery, MATERIALS.elements.map((element) => element.id));
+  furnace.masteryRewarded = sanitizeNumberMap(furnace.masteryRewarded, MATERIALS.elements.map((element) => element.id));
   furnace.lastTickAt = finiteNumber(furnace.lastTickAt, Date.now());
   const yakjeon = alchemy.yakjeon;
   yakjeon.element = MATERIALS.elements.some((e) => e.id === yakjeon.element) ? yakjeon.element : '목';

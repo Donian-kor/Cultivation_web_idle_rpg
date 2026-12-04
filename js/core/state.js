@@ -43,6 +43,7 @@ export function createAlchemyState(now = Date.now()) {
       durability: 100,
       precision: 0,
       mastery,
+      masteryRewarded: {},
       lastTickAt: now,
     },
     shop: { stock: {}, stockDate: '', cooldownUntil: {} },

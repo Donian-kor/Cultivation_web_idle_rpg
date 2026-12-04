@@ -95,7 +95,13 @@ export function dropMaterials(state, region, { boss = false, elite = false } = {
     grantMaterial(state, part.id, 1);
     gains.push(part.id);
   }
-  void boss; void elite;
+  // 보스는 가마 부품을 한 번 더 판정한다 — 주간·정비 의뢰 보상은 후속 확장 슬롯. §연단기획서 4.3.5
+  if (boss && parts.length && rng() < MATERIALS.drop.furnacePart) {
+    const part = pick(parts, rng);
+    grantMaterial(state, part.id, 1);
+    gains.push(part.id);
+  }
+  void elite;
   if (gains.length) hooks.renderStats?.();
   return gains;
 }
@@ -219,10 +225,10 @@ export function craftModifiers(state, element = null) {
   const heatBonus = Math.min(0.2, (furnace.heat / FURNACE.heat.max) * 0.2);
   const overheated = furnace.overheat >= FURNACE.heat.warnThreshold * 100;
   const timeReduction = clamp(
-    grade.timeReduction + heatBonus + (level >= 1 ? 0.02 : 0) + (level >= 4 ? 0.02 : 0),
+    grade.timeReduction + heatBonus + (level >= 1 ? 0.02 : 0),
     0,
     0.8,
-  ) * (overheated ? FURNACE.heat.timePenaltyWhenHot : 1);
+  ) * (overheated ? 0.5 : 1);
   const yeondan = Math.floor(state.cave?.facilities?.yeondan || 0);
   const facilityDiscount = clamp((yeondan - 1) * 0.1, 0, 0.5);
   const daeinDiscount = state.daeins?.yeondan ? 0.1 : 0;
@@ -392,6 +398,7 @@ export function settleCraftQueue(state, now = Date.now(), rng = Math.random) {
     job.ready = true;
     completed.push(job);
   }
+  if (completed.length) hooks.render?.(); // 완료 즉시 수령 버튼이 보이도록 화면을 갱신한다
   return completed;
 }
 
@@ -410,6 +417,12 @@ export function claimCraft(state, id) {
     const element = job.element;
     if (ELEMENT_IDS.includes(element)) {
       state.alchemy.furnace.mastery[element] = (state.alchemy.furnace.mastery[element] || 0) + job.quantity;
+      // 숙련 5레벨 최초 달성 — 도감 칭호와 추가 영석 보상(1회). §연단기획서 4.3.4
+      if (masteryLevel(state, element) >= 5 && !state.alchemy.furnace.masteryRewarded[element]) {
+        state.alchemy.furnace.masteryRewarded[element] = true;
+        state.player.stones += 5000;
+        pushLog('system', `${element} 오행 연단 숙련 5레벨 달성 — 칭호 「${element}의 연단사」 · 영석 +5,000.`);
+      }
     }
   }
   state.alchemy.furnace.overheat = Math.max(0, state.alchemy.furnace.overheat - 5);
@@ -480,6 +493,7 @@ export function useAlchemyPill(state, pillId, grade = null) {
 export function upgradeFurnace(state) {
   const furnace = state.alchemy.furnace;
   if (furnace.grade >= FURNACE.grades.length) return { ok: false, msg: '이미 최고 등급의 가마다.' };
+  if (furnace.durability <= 0) return { ok: false, msg: '가마가 파손되어 승급할 수 없다. 먼저 정비해야 한다.' };
   const next = FURNACE.grades[furnace.grade]; // grade+1의 승급 비용
   const up = next.upgrade;
   if (!up) return { ok: false, msg: '승급 정보가 없다.' };
