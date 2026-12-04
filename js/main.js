@@ -47,6 +47,9 @@ import {
   collectYakjeon,
   setYakjeonElement,
   furnaceStatus,
+  furnaceMasteryTotal,
+  materialCount,
+  materialById,
   recipeById,
 } from './systems/alchemy.js';
 import {
@@ -1055,10 +1058,28 @@ function handleAction(action, target) {
         upgrade: '영석·가마 부품·지역 특수재료를 소모하고 가마를 승급한다. 과열도 0% · 내구도 100%로 정비된다.',
       };
       const labels = { heat: '화력 보충', cool: '가마 냉각', repair: '가마 정비', precision: '정밀도 수련', upgrade: '가마 승급' };
+      let body = `<p>${descriptions[op] || ''}</p><p class="hint">${status.label}</p>`;
+      if (op === 'upgrade') {
+        const cur = state.alchemy.furnace.grade;
+        const next = FURNACE.grades[cur]; // 다음 등급
+        const up = next?.upgrade;
+        if (up) {
+          const mark = (ok) => (ok ? '✅' : '❌');
+          body = `<div class="breakthrough-check">
+            <div>목표 — ${next.name}(${next.hanja}) ${cur + 1}급 · 해금: ${up.process}</div>
+            <div>${mark(state.player.stones >= up.stones)} 영석 ${fmt(state.player.stones)} / ${fmt(up.stones)}</div>
+            <div>${mark(materialCount(state, up.part) >= up.partQty)} ${materialById(up.part)?.name || up.part} ${materialCount(state, up.part)} / ${up.partQty}</div>
+            <div>${mark(materialCount(state, up.regionMaterial) >= up.regionQty)} ${materialById(up.regionMaterial)?.name || up.regionMaterial} ${materialCount(state, up.regionMaterial)} / ${up.regionQty}</div>
+            <div>${mark(state.player.realm >= up.realm)} ${realmLabel(up.realm).name} 경지 이상 (현재 ${realmLabel(state.player.realm).name})</div>
+            <div>${mark(furnaceMasteryTotal(state) >= up.mastery)} 가마 숙련 ${furnaceMasteryTotal(state)} / ${up.mastery}</div>
+          </div>
+          <p class="hint">승급 즉시 과열도 0% · 내구도 100%로 정비되며, 제작 중인 큐는 그대로 유지됩니다.</p>`;
+        }
+      }
       openModal({
         title: labels[op] || '연단 가마',
         sub: '현재값 · 변경값 · 소모 자원',
-        body: `<p>${descriptions[op] || ''}</p><p class="hint">${status.label}</p>`,
+        body,
         actions: `<button class="btn" type="button" data-action="close-modal">취소</button>
           <button class="btn btn-seal-fill" type="button" data-action="alchemy-confirm" data-op="${op}">실행</button>`,
       });
