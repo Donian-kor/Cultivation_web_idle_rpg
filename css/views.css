@@ -3781,9 +3781,9 @@ body {
 .alchemy-tab-hanja { font-size: 12px; color: var(--ink-faint); }
 .alchemy-tab.is-active .alchemy-tab-hanja { color: var(--cinnabar); }
 .alchemy-section { display: grid; gap: 18px; min-width: 0; min-height: 0; flex: 1 1 auto; overflow-y: auto; padding-right: 6px; }
-/* 가마·제작 탭: 왼쪽 가마(크게) · 오른쪽 단약 제작 목록, 각 열이 위아래로 스크롤 */
+/* 가마·제작 탭: 왼쪽 가마(크게) · 오른쪽 단약 제작 목록(컴팩트 고정폭), 각 열이 위아래로 스크롤 */
 .alchemy-section[data-section='craft'] {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 1fr) minmax(300px, 360px);
   gap: 22px;
   overflow: hidden;
   padding-right: 0;

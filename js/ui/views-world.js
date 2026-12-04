@@ -5,11 +5,40 @@ import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH
 import { PASSIVES, REALMS } from '../data/realms.js';
 import { GONGFA } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
+import { MATERIALS } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
 import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein, hasGate, buyCelestGate } from '../systems/progression.js';
+import { elementOfRegion, materialsOf, regionMaterialOf } from '../systems/alchemy.js';
+
+// 도감 — 지역별 오행·지역 재료 발견 현황
+const ELEMENT_COLOR = Object.fromEntries(MATERIALS.elements.map((e) => [e.id, e.color]));
+
+function codexMaterialLine(state, region) {
+  const discovered = state.alchemy?.discovered || {};
+  const knownOf = (id) => (discovered[id] || 0) > 0;
+  const chips = [];
+  const element = elementOfRegion(region.id);
+  if (element) {
+    const mats = materialsOf(element);
+    const found = mats.filter((m) => knownOf(m.id)).length;
+    chips.push(`<span class="chip is-element" style="--el-color:${ELEMENT_COLOR[element]}" title="${element} 오행 재료">${element} ${found}/${mats.length}</span>`);
+  } else {
+    const mats = Object.values(MATERIALS.items).filter((m) => m.kind === 'element');
+    const found = mats.filter((m) => knownOf(m.id)).length;
+    chips.push(`<span class="chip" title="중립 지역 — 5오행 재료 드랍">오행 ${found}/${mats.length}</span>`);
+  }
+  const local = regionMaterialOf(region.id);
+  if (local) {
+    chips.push(knownOf(local.id)
+      ? `<span class="chip is-jade" title="${local.hanja}">${local.name}</span>`
+      : `<span class="chip" title="미발견 — 해당 지역 사냥에서 1%">지역 재료 ???</span>`);
+  }
+  return `<div class="codex-materials"><span class="cm-label">재료</span>${chips.join('')}</div>`;
+}
+
 let codexRealmIndex = 0;
 let ruinSelectedId = RUINS[0].id;
 let bondSelectedId = BONDS[0].id;
@@ -139,6 +168,7 @@ export function renderCodex(state) {
           <span class="cr-meta">${regionKnown} / ${entries.length} · ${regionCleared ? '토벌 완료' : `${region.tier}급`}</span>
         </div>
         <div class="codex-grid">${cells}</div>
+        ${codexMaterialLine(state, region)}
       </div>`;
     })
     .join('');
