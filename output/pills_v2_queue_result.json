@@ -1,0 +1,146 @@
+[
+  {
+    "id": "pill_hoegi",
+    "name": "회기단",
+    "seed": 20260411020000,
+    "prompt_id": "10bbe0c4-a47a-4730-9ece-b73183338cd0"
+  },
+  {
+    "id": "pill_paegi",
+    "name": "강공단",
+    "seed": 20260411020017,
+    "prompt_id": "0264df71-8970-495f-8364-d80f56eeb6e7"
+  },
+  {
+    "id": "pill_eumchuk",
+    "name": "응축단",
+    "seed": 20260411020034,
+    "prompt_id": "5ea3e8a1-093b-48d9-8334-6843529f9952"
+  },
+  {
+    "id": "pill_yeonggi",
+    "name": "영기단",
+    "seed": 20260411020051,
+    "prompt_id": "deba415b-7b76-445c-9d4c-2ed3842d7e80"
+  },
+  {
+    "id": "pill_jeonghwa",
+    "name": "정화령",
+    "seed": 20260411020068,
+    "prompt_id": "b3b5a3f1-df4b-4326-89e7-57c6c1679f13"
+  },
+  {
+    "id": "pill_ganggol",
+    "name": "강골단",
+    "seed": 20260411020085,
+    "prompt_id": "248f4d98-1123-4629-b664-81ab891707b7"
+  },
+  {
+    "id": "pill_pungsin",
+    "name": "풍신단",
+    "seed": 20260411020102,
+    "prompt_id": "d8883aaa-b1dd-4aae-abe1-8ad6857a999b"
+  },
+  {
+    "id": "pill_yeri",
+    "name": "예리단",
+    "seed": 20260411020119,
+    "prompt_id": "c99e0fde-7935-4183-a51f-7ba9ec42accd"
+  },
+  {
+    "id": "pill_hwanggeum",
+    "name": "황금단",
+    "seed": 20260411020136,
+    "prompt_id": "ce6c3c67-9dd1-4578-83a5-33b647debc22"
+  },
+  {
+    "id": "pill_hwangol",
+    "name": "환골단",
+    "seed": 20260411020153,
+    "prompt_id": "9e594b29-7323-450d-bf11-b04039bdd22e"
+  },
+  {
+    "id": "pill_jingi",
+    "name": "진기단",
+    "seed": 20260411020170,
+    "prompt_id": "de028dc5-81b4-44dc-8623-319cf2d85159"
+  },
+  {
+    "id": "pill_yeonmyeong",
+    "name": "연명단",
+    "seed": 20260411020187,
+    "prompt_id": "d7051176-3673-43cc-9065-7641a0b8f2fd"
+  },
+  {
+    "id": "pill_foundation_pill",
+    "name": "축기단",
+    "seed": 20260411020204,
+    "prompt_id": "f00b6264-d1a1-4c08-984e-9458f988e7c6"
+  },
+  {
+    "id": "pill_core_pill",
+    "name": "결금단",
+    "seed": 20260411020221,
+    "prompt_id": "544b6d5c-b40f-40b7-9079-27349f816886"
+  },
+  {
+    "id": "pill_nascent_pill",
+    "name": "원영단",
+    "seed": 20260411020238,
+    "prompt_id": "9cb2bf64-59bc-4ad1-93de-02cf93a1c505"
+  },
+  {
+    "id": "pill_transformation_pill",
+    "name": "화신단",
+    "seed": 20260411020255,
+    "prompt_id": "02fa846a-764e-4867-8ad9-3b0940075b29"
+  },
+  {
+    "id": "pill_void_pill",
+    "name": "연허단",
+    "seed": 20260411020272,
+    "prompt_id": "c27e8745-04b9-4b0b-862c-4a154c51dd9a"
+  },
+  {
+    "id": "pill_union_pill",
+    "name": "합체단",
+    "seed": 20260411020289,
+    "prompt_id": "1e6bd7ae-96f5-4382-9bee-a63b7e1fd794"
+  },
+  {
+    "id": "pill_maha_pill",
+    "name": "대승단",
+    "seed": 20260411020306,
+    "prompt_id": "db2b041f-7410-4751-b5b1-406e051624e9"
+  },
+  {
+    "id": "pill_tribulation_pill",
+    "name": "도겁단",
+    "seed": 20260411020323,
+    "prompt_id": "31422cfb-c54a-49d0-a7fe-7e14e885058b"
+  },
+  {
+    "id": "pill_true_immortal_pill",
+    "name": "진선단",
+    "seed": 20260411020340,
+    "prompt_id": "410f4525-436b-42df-bae5-2db6750c4843"
+  },
+  {
+    "id": "pill_golden_pill",
+    "name": "금선단",
+    "seed": 20260411020357,
+    "prompt_id": "0efa7f4e-2a67-426a-ad3c-44b85cf4dbaf"
+  },
+  {
+    "id": "pill_taiyi_pill",
+    "name": "태을단",
+    "seed": 20260411020374,
+    "prompt_id": "117bf7b8-cab2-47ef-9022-fa6db9245e2a"
+  },
+  {
+    "id": "pill_da_luo_pill",
+    "name": "대라단",
+    "seed": 20260411020391,
+    "prompt_id": "e614b824-c00b-4327-acd2-11ee568050e8"
+  }
+]

@@ -194,7 +194,7 @@ function renderCombatCodex(state) {
             ${on ? `data-action="codex-monster" data-id="${m.id}"` : 'disabled'}
             title="${on ? `${m.name} · ${m.hanja}` : '아직 만나지 못한 존재'}">
             <span class="cg-img"><img src="img/monsters/${m.id}.png" alt="" loading="lazy" /></span>
-            <span class="cn">${on ? m.name : '미지'}</span>
+            <span class="cn">${on ? m.name : '미발견'}</span>
             ${on ? `<span class="ck">${count}</span>` : ''}
           </button>`;
         })
@@ -247,12 +247,11 @@ function materialCell(m, known, count) {
   const color = ELEMENT_COLOR[m.element] || 'var(--ink-ghost)';
   const img = materialImageFile(m.id);
   return `<div class="codex-mat ${known ? 'is-known' : 'is-unknown'}">
+    ${known ? `<span class="cm-grade">${m.grade}급</span>` : ''}
+    ${known ? `<span class="cm-el" style="--el-color:${color}">${m.element}</span>` : ''}
     <span class="cm-img">${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}</span>
-    <span class="cm-name">${known ? m.name : '미발견'}</span>
-    ${known ? `<span class="cm-hanja">${m.hanja}</span>` : ''}
-    ${known
-      ? `<span class="cm-meta"><span class="chip is-element" style="--el-color:${color}">${m.element}</span> ${m.grade}급 · 보유 ${count}</span>`
-      : '<span class="cm-meta">???</span>'}
+    <span class="cm-name">${known ? `${m.name} <span class="cm-hanja">${m.hanja}</span>` : '미발견'}</span>
+    ${known ? `<span class="cm-count">${count}</span>` : ''}
   </div>`;
 }
 
@@ -312,7 +311,7 @@ function renderMaterialCodex(state) {
     ${subTabBar(MATERIAL_SUBTABS, materialSubTab, 'codex-mat-tab')}
     <section class="panel codex-panel">
       <div class="panel-head"><h3 class="panel-title">${materialSubTabLabel(materialSubTab)}</h3><span class="panel-aside">${shownKnown} / ${list.length}</span></div>
-      <div class="panel-body"><div class="codex-mat-grid">${cells}</div></div>
+      <div class="panel-body codex-mat-body"><div class="codex-mat-grid">${cells}</div></div>
     </section>`;
 }
 
@@ -355,11 +354,12 @@ function renderPillCodex(state) {
   const cell = (p) => {
     const img = itemImageFile({ type: 'pill', pillId: p.id });
     const owned = ownedCount(p.id);
-    return `<div class="codex-pill ${owned > 0 ? 'is-owned' : ''}">
+    const known = owned > 0;
+    return `<div class="codex-pill ${known ? 'is-owned' : 'is-unknown'}">
       <span class="cp-bg">${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.style.display='none'" />` : '<span class="cp-noimg">丹</span>'}</span>
       <span class="cp-text">
-        <span class="cp-row cp-title"><span class="cp-name">${p.name}</span><span class="cp-hanja">${p.hanja || ''}</span></span>
-        <span class="cp-row cp-desc">${shortPillDesc(p.desc)}</span>
+        <span class="cp-row cp-title"><span class="cp-name">${known ? p.name : '미발견'}</span>${known ? `<span class="cp-hanja">${p.hanja || ''}</span>` : ''}</span>
+        <span class="cp-row cp-desc">${known ? shortPillDesc(p.desc) : '미발견'}</span>
       </span>
     </div>`;
   };

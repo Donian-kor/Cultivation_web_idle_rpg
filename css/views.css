@@ -1944,6 +1944,7 @@
   overflow: hidden;
 }
 
+/* 1행: 이미지 */
 .codex-mat .cm-img {
   position: relative;
   flex: 1 1 auto;
@@ -1964,6 +1965,7 @@
   filter: brightness(0) opacity(0.22);
 }
 
+/* 2행: 재료명 + 한자명 */
 .codex-mat .cm-name {
   font-family: var(--serif);
   font-size: 10.5px;
@@ -1977,18 +1979,44 @@
 }
 
 .codex-mat .cm-hanja {
-  font-size: 10.5px;
+  font-size: 9.5px;
   color: var(--ink-ghost);
 }
 
-.codex-mat .cm-meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: 9.5px;
-  color: var(--ink-soft);
+/* 좌측상단: 급수 */
+.codex-mat .cm-grade {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  font-size: 9px;
+  color: var(--ink-ghost);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* 우측상단: 오행속성 */
+.codex-mat .cm-el {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-size: 9px;
+  color: var(--el-color, var(--ink-ghost));
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* 우측하단: 보유갯수 */
+.codex-mat .cm-count {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  font-size: 9px;
+  color: var(--ink-ghost);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  padding: 0 2px;
+  border-radius: 2px;
 }
 
 .codex-mat.is-unknown .cm-name {
@@ -1999,7 +2027,7 @@
 .codex-pill-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: 132px;
+  grid-auto-rows: 210px;
   gap: 6px;
   align-content: start;
 }
@@ -2008,7 +2036,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 4px 4px 6px;
+  padding: 0;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: transparent;
@@ -2019,21 +2047,35 @@
   border-color: var(--line);
 }
 
-/* 배경 이미지 (1행이 아니라 카드 전체 배경) */
+.codex-pill.is-unknown .cp-bg img {
+  filter: brightness(0) opacity(0.28);
+}
+
+.codex-pill.is-unknown .cp-bg .cp-noimg {
+  opacity: 0.25;
+}
+
+.codex-pill.is-unknown .cp-name,
+.codex-pill.is-unknown .cp-hanja,
+.codex-pill.is-unknown .cp-desc {
+  opacity: 0.55;
+}
+
+/* 상단 이미지 영역 (텍스트와 분리) */
 .codex-pill .cp-bg {
-  position: absolute;
-  inset: 0;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 8px 8px 4px;
 }
 
 .codex-pill .cp-bg img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 6px;
 }
 
 .codex-pill .cp-bg .cp-noimg {
@@ -2042,14 +2084,15 @@
   color: var(--ink-ghost);
 }
 
-/* 텍스트 2행·3행 (배경 이미지 위) */
+/* 하단 텍스트 2행 (제목 / 설명) */
 .codex-pill .cp-text {
-  position: relative;
-  z-index: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 8px 10px 9px;
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 
 .codex-pill .cp-row {
@@ -2060,18 +2103,23 @@
   display: flex;
   align-items: baseline;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .codex-pill .cp-name {
   font-family: var(--serif);
   font-size: 13px;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .codex-pill .cp-hanja {
   font-size: 10.5px;
   color: var(--ink-ghost);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .codex-pill .cp-desc {
@@ -2082,10 +2130,19 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-height: calc(1.45em * 2);
 }
 
 /* 단약도감 세로 스크롤 */
 .codex-panel .panel-body.codex-pill-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  padding-right: 4px;
+}
+
+/* 재료도감 세로 스크롤 */
+.codex-panel .panel-body.codex-mat-body {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
@@ -3547,7 +3604,7 @@
   .codex-mat-grid,
   .codex-pill-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 132px;
+    grid-auto-rows: 200px;
   }
 
   .codex-realms {
