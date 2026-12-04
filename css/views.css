@@ -3797,7 +3797,18 @@ body {
 .alchemy-furnace.is-overheatWarn { border-left: 3px solid var(--gold); }
 .alchemy-furnace.is-overheatLock, .alchemy-furnace.is-broken { border-left: 3px solid var(--cinnabar); }
 .alchemy-furnace.is-durabilityWarn { border-left: 3px solid var(--gold); }
-.alchemy-gauges { display: grid; gap: 8px; }
+/* 가마 이미지 자리 — 정사각형 · 투명 배경 · 중앙 배치, 아래 게이지 */
+.alchemy-furnace-top { display: grid; gap: 12px; justify-items: center; }
+.furnace-visual {
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.furnace-glyph { font-family: var(--serif); font-size: 64px; color: var(--ink-ghost); opacity: 0.5; }
+.furnace-visual img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.alchemy-gauges { display: grid; gap: 8px; min-width: 0; width: 100%; }
 .alchemy-gauge { display: grid; gap: 4px; font-size: 12px; }
 .alchemy-gauge small { color: var(--ink-faint); }
 .alchemy-bar { display: block; height: 7px; border: 1px solid var(--line); background: var(--paper-2); overflow: hidden; }
@@ -3846,4 +3857,7 @@ body {
   .alchemy-store-side { border-left: 0; padding-left: 0; }
   .alchemy-row { grid-template-columns: 1fr 56px; }
   .pill-placeholder { width: 56px; height: 56px; }
+  .alchemy-furnace-top { gap: 10px; }
+  .furnace-visual { width: 180px; height: 180px; }
+  .furnace-glyph { font-size: 52px; }
 }

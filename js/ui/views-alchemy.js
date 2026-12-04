@@ -122,11 +122,18 @@ function furnacePanel(state) {
   const grade = furnaceGradeData(state);
   const f = state.alchemy.furnace;
   const rates = failureRates(state, recipeById(selectedRecipe));
-  const upgrade = grade.upgrade;
+  // 승급 정보는 '다음' 등급의 것 — 현재 등급의 upgrade가 아니라 grades[f.grade]를 읽는다.
+  const nextGrade = FURNACE.grades[f.grade]; // 최고 등급이면 undefined
+  const upgrade = nextGrade?.upgrade || null;
   return `<section class="panel alchemy-furnace ${statusClass(status.status)}">
     <div class="panel-head"><div class="panel-title">연단 가마 <small>鍊丹火爐</small></div><span class="panel-aside">${grade.name} · ${f.grade}급</span></div>
     <div class="panel-body">
-      <div class="alchemy-gauges">
+      <div class="alchemy-furnace-top">
+        <div class="furnace-visual" title="가마 이미지 자리">
+          <span class="furnace-glyph" aria-hidden="true">爐</span>
+          <span class="visually-hidden">가마 이미지 자리</span>
+        </div>
+        <div class="alchemy-gauges">
         <div class="alchemy-gauge">
           <span>화력 <b id="al-heat">${Math.round(f.heat)}</b>/100</span>${bar(f.heat, 100, 'is-heat')}
         </div>
@@ -135,6 +142,7 @@ function furnacePanel(state) {
         </div>
         <div class="alchemy-gauge">
           <span>내구도 <b id="al-durability">${Math.round(f.durability)}</b>% <small id="al-durability-label">${f.durability < 20 ? '주의' : '양호'}</small></span>${bar(f.durability, 100, 'is-durability')}
+        </div>
         </div>
       </div>
       <div class="alchemy-furnace-queue">

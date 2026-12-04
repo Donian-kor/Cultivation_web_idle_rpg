@@ -338,7 +338,7 @@ test('서비스워커 precache에 신규 연단 모듈이 포함되고 버전이
   const sw = readFileSync(fileURLToPath(new URL('../sw.js', import.meta.url)), 'utf8');
   assert.ok(sw.includes('./js/systems/alchemy.js'));
   assert.ok(sw.includes('./js/ui/views-alchemy.js'));
-  assert.ok(/seonro-v(1[7-9]|2\d)/.test(sw), '버전 갱신 확인');
+  assert.ok(/seonro-v(1[7-9]|[2-9]\d)/.test(sw), '버전 갱신 확인');
 });
 
 test('재접속 후에도 완료된 제작 큐를 수령할 수 있다 (result 보존)', () => {
