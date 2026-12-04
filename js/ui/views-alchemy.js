@@ -5,6 +5,7 @@ import { PILLS, MATERIALS, RECIPES, FURNACE } from '../data/content.generated.js
 import { fmt } from '../core/util.js';
 import { reagentById } from '../data/cave.js';
 import { itemImageFile } from '../data/items.js';
+import { REGIONS, regionById } from '../data/regions.js';
 import {
   ELEMENT_IDS,
   materialById,
@@ -12,12 +13,13 @@ import {
   pillCount,
   recipeById,
   craftCostPreview,
-  craftTimeMs,
   furnaceStatus,
   furnaceGradeData,
   masteryLevel,
   furnaceMasteryTotal,
   failureRates,
+  regionMaterialProgressText,
+  elementOfRegion,
 } from '../systems/alchemy.js';
 
 // 연단 작업공간 안의 섹션 탭 — 한 화면에 전부 쌓지 않고 탭으로 구분한다.
@@ -66,6 +68,13 @@ export function setAlchemyGrade(grade) {
 
 const ELEMENT_COLOR = Object.fromEntries(MATERIALS.elements.map((e) => [e.id, e.color]));
 
+// 제작 판정 결과 배지 — 실패·성공·대성공을 색과 문구로 구분한다. §연단기획서 6
+const RESULT_BADGE = {
+  fail: '<span class="alchemy-result is-fail">실패</span>',
+  success: '<span class="alchemy-result is-success">성공</span>',
+  great: '<span class="alchemy-result is-great">대성공 ✦</span>',
+};
+
 function bar(value, max, className = '') {
   const ratio = Math.max(0, Math.min(100, (value / max) * 100));
   return `<span class="alchemy-bar ${className}"><span style="width:${ratio.toFixed(1)}%"></span></span>`;
@@ -75,9 +84,34 @@ function statusClass(status) {
   return `is-${status}`;
 }
 
+// 가마 등급(1~7)에 맞는 연단로 이미지 — img/yaodonglu/furnace_yaodonglu_01~07.png
+function furnaceImageUrl(grade) {
+  const index = Math.min(FURNACE.grades.length, Math.max(1, Math.floor(grade || 1)));
+  return `img/yaodonglu/furnace_yaodonglu_${String(index).padStart(2, '0')}.png`;
+}
+
+// 재료 획득처 문구 — 마우스를 올리면 어느 지역·사냥터에서 나오는지 알려준다.
+// 드랍 판정은 화면 표시 속성(region.element)이 아니라 regionElements 맵(elementOfRegion)을 따른다.
+function materialSourceText(material) {
+  if (!material) return '획득처 불명';
+  if (material.kind === 'region') {
+    const region = regionById(material.region);
+    return `${region.name} 사냥터에서 1% 드랍`;
+  }
+  if (material.kind === 'furnace') {
+    return '몬스터 처치 시 가마 부품으로 3% 드랍';
+  }
+  // 오행(element) 재료 — 해당 오행 지역 사냥터 + 중립 지역 + 약전 채집
+  const names = REGIONS.filter((r) => elementOfRegion(r.id) === material.element).map((r) => r.name);
+  const neutral = (MATERIALS.neutralRegions || []).length > 0;
+  const regionPart = names.length
+    ? `${material.element} 오행 사냥터(${names.join('·')})`
+    : `${material.element} 오행 사냥터`;
+  return `${regionPart}${neutral ? '·중립 지역' : ''} · 약전 채집`;
+}
+
 function recipeRows(state) {
   const recipes = selectedKind === 'common' ? RECIPES.common : RECIPES.breakthrough;
-  const now = Date.now();
   return Object.values(recipes).map((recipe) => {
     const grade = recipe.kind === 'breakthrough' ? recipe.grade : selectedGrade;
     const preview = craftCostPreview(state, recipe.id, grade, 1);
@@ -86,13 +120,27 @@ function recipeRows(state) {
       ? Object.entries(preview.materials).map(([id, qty]) => {
         const material = materialById(id);
         const have = materialCount(state, id);
-        return `<span class="alchemy-mat ${have >= qty ? '' : 'is-short'}" title="${material?.name || id}">${material?.name || id} ${have}/${qty}</span>`;
+        const progress = recipe.kind === 'breakthrough' && id === recipe.regionMaterial
+          ? ` · ${regionMaterialProgressText(state, recipe.id)}`
+          : '';
+        const source = materialSourceText(material);
+        return `<span class="alchemy-mat ${have >= qty ? '' : 'is-short'}" title="${material?.name || id} ${have}/${qty}&#10;획득처 · ${source}${progress}">${material?.name || id} ${have}/${qty}</span>`;
       }).join('')
       : '';
     const affordable = preview.ok
       && Object.entries(preview.materials).every(([id, qty]) => materialCount(state, id) >= qty)
       && state.player.stones >= preview.stones
       && state.player.qi >= preview.qiCost;
+    // 비활성 이유를 data-tip으로 — 마우스를 올리면 팝업으로 알려준다.
+    const shortTip = affordable
+      ? ''
+      : !preview.ok
+        ? '제작 조건을 갖추지 못했다.'
+        : Object.entries(preview.materials).some(([id, qty]) => materialCount(state, id) < qty)
+          ? '제작 재료가 부족하다 — 레시피의 재료를 먼저 모아라. (사냥·약전)'
+          : state.player.stones < preview.stones
+            ? `영석이 부족하다 — ${fmt(preview.stones - state.player.stones)} 더 필요하다.`
+            : `영력이 부족하다 — ${fmt(Math.max(0, preview.qiCost - state.player.qi))} 더 필요하다. (수련)`;
     return `<div class="alchemy-row ${selected ? 'is-selected' : ''}" data-recipe="${recipe.id}">
       <div class="alchemy-row-body">
         <div class="alchemy-row-name">
@@ -104,11 +152,10 @@ function recipeRows(state) {
         <div class="hint">${recipe.desc}</div>
         <div class="alchemy-row-craft">
           <input class="qty-input" type="number" min="1" max="99" step="1" value="1" data-qty-for="${recipe.id}" aria-label="${recipe.name} 수량" />
-          <button class="btn btn-sm btn-seal" type="button" data-action="alchemy-craft" data-id="${recipe.id}"
+          <button class="btn btn-sm btn-seal" type="button" data-action="alchemy-craft" data-id="${recipe.id}" data-tip="${shortTip}"
             ${affordable ? '' : 'disabled'}>제작 · ${preview.ok ? fmt(preview.stones) : '—'}</button>
         </div>
         <div class="alchemy-mats">${materials}</div>
-        ${selected ? `<div class="hint">예상 시간 ${(craftTimeMs(state, 1) / 1000).toFixed(1)}초 · 기준 시각 ${new Date(now).toLocaleTimeString('ko-KR')}</div>` : ''}
       </div>
       <button class="pill-placeholder" type="button" data-action="alchemy-recipe" data-id="${recipe.id}" aria-label="${recipe.name} 선택">
         <span class="visually-hidden">이미지 자리</span>
@@ -129,9 +176,8 @@ function furnacePanel(state) {
     <div class="panel-head"><div class="panel-title">연단 가마 <small>鍊丹火爐</small></div><span class="panel-aside">${grade.name} · ${f.grade}급</span></div>
     <div class="panel-body">
       <div class="alchemy-furnace-top">
-        <div class="furnace-visual" title="가마 이미지 자리">
-          <span class="furnace-glyph" aria-hidden="true">爐</span>
-          <span class="visually-hidden">가마 이미지 자리</span>
+        <div class="furnace-visual" title="${grade.name}(${grade.hanja}) · ${f.grade}급">
+          <img src="${furnaceImageUrl(f.grade)}" alt="${grade.name}(${grade.hanja}) — ${f.grade}급 연단로" loading="lazy" />
         </div>
         <div class="alchemy-gauges">
         <div class="alchemy-gauge">
@@ -177,14 +223,19 @@ function queueRowsHtml(state) {
     const total = Math.max(1, job.finishAt - job.startedAt);
     const progress = Math.max(0, Math.min(100, ((now - job.startedAt) / total) * 100));
     const pill = PILLS[job.pillId];
+    // 판정 결과 배지 — 실패·성공·대성공을 색과 문구로 확실히 구분한다. §연단기획서 6
+    const badge = job.ready
+      ? RESULT_BADGE[job.result?.outcome] || RESULT_BADGE.success
+      : '';
+    const failed = job.ready && job.result?.outcome === 'fail';
     const label = job.ready
-      ? job.result?.outcome === 'great' ? '대성공 · 수령 가능' : job.result?.outcome === 'fail' ? '실패 · 수령 가능' : '완료 · 수령 가능'
+      ? '수령 가능'
       : `제작 중 <span data-job-timer="${job.id}">${Math.max(0, Math.ceil((job.finishAt - now) / 1000))}초</span>`;
     return `<div class="alchemy-queue-row">
-      <div><b>${i + 1}. ${pill?.name || job.pillId} ×${job.quantity}</b> <span class="hint">${label}</span></div>
-      ${bar(progress, 100, 'is-queue')}
+      <div><b>${i + 1}. ${pill?.name || job.pillId} ×${job.quantity}</b> ${badge}<span class="hint">${label}</span></div>
+      <span class="alchemy-bar is-queue" data-job-bar="${job.id}"><span style="width:${progress.toFixed(1)}%"></span></span>
       <div class="btn-row">
-        ${job.ready ? `<button class="btn btn-sm btn-seal" type="button" data-action="alchemy-claim" data-id="${job.id}">수령</button>` : ''}
+        ${job.ready ? `<button class="btn btn-sm ${failed ? '' : 'btn-seal'}" type="button" data-action="alchemy-claim" data-id="${job.id}">${failed ? '확인' : '수령'}</button>` : ''}
         <button class="btn btn-sm" type="button" data-action="alchemy-cancel" data-id="${job.id}">취소</button>
         <span class="hint">등록 시 실패율 ${(job.failureRate * 100).toFixed(1)}% · 가마 ${job.furnaceGrade}급</span>
       </div>
@@ -377,6 +428,19 @@ export function updateAlchemy(state) {
   document.querySelectorAll('[data-job-timer]').forEach((el) => {
     const job = state.alchemy.craftQueue.find((j) => j.id === el.dataset.jobTimer);
     if (job && !job.ready) el.textContent = `${Math.max(0, Math.ceil((job.finishAt - now) / 1000))}초`;
+  });
+  // 제작 진행바 — 초 카운트와 함께 실시간으로 채워진다. 완료되면 100%.
+  document.querySelectorAll('[data-job-bar]').forEach((el) => {
+    const fill = el.firstElementChild;
+    if (!fill) return;
+    const job = state.alchemy.craftQueue.find((j) => j.id === el.dataset.jobBar);
+    if (!job || job.ready) {
+      fill.style.width = job ? '100%' : '0%';
+      return;
+    }
+    const total = Math.max(1, job.finishAt - job.startedAt);
+    const ratio = Math.max(0, Math.min(100, ((now - job.startedAt) / total) * 100));
+    fill.style.width = `${ratio.toFixed(1)}%`;
   });
 }
 

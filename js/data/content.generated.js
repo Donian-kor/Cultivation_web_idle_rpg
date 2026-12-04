@@ -951,8 +951,16 @@ export const MATERIALS = {
   "drop": {
     "element": 0.1,
     "region": 0.01,
-    "furnacePart": 0.03
+    "furnacePart": 0.03,
+    "quantityByGrade": {
+      "1": 3,
+      "2": 2,
+      "3": 1,
+      "4": 1,
+      "5": 1
+    }
   },
+  "pityKills": 300,
   "gradeChances": {
     "1": 0.4,
     "2": 0.3,
@@ -1875,7 +1883,7 @@ export const RECIPES = {
       "name": "결금단",
       "hanja": "結金丹",
       "kind": "breakthrough",
-      "element": "화",
+      "element": "금",
       "grade": 1,
       "regionMaterial": "mud_pearl",
       "required": 1,
@@ -1884,7 +1892,7 @@ export const RECIPES = {
       "desc": "축기 → 금단 돌파에 1개가 필요하다.",
       "materialsByGrade": {
         "1": {
-          "hwa_01": 10
+          "geum_01": 10
         }
       },
       "regionQty": 3
@@ -2333,7 +2341,7 @@ export const FURNACE = {
         "partQty": 15,
         "regionMaterial": "red_leaf",
         "regionQty": 4,
-        "realm": 1,
+        "realm": 2,
         "mastery": 1,
         "process": "화력 조절"
       }
@@ -2354,7 +2362,7 @@ export const FURNACE = {
         "partQty": 20,
         "regionMaterial": "relic_shard",
         "regionQty": 6,
-        "realm": 2,
+        "realm": 3,
         "mastery": 2,
         "process": "정밀 압력"
       }
@@ -2375,7 +2383,7 @@ export const FURNACE = {
         "partQty": 30,
         "regionMaterial": "sky_stone",
         "regionQty": 8,
-        "realm": 3,
+        "realm": 7,
         "mastery": 3,
         "process": "돌파단 전용 도가니"
       }
@@ -2396,7 +2404,7 @@ export const FURNACE = {
         "partQty": 40,
         "regionMaterial": "star_mark",
         "regionQty": 10,
-        "realm": 4,
+        "realm": 10,
         "mastery": 4,
         "process": "오행 동시 배합"
       }
@@ -2417,7 +2425,7 @@ export const FURNACE = {
         "partQty": 50,
         "regionMaterial": "void_essence",
         "regionQty": 15,
-        "realm": 5,
+        "realm": 11,
         "mastery": 5,
         "process": "선천 봉인 해제"
       }
