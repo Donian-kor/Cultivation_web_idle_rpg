@@ -22,11 +22,24 @@ import {
   yakjeonCost,
   breakthroughRequirement,
 } from '../systems/alchemy.js';
-import { shopInfo, SHOP_DAILY_STOCK } from '../systems/economy.js';
 
+// 연단 작업공간 안의 섹션 탭 — 한 화면에 전부 쌓지 않고 탭으로 구분한다.
+export const ALCHEMY_TABS = [
+  { id: 'craft', name: '가마 · 제작', hanja: '丹' },
+  { id: 'queue', name: '제작 큐', hanja: '爐' },
+  { id: 'yakjeon', name: '약전', hanja: '田' },
+  { id: 'store', name: '보관함', hanja: '庫' },
+  { id: 'codex', name: '도감', hanja: '鑑' },
+];
+
+let activeTab = 'craft';
 let selectedKind = 'common';
 let selectedRecipe = 'eumchuk';
 let selectedGrade = 1;
+
+export function setAlchemyTab(tab) {
+  if (ALCHEMY_TABS.some((section) => section.id === tab)) activeTab = tab;
+}
 
 export function setAlchemyKind(kind) {
   if (kind === 'common' || kind === 'breakthrough') {
@@ -70,17 +83,11 @@ function recipeRows(state) {
         return `<span class="alchemy-mat ${have >= qty ? '' : 'is-short'}" title="${material?.name || id}">${material?.name || id} ${have}/${qty}</span>`;
       }).join('')
       : '';
-    const effect = recipe.effect
-      ? `${recipe.effect.kind === 'spirit' ? `영력 ${recipe.effect.seconds}초` : recipe.effect.kind === 'buff' ? `${recipe.effect.stat} +${Math.round(recipe.effect.value * 100)}% / ${recipe.effect.minutes}분` : '기 회복 + 생명 회복'}`
-      : `돌파단 ${recipe.required}개 필요 · 대성공 미적용`;
     const affordable = preview.ok
       && Object.entries(preview.materials).every(([id, qty]) => materialCount(state, id) >= qty)
       && state.player.stones >= preview.stones
       && state.player.qi >= preview.qiCost;
     return `<div class="alchemy-row ${selected ? 'is-selected' : ''}" data-recipe="${recipe.id}">
-      <button class="pill-placeholder" type="button" data-action="alchemy-recipe" data-id="${recipe.id}" aria-label="${recipe.name} 선택">
-        <span class="visually-hidden">이미지 자리</span>
-      </button>
       <div class="alchemy-row-body">
         <div class="alchemy-row-name">
           <button class="link-name" type="button" data-action="alchemy-recipe" data-id="${recipe.id}">${recipe.name}</button>
@@ -89,16 +96,17 @@ function recipeRows(state) {
           <span class="badge">제작</span>
         </div>
         <div class="hint">${recipe.desc}</div>
-        <div class="alchemy-row-effect">${effect} · 등급 ${grade} · 실패 ${preview.ok ? `${(preview.failureRate * 100).toFixed(1)}%` : '—'}</div>
         <div class="alchemy-row-craft">
           <input class="qty-input" type="number" min="1" max="99" step="1" value="1" data-qty-for="${recipe.id}" aria-label="${recipe.name} 수량" />
           <button class="btn btn-sm btn-seal" type="button" data-action="alchemy-craft" data-id="${recipe.id}"
             ${affordable ? '' : 'disabled'}>제작 · ${preview.ok ? fmt(preview.stones) : '—'}</button>
-          <span class="hint">${preview.ok ? `${(preview.timeMs / 1000).toFixed(1)}초 · 영력 ${Math.ceil(state.player.qi * recipe.qi)}` : '레시피 없음'}${preview.ok && !affordable ? ' · 재료/영석/영력 부족' : ''}</span>
         </div>
         <div class="alchemy-mats">${materials}</div>
         ${selected ? `<div class="hint">예상 시간 ${(craftTimeMs(state, 1) / 1000).toFixed(1)}초 · 기준 시각 ${new Date(now).toLocaleTimeString('ko-KR')}</div>` : ''}
       </div>
+      <button class="pill-placeholder" type="button" data-action="alchemy-recipe" data-id="${recipe.id}" aria-label="${recipe.name} 선택">
+        <span class="visually-hidden">이미지 자리</span>
+      </button>
     </div>`;
   }).join('');
 }
@@ -236,21 +244,6 @@ function codexPanel(state) {
   </section>`;
 }
 
-function shopPanel(state) {
-  const rows = Object.values(PILLS).filter((p) => p.kind === 'shop').map((pill) => {
-    const info = shopInfo(state, pill.id);
-    const disabled = info.stock < 1 || info.cooldown > 0 || state.player.stones < info.price;
-    return `<div class="facility-row">
-      <div class="facility-info"><div class="facility-name">${pill.name} <small>${pill.hanja}</small> <span class="badge">즉석</span></div><div class="hint">${pill.desc} · 재고 ${info.stock}/${SHOP_DAILY_STOCK}</div></div>
-      <button class="btn btn-sm" type="button" data-action="buy-pill" data-id="${pill.id}" ${disabled ? 'disabled' : ''}>즉석 · ${fmt(info.price)}</button>
-    </div>`;
-  }).join('');
-  return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">즉석 상점 <small>丹藥鋪</small></div><span class="panel-aside">영석 소모</span></div>
-    <div class="panel-body">${rows}</div>
-  </section>`;
-}
-
 function legacyPanel(state) {
   const rows = REAGENTS.map((r) => {
     const have = state.cave.reagents[r.id] || 0;
@@ -268,31 +261,44 @@ function legacyPanel(state) {
   </section>`;
 }
 
+function alchemyTabsHtml() {
+  return `<nav class="alchemy-tabs" role="tablist" aria-label="연단 섹션">
+    ${ALCHEMY_TABS.map((section) => `<button class="alchemy-tab ${activeTab === section.id ? 'is-active' : ''}" role="tab"
+      aria-selected="${activeTab === section.id}" type="button" data-action="alchemy-tab" data-tab="${section.id}">
+      <span class="alchemy-tab-hanja" aria-hidden="true">${section.hanja}</span>${section.name}
+    </button>`).join('')}
+  </nav>`;
+}
+
+function readyJobCount(state) {
+  return state.alchemy.craftQueue.filter((job) => job.ready).length;
+}
+
 export function renderAlchemy(state) {
   const kinds = `<div class="alchemy-kinds">
     <button class="btn btn-sm ${selectedKind === 'common' ? 'btn-seal' : ''}" type="button" data-action="alchemy-kind" data-kind="common">일반 단약 ${Object.keys(RECIPES.common).length}종</button>
     <button class="btn btn-sm ${selectedKind === 'breakthrough' ? 'btn-seal' : ''}" type="button" data-action="alchemy-kind" data-kind="breakthrough">돌파단 ${Object.keys(RECIPES.breakthrough).length}종</button>
   </div>`;
   const grades = `<div class="alchemy-grades"><span class="hint">재료 등급</span>${[1, 2, 3, 4, 5].map((grade) => `<button class="chip ${selectedGrade === grade ? 'is-active' : ''}" type="button" data-action="alchemy-grade" data-grade="${grade}">${grade}급</button>`).join('')}</div>`;
-  return `<div class="view" data-view="alchemy">
-    <div class="view-head"><h2 class="view-title">연단 <small>鍊丹</small></h2><p class="view-desc">오행 재료와 영석, 영력으로 단약을 빚는다. 가마의 등급이 높을수록 안정적으로 다룬다.</p></div>
-    <div class="alchemy-layout">
-      <div class="alchemy-main">
-        ${furnacePanel(state)}
+  const ready = readyJobCount(state);
+  const sections = {
+    craft: `
+      <div class="alchemy-craft-col">${furnacePanel(state)}</div>
+      <div class="alchemy-craft-col alchemy-craft-col--recipes">
         <section class="panel">
-          <div class="panel-head"><div class="panel-title">단약 제작 <small>丹方</small></div><span class="panel-aside">좌 이미지 자리 · 우 4행</span></div>
+          <div class="panel-head"><div class="panel-title">단약 제작 <small>丹方</small></div><span class="panel-aside" id="al-ready-hint">${ready > 0 ? `완료 ${ready}개 · 제작 큐 탭에서 수령` : '좌 이미지 자리 · 우 4행'}</span></div>
           <div class="panel-body">${kinds}${selectedKind === 'common' ? grades : ''}<div class="alchemy-recipes">${recipeRows(state)}</div></div>
         </section>
-        ${queuePanel(state)}
-      </div>
-      <div class="alchemy-side">
-        ${yakjeonPanel(state)}
-        ${inventoryPanel(state)}
-        ${codexPanel(state)}
-        ${shopPanel(state)}
-        ${legacyPanel(state)}
-      </div>
-    </div>
+      </div>`,
+    queue: queuePanel(state),
+    yakjeon: yakjeonPanel(state),
+    store: `${inventoryPanel(state)}${legacyPanel(state)}`,
+    codex: codexPanel(state),
+  };
+  return `<div class="view" data-view="alchemy">
+    <div class="view-head"><h2 class="view-title">연단 <small>鍊丹</small></h2><p class="view-desc">오행 재료와 영석, 영력으로 단약을 빚는다. 가마의 등급이 높을수록 안정적으로 다룬다.</p></div>
+    ${alchemyTabsHtml()}
+    <div class="alchemy-section" role="tabpanel" data-section="${activeTab}">${sections[activeTab] || sections.craft}</div>
   </div>`;
 }
 
@@ -312,6 +318,12 @@ export function updateAlchemy(state) {
   setText('al-status', status.label);
   const panel = document.querySelector('.alchemy-furnace');
   if (panel) panel.className = `panel alchemy-furnace ${statusClass(status.status)}`;
+  const readyHint = document.getElementById('al-ready-hint');
+  if (readyHint) {
+    const ready = state.alchemy.craftQueue.filter((job) => job.ready).length;
+    const text = ready > 0 ? `완료 ${ready}개 · 제작 큐 탭에서 수령` : '좌 이미지 자리 · 우 4행';
+    if (readyHint.textContent !== text) readyHint.textContent = text;
+  }
   const now = Date.now();
   document.querySelectorAll('[data-job-timer]').forEach((el) => {
     const job = state.alchemy.craftQueue.find((j) => j.id === el.dataset.jobTimer);

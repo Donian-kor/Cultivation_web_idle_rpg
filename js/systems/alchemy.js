@@ -295,7 +295,8 @@ export function craftCostPreview(state, recipeId, grade = 1, quantity = 1) {
   }
   if (recipe.kind === 'breakthrough' && recipe.regionMaterial) {
     const id = recipe.regionMaterial;
-    materials[id] = (materials[id] || 0) + Math.max(1, Math.ceil(2 * quantity * (1 - modifiers.materialReduction)));
+    const per = recipe.regionQty || 1;
+    materials[id] = (materials[id] || 0) + Math.max(1, Math.ceil(per * quantity * (1 - modifiers.materialReduction)));
   }
   const realm = clamp(Math.floor(state.player.realm || 0), 0, RECIPES.stoneRealmMultiplier.length - 1);
   const stones = Math.round(recipe.stone * RECIPES.stoneRealmMultiplier[realm] * quantity * (1 - modifiers.stoneReduction));

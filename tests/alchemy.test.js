@@ -144,7 +144,7 @@ test('제작 등록 시 자원을 선차감하고 판정률을 확정 저장한�
   initLog(state);
   state.player.qi = 1000;
   state.player.stones = 100000;
-  state.alchemy.materials.mok_01 = 10;
+  state.alchemy.materials.mok_01 = 50;
   const preview = craftCostPreview(state, 'eumchuk', 1, 1);
   assert.equal(preview.ok, true);
   assert.equal(preview.stones, 90);
@@ -153,7 +153,7 @@ test('제작 등록 시 자원을 선차감하고 판정률을 확정 저장한�
 
   const res = startCraft(state, 'eumchuk', 1, 1);
   assert.equal(res.ok, true);
-  assert.equal(state.alchemy.materials.mok_01, 7);
+  assert.equal(state.alchemy.materials.mok_01, 46); // 등급표 1급 = 재료 4개
   assert.equal(state.player.stones, 100000 - preview.stones);
   assert.equal(state.player.qi, 900);
   assert.equal(state.alchemy.craftQueue.length, 1);
@@ -337,5 +337,5 @@ test('서비스워커 precache에 신규 연단 모듈이 포함되고 버전이
   const sw = readFileSync(fileURLToPath(new URL('../sw.js', import.meta.url)), 'utf8');
   assert.ok(sw.includes('./js/systems/alchemy.js'));
   assert.ok(sw.includes('./js/ui/views-alchemy.js'));
-  assert.ok(/seonro-v1[7-9]/.test(sw), '버전 갱신 확인');
+  assert.ok(/seonro-v(1[7-9]|2\d)/.test(sw), '버전 갱신 확인');
 });

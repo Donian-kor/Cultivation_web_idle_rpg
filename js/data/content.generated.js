@@ -1573,19 +1573,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "mok_01": 3
+          "mok_01": 4
         },
         "2": {
-          "mok_03": 2
+          "mok_03": 6
         },
         "3": {
-          "mok_05": 2
+          "mok_05": 8
         },
         "4": {
-          "mok_07": 1
+          "mok_07": 10
         },
         "5": {
-          "mok_09": 1
+          "mok_09": 12
         }
       }
     },
@@ -1604,19 +1604,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "hwa_01": 3
+          "hwa_01": 4
         },
         "2": {
-          "hwa_03": 2
+          "hwa_03": 6
         },
         "3": {
-          "hwa_05": 2
+          "hwa_05": 8
         },
         "4": {
-          "hwa_07": 1
+          "hwa_07": 10
         },
         "5": {
-          "hwa_09": 1
+          "hwa_09": 12
         }
       }
     },
@@ -1635,19 +1635,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "su_01": 3
+          "su_01": 4
         },
         "2": {
-          "su_03": 2
+          "su_03": 6
         },
         "3": {
-          "su_05": 2
+          "su_05": 8
         },
         "4": {
-          "su_07": 1
+          "su_07": 10
         },
         "5": {
-          "su_09": 1
+          "su_09": 12
         }
       }
     },
@@ -1668,19 +1668,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "to_01": 3
+          "to_01": 4
         },
         "2": {
-          "to_03": 2
+          "to_03": 6
         },
         "3": {
-          "to_05": 2
+          "to_05": 8
         },
         "4": {
-          "to_07": 1
+          "to_07": 10
         },
         "5": {
-          "to_09": 1
+          "to_09": 12
         }
       }
     },
@@ -1701,19 +1701,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "mok_02": 3
+          "mok_02": 4
         },
         "2": {
-          "mok_04": 2
+          "mok_04": 6
         },
         "3": {
-          "mok_06": 2
+          "mok_06": 8
         },
         "4": {
-          "mok_08": 1
+          "mok_08": 10
         },
         "5": {
-          "mok_10": 1
+          "mok_10": 12
         }
       }
     },
@@ -1734,19 +1734,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "geum_01": 3
+          "geum_01": 4
         },
         "2": {
-          "geum_03": 2
+          "geum_03": 6
         },
         "3": {
-          "geum_05": 2
+          "geum_05": 8
         },
         "4": {
-          "geum_07": 1
+          "geum_07": 10
         },
         "5": {
-          "geum_09": 1
+          "geum_09": 12
         }
       }
     },
@@ -1767,19 +1767,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "to_02": 3
+          "to_02": 4
         },
         "2": {
-          "to_04": 2
+          "to_04": 6
         },
         "3": {
-          "to_06": 2
+          "to_06": 8
         },
         "4": {
-          "to_08": 1
+          "to_08": 10
         },
         "5": {
-          "to_10": 1
+          "to_10": 12
         }
       }
     },
@@ -1800,19 +1800,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "hwa_02": 3
+          "hwa_02": 4
         },
         "2": {
-          "hwa_04": 2
+          "hwa_04": 6
         },
         "3": {
-          "hwa_06": 2
+          "hwa_06": 8
         },
         "4": {
-          "hwa_08": 1
+          "hwa_08": 10
         },
         "5": {
-          "hwa_10": 1
+          "hwa_10": 12
         }
       }
     },
@@ -1833,19 +1833,19 @@ export const RECIPES = {
       },
       "materialsByGrade": {
         "1": {
-          "su_02": 3
+          "su_02": 4
         },
         "2": {
-          "su_04": 2
+          "su_04": 6
         },
         "3": {
-          "su_06": 2
+          "su_06": 8
         },
         "4": {
-          "su_08": 1
+          "su_08": 10
         },
         "5": {
-          "su_10": 1
+          "su_10": 12
         }
       }
     }
@@ -1865,9 +1865,10 @@ export const RECIPES = {
       "desc": "연기 → 축기 돌파에 1개가 필요하다.",
       "materialsByGrade": {
         "1": {
-          "mok_01": 4
+          "mok_01": 10
         }
-      }
+      },
+      "regionQty": 3
     },
     "core_pill": {
       "id": "core_pill",
@@ -1883,9 +1884,10 @@ export const RECIPES = {
       "desc": "축기 → 금단 돌파에 1개가 필요하다.",
       "materialsByGrade": {
         "1": {
-          "hwa_01": 4
+          "hwa_01": 10
         }
-      }
+      },
+      "regionQty": 3
     },
     "nascent_pill": {
       "id": "nascent_pill",
@@ -1901,9 +1903,10 @@ export const RECIPES = {
       "desc": "금단 → 원영 돌파에 2개가 필요하다.",
       "materialsByGrade": {
         "2": {
-          "to_03": 4
+          "to_03": 8
         }
-      }
+      },
+      "regionQty": 3
     },
     "transformation_pill": {
       "id": "transformation_pill",
@@ -1919,9 +1922,10 @@ export const RECIPES = {
       "desc": "원영 → 화신 돌파에 2개가 필요하다.",
       "materialsByGrade": {
         "2": {
-          "geum_03": 4
+          "geum_03": 8
         }
-      }
+      },
+      "regionQty": 3
     },
     "void_pill": {
       "id": "void_pill",
@@ -1937,9 +1941,10 @@ export const RECIPES = {
       "desc": "화신 → 연허 돌파에 3개가 필요하다.",
       "materialsByGrade": {
         "2": {
-          "su_03": 4
+          "su_03": 8
         }
-      }
+      },
+      "regionQty": 3
     },
     "union_pill": {
       "id": "union_pill",
@@ -1955,9 +1960,10 @@ export const RECIPES = {
       "desc": "연허 → 합체 돌파에 3개가 필요하다.",
       "materialsByGrade": {
         "3": {
-          "mok_05": 3
+          "mok_05": 6
         }
-      }
+      },
+      "regionQty": 3
     },
     "maha_pill": {
       "id": "maha_pill",
@@ -1973,9 +1979,10 @@ export const RECIPES = {
       "desc": "합체 → 대승 돌파에 4개가 필요하다.",
       "materialsByGrade": {
         "3": {
-          "hwa_05": 3
+          "hwa_05": 6
         }
-      }
+      },
+      "regionQty": 3
     },
     "tribulation_pill": {
       "id": "tribulation_pill",
@@ -1991,13 +1998,14 @@ export const RECIPES = {
       "desc": "대승 → 도겁 돌파에 5개가 필요하다.",
       "materialsByGrade": {
         "3": {
-          "mok_05": 1,
-          "hwa_05": 1,
-          "to_05": 1,
-          "geum_05": 1,
-          "su_05": 1
+          "mok_05": 3,
+          "hwa_05": 3,
+          "to_05": 3,
+          "geum_05": 3,
+          "su_05": 3
         }
-      }
+      },
+      "regionQty": 3
     },
     "true_immortal_pill": {
       "id": "true_immortal_pill",
@@ -2013,13 +2021,14 @@ export const RECIPES = {
       "desc": "도겁 → 진선 돌파에 6개가 필요하다.",
       "materialsByGrade": {
         "3": {
-          "mok_06": 1,
-          "hwa_06": 1,
-          "to_06": 1,
-          "geum_06": 1,
-          "su_06": 1
+          "mok_06": 3,
+          "hwa_06": 3,
+          "to_06": 3,
+          "geum_06": 3,
+          "su_06": 3
         }
-      }
+      },
+      "regionQty": 3
     },
     "golden_pill": {
       "id": "golden_pill",
@@ -2035,9 +2044,10 @@ export const RECIPES = {
       "desc": "진선 → 금선 돌파에 7개가 필요하다.",
       "materialsByGrade": {
         "4": {
-          "to_07": 3
+          "to_07": 5
         }
-      }
+      },
+      "regionQty": 3
     },
     "taiyi_pill": {
       "id": "taiyi_pill",
@@ -2053,9 +2063,10 @@ export const RECIPES = {
       "desc": "금선 → 태을 돌파에 8개가 필요하다.",
       "materialsByGrade": {
         "4": {
-          "geum_07": 3
+          "geum_07": 5
         }
-      }
+      },
+      "regionQty": 3
     },
     "da_luo_pill": {
       "id": "da_luo_pill",
@@ -2071,9 +2082,10 @@ export const RECIPES = {
       "desc": "태을 → 대라 돌파에 10개가 필요하다.",
       "materialsByGrade": {
         "4": {
-          "su_07": 3
+          "su_07": 5
         }
-      }
+      },
+      "regionQty": 3
     }
   },
   "realmMap": [

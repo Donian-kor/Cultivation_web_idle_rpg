@@ -3776,10 +3776,24 @@ body {
 .reinc-modal .daein-row .btn.is-locked { opacity: 0.45; }
 .reinc-modal .reinc-daein-legend { margin: 4px 0 0; font-size: 10.5px; }
 
-/* ── 연단(鍊丹) 화면 — 가마 · 레시피 · 큐 · 약전 ─────────── */
+/* ── 연단(鍊丹) 화면 — 섹션 탭 · 가마 · 레시피 · 큐 · 약전 ─────────── */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.alchemy-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
-.alchemy-main, .alchemy-side { display: grid; gap: 18px; min-width: 0; }
+.alchemy-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; padding: 4px; border: 1px solid var(--line); background: var(--paper-2); }
+.alchemy-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; background: none; font: inherit; font-family: var(--serif); font-size: 13px; color: var(--ink); cursor: pointer; }
+.alchemy-tab:hover { background: var(--paper-3); }
+.alchemy-tab.is-active { background: var(--paper); box-shadow: inset 0 -2px 0 var(--cinnabar); font-weight: 700; }
+.alchemy-tab-hanja { font-size: 12px; color: var(--ink-faint); }
+.alchemy-tab.is-active .alchemy-tab-hanja { color: var(--cinnabar); }
+.alchemy-section { display: grid; gap: 18px; min-width: 0; min-height: 0; flex: 1 1 auto; overflow-y: auto; padding-right: 6px; }
+/* 가마·제작 탭: 왼쪽 가마(크게) · 오른쪽 단약 제작 목록, 각 열이 위아래로 스크롤 */
+.alchemy-section[data-section='craft'] {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 22px;
+  overflow: hidden;
+  padding-right: 0;
+}
+.alchemy-craft-col { display: grid; gap: 18px; align-content: start; min-width: 0; min-height: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; }
+.alchemy-craft-col--recipes { border-left: 1px solid var(--line); padding-left: 22px; padding-right: 2px; }
 .alchemy-furnace.is-overheatWarn { border-left: 3px solid var(--gold); }
 .alchemy-furnace.is-overheatLock, .alchemy-furnace.is-broken { border-left: 3px solid var(--cinnabar); }
 .alchemy-furnace.is-durabilityWarn { border-left: 3px solid var(--gold); }
@@ -3800,13 +3814,12 @@ body {
 .alchemy-kinds, .alchemy-grades, .alchemy-elements { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
 .alchemy-grades .hint { margin-right: 4px; }
 .alchemy-recipes { display: grid; gap: 0; }
-.alchemy-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--line-soft); }
+.alchemy-row { display: grid; grid-template-columns: 1fr 76px; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--line-soft); }
 .alchemy-row.is-selected { background: var(--paper-2); box-shadow: inset 2px 0 0 var(--cinnabar); }
-.pill-placeholder { width: 52px; height: 52px; border: 1px dashed var(--line); background: var(--paper-2); cursor: pointer; }
+.pill-placeholder { width: 76px; height: 76px; border: 1px dashed var(--line); background: var(--paper-2); cursor: pointer; }
 .alchemy-row-body { min-width: 0; display: grid; gap: 3px; }
 .alchemy-row-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-family: var(--serif); }
 .alchemy-row-name .link-name { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted var(--line); }
-.alchemy-row-effect { font-size: 11.5px; }
 .alchemy-row-craft { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .qty-input { width: 58px; padding: 4px 6px; border: 1px solid var(--line); background: var(--paper); font: inherit; text-align: center; }
 .alchemy-mats { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 10.5px; }
@@ -3819,7 +3832,13 @@ body {
 .alchemy-codex-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; font-size: 10.5px; }
 .breakthrough-check { display: grid; gap: 6px; font-family: var(--serif); font-size: 14px; }
 @media (max-width: 860px) {
-  .alchemy-layout { grid-template-columns: 1fr; }
-  .alchemy-row { grid-template-columns: 40px 1fr; }
-  .pill-placeholder { width: 40px; height: 40px; }
+  .alchemy-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .alchemy-tab { white-space: nowrap; }
+  .alchemy-section,
+  .alchemy-section[data-section='craft'] { grid-template-columns: 1fr; overflow: visible; padding-right: 0; }
+  .alchemy-craft-col,
+  .alchemy-section[data-section='craft'] .alchemy-craft-col { overflow: visible; padding-right: 0; }
+  .alchemy-craft-col--recipes { border-left: 0; padding-left: 0; }
+  .alchemy-row { grid-template-columns: 1fr 56px; }
+  .pill-placeholder { width: 56px; height: 56px; }
 }

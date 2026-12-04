@@ -50,6 +50,7 @@ import {
   recipeById,
 } from './systems/alchemy.js';
 import {
+  setAlchemyTab,
   setAlchemyKind,
   setAlchemyRecipe,
   setAlchemyGrade,
@@ -951,6 +952,12 @@ function handleAction(action, target) {
       const res = upgradeFacility(state, target.dataset.id);
       if (!res.ok) toast(res.msg, 'warn');
       else toast('동부 시설을 확장했다.', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-tab': {
+      setAlchemyTab(target.dataset.tab);
       renderActiveView();
       break;
     }
