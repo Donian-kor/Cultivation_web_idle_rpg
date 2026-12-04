@@ -1,6 +1,8 @@
 // 연단·재료 시스템 검증 — §연단재료시스템기획서 v1.0
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createInitialState, SAVE_VERSION } from '../js/core/state.js';
 import { importSave } from '../js/core/save.js';
 import { initLog } from '../js/core/log.js';
@@ -9,11 +11,15 @@ import {
   dropMaterials,
   collectYakjeon,
   settleYakjeon,
+  settleAlchemyOffline,
+  settleFurnace,
   materialCount,
   pillCount,
   elementOfRegion,
   craftProcessBreakdown,
   craftCostPreview,
+  craftModifiers,
+  craftTimeMs,
   startCraft,
   settleCraftQueue,
   claimCraft,
@@ -27,7 +33,7 @@ import {
 } from '../js/systems/alchemy.js';
 import { breakthroughInfo, doBreakthrough } from '../js/systems/progression.js';
 import { spiritNeed, breakthroughStoneCost } from '../js/core/state.js';
-import { MAX_STAR } from '../js/data/realms.js';
+import { MAX_STAR, MAX_REALM } from '../js/data/realms.js';
 import { FURNACE, RECIPES } from '../js/data/content.generated.js';
 import { computeStats } from '../js/core/state.js';
 import { buyPill, shopInfo, SHOP_DAILY_STOCK } from '../js/systems/economy.js';
@@ -259,4 +265,77 @@ test('경지 돌파는 돌파단 N개를 요구하고 성공 시 원자적으로
   }
   assert.equal(state.player.realm, 1);
   assert.equal(pillCount(state, 'foundation_pill'), 0);
+});
+
+test('과열·내구도 임계값과 큐 오프라인 정산이 동작한다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.qi = 1000;
+  state.player.stones = 100000;
+  state.alchemy.materials.mok_01 = 50;
+
+  // 과열 주의(80%+) — 시간 감소 효과 절반
+  state.alchemy.furnace.overheat = 85;
+  const hot = craftModifiers(state);
+  state.alchemy.furnace.overheat = 0;
+  const cool = craftModifiers(state);
+  assert.ok(Math.abs(hot.timeReduction - cool.timeReduction * 0.5) < 1e-12);
+  assert.equal(furnaceStatus(state).status, 'normal');
+
+  // 내구 주의(20% 미만) — 실패율 +3%p, 내구 0% — 제작 시간 +25%
+  state.alchemy.furnace.durability = 10;
+  const low = failureRates(state, recipeById('eumchuk'));
+  state.alchemy.furnace.durability = 100;
+  const ok = failureRates(state, recipeById('eumchuk'));
+  assert.ok(Math.abs(low.common - (ok.common + 0.03)) < 1e-12);
+  const penaltyTime = craftTimeMs(state, 1, craftModifiers(state));
+  state.alchemy.furnace.durability = 0;
+  assert.equal(craftTimeMs(state, 1, craftModifiers(state)), Math.round(penaltyTime * 1.25));
+
+  // 큐는 오프라인 정산에서 완료된다
+  state.alchemy.furnace.durability = 100;
+  startCraft(state, 'eumchuk', 1, 1);
+  const job = state.alchemy.craftQueue[0];
+  job.finishAt = Date.now() - 1000;
+  settleAlchemyOffline(state, 0);
+  assert.equal(job.ready, true);
+  assert.equal(state.alchemy.craftQueue.some((j) => j.id === job.id), true); // 수령 전까지 슬롯 유지
+  assert.equal(pillCount(state, 'eumchuk'), 0);
+  claimCraft(state, job.id);
+  assert.equal(pillCount(state, 'eumchuk') > 0 || job.result.qty === 0, true);
+});
+
+test('과열 잠금·내구 0·큐 가득 상태를 구분해 표시한다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.alchemy.furnace.overheat = 100;
+  assert.equal(furnaceStatus(state).status, 'overheatLock');
+  state.alchemy.furnace.overheat = 0;
+  state.alchemy.furnace.durability = 0;
+  assert.equal(furnaceStatus(state).status, 'broken');
+  state.alchemy.furnace.durability = 100;
+  state.alchemy.furnace.grade = 1;
+  state.player.qi = 1000;
+  state.player.stones = 100000;
+  state.alchemy.materials.mok_01 = 10;
+  startCraft(state, 'eumchuk', 1, 1);
+  assert.equal(furnaceStatus(state).status, 'queueFull');
+});
+
+test('최고 경지(도조)에서는 더 이상 돌파할 수 없다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.realm = MAX_REALM;
+  state.player.star = MAX_STAR;
+  const info = breakthroughInfo(state);
+  assert.equal(info.isMax, true);
+  assert.equal(info.canBreak, false);
+  assert.equal(doBreakthrough(state).ok, false);
+});
+
+test('서비스워커 precache에 신규 연단 모듈이 포함되고 버전이 올라갔다', () => {
+  const sw = readFileSync(fileURLToPath(new URL('../sw.js', import.meta.url)), 'utf8');
+  assert.ok(sw.includes('./js/systems/alchemy.js'));
+  assert.ok(sw.includes('./js/ui/views-alchemy.js'));
+  assert.ok(/seonro-v1[7-9]/.test(sw), '버전 갱신 확인');
 });
