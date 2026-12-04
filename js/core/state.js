@@ -5,12 +5,12 @@ import { GONGFA, SPELLS } from '../data/techniques.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
 import { itemStatsTotal } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
-import { BALANCE, LIFESPAN } from '../data/content.generated.js';
+import { BALANCE, LIFESPAN, MATERIALS, FURNACE, PILLS } from '../data/content.generated.js';
 
 // 도인(道印) 트리의 유틸 라인 — 구매한 인장 id 집합. 환생 후에도 유지된다. §수명기획서 13
 export const UTIL_DAEIN_IDS = ['yeongmaek', 'ungi', 'dogam', 'offline', 'yeonmyeong'];
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 // 데이터(자원·밸런스 상수)는 data/content/*.json → content.generated.js 에서 관리한다.
 export const BASE_SPIRIT_RATE = BALANCE.baseSpiritRate;
 
@@ -20,6 +20,33 @@ export const YEAR_SECONDS = BALANCE.yearSeconds;
 export const REALM_LIFESPAN = LIFESPAN.perRealm;
 // 경지별 요구 성장률 — §수명기획서 15.3.
 export const REALM_GROWTH = BALANCE.realmGrowth;
+
+// 연단(鍊丹) 상태 — 재료·단약·제작 큐·도감·약전·가마를 분리해 보관한다. §연단기획서 9
+export function createAlchemyState(now = Date.now()) {
+  const materials = {};
+  for (const id of Object.keys(MATERIALS.items)) materials[id] = 0;
+  const pills = {};
+  for (const id of Object.keys(PILLS)) pills[id] = 0;
+  const mastery = {};
+  for (const element of MATERIALS.elements) mastery[element.id] = 0;
+  return {
+    materials,
+    pills,
+    craftQueue: [],
+    discovered: {},
+    yakjeon: { element: '목', lastCollectAt: 0, lastTickAt: now, progress: 0 },
+    furnace: {
+      grade: 1,
+      heat: FURNACE.heat.initial,
+      overheat: 0,
+      durability: 100,
+      precision: 0,
+      mastery,
+      lastTickAt: now,
+    },
+    shop: { stock: {}, stockDate: '', cooldownUntil: {} },
+  };
+}
 
 export function createInitialState() {
   const gongfaLevels = {};
@@ -66,7 +93,15 @@ export function createInitialState() {
       gongfa: { levels: gongfaLevels, main: 'cheongun' },
       spells: { levels: spellLevels },
       passives: passiveLevels,
-      buffs: { atk: 0, atkUntil: 0 },
+      buffs: {
+        atk: 0, atkUntil: 0,
+        def: 0, defUntil: 0,
+        spd: 0, spdUntil: 0,
+        crit: 0, critUntil: 0,
+        stoneGain: 0, stoneGainUntil: 0,
+        elementDmg: 0, elementDmgUntil: 0,
+        spiritRate: 0, spiritRateUntil: 0,
+      },
     },
     characters: [],
     activeCharacter: -1,
@@ -98,6 +133,7 @@ export function createInitialState() {
     events: { pending: null, nextAt: now + 2 * 60 * 1000, cooldownUntil: 0, resolved: 0, history: [] },
     daily: { date: '', spirit: 0, events: 0, kills: 0, claimed: [] },
     cave: { facilities, reagents },
+    alchemy: createAlchemyState(now),
     daeins: {},           // 구매한 유틸 도인 — { id: true }. 환생 후 유지. §수명기획서 13
     celestGates: {},      // 구매한 천관 인장 — { id: true }. 선계 관문. 4차에서 구매 로직 추가
     logbook: { entries: [] },
@@ -146,6 +182,12 @@ export function sectRankOf(contribution) {
 }
 
 // 장비·공법·인연·문파·도행을 모두 합산한 최종 스탯
+// 현재 유효한 단약 버프값(갱신형·비중첩, 만료 시 0)
+export function activeBuff(player, stat) {
+  const buffs = player?.buffs || {};
+  return (buffs[`${stat}Until`] || 0) > Date.now() ? (buffs[stat] || 0) : 0;
+}
+
 export function computeStats(state) {
   const p = state.player;
   const r = Math.min(MAX_REALM, p.realm);
@@ -237,6 +279,9 @@ export function computeStats(state) {
     bonus.stoneGain += st.stoneGain || 0;
     bonus.elementDmg += st.elementDmg || 0;
   }
+
+  // 단약 버프 — 같은 종류는 갱신형·비중첩. 만료 시 자동으로 0. §연단기획서 11
+  for (const key of Object.keys(bonus)) bonus[key] += activeBuff(p, key);
 
   const stats = {
     atk: (base.atk + flatAtk) * (1 + bonus.atk),

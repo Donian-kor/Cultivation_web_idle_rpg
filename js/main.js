@@ -31,6 +31,7 @@ import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
 import { reagentById } from './data/cave.js';
+import { settleFurnace, settleAlchemyOffline } from './systems/alchemy.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
 import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
 import { sampleGraph } from './systems/graph.js';
@@ -1169,6 +1170,7 @@ function gameTick() {
   // 인과(행운) 자연 감쇠: 시간이 지나면 조금씩 줄어든다
   state.player.karma = Math.max(0, (state.player.karma || 0) - 0.01 * dt);
   tickDaily(state, dt);
+  settleFurnace(state, dt * 1000);
   if (state.settings.autoAdvance) advanceStar(state);
   updateCombat(state, dt);
   tickRuin(state);
@@ -1303,6 +1305,7 @@ function settleReturn(state) {
   if (gap < 30 * 1000) return 0;
   const stats = computeStats(state);
   const gain = Math.floor((stats.spiritRate * Math.min(gap, 8 * 3600 * 1000)) / 1000 * 0.8);
+  settleAlchemyOffline(state, Math.min(gap, 8 * 3600 * 1000));
   lastActiveAt = now;
   if (gain <= 0) return 0;
   state.player.spirit += gain;

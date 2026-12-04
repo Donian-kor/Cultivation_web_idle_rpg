@@ -180,7 +180,7 @@ function playerAttack(state, stats) {
   dmg -= enemy.def * 0.45;
   dmg = Math.max(attackPower * 0.08, dmg);
   if (C.trait === '철벽') dmg *= 0.65;
-  if (state.player.buffs.atkUntil > Date.now()) dmg *= 1.35;
+  // 공격 단약 버프는 computeStats()의 activeBuff로 이미 반영되었다(갱신형·비중첩).
 
   const final = Math.max(1, Math.round(dmg));
   C.enemyHp -= final;
