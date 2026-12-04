@@ -1,13 +1,14 @@
 // 저장 · 불러오기 · 오프라인 정산
 
 import { createInitialState, computeStats, SAVE_VERSION, YEAR_SECONDS, REALM_LIFESPAN } from './state.js';
+import { settleAlchemyOffline, MATERIAL_IDS } from '../systems/alchemy.js';
 import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
-import { BALANCE } from '../data/content.generated.js';
+import { BALANCE, RECIPES, FURNACE, MATERIALS, PILLS as PILL_DATA } from '../data/content.generated.js';
 
 export const SAVE_KEY = 'seonro.save.v3';
 export const BACKUP_KEY = 'seonro.save.backup';
@@ -120,6 +121,19 @@ function sanitizeState(parsed) {
     if (clean.player && typeof clean.player.spirit === 'number') clean.player.spirit /= 10;
     if (clean.stats && typeof clean.stats.totalSpirit === 'number') clean.stats.totalSpirit /= 10;
   }
+  // SAVE 4 → 5: 연단 상태 생성 + 기존 재료·단약 이관. 멱등 — 버전이 오른 뒤에는 다시 실행되지 않는다. §연단기획서 9
+  if (clean && (clean.version || 0) < 5) {
+    const savedAlchemy = isObject(clean.alchemy) ? clean.alchemy : {};
+    const materials = isObject(savedAlchemy.materials) ? savedAlchemy.materials : {};
+    const pills = isObject(savedAlchemy.pills) ? savedAlchemy.pills : {};
+    const reagents = isObject(clean.cave?.reagents) ? clean.cave.reagents : {};
+    const legacyReagentPills = { condense: 'eumchuk', purify: 'jeonghwa', perfect: 'yeonggi', yeonmyeong: 'yeonmyeong' };
+    for (const [reagentId, pillId] of Object.entries(legacyReagentPills)) {
+      const count = Math.floor(finiteNumber(reagents[reagentId], 0));
+      if (count > 0) pills[pillId] = Math.floor(finiteNumber(pills[pillId], 0)) + count;
+    }
+    clean.alchemy = { ...savedAlchemy, materials, pills };
+  }
   const state = mergeDefaults(clean, createInitialState());
   const player = state.player;
   const defaults = createInitialState();
@@ -213,6 +227,50 @@ function sanitizeState(parsed) {
   state.codex.regions = sanitizeNumberMap(state.codex.regions, regionIds);
   state.cave.facilities = sanitizeNumberMap(state.cave.facilities, FACILITIES.map((item) => item.id));
   state.cave.reagents = sanitizeNumberMap(state.cave.reagents, REAGENTS.map((item) => item.id));
+
+  // 연단 상태 정규화 — 알 수 없는 ID·음수·NaN은 0으로, 큐 항목은 허용 필드만 보존한다.
+  const alchemy = state.alchemy;
+  const alchemyDefaults = defaults.alchemy;
+  alchemy.materials = sanitizeNumberMap(alchemy.materials, MATERIAL_IDS);
+  alchemy.pills = sanitizeNumberMap(alchemy.pills, Object.keys(PILL_DATA));
+  alchemy.discovered = sanitizeNumberMap(alchemy.discovered, MATERIAL_IDS);
+  const recipeIds = new Set([...Object.keys(RECIPES.common), ...Object.keys(RECIPES.breakthrough)]);
+  alchemy.craftQueue = (Array.isArray(alchemy.craftQueue) ? alchemy.craftQueue : []).slice(0, FURNACE.grades.length).map((job) => {
+    if (!isObject(job) || !recipeIds.has(job.recipeId)) return null;
+    return {
+      id: safeUid(job.id),
+      recipeId: job.recipeId,
+      pillId: typeof job.pillId === 'string' ? job.pillId.slice(0, 40) : '',
+      element: typeof job.element === 'string' ? job.element.slice(0, 10) : '목',
+      quantity: Math.floor(finiteNumber(job.quantity, 1, 1, 1000)),
+      grade: Math.floor(finiteNumber(job.grade, 1, 1, 5)),
+      startedAt: finiteNumber(job.startedAt, Date.now()),
+      finishAt: finiteNumber(job.finishAt, Date.now()),
+      failureRate: finiteNumber(job.failureRate, FURNACE.baseFailure.common, 0, 1),
+      furnaceGrade: Math.floor(finiteNumber(job.furnaceGrade, 1, 1, FURNACE.grades.length)),
+      stones: finiteNumber(job.stones, 0),
+      qiSpent: finiteNumber(job.qiSpent, 0),
+      ready: job.ready === true,
+    };
+  }).filter(Boolean);
+  const furnace = alchemy.furnace;
+  const furnaceDefaults = alchemyDefaults.furnace;
+  furnace.grade = Math.floor(finiteNumber(furnace.grade, furnaceDefaults.grade, 1, FURNACE.grades.length));
+  furnace.heat = finiteNumber(furnace.heat, furnaceDefaults.heat, 0, FURNACE.heat.max);
+  furnace.overheat = finiteNumber(furnace.overheat, 0, 0, 100);
+  furnace.durability = finiteNumber(furnace.durability, furnaceDefaults.durability, 0, 100);
+  furnace.precision = finiteNumber(furnace.precision, 0, 0, Math.max(FURNACE.precision.commonMax, FURNACE.precision.breakthroughMax));
+  furnace.mastery = sanitizeNumberMap(furnace.mastery, MATERIALS.elements.map((element) => element.id));
+  furnace.lastTickAt = finiteNumber(furnace.lastTickAt, Date.now());
+  const yakjeon = alchemy.yakjeon;
+  yakjeon.element = MATERIALS.elements.some((e) => e.id === yakjeon.element) ? yakjeon.element : '목';
+  yakjeon.lastCollectAt = finiteNumber(yakjeon.lastCollectAt, 0);
+  yakjeon.lastTickAt = finiteNumber(yakjeon.lastTickAt, Date.now());
+  yakjeon.progress = finiteNumber(yakjeon.progress, 0, 0, 1);
+  const pillIds = Object.keys(PILL_DATA);
+  alchemy.shop.stock = sanitizeNumberMap(alchemy.shop.stock, pillIds);
+  alchemy.shop.cooldownUntil = sanitizeNumberMap(alchemy.shop.cooldownUntil, pillIds);
+  alchemy.shop.stockDate = typeof alchemy.shop.stockDate === 'string' ? alchemy.shop.stockDate.slice(0, 10) : '';
   state.bonds = Object.fromEntries(BONDS.map((bond) => {
     const saved = isObject(state.bonds?.[bond.id]) ? state.bonds[bond.id] : {};
     const defaultsForBond = defaults.bonds[bond.id];
@@ -314,6 +372,8 @@ export function settleOffline(state) {
   if (gain <= 0 && lifeDrained <= 0) return null;
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
+  // 연단 가마·약전·제작 큐도 같은 오프라인 구간을 정산한다. §연단기획서 9
+  settleAlchemyOffline(state, elapsed);
   const report = { ms: elapsed, gain, rate: stats.spiritRate, lifeDrained };
   // 타이틀 화면을 거쳐 reload되어도 리포트가 사라지지 않도록 flags에 보관한다(§오프라인 리포트).
   state.flags = state.flags || {};

@@ -19,6 +19,7 @@ import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt } from '../core/util.js';
 import { BALANCE } from '../data/content.generated.js';
+import { dropMaterials, SHOP_PILL_IDS, LEGACY_PILL_IDS } from './alchemy.js';
 
 export const INVENTORY_PAGE_SIZE = 40;
 export const INVENTORY_MAX_PAGES = 10;
@@ -101,11 +102,15 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
 
   const pillChance = (boss ? 0.6 : elite ? 0.18 : 0.06) * DROP_RATE_SCALE;
   if (Math.random() < pillChance) {
-    const ids = Object.keys(PILLS);
+    // 연단 전용 단약은 전투 드랍 대상이 아니다(상점·레거시 단약만). §연단기획서 1
+    const ids = [...SHOP_PILL_IDS, ...LEGACY_PILL_IDS];
     const id = ids[Math.floor(Math.random() * ids.length)];
     addItem(state, makePill(id, 1));
     pill = PILLS[id].name;
   }
+
+  // 오행 재료 10% · 지역 특수 1% · 가마 부품 3% — 몬스터 종류와 무관. §연단기획서 3
+  const materialGains = dropMaterials(state, region, { boss, elite });
 
   // 연명단(延命丹) — 보스 처치 1만 마리당 1개(0.01%). 일반·정예에서는 나오지 않는다. §수명기획서 6.1
   let lifePill = false;
@@ -116,7 +121,7 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
     pushLog('loot', '연명단(延命丹)을 얻었다 — 복용하면 수명이 11년 늘어난다.');
   }
 
-  return { stones, item, pill, lifePill };
+  return { stones, item, pill, lifePill, materials: materialGains };
 }
 
 export function equipItem(state, uid) {
@@ -188,6 +193,8 @@ export function usePill(state, uid) {
     state.player.spirit += gain;
     state.stats.totalSpirit += gain;
   } else if (item.pillId === 'paegi') {
+    // 강공단(구 ID paegi) — 공격 +10%/10분. 동일 버프는 갱신형·비중첩.
+    state.player.buffs.atk = 0.1;
     state.player.buffs.atkUntil = Date.now() + 10 * 60 * 1000;
   }
 
