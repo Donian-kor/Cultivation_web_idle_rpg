@@ -3,7 +3,7 @@
 import { GONGFA, SPELLS, SPELL_TYPES } from '../data/techniques.js';
 import { ELEMENTS } from '../data/realms.js';
 import { RARITIES, SLOTS, PILLS, itemSellPrice, enhanceCost, itemStatsTotal, itemImageFile, itemSpan, inventoryCellsUsed, itemCells } from '../data/items.js';
-import { inventoryCap, inventoryUnlockedPages, INVENTORY_PAGE_SIZE, INVENTORY_MAX_PAGES } from '../systems/economy.js';
+import { inventoryCap, inventoryUnlockedPages, INVENTORY_PAGE_SIZE, INVENTORY_MAX_PAGES, shopInfo, SHOP_DAILY_STOCK } from '../systems/economy.js';
 import { fmt, pct } from '../core/util.js';
 
 let selectedUid = null;
@@ -338,15 +338,17 @@ export function renderArtifacts(state) {
   }
 
   const shop = Object.values(PILLS)
+    .filter((pill) => pill.kind === 'shop')
     .map((pill) => {
-      const price = Math.round(pill.price * (1 + state.player.realm * 0.9));
+      const info = shopInfo(state, pill.id);
+      const disabled = state.player.stones < info.price || info.stock < 1 || info.cooldown > 0;
       return `<div class="mission-row">
         <div style="flex:1 1 auto;min-width:0">
           <div class="tech-name"><span class="nm" style="font-size:13px">${pill.name}</span><span class="hj">${pill.hanja}</span></div>
-          <p class="hint" style="margin-top:2px">${pill.desc}</p>
+          <p class="hint" style="margin-top:2px">${pill.desc} · 재고 ${info.stock}/${SHOP_DAILY_STOCK}${info.cooldown ? ` · ${info.cooldown}초 후` : ''}</p>
         </div>
-        <button class="btn btn-sm" type="button" data-action="buy-pill" data-id="${pill.id}" ${state.player.stones < price ? 'disabled' : ''}>
-          구매 <span class="cost">${fmt(price)}</span>
+        <button class="btn btn-sm" type="button" data-action="buy-pill" data-id="${pill.id}" ${disabled ? 'disabled' : ''}>
+          구매 <span class="cost">${fmt(info.price)}</span>
         </button>
       </div>`;
     })
