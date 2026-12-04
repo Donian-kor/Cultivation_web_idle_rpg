@@ -31,7 +31,30 @@ import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
 import { reagentById } from './data/cave.js';
-import { settleFurnace, settleAlchemyOffline, settleCraftQueue } from './systems/alchemy.js';
+import {
+  settleFurnace,
+  settleAlchemyOffline,
+  settleCraftQueue,
+  startCraft,
+  claimCraft,
+  cancelCraft,
+  coolFurnace,
+  repairFurnace,
+  boostHeat,
+  trainPrecision,
+  upgradeFurnace,
+  useAlchemyPill,
+  collectYakjeon,
+  setYakjeonElement,
+  furnaceStatus,
+  recipeById,
+} from './systems/alchemy.js';
+import {
+  setAlchemyKind,
+  setAlchemyRecipe,
+  setAlchemyGrade,
+  alchemySelected,
+} from './ui/views-alchemy.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
 import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
 import { sampleGraph } from './systems/graph.js';
@@ -79,6 +102,7 @@ import { GONGFA, SPELLS } from './data/techniques.js';
 import { ALL_MONSTERS, REGIONS } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
+import { FURNACE } from './data/content.generated.js';
 import { startFlashyTribulation, preloadLightning } from './tribulation-fx.js';
 import { initAppVersion, formatVersion } from './core/version.js';
 
@@ -927,6 +951,108 @@ function handleAction(action, target) {
       const res = upgradeFacility(state, target.dataset.id);
       if (!res.ok) toast(res.msg, 'warn');
       else toast('동부 시설을 확장했다.', 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-kind': {
+      setAlchemyKind(target.dataset.kind);
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-recipe': {
+      setAlchemyRecipe(target.dataset.id);
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-grade': {
+      setAlchemyGrade(target.dataset.grade);
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-craft': {
+      const id = target.dataset.id;
+      const input = document.querySelector(`[data-qty-for="${id}"]`);
+      const qty = Math.max(1, Math.floor(Number(input?.value) || 1));
+      const recipe = recipeById(id);
+      const grade = recipe?.kind === 'breakthrough' ? recipe.grade : alchemySelected().grade;
+      const res = startCraft(state, id, grade, qty);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`${recipe.name} ${qty}개 제작 등록 · ${(res.preview.failureRate * 100).toFixed(1)}% 실패율`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-claim': {
+      const res = claimCraft(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`단약 ${res.qty}개 수령${res.outcome === 'great' ? ' · 대성공!' : ''}`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-cancel': {
+      const res = cancelCraft(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast('제작을 취소했다. 투입한 재료는 돌아오지 않는다.');
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-element': {
+      const res = setYakjeonElement(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else renderActiveView();
+      break;
+    }
+
+    case 'alchemy-collect': {
+      const res = collectYakjeon(state);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(res.msg, res.gains.length ? 'good' : undefined);
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-use-pill': {
+      const res = useAlchemyPill(state, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(res.text, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'alchemy-do': {
+      const op = target.dataset.op;
+      const status = furnaceStatus(state);
+      const descriptions = {
+        heat: `화력 ${Math.round(status.heat)} → +10 · 과열도 +2%p (화속성 재료 1개)`,
+        cool: `과열도 ${Math.round(status.overheat)}% → -5%p · 영석 ${FURNACE.heat.coolCost} 소모`,
+        repair: `내구도 ${Math.round(status.durability)}% → 100% · 토삼 2개와 영석 소모`,
+        precision: `정밀도 ${(status.precision * 100).toFixed(0)}% → +1%p · 영석 ${FURNACE.precision.trainingStone} · 금련 2개`,
+        upgrade: '영석·가마 부품·지역 특수재료를 소모하고 가마를 승급한다. 과열도 0% · 내구도 100%로 정비된다.',
+      };
+      const labels = { heat: '화력 보충', cool: '가마 냉각', repair: '가마 정비', precision: '정밀도 수련', upgrade: '가마 승급' };
+      openModal({
+        title: labels[op] || '연단 가마',
+        sub: '현재값 · 변경값 · 소모 자원',
+        body: `<p>${descriptions[op] || ''}</p><p class="hint">${status.label}</p>`,
+        actions: `<button class="btn" type="button" data-action="close-modal">취소</button>
+          <button class="btn btn-seal-fill" type="button" data-action="alchemy-confirm" data-op="${op}">실행</button>`,
+      });
+      break;
+    }
+
+    case 'alchemy-confirm': {
+      closeModal();
+      const op = target.dataset.op;
+      const actions = { heat: boostHeat, cool: coolFurnace, repair: repairFurnace, precision: trainPrecision, upgrade: upgradeFurnace };
+      const res = actions[op]?.(state);
+      if (res && !res.ok) toast(res.msg, 'warn');
+      else if (res) toast('가마를 조정했다.', 'good');
       renderActiveView();
       break;
     }

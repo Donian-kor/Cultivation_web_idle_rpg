@@ -5,7 +5,8 @@ import { renderCultivate, updateCultivate, renderBattle, updateBattle } from './
 import { renderGongfa, renderSpells, renderArtifacts } from './views-growth.js';
 import { renderCodex, renderBonds, renderSect, renderDuel, renderRuins, updateRuins, updateBonds } from './views-world.js';
 import { renderDaily } from './views-daily.js';
-import { renderCave, renderAlchemy } from './views-cave.js';
+import { renderCave } from './views-cave.js';
+import { renderAlchemy, updateAlchemy } from './views-alchemy.js';
 import { renderLogbook } from './views-logbook.js';
 import { renderPatchNotes } from './views-patches.js';
 import { renderGraph } from './views-graph.js';
@@ -54,6 +55,7 @@ const UPDATERS = {
   battle: updateBattle,
   ruins: updateRuins,
   bonds: updateBonds,
+  alchemy: updateAlchemy,
 };
 
 export function renderSubView(subId, state) {
