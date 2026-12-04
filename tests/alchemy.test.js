@@ -339,3 +339,41 @@ test('서비스워커 precache에 신규 연단 모듈이 포함되고 버전이
   assert.ok(sw.includes('./js/ui/views-alchemy.js'));
   assert.ok(/seonro-v(1[7-9]|2\d)/.test(sw), '버전 갱신 확인');
 });
+
+test('재접속 후에도 완료된 제작 큐를 수령할 수 있다 (result 보존)', () => {
+  const raw = createInitialState();
+  raw.alchemy.craftQueue = [
+    {
+      id: 'job-ready', recipeId: 'eumchuk', pillId: 'eumchuk', element: '목', quantity: 1, grade: 1,
+      startedAt: Date.now() - 10000, finishAt: Date.now() - 5000, failureRate: 0.1, furnaceGrade: 1,
+      stones: 90, qiSpent: 10, ready: true, result: { outcome: 'success', qty: 1 },
+    },
+    {
+      id: 'job-no-result', recipeId: 'eumchuk', pillId: 'eumchuk', element: '목', quantity: 1, grade: 1,
+      startedAt: Date.now() - 10000, finishAt: Date.now() - 5000, failureRate: 0, furnaceGrade: 1,
+      stones: 90, qiSpent: 10, ready: true, result: null, // 과거 버그로 result가 유실된 세이브
+    },
+    {
+      id: 'job-crafting', recipeId: 'eumchuk', pillId: 'eumchuk', element: '목', quantity: 1, grade: 1,
+      startedAt: Date.now(), finishAt: Date.now() + 60000, failureRate: 0.1, furnaceGrade: 1,
+      stones: 90, qiSpent: 10, ready: false, result: null,
+    },
+  ];
+
+  const loaded = importSave(JSON.stringify(raw));
+  assert.equal(loaded.alchemy.craftQueue.length, 3);
+  const [ready, noResult, crafting] = loaded.alchemy.craftQueue;
+  assert.deepEqual(ready.result, { outcome: 'success', qty: 1 });
+  assert.equal(noResult.ready, true);
+  assert.deepEqual(noResult.result, { outcome: 'success', qty: 1 }); // 실패율 0 → 재판정 성공
+  assert.equal(crafting.result, null);
+
+  // 재접속 직후 수령 — "아직 완료되지 않았다"로 거부되지 않아야 한다
+  const claimed = claimCraft(loaded, ready.id);
+  assert.equal(claimed.ok, true);
+  assert.equal(claimed.qty, 1);
+  assert.equal(pillCount(loaded, 'eumchuk'), 1);
+  const claimed2 = claimCraft(loaded, noResult.id);
+  assert.equal(claimed2.ok, true);
+  assert.equal(claimed2.qty, 1);
+});

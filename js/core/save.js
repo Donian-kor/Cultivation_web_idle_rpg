@@ -1,7 +1,7 @@
 // 저장 · 불러오기 · 오프라인 정산
 
 import { createInitialState, computeStats, SAVE_VERSION, YEAR_SECONDS, REALM_LIFESPAN } from './state.js';
-import { settleAlchemyOffline, MATERIAL_IDS } from '../systems/alchemy.js';
+import { settleAlchemyOffline, MATERIAL_IDS, resolveCraftResult } from '../systems/alchemy.js';
 import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
@@ -242,7 +242,7 @@ function sanitizeState(parsed) {
   const recipeIds = new Set([...Object.keys(RECIPES.common), ...Object.keys(RECIPES.breakthrough)]);
   alchemy.craftQueue = (Array.isArray(alchemy.craftQueue) ? alchemy.craftQueue : []).slice(0, FURNACE.grades.length).map((job) => {
     if (!isObject(job) || !recipeIds.has(job.recipeId)) return null;
-    return {
+    const clean = {
       id: safeUid(job.id),
       recipeId: job.recipeId,
       pillId: typeof job.pillId === 'string' ? job.pillId.slice(0, 40) : '',
@@ -256,7 +256,15 @@ function sanitizeState(parsed) {
       stones: finiteNumber(job.stones, 0),
       qiSpent: finiteNumber(job.qiSpent, 0),
       ready: job.ready === true,
+      result: null,
     };
+    // 완료 판정 결과를 보존한다 — 누락 시 ready 상태인 항목은 저장된 실패율로 한 번만 재판정한다.
+    if (isObject(job.result) && ['fail', 'success', 'great'].includes(job.result.outcome)) {
+      clean.result = { outcome: job.result.outcome, qty: Math.floor(finiteNumber(job.result.qty, 0, 0, 999999)) };
+    } else if (clean.ready) {
+      clean.result = resolveCraftResult(clean);
+    }
+    return clean;
   }).filter(Boolean);
   const furnace = alchemy.furnace;
   const furnaceDefaults = alchemyDefaults.furnace;
