@@ -31,7 +31,7 @@ import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
 import { reagentById } from './data/cave.js';
-import { settleFurnace, settleAlchemyOffline } from './systems/alchemy.js';
+import { settleFurnace, settleAlchemyOffline, settleCraftQueue } from './systems/alchemy.js';
 import { tickDaily, claimDaily } from './systems/daily.js';
 import { upgradeFacility, craftReagent, useReagent } from './systems/cave.js';
 import { sampleGraph } from './systems/graph.js';
@@ -1171,6 +1171,7 @@ function gameTick() {
   state.player.karma = Math.max(0, (state.player.karma || 0) - 0.01 * dt);
   tickDaily(state, dt);
   settleFurnace(state, dt * 1000);
+  settleCraftQueue(state);
   if (state.settings.autoAdvance) advanceStar(state);
   updateCombat(state, dt);
   tickRuin(state);

@@ -233,6 +233,11 @@ function sanitizeState(parsed) {
   const alchemyDefaults = defaults.alchemy;
   alchemy.materials = sanitizeNumberMap(alchemy.materials, MATERIAL_IDS);
   alchemy.pills = sanitizeNumberMap(alchemy.pills, Object.keys(PILL_DATA));
+  const gradeSource = isObject(alchemy.pillGrades) ? alchemy.pillGrades : {};
+  alchemy.pillGrades = Object.fromEntries(Object.keys(PILL_DATA).map((pillId) => [
+    pillId,
+    sanitizeNumberMap(gradeSource[pillId], ['1', '2', '3', '4', '5']),
+  ]));
   alchemy.discovered = sanitizeNumberMap(alchemy.discovered, MATERIAL_IDS);
   const recipeIds = new Set([...Object.keys(RECIPES.common), ...Object.keys(RECIPES.breakthrough)]);
   alchemy.craftQueue = (Array.isArray(alchemy.craftQueue) ? alchemy.craftQueue : []).slice(0, FURNACE.grades.length).map((job) => {

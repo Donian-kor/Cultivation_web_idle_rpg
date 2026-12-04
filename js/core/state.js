@@ -8,7 +8,7 @@ import { FACILITIES, REAGENTS } from '../data/cave.js';
 import { BALANCE, LIFESPAN, MATERIALS, FURNACE, PILLS } from '../data/content.generated.js';
 
 // 도인(道印) 트리의 유틸 라인 — 구매한 인장 id 집합. 환생 후에도 유지된다. §수명기획서 13
-export const UTIL_DAEIN_IDS = ['yeongmaek', 'ungi', 'dogam', 'offline', 'yeonmyeong'];
+export const UTIL_DAEIN_IDS = ['yeongmaek', 'ungi', 'dogam', 'offline', 'yeonmyeong', 'yeondan'];
 
 export const SAVE_VERSION = 5;
 // 데이터(자원·밸런스 상수)는 data/content/*.json → content.generated.js 에서 관리한다.
@@ -32,6 +32,7 @@ export function createAlchemyState(now = Date.now()) {
   return {
     materials,
     pills,
+    pillGrades: {},
     craftQueue: [],
     discovered: {},
     yakjeon: { element: '목', lastCollectAt: 0, lastTickAt: now, progress: 0 },

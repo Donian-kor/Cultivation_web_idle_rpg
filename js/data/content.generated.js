@@ -2196,7 +2196,7 @@ export const FURNACE = {
     {
       "id": "mix",
       "name": "배합",
-      "ratio": 0.1,
+      "ratio": 0,
       "minMs": 500
     },
     {

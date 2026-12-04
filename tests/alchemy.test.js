@@ -10,8 +10,22 @@ import {
   collectYakjeon,
   settleYakjeon,
   materialCount,
+  pillCount,
   elementOfRegion,
+  craftProcessBreakdown,
+  craftCostPreview,
+  startCraft,
+  settleCraftQueue,
+  claimCraft,
+  resolveCraftResult,
+  useAlchemyPill,
+  failureRates,
+  upgradeFurnace,
+  furnaceStatus,
+  recipeById,
 } from '../js/systems/alchemy.js';
+import { FURNACE, RECIPES } from '../js/data/content.generated.js';
+import { computeStats } from '../js/core/state.js';
 
 function rngOf(values) {
   let i = 0;
@@ -94,4 +108,105 @@ test('SAVE 4→5 마이그레이션은 기존 재료를 이관하고 멱등하�
   const twice = importSave(JSON.stringify(migrated));
   assert.equal(twice.alchemy.pills.eumchuk, 3);
   assert.equal(twice.alchemy.pills.yeonmyeong, 1);
+});
+
+test('일반 단약 판정 확률 합은 100%이고 기대 생산량은 1.1025개다', () => {
+  const internal = FURNACE.greatSuccess.amounts.reduce((sum, entry) => sum + entry.chance * entry.qty, 0);
+  const expected = 0.1 * 0 + 0.9 * (FURNACE.successInternal.common * 1 + FURNACE.greatSuccess.chance * internal);
+  assert.ok(Math.abs(expected - 1.1025) < 1e-12);
+  const chanceSum = FURNACE.greatSuccess.amounts.reduce((sum, entry) => sum + entry.chance, 0);
+  assert.ok(Math.abs(chanceSum - 1) < 1e-12);
+  const processSum = FURNACE.processes.reduce((sum, p) => sum + p.ratio, 0);
+  assert.ok(Math.abs(processSum - 1) < 1e-9);
+
+  const job = { recipeId: 'eumchuk', quantity: 1, failureRate: 0.1 };
+  assert.deepEqual(resolveCraftResult(job, rngOf([0.05])), { outcome: 'fail', qty: 0 });
+  assert.deepEqual(resolveCraftResult(job, rngOf([0.99, 0.05])), { outcome: 'success', qty: 1 });
+  assert.deepEqual(resolveCraftResult(job, rngOf([0.99, 0.99, 0.05])), { outcome: 'great', qty: 3 });
+  assert.deepEqual(resolveCraftResult(job, rngOf([0.99, 0.99, 0.99])), { outcome: 'great', qty: 5 });
+  const pillJob = { recipeId: 'foundation_pill', quantity: 2, failureRate: 0.35 };
+  assert.deepEqual(resolveCraftResult(pillJob, rngOf([0.99])), { outcome: 'success', qty: 2 });
+});
+
+test('제작 등록 시 자원을 선차감하고 판정률을 확정 저장한다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.qi = 1000;
+  state.player.stones = 100000;
+  state.alchemy.materials.mok_01 = 10;
+  const preview = craftCostPreview(state, 'eumchuk', 1, 1);
+  assert.equal(preview.ok, true);
+  assert.equal(preview.stones, 90);
+  assert.equal(preview.qiCost, 100);
+  assert.equal(Math.abs(preview.timeMs - 3000) < 500, true); // 화력 보정으로 약간 단축
+
+  const res = startCraft(state, 'eumchuk', 1, 1);
+  assert.equal(res.ok, true);
+  assert.equal(state.alchemy.materials.mok_01, 7);
+  assert.equal(state.player.stones, 100000 - preview.stones);
+  assert.equal(state.player.qi, 900);
+  assert.equal(state.alchemy.craftQueue.length, 1);
+  const storedRate = state.alchemy.craftQueue[0].failureRate;
+  state.alchemy.furnace.grade = 7;
+  assert.equal(state.alchemy.craftQueue[0].failureRate, storedRate); // 등록 후 승급해도 불변
+
+  // 수량은 1 이상 정수만 허용
+  assert.equal(startCraft(state, 'eumchuk', 1, 0).ok, false);
+  assert.equal(startCraft(state, 'eumchuk', 1, 1.5).ok, false);
+});
+
+test('가마 등급·정밀도 보정의 하한은 일반 0%, 돌파단 10%다', () => {
+  const state = createInitialState();
+  const recipe = recipeById('eumchuk');
+  const pill = recipeById('foundation_pill');
+  assert.equal(failureRates(state, recipe).common, 0.1);
+  assert.equal(failureRates(state, pill).breakthrough, 0.35);
+  state.alchemy.furnace.grade = 7;
+  state.alchemy.furnace.precision = 0.05;
+  const rates = failureRates(state, recipe);
+  assert.equal(rates.common, 0);
+  assert.equal(failureRates(state, pill).breakthrough, 0.1);
+  assert.equal(furnaceStatus(state).label.includes('제작 가능'), true);
+});
+
+test('완료된 제작을 수령하면 단약이 쌓이고 복용 시 버프가 적용된다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.qi = 1000;
+  state.player.stones = 100000;
+  state.alchemy.materials.to_01 = 10;
+  startCraft(state, 'ganggol', 1, 1);
+  const job = state.alchemy.craftQueue[0];
+  job.finishAt = Date.now() - 1;
+  const completed = settleCraftQueue(state, Date.now(), rngOf([0.99, 0.05]));
+  assert.equal(completed.length, 1);
+  assert.equal(job.result.qty, 1);
+  assert.equal(pillCount(state, 'ganggol'), 0); // 수령 전에는 미지급
+  const before = computeStats(state).def;
+  const claimed = claimCraft(state, job.id);
+  assert.equal(claimed.ok, true);
+  assert.equal(pillCount(state, 'ganggol'), 1);
+  const used = useAlchemyPill(state, 'ganggol');
+  assert.equal(used.ok, true);
+  assert.equal(pillCount(state, 'ganggol'), 0);
+  assert.ok(computeStats(state).def > before);
+  assert.equal(state.player.buffs.def, 0.09);
+});
+
+test('가마 승급은 재료와 영석을 차감하고 과열도·내구도를 초기화한다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.stones = 5000;
+  state.alchemy.materials.cheongdong_pyeon = 10;
+  state.alchemy.materials.azure_stone = 2;
+  state.alchemy.furnace.overheat = 80;
+  state.alchemy.furnace.durability = 30;
+  const res = upgradeFurnace(state);
+  assert.equal(res.ok, true);
+  assert.equal(state.alchemy.furnace.grade, 2);
+  assert.equal(state.player.stones, 3000);
+  assert.equal(state.alchemy.materials.cheongdong_pyeon, 0);
+  assert.equal(state.alchemy.furnace.overheat, 0);
+  assert.equal(state.alchemy.furnace.durability, 100);
+  assert.equal(RECIPES.realmMap.length, 12);
 });
