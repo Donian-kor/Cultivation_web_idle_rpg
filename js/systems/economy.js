@@ -191,14 +191,11 @@ export function usePill(state, uid) {
 
   if (item.pillId === 'hoegi') {
     state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.45);
-  } else if (item.pillId === 'chukgi') {
-    const gain = Math.round(stats.spiritRate * 90);
-    state.player.spirit += gain;
-    state.stats.totalSpirit += gain;
   } else if (item.pillId === 'paegi') {
-    // 강공단(구 ID paegi) — 공격 +10%/10분. 동일 버프는 갱신형·비중첩.
+    // 강공단(구 ID paegi) — 공격 +10%/10분. 같은 버프를 다시 먹으면 지속시간이 연장된다.
+    const now = Date.now();
     state.player.buffs.atk = 0.1;
-    state.player.buffs.atkUntil = Date.now() + 10 * 60 * 1000;
+    state.player.buffs.atkUntil = Math.max(now, state.player.buffs.atkUntil || 0) + 10 * 60 * 1000;
   }
 
   item.qty -= 1;
@@ -231,12 +228,12 @@ export function shopInfo(state, pillId) {
   };
 }
 
-// 상점은 영석 즉석 소모품 2종(회기단·강공단)만 판매한다. 축기단(구)은 보유분 복용만 가능. §연단기획서 1·S3
+// 상점은 영석 즉석 소모품 2종(회기단·강공단)만 판매한다. §연단기획서 1·S3
 export function buyPill(state, pillId) {
   const pill = PILLS[pillId];
   if (!pill) return { ok: false, msg: '알 수 없는 단약이다.' };
   if (!SHOP_PILL_IDS.includes(pillId)) {
-    return { ok: false, msg: pill.kind === 'legacy' ? '축기단은 상점에서 판매하지 않는다. 보유분은 복용할 수 있다.' : '상점에서 살 수 없는 단약이다.' };
+    return { ok: false, msg: '상점에서 살 수 없는 단약이다.' };
   }
   const shop = refreshShopStock(state);
   const now = Date.now();

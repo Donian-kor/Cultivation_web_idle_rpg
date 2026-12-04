@@ -4,6 +4,7 @@ import { computeStats, spiritNeedFor } from '../core/state.js';
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
 import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
+import { RECIPES } from '../data/content.generated.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
 import { daoGainFor, cultivateReady, cultivateCooldownRemaining, hasGate, breakthroughInfo } from '../systems/progression.js';
@@ -12,6 +13,36 @@ import { patchElement } from './shell.js';
 import { showFire, hideFire } from '../systems/fire-effect.js';
 
 let breakthroughFlashUntil = 0;
+
+// 단약·법술 버프 표기용 — stat → 아이콘 단어·툴팁 이름·색상. (지속 버프 아이콘)
+const BUFF_META = {
+  atk: { word: '공격', name: '공격', color: '#a33327' },
+  def: { word: '방어', name: '방어', color: '#4a5f7a' },
+  spd: { word: '공속', name: '공격 속도', color: '#3f5f52' },
+  crit: { word: '치명', name: '치명타', color: '#a8823c' },
+  stoneGain: { word: '영석', name: '영석 획득', color: '#6f6a5f' },
+  elementDmg: { word: '오행', name: '오행 피해', color: '#8a3b52' },
+  spiritRate: { word: '영력', name: '영력 획득', color: '#5d6b8a' },
+  maxHp: { word: '생명', name: '생명', color: '#8a7350' },
+};
+
+// stat → 버프를 부여하는 단약 이름 (툴팁용). 공격 버프는 legacy 강공단.
+const BUFF_PILL_NAME = (() => {
+  const map = {};
+  for (const r of Object.values(RECIPES.common)) {
+    if (r.effect?.kind === 'buff' && r.effect.stat) map[r.effect.stat] = r.name;
+  }
+  if (!map.atk) map.atk = '강공단';
+  return map;
+})();
+
+// 버프 아이콘 HTML — 시간(상단) + 스펙 단어(하단). source: 'pill'(단약) | 'spell'(법술)
+function buffChipHtml(meta, val, until, now, source, sourceName) {
+  const left = Math.max(0, Math.ceil((until - now) / 1000));
+  const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const pctText = `+${(val * 100).toFixed(1).replace(/\.0$/, '')}%`;
+  return `<span class="buff-chip${source === 'spell' ? ' is-spell' : ''}" style="--buff-color:${meta.color}" title="${sourceName} · ${meta.name} ${pctText} · ${time} 남음"><i>${time}</i><b>${meta.word}</b></span>`;
+}
 
 export function triggerBreakthroughFlash() {
   breakthroughFlashUntil = Date.now() + 2000;
@@ -251,6 +282,7 @@ export function renderBattle(state) {
       <div class="panel">
         <div class="panel-head">
           <h3 class="panel-title">나의 단전 <span>我</span></h3>
+          <span class="buff-row" id="bt-buffs"></span>
           <span class="panel-aside" id="bt-element">${ELEMENTS[state.player.element].hanja} · ${state.player.element}</span>
         </div>
         <div class="panel-body">
@@ -366,6 +398,26 @@ export function updateBattle(state) {
 
   const streak = document.getElementById('bt-streak');
   if (streak) streak.textContent = `연속 ${state.progress.streak}`;
+
+  // 지속 버프 아이콘 — 나의 단전 패널 제목 우측에 남은 시간과 함께 표시한다.
+  // 단약 버프(state.player.buffs) + 법술 버프(C.buffs)를 함께 보여준다.
+  const buffWrap = document.getElementById('bt-buffs');
+  if (buffWrap) {
+    const now = Date.now();
+    const pillBuffs = state.player.buffs || {};
+    const spellBuffs = C.buffs || {};
+    const chips = [];
+    for (const [stat, meta] of Object.entries(BUFF_META)) {
+      const until = pillBuffs[`${stat}Until`] || 0;
+      if (until > now) chips.push(buffChipHtml(meta, pillBuffs[stat] || 0, until, now, 'pill', BUFF_PILL_NAME[stat] || '단약'));
+    }
+    for (const [stat, meta] of Object.entries(BUFF_META)) {
+      const until = spellBuffs[`${stat}Until`] || 0;
+      if (until > now) chips.push(buffChipHtml(meta, spellBuffs[stat] || 0, until, now, 'spell', '법술'));
+    }
+    const buffHtml = chips.join('');
+    if (buffWrap.innerHTML !== buffHtml) buffWrap.innerHTML = buffHtml;
+  }
 
   const spellWrap = document.getElementById('bt-spells');
   if (spellWrap) {

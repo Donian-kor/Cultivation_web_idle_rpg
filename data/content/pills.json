@@ -4,11 +4,6 @@
     "desc": "생명의 45%를 즉시 회복한다.", "color": "#5b8763", "price": 120,
     "kind": "shop", "craftable": false
   },
-  "chukgi": {
-    "id": "chukgi", "name": "축기단(구)", "hanja": "築基丹",
-    "desc": "현재 초당 영력의 90초 분량을 즉시 얻는다. 상점에서는 판매하지 않는다.", "color": "#4a7196", "price": 200,
-    "kind": "legacy", "craftable": false
-  },
   "paegi": {
     "id": "paegi", "name": "강공단", "hanja": "强攻丹",
     "desc": "10분간 공격력이 10% 상승한다.", "color": "#a33327", "price": 320,
