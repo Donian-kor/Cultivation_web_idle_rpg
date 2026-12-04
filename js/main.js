@@ -353,13 +353,11 @@ function openIntro() {
         영력은 저절로 쌓인다. <b>운기</b>를 눌러 한 번에 크게 끌어올리고, 12성에 이르면 <b>경지 돌파</b>로 다음 경지에 오른다.
         대승 12성에 닿으면 <b>환생</b>하여 영구 도행을 쌓을 수 있다.
       </p>
-      <div class="brush-rule"></div>
-      <p class="hint" style="font-size:12px;line-height:1.9">
+      <p class="hint" style="font-size:12px;line-height:1.9;margin-top:14px">
         전투는 멈추지 않는다. 지역을 골라 요괴를 베고, 보스를 토벌해 다음 길을 연다.
         공법·법술·법보로 몸을 세우고, 도감·인연·문파·비무·유적으로 이름을 남겨라.
       </p>
-      <div class="brush-rule"></div>
-      <p class="hint">진행은 자동으로 저장된다. 창을 닫아도 수련은 조금씩 이어진다.</p>
+      <p class="hint" style="margin-top:14px">진행은 자동으로 저장된다. 창을 닫아도 수련은 조금씩 이어진다.</p>
     `,
     actions: '<button class="btn btn-primary" type="button" data-action="close-modal">첫 걸음을 딛는다</button>',
   });

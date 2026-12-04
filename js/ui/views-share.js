@@ -81,7 +81,6 @@ export function renderShare(state) {
       <div class="share-seal">仙</div>
       <div class="share-body">
         <div class="share-title">선 로 <small>仙路</small></div>
-        <div class="brush-rule"></div>
         <div class="share-realm">${realm.name}(${realm.hanja}) · ${p.star}성</div>
         <div class="hint">환생 ${p.reincarnations}회 · 도행 ${fmt(p.dao)}</div>
         <div class="hint">누적 처치 ${fmt(state.stats.totalKills)} · 보스 ${fmt(state.stats.bossKills || 0)}</div>

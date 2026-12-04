@@ -376,7 +376,6 @@ export function renderArtifacts(state) {
       <aside class="detail-scroll" aria-label="법보 상세">
         <div class="detail-scroll-head">감정 <span>鑑定</span></div>
         ${detail}
-        <svg class="brush-line" aria-hidden="true"><use href="#brush-rule"></use></svg>
         <div class="detail-scroll-head">단약 상점 <span>丹藥</span></div>
         <div class="mission-list">${shop}</div>
       </aside>

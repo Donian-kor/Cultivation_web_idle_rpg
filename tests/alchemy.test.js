@@ -361,7 +361,15 @@ test('재접속 후에도 완료된 제작 큐를 수령할 수 있다 (result �
     },
   ];
 
-  const loaded = importSave(JSON.stringify(raw));
+  const loaded = (() => {
+    const random = Math.random;
+    Math.random = () => 0.05; // 재판정 시 실패·대성공 없는 성공 고정
+    try {
+      return importSave(JSON.stringify(raw));
+    } finally {
+      Math.random = random;
+    }
+  })();
   assert.equal(loaded.alchemy.craftQueue.length, 3);
   const [ready, noResult, crafting] = loaded.alchemy.craftQueue;
   assert.deepEqual(ready.result, { outcome: 'success', qty: 1 });
