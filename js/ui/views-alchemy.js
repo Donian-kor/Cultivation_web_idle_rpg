@@ -3,12 +3,10 @@
 
 import { PILLS, MATERIALS, RECIPES, FURNACE } from '../data/content.generated.js';
 import { fmt } from '../core/util.js';
-import { REAGENTS } from '../data/cave.js';
-import { craftCost } from '../systems/cave.js';
+import { reagentById } from '../data/cave.js';
 import { itemImageFile } from '../data/items.js';
 import {
   ELEMENT_IDS,
-  MATERIAL_IDS,
   materialById,
   materialCount,
   pillCount,
@@ -23,11 +21,10 @@ import {
 } from '../systems/alchemy.js';
 
 // 연단 작업공간 안의 섹션 탭 — 한 화면에 전부 쌓지 않고 탭으로 구분한다.
-// 약전은 동부(洞府) 화면에서, 제작 큐는 가마 패널 안에서 다룬다.
+// 약전은 동부(洞府) 화면에서, 제작 큐는 가마 패널 안에서, 재료 도감은 기록>도감에서 다룬다.
 export const ALCHEMY_TABS = [
   { id: 'craft', name: '가마 · 제작', hanja: '丹' },
   { id: 'store', name: '보관함', hanja: '庫' },
-  { id: 'codex', name: '도감', hanja: '鑑' },
 ];
 
 let activeTab = 'craft';
@@ -259,9 +256,8 @@ function inventoryPanel(state) {
     <div class="alchemy-store-side">
       <div class="detail-scroll-head">감정 <span>鑑定</span></div>
       ${detail}
-      <svg class="brush-line" aria-hidden="true"><use href="#brush-rule"></use></svg>
-      <div class="detail-scroll-head">구 연단 재료 <span>舊丹方</span></div>
-      ${legacyRows(state)}
+      <div class="detail-scroll-head">연명단 <span>延命丹</span></div>
+      ${yeonmyeongRow(state)}
     </div>
   </div>`;
 }
@@ -297,46 +293,17 @@ function storeDetail(state, id) {
   </div>`;
 }
 
-function codexPanel(state) {
-  const discovered = state.alchemy.discovered;
-  const owned = MATERIAL_IDS.filter((id) => (discovered[id] || 0) > 0);
-  const total = MATERIAL_IDS.length;
-  const groups = [
-    ...ELEMENT_IDS.map((el) => {
-      const materials = Object.values(MATERIALS.items).filter((m) => m.kind === 'element' && m.element === el);
-      const found = materials.filter((m) => (discovered[m.id] || 0) > 0).length;
-      return `<div><span style="--el-color:${ELEMENT_COLOR[el]}">${el}</span> ${found}/${materials.length}</div>`;
-    }),
-    (() => {
-      const materials = Object.values(MATERIALS.items).filter((m) => m.kind === 'region');
-      const found = materials.filter((m) => (discovered[m.id] || 0) > 0).length;
-      return `<div><span>지역</span> ${found}/${materials.length}</div>`;
-    })(),
-    (() => {
-      const materials = Object.values(MATERIALS.items).filter((m) => m.kind === 'furnace');
-      const found = materials.filter((m) => (discovered[m.id] || 0) > 0).length;
-      return `<div><span>부품</span> ${found}/${materials.length}</div>`;
-    })(),
-  ].join('');
-  return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">재료 도감 <small>材料圖鑑</small></div><span class="panel-aside">${owned.length}/${total}</span></div>
-    <div class="panel-body"><div class="alchemy-codex">${groups}</div>
-      <div class="alchemy-codex-list">${owned.slice(-12).map((id) => `<span title="${materialById(id)?.name}">${materialById(id)?.name || id}</span>`).join('')}</div>
+// 연명단 — 보스 처치로만 얻는 특수 단약. 보관함에서 복용만 가능하다.
+function yeonmyeongRow(state) {
+  const have = Math.floor(state.cave.reagents.yeonmyeong || 0);
+  const reagent = reagentById('yeonmyeong');
+  return `<div class="facility-row">
+    <div class="facility-info">
+      <div class="facility-name">연명단 <small>延命丹 · 보유 ${have}</small></div>
+      <div class="hint">${reagent?.desc || '복용하면 수명이 11년 늘어난다. 보스를 처치해야 얻는다.'}</div>
     </div>
-  </section>`;
-}
-
-function legacyRows(state) {
-  return REAGENTS.map((r) => {
-    const have = state.cave.reagents[r.id] || 0;
-    return `<div class="facility-row">
-      <div class="facility-info"><div class="facility-name">${r.name} <small>${r.hanja} · 보유 ${have}</small></div><div class="hint">${r.desc}</div></div>
-      <div class="btn-row">
-        ${r.craftable !== false ? `<button class="btn btn-sm" type="button" data-action="reagent-craft" data-id="${r.id}">조제 · ${fmt(craftCost(state, r.id))}</button>` : ''}
-        <button class="btn btn-sm" type="button" data-action="reagent-use" data-id="${r.id}" ${have < 1 ? 'disabled' : ''}>복용</button>
-      </div>
-    </div>`;
-  }).join('');
+    <button class="btn btn-sm" type="button" data-action="reagent-use" data-id="yeonmyeong" ${have < 1 ? 'disabled' : ''}>복용</button>
+  </div>`;
 }
 
 function alchemyTabsHtml() {
@@ -369,7 +336,6 @@ export function renderAlchemy(state) {
         </section>
       </div>`,
     store: inventoryPanel(state),
-    codex: codexPanel(state),
   };
   return `<div class="view" data-view="alchemy">
     <div class="view-head"><h2 class="view-title">연단 <small>鍊丹</small></h2><p class="view-desc">오행 재료와 영석, 영력으로 단약을 빚는다. 가마의 등급이 높을수록 안정적으로 다룬다.</p></div>
