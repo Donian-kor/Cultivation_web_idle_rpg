@@ -27,7 +27,7 @@ import { setFireColor } from './systems/fire-effect.js';
 import { showTitleScreen, isTitleVisible } from './ui/title-screen.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
-import { renderReincarnation, selectCodexRealm, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';
+import { renderReincarnation, selectCodexRealm, selectCodexTab, selectMaterialSubTab, selectPillSubTab, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
 import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
@@ -912,6 +912,21 @@ function handleAction(action, target) {
 
     case 'codex-realm':
       selectCodexRealm(Number(target.dataset.index));
+      renderActiveView();
+      break;
+
+    case 'codex-tab':
+      selectCodexTab(target.dataset.tab);
+      renderActiveView();
+      break;
+
+    case 'codex-mat-tab':
+      selectMaterialSubTab(target.dataset.tab);
+      renderActiveView();
+      break;
+
+    case 'codex-pill-tab':
+      selectPillSubTab(target.dataset.tab);
       renderActiveView();
       break;
 

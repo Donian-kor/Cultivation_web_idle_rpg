@@ -186,7 +186,7 @@ export function sectRankOf(contribution) {
 }
 
 // 장비·공법·인연·문파·도행을 모두 합산한 최종 스탯
-// 현재 유효한 단약 버프값(갱신형·비중첩, 만료 시 0)
+// 현재 유효한 단약 버프값(연장형·비중첩, 만료 시 0)
 export function activeBuff(player, stat) {
   const buffs = player?.buffs || {};
   return (buffs[`${stat}Until`] || 0) > Date.now() ? (buffs[stat] || 0) : 0;
@@ -284,7 +284,7 @@ export function computeStats(state) {
     bonus.elementDmg += st.elementDmg || 0;
   }
 
-  // 단약 버프 — 같은 종류는 갱신형·비중첩. 만료 시 자동으로 0. §연단기획서 11
+  // 단약 버프 — 같은 종류는 먹을수록 지속시간이 연장된다(비중첩). 만료 시 자동으로 0. §연단기획서 11
   for (const key of Object.keys(bonus)) bonus[key] += activeBuff(p, key);
 
   const stats = {

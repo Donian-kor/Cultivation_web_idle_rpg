@@ -5,13 +5,14 @@ import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH
 import { PASSIVES, REALMS } from '../data/realms.js';
 import { GONGFA } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
-import { MATERIALS, SLOTS } from '../data/content.generated.js';
+import { MATERIALS, SLOTS, PILLS } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
 import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein, hasGate, buyCelestGate } from '../systems/progression.js';
 import { elementOfRegion, materialsOf, regionMaterialOf } from '../systems/alchemy.js';
+import { itemImageFile } from '../data/items.js';
 
 // 도감 — 지역별 오행·지역 재료 발견 현황
 const ELEMENT_COLOR = Object.fromEntries(MATERIALS.elements.map((e) => [e.id, e.color]));
@@ -118,7 +119,44 @@ export function streamBondMessage(id, text) {
 
 /* ── 도감 ────────────────────────────────────────── */
 
+// 도감 탭 분류 — 전투 / 재료 / 단약
+const CODEX_TABS = [
+  { id: 'combat', name: '전투도감', hanja: '戰鬥' },
+  { id: 'materials', name: '재료도감', hanja: '素材' },
+  { id: 'pills', name: '단약도감', hanja: '丹藥' },
+];
+
+let codexTab = 'combat';
+
+export function selectCodexTab(tab) {
+  if (CODEX_TABS.some((t) => t.id === tab)) codexTab = tab;
+}
+
 export function renderCodex(state) {
+  const tabs = CODEX_TABS
+    .map((t) => `<button class="codex-tab ${t.id === codexTab ? 'is-active' : ''}" type="button"
+      data-action="codex-tab" data-tab="${t.id}" role="tab" aria-selected="${t.id === codexTab}">
+      ${t.name}<small>${t.hanja}</small></button>`)
+    .join('');
+
+  const body = codexTab === 'materials'
+    ? renderMaterialCodex(state)
+    : codexTab === 'pills'
+      ? renderPillCodex(state)
+      : renderCombatCodex(state);
+
+  return `
+  <div class="view" data-view="codex">
+    <div class="view-head">
+      <h1 class="view-title">도감 <small>圖鑑 · CODEX</small></h1>
+      <p class="view-desc">만난 것은 적히고, 적히지 않은 것은 아직 길이 아니다.</p>
+    </div>
+    <div class="codex-tabs" role="tablist">${tabs}</div>
+    ${body}
+  </div>`;
+}
+
+function renderCombatCodex(state) {
   const monsters = ALL_MONSTERS.filter((m) => !m.isBoss);
   const bosses = ALL_MONSTERS.filter((m) => m.isBoss);
   const known = monsters.filter((m) => state.codex.monsters[m.id]).length;
@@ -174,12 +212,6 @@ export function renderCodex(state) {
     .join('');
 
   return `
-  <div class="view" data-view="codex">
-    <div class="view-head">
-      <h1 class="view-title">도감 <small>圖鑑 · CODEX</small></h1>
-      <p class="view-desc">만난 것은 적히고, 적히지 않은 것은 아직 길이 아니다. 요괴 ${known} / ${total} · 보스 ${bossKnown} / ${bosses.length}.</p>
-    </div>
-
     <div class="codex-summary">
       <div class="codex-stat">
         <div class="label">요괴 · 몬스터</div>
@@ -206,8 +238,145 @@ export function renderCodex(state) {
         <span class="panel-aside">3개 지역 · ${realmKnown} / ${realmEntries.length}</span>
       </div>
       <div class="panel-body codex-realms">${regionBlocks}</div>
-    </section>
+    </section>`;
+}
+
+/* ── 재료 도감 ────────────────────────────────────── */
+
+function materialCell(m, known, count) {
+  const color = ELEMENT_COLOR[m.element] || 'var(--ink-ghost)';
+  const img = materialImageFile(m.id);
+  return `<div class="codex-mat ${known ? 'is-known' : 'is-unknown'}">
+    <span class="cm-img">${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}</span>
+    <span class="cm-name">${known ? m.name : '미발견'}</span>
+    ${known ? `<span class="cm-hanja">${m.hanja}</span>` : ''}
+    ${known
+      ? `<span class="cm-meta"><span class="chip is-element" style="--el-color:${color}">${m.element}</span> ${m.grade}급 · 보유 ${count}</span>`
+      : '<span class="cm-meta">???</span>'}
   </div>`;
+}
+
+// 재료도감 이미지 — 단약 `pill_<id>.png`과 같은 규칙으로 `mat_<id>.png`. 파일이 없으면 자동 숨김.
+export function materialImageFile(id) {
+  return `img/fabao/mat_${id}.png`;
+}
+
+// 분류 서브탭 공용 렌더
+function subTabBar(tabs, active, action) {
+  return `<div class="codex-subtabs" role="tablist">${tabs
+    .map((t) => `<button class="codex-subtab ${t.id === active ? 'is-active' : ''}" type="button"
+      data-action="${action}" data-tab="${t.id}" role="tab" aria-selected="${t.id === active}">${t.name}</button>`)
+    .join('')}</div>`;
+}
+
+// 재료도감 분류 탭 — 전체 / 오행속성(목·화·토·금·수) / 지역특수 / 가마부품
+const MATERIAL_SUBTABS = [
+  { id: 'all', name: '전체' },
+  ...MATERIALS.elements.map((e) => ({ id: `el:${e.id}`, name: e.id })),
+  { id: 'kind:region', name: '지역 특수' },
+  { id: 'kind:furnace', name: '가마 부품' },
+];
+
+let materialSubTab = 'all';
+
+export function selectMaterialSubTab(tab) {
+  if (MATERIAL_SUBTABS.some((t) => t.id === tab)) materialSubTab = tab;
+}
+
+function filterMaterials(list, sub) {
+  if (sub === 'all') return list;
+  if (sub.startsWith('el:')) {
+    const element = sub.slice(3);
+    return list.filter((m) => m.kind === 'element' && m.element === element);
+  }
+  if (sub.startsWith('kind:')) {
+    const kind = sub.slice(5);
+    return list.filter((m) => m.kind === kind);
+  }
+  return list;
+}
+
+function renderMaterialCodex(state) {
+  const discovered = state.alchemy?.discovered || {};
+  const knownOf = (id) => (discovered[id] || 0) > 0;
+  const all = Object.values(MATERIALS.items);
+  const total = all.length;
+  const found = all.filter((m) => knownOf(m.id)).length;
+
+  const list = filterMaterials(all, materialSubTab);
+  const shownKnown = list.filter((m) => knownOf(m.id)).length;
+  const cells = list.map((m) => materialCell(m, knownOf(m.id), discovered[m.id] || 0)).join('');
+
+  return `
+    <div class="codex-mat-summary">재료 <b>${found}</b> / ${total} 발견</div>
+    ${subTabBar(MATERIAL_SUBTABS, materialSubTab, 'codex-mat-tab')}
+    <section class="panel codex-panel">
+      <div class="panel-head"><h3 class="panel-title">${materialSubTabLabel(materialSubTab)}</h3><span class="panel-aside">${shownKnown} / ${list.length}</span></div>
+      <div class="panel-body"><div class="codex-mat-grid">${cells}</div></div>
+    </section>`;
+}
+
+function materialSubTabLabel(sub) {
+  const found = MATERIAL_SUBTABS.find((t) => t.id === sub);
+  return found ? found.name : '전체';
+}
+
+/* ── 단약 도감 ────────────────────────────────────── */
+
+const PILL_KIND_LABEL = { shop: '즉석 · 상점', common: '일반 단약', breakthrough: '돌파단', special: '특수 단약' };
+const PILL_KIND_ORDER = ['common', 'breakthrough', 'special', 'shop'];
+
+let pillSubTab = 'all';
+
+// 단약 설명은 짧게 — 어미(한다/얻는다/에 사용한다)를 떼고 한 줄/제한 길이로 잘라 3행 카드에 맞춘다.
+function shortPillDesc(desc) {
+  let text = (desc || '').replace(/\s+/g, ' ').trim();
+  text = text.replace(/에 사용한다/g, '').replace(/얻는다/g, '').replace(/한다/g, '');
+  text = text.replace(/\s+/g, ' ').replace(/\s+([.。])/g, '$1').trim();
+  const limit = 34;
+  return text.length > limit ? `${text.slice(0, limit).trimEnd()}…` : text;
+}
+
+export function selectPillSubTab(tab) {
+  if (tab === 'all' || PILL_KIND_ORDER.includes(tab)) pillSubTab = tab;
+}
+
+function renderPillCodex(state) {
+  const alchemyPills = state.alchemy?.pills || {};
+  const inventory = state.inventory || [];
+  const invPillCount = (id) => inventory.reduce(
+    (sum, it) => sum + (it && it.type === 'pill' && it.pillId === id ? (it.qty || 1) : 0), 0);
+  const ownedCount = (id) => Math.max(0, Math.floor(alchemyPills[id] || 0)) + invPillCount(id);
+
+  const list = Object.values(PILLS);
+  const total = list.length;
+  const ownedTotal = list.reduce((sum, p) => sum + ownedCount(p.id), 0);
+
+  const cell = (p) => {
+    const img = itemImageFile({ type: 'pill', pillId: p.id });
+    const owned = ownedCount(p.id);
+    return `<div class="codex-pill ${owned > 0 ? 'is-owned' : ''}">
+      <span class="cp-bg">${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.style.display='none'" />` : '<span class="cp-noimg">丹</span>'}</span>
+      <span class="cp-text">
+        <span class="cp-row cp-title"><span class="cp-name">${p.name}</span><span class="cp-hanja">${p.hanja || ''}</span></span>
+        <span class="cp-row cp-desc">${shortPillDesc(p.desc)}</span>
+      </span>
+    </div>`;
+  };
+
+  // 단약도감 분류 탭 — 전체 / 분류(kind)마다
+  const kinds = PILL_KIND_ORDER.filter((kind) => list.some((p) => p.kind === kind));
+  const subTabs = [{ id: 'all', name: '전체' }, ...kinds.map((kind) => ({ id: kind, name: PILL_KIND_LABEL[kind] || kind }))];
+  const shown = pillSubTab === 'all' ? list : list.filter((p) => p.kind === pillSubTab);
+  const shownLabel = pillSubTab === 'all' ? '전체' : (PILL_KIND_LABEL[pillSubTab] || pillSubTab);
+
+  return `
+    <div class="codex-mat-summary">단약 <b>${total}</b>종 · 보유 총 <b>${ownedTotal}</b>개</div>
+    ${subTabBar(subTabs, pillSubTab, 'codex-pill-tab')}
+    <section class="panel codex-panel">
+      <div class="panel-head"><h3 class="panel-title">${shownLabel}</h3><span class="panel-aside">${shown.length}종</span></div>
+      <div class="panel-body codex-pill-body"><div class="codex-pill-grid">${shown.map(cell).join('')}</div></div>
+    </section>`;
 }
 
 /* ── 인연 ────────────────────────────────────────── */
