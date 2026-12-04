@@ -26,6 +26,7 @@ import {
 } from '../js/systems/alchemy.js';
 import { FURNACE, RECIPES } from '../js/data/content.generated.js';
 import { computeStats } from '../js/core/state.js';
+import { buyPill, shopInfo, SHOP_DAILY_STOCK } from '../js/systems/economy.js';
 
 function rngOf(values) {
   let i = 0;
@@ -209,4 +210,23 @@ test('가마 승급은 재료와 영석을 차감하고 과열도·내구도를 
   assert.equal(state.alchemy.furnace.overheat, 0);
   assert.equal(state.alchemy.furnace.durability, 100);
   assert.equal(RECIPES.realmMap.length, 12);
+});
+
+test('상점은 회기단·강공단 2종만 팔고 재고와 쿨타임을 적용한다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.stones = 100000;
+  assert.equal(buyPill(state, 'chukgi').ok, false); // 구 축기단은 판매하지 않는다
+  assert.equal(buyPill(state, 'eumchuk').ok, false);
+  assert.equal(buyPill(state, 'hoegi').ok, true);
+  assert.equal(shopInfo(state, 'hoegi').stock, SHOP_DAILY_STOCK - 1);
+  assert.equal(buyPill(state, 'hoegi').ok, false); // 30초 쿨타임
+
+  for (let i = 1; i < SHOP_DAILY_STOCK; i += 1) {
+    state.alchemy.shop.cooldownUntil.hoegi = 0;
+    assert.equal(buyPill(state, 'hoegi').ok, true);
+  }
+  state.alchemy.shop.cooldownUntil.hoegi = 0;
+  assert.equal(buyPill(state, 'hoegi').ok, false); // 오늘 재고 소진
+  assert.equal(shopInfo(state, 'hoegi').stock, 0);
 });

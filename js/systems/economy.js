@@ -21,6 +21,9 @@ import { fmt } from '../core/util.js';
 import { BALANCE } from '../data/content.generated.js';
 import { dropMaterials, SHOP_PILL_IDS, LEGACY_PILL_IDS } from './alchemy.js';
 
+export const SHOP_DAILY_STOCK = 5;
+export const SHOP_COOLDOWN_MS = 30 * 1000;
+
 export const INVENTORY_PAGE_SIZE = 40;
 export const INVENTORY_MAX_PAGES = 10;
 export const INVENTORY_DEFAULT_PAGES = 2;
@@ -205,16 +208,53 @@ export function usePill(state, uid) {
   return { ok: true };
 }
 
+function refreshShopStock(state) {
+  const shop = state.alchemy?.shop;
+  if (!shop) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (shop.stockDate !== today) {
+    shop.stockDate = today;
+    shop.stock = {};
+    shop.cooldownUntil = {};
+  }
+  return shop;
+}
+
+export function shopInfo(state, pillId) {
+  const shop = refreshShopStock(state);
+  const price = Math.round((PILLS[pillId]?.price || 0) * (1 + state.player.realm * 0.9));
+  const now = Date.now();
+  return {
+    price,
+    stock: Math.max(0, SHOP_DAILY_STOCK - Math.floor(shop?.stock?.[pillId] || 0)),
+    cooldown: Math.max(0, Math.floor(((shop?.cooldownUntil?.[pillId] || 0) - now) / 1000)),
+  };
+}
+
+// 상점은 영석 즉석 소모품 2종(회기단·강공단)만 판매한다. 축기단(구)은 보유분 복용만 가능. §연단기획서 1·S3
 export function buyPill(state, pillId) {
   const pill = PILLS[pillId];
   if (!pill) return { ok: false, msg: '알 수 없는 단약이다.' };
-  const price = Math.round(pill.price * (1 + state.player.realm * 0.9));
+  if (!SHOP_PILL_IDS.includes(pillId)) {
+    return { ok: false, msg: pill.kind === 'legacy' ? '축기단은 상점에서 판매하지 않는다. 보유분은 복용할 수 있다.' : '상점에서 살 수 없는 단약이다.' };
+  }
+  const shop = refreshShopStock(state);
+  const now = Date.now();
+  if ((shop.cooldownUntil[pillId] || 0) > now) {
+    return { ok: false, msg: `잠시 후 다시 살 수 있다. ${Math.ceil((shop.cooldownUntil[pillId] - now) / 1000)}초` };
+  }
+  if (Math.floor(shop.stock[pillId] || 0) >= SHOP_DAILY_STOCK) {
+    return { ok: false, msg: '오늘의 재고가 모두 팔렸다.' };
+  }
+  const { price } = shopInfo(state, pillId);
   if (state.player.stones < price) return { ok: false, msg: '영석이 부족하다.' };
   state.player.stones -= price;
+  shop.stock[pillId] = Math.floor(shop.stock[pillId] || 0) + 1;
+  shop.cooldownUntil[pillId] = now + SHOP_COOLDOWN_MS;
   addItem(state, makePill(pillId, 1));
   pushLog('loot', `${pill.name} 구매 — 영석 ${fmt(price)}.`);
   hooks.render();
-  return { ok: true };
+  return { ok: true, price };
 }
 
 export function autoSellDuplicates(state) {
