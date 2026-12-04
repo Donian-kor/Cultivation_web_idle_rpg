@@ -79,7 +79,7 @@ export function mountShell() {
     (t) => `<div class="tab-group" data-group="${t.id}">
       <button class="tab" type="button" data-action="tab" data-tab="${t.id}" aria-label="${t.name}">
         <span class="tab-dot" aria-hidden="true"></span>
-        <span class="tab-hanja">${t.hanja}</span>
+        <span class="tab-hanja"><img class="tab-hanja-img" src="img/ui/tab_${t.id}.png" alt="${t.hanja}" draggable="false" /></span>
         <span class="tab-name">${t.name}</span>
       </button>
       <div class="tab-subs" role="menu">
