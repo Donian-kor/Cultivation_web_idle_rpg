@@ -23,7 +23,11 @@ import {
   upgradeFurnace,
   furnaceStatus,
   recipeById,
+  breakthroughRequirement,
 } from '../js/systems/alchemy.js';
+import { breakthroughInfo, doBreakthrough } from '../js/systems/progression.js';
+import { spiritNeed, breakthroughStoneCost } from '../js/core/state.js';
+import { MAX_STAR } from '../js/data/realms.js';
 import { FURNACE, RECIPES } from '../js/data/content.generated.js';
 import { computeStats } from '../js/core/state.js';
 import { buyPill, shopInfo, SHOP_DAILY_STOCK } from '../js/systems/economy.js';
@@ -229,4 +233,30 @@ test('상점은 회기단·강공단 2종만 팔고 재고와 쿨타임을 적�
   state.alchemy.shop.cooldownUntil.hoegi = 0;
   assert.equal(buyPill(state, 'hoegi').ok, false); // 오늘 재고 소진
   assert.equal(shopInfo(state, 'hoegi').stock, 0);
+});
+
+test('경지 돌파는 돌파단 N개를 요구하고 성공 시 원자적으로 소모한다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.star = MAX_STAR;
+  state.player.spirit = spiritNeed(0, MAX_STAR, 0) + 1;
+  state.player.stones = breakthroughStoneCost(0) + 1;
+  const need = breakthroughRequirement(0);
+  assert.equal(need.pill, 'foundation_pill');
+  assert.equal(need.qty, 1);
+
+  assert.equal(breakthroughInfo(state).pillOk, false);
+  assert.equal(doBreakthrough(state).ok, false); // 돌파단 없이는 거부
+
+  state.alchemy.pills[need.pill] = 1;
+  assert.equal(breakthroughInfo(state).pillOk, true);
+  const random = Math.random;
+  Math.random = () => 0; // 천겁 성공 확정(기존 규칙 유지)
+  try {
+    assert.equal(doBreakthrough(state).ok, true);
+  } finally {
+    Math.random = random;
+  }
+  assert.equal(state.player.realm, 1);
+  assert.equal(pillCount(state, 'foundation_pill'), 0);
 });

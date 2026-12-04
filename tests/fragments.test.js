@@ -5,6 +5,7 @@ import { createInitialState, spiritNeed, breakthroughStoneCost } from '../js/cor
 import { initLog } from '../js/core/log.js';
 import { MAX_STAR } from '../js/data/realms.js';
 import { doBreakthrough, fragmentGain, settleFragments, reincarnate } from '../js/systems/progression.js';
+import { breakthroughRequirement } from '../js/systems/alchemy.js';
 
 test('fragmentGain counts new conquests, bosses, events, and breakthroughs', () => {
   const state = createInitialState();
@@ -21,6 +22,8 @@ test('fragmentGain counts new conquests, bosses, events, and breakthroughs', () 
   state.player.star = MAX_STAR;
   state.player.spirit = spiritNeed(2, 12, 0) + 1;
   state.player.stones = breakthroughStoneCost(2) + 1;
+  const need = breakthroughRequirement(2);
+  state.alchemy.pills[need.pill] = need.qty;
   state.progress.tribulationFailStreak = 5;
   const random = Math.random;
   Math.random = () => 0.1; // 천겁 확정 성공

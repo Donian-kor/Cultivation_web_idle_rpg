@@ -7,6 +7,7 @@ import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
 import { cultivateClick, doBreakthrough, reincarnate, buyCelestGate } from '../js/systems/progression.js';
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
+import { breakthroughRequirement } from '../js/systems/alchemy.js';
 
 test('tribulation cloud stop height uses its image aspect ratio at each viewport', () => {
   const cloudHeight = (width, height) => Math.min(height * 0.48, width * 362 / 2172);
@@ -174,6 +175,8 @@ test('celest gate blocks breakthrough to advanced realms until the gate is bough
   state.player.star = MAX_STAR;
   state.player.spirit = spiritNeed(7, 12, 0) + 1;
   state.player.stones = breakthroughStoneCost(7) + 1;
+  const need = breakthroughRequirement(7);
+  state.alchemy.pills[need.pill] = need.qty;
   state.progress.tribulationFailStreak = 5; // (5연속 100% 확정은 제거됨 — 실패당 +1%p)
 
   // 진선의 문 미보유 → 비승(진선 진입) 차단

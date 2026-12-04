@@ -186,6 +186,11 @@ export function recipeById(id) {
   return RECIPES.common[id] || RECIPES.breakthrough[id] || null;
 }
 
+// 현재 경지에서 다음 경지로 돌파할 때 필요한 돌파단과 지역 특수재료. §연단기획서 7.1
+export function breakthroughRequirement(realm) {
+  return RECIPES.realmMap.find((entry) => entry.from === realm) || null;
+}
+
 export function furnaceGradeData(state) {
   const grade = Math.min(FURNACE.grades.length, Math.max(1, Math.floor(state.alchemy?.furnace?.grade || 1)));
   return FURNACE.grades[grade - 1];

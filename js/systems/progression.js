@@ -20,6 +20,7 @@ import { fmt } from '../core/util.js';
 import { record } from './logbook.js';
 import { progressMission } from './world.js';
 import { BALANCE } from '../data/content.generated.js';
+import { breakthroughRequirement, pillCount } from './alchemy.js';
 
 // 연허(煉虛) 경지 인덱스 — 도행·기억 조각 환생 보상은 이 경지 1성 이상에서 사망해야 지급된다(노가다 차단).
 const YEONHEO_REALM = 5;
@@ -136,14 +137,24 @@ export function breakthroughInfo(state) {
   const stone = breakthroughStoneCost(realm);
   const nextCelestGate = celestGateForRealm(realm + 1);
   const gateOwned = hasGate(state, realm + 1);
+  const requirement = breakthroughRequirement(realm);
+  const pillId = requirement?.pill || null;
+  const pillQty = requirement?.qty || 0;
+  const pillHave = pillId ? pillCount(state, pillId) : 0;
+  const pillOk = !pillId || pillHave >= pillQty;
   return {
     isMax,
     atTwelve: state.player.star >= MAX_STAR,
     need,
     stone,
+    pillId,
+    pillQty,
+    pillHave,
+    pillOk,
     nextCelestGate,
     gateOwned,
-    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need && state.player.stones >= stone && gateOwned,
+    canBreak: !isMax && state.player.star >= MAX_STAR && state.player.spirit >= need
+      && state.player.stones >= stone && pillOk && gateOwned,
     nextRealm: isMax ? null : REALMS[realm + 1],
   };
 }
@@ -167,6 +178,10 @@ export function doBreakthrough(state) {
   }
   if (state.player.stones < info.stone) {
     return { ok: false, msg: `영석이 부족하다. ${fmt(info.stone - state.player.stones)} 더 필요하다.` };
+  }
+  // 경지 돌파는 영석 + 영력 + 돌파단 N개 — 체크리스트 모달에서 원자적으로 검사한다. §연단기획서 7
+  if (!info.pillOk) {
+    return { ok: false, msg: `돌파단이 부족하다. ${fmt(info.pillQty - info.pillHave)}개 더 필요하다.` };
   }
   // 선계 천관 — 기억 조각으로 연 문만 통과할 수 있다. §수명기획서 15.1
   if (info.nextCelestGate && !info.gateOwned) {
@@ -203,6 +218,7 @@ export function doBreakthrough(state) {
   state.progress.tribulationFailStreak = 0;
   state.player.spirit -= info.need;
   state.player.stones -= info.stone;
+  if (info.pillId) state.alchemy.pills[info.pillId] = Math.max(0, pillCount(state, info.pillId) - info.pillQty);
   state.player.realm += 1;
   state.player.star = 1;
   state.progress.lifeBreakthroughs = (state.progress.lifeBreakthroughs || 0) + 1; // 이번 생 돌파 성공 — 기억 조각 정산용. §14.1

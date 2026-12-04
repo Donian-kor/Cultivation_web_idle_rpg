@@ -6,6 +6,7 @@ import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { tickCultivation, doBreakthrough, reincarnate, drainLifespan, forceReincarnate, lifespanExpired, specIndex } from '../js/systems/progression.js';
 import { settleOffline } from '../js/core/save.js';
+import { breakthroughRequirement } from '../js/systems/alchemy.js';
 
 function readyState() {
   // 비승 직전 상태 — 대승 12성, 5환생 스펙(진선 게이트 통과). (5연속 100% 확정은 제거됨 — 실패당 +1%p)
@@ -20,6 +21,8 @@ function readyState() {
   state.celestGates.jinsun = true; // 진선의 문 보유 — 비승 직전 상태(5환생 스펙)
   state.player.spirit = spiritNeed(7, 12, 5) + 1;
   state.player.stones = breakthroughStoneCost(7) + 1;
+  const need = breakthroughRequirement(7);
+  state.alchemy.pills[need.pill] = need.qty;
   state.progress.tribulationFailStreak = 5;
   return state;
 }
@@ -68,6 +71,8 @@ test('tribulation failure damages lifespan by 1–3% of lifespanMax', () => {
   state.player.star = MAX_STAR;
   state.player.spirit = spiritNeed(2, 12, 0) + 1;
   state.player.stones = breakthroughStoneCost(2) + 1;
+  const need = breakthroughRequirement(2);
+  state.alchemy.pills[need.pill] = need.qty;
   state.progress.tribulationFailStreak = 0; // 금단 기본 65% — roll을 0.99로 고정해 실패 확정
   const maxL = state.player.lifespanMax;
   const ageBefore = state.player.age;
