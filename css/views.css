@@ -1378,35 +1378,6 @@
 
 /* ── 성장 / 법보 ─────────────────────────────────── */
 
-/* 공법·법술 — 이미지 칸을 앞세운 그리드 카드 */
-.tech-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-  gap: 12px;
-  align-content: start;
-}
-
-.tech-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: transparent;
-  transition: 0.18s var(--ease);
-}
-
-.tech-card.is-main {
-  border-color: var(--cinnabar);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cinnabar) 6%, transparent), transparent 70%);
-}
-
-.tech-card.is-locked {
-  opacity: 0.55;
-}
-
 .tech-level {
   font-size: 10.5px;
   color: var(--ink-faint);
@@ -1477,67 +1448,6 @@
   margin-top: 4px;
 }
 
-.spell-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-  gap: 12px;
-  align-content: start;
-}
-
-.spell-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: transparent;
-}
-
-.spell-card.is-locked {
-  opacity: 0.55;
-}
-
-/* 장착한 법술 — 오행색 테두리로 전투에 나서는 법술임을 알린다 */
-.spell-card.is-equipped {
-  border-color: var(--el-color, var(--jade));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--el-color, var(--jade)) 7%, transparent), transparent 70%);
-}
-
-.spell-card.is-equipped::before {
-  width: 3px;
-}
-
-.spell-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 1px;
-  background: var(--el-color, var(--ink-ghost));
-  opacity: 0.5;
-}
-
-.spell-head {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.spell-head .nm {
-  font-family: var(--serif);
-  font-size: 15px;
-}
-
-.spell-head .hj {
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  color: var(--ink-ghost);
-}
-
 .spell-desc {
   font-size: 11px;
   color: var(--ink-faint);
@@ -1553,54 +1463,7 @@
   color: var(--ink-ghost);
 }
 
-.spell-card .btn {
-  align-self: flex-start;
-  margin-top: 2px;
-}
-
-/* ── 통합 수행 화면: 공법·법술·법보 탭 ─────────────── */
-
-.growth-tabs {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.growth-tab {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--ink-faint);
-  font-family: var(--serif);
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.16s var(--ease);
-}
-
-.growth-tab:hover {
-  border-color: var(--line);
-  color: var(--ink);
-}
-
-.growth-tab.is-active {
-  border-color: var(--cinnabar);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--cinnabar) 6%, transparent);
-}
-
-.growth-tab-hanja {
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  color: var(--ink-ghost);
-}
-
-.growth-tab.is-active .growth-tab-hanja {
-  color: var(--cinnabar);
-}
+/* ── 수행 화면: 보관함 전용 ───────────────────────── */
 
 .growth-desc {
   flex: 0 0 auto;
@@ -1613,7 +1476,7 @@
   margin-bottom: 12px;
 }
 
-/* 목록 그리드 스크롤 — 패널 높이를 넘는 25종 목록을 스크롤한다 */
+/* 목록 그리드 스크롤 — 패널 높이를 넘는 목록을 스크롤한다 */
 .growth-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -1623,11 +1486,20 @@
   padding-right: 4px;
 }
 
-/* 목록에서 고른 항목 강조 */
-.tech-card.is-selected,
-.spell-card.is-selected {
-  border-color: var(--ink);
-  background: color-mix(in srgb, var(--paper-3) 65%, transparent);
+/* 보관함 칸 안의 기술서 이미지 — 이미지가 없으면 글자 인장(心·術)이 대신 보인다 */
+.inv-cell .tech-thumb.inv-tech {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.inv-cell .tech-thumb.inv-tech img {
+  object-fit: cover;
 }
 
 .growth-view .detail-scroll .tech-thumb {
@@ -1971,6 +1843,7 @@
 .codex-tabs {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--line-soft);
@@ -2089,6 +1962,34 @@
 
 .codex-mat.is-unknown .cm-img img {
   filter: brightness(0) opacity(0.22);
+}
+
+/* 기술 도감(공법·법술) — 이미지가 없으면 글자 인장(心·術)이 대신 보인다 */
+.codex-mat .cm-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 30px;
+  color: var(--el-color, var(--ink-ghost));
+  opacity: 0.5;
+}
+
+.codex-mat.is-unknown .cm-glyph {
+  color: var(--ink);
+  opacity: 0.14;
+}
+
+/* 보유 기술 칸 — 눌러서 상세(승급·장착)를 연다 */
+button.codex-mat {
+  cursor: pointer;
+  transition: 0.16s var(--ease);
+}
+
+button.codex-mat:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--paper-3) 55%, transparent);
 }
 
 /* 2행: 재료명 + 한자명 */

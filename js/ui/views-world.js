@@ -2,10 +2,10 @@
 
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS } from '../data/world.js';
-import { PASSIVES, REALMS } from '../data/realms.js';
-import { GONGFA } from '../data/techniques.js';
+import { PASSIVES, REALMS, ELEMENTS } from '../data/realms.js';
+import { GONGFA, SPELLS, techItemImage } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
-import { MATERIALS, SLOTS, PILLS } from '../data/content.generated.js';
+import { MATERIALS, SLOTS, PILLS, NAME_POOL, ARTIFACT_IMAGE_ID } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
@@ -119,9 +119,12 @@ export function streamBondMessage(id, text) {
 
 /* ── 도감 ────────────────────────────────────────── */
 
-// 도감 탭 분류 — 전투 / 재료 / 단약
+// 도감 탭 분류 — 전투 / 공법 / 법술 / 법보 / 재료 / 단약
 const CODEX_TABS = [
   { id: 'combat', name: '전투도감', hanja: '戰鬥' },
+  { id: 'gongfa', name: '공법도감', hanja: '功法' },
+  { id: 'spell', name: '법술도감', hanja: '法術' },
+  { id: 'artifact', name: '법보도감', hanja: '法寶' },
   { id: 'materials', name: '재료도감', hanja: '素材' },
   { id: 'pills', name: '단약도감', hanja: '丹藥' },
 ];
@@ -143,7 +146,11 @@ export function renderCodex(state) {
     ? renderMaterialCodex(state)
     : codexTab === 'pills'
       ? renderPillCodex(state)
-      : renderCombatCodex(state);
+      : codexTab === 'gongfa' || codexTab === 'spell'
+        ? renderTechCodex(state, codexTab)
+        : codexTab === 'artifact'
+          ? renderArtifactCodex(state)
+          : renderCombatCodex(state);
 
   return `
   <div class="view" data-view="codex">
@@ -238,6 +245,77 @@ function renderCombatCodex(state) {
         <span class="panel-aside">3개 지역 · ${realmKnown} / ${realmEntries.length}</span>
       </div>
       <div class="panel-body codex-realms">${regionBlocks}</div>
+    </section>`;
+}
+
+/* ── 공법 · 법술 도감 ────────────────────────────── */
+
+// 기술 도감 칸 — 이미지가 없으면 글자 인장(心·術)이 대신 보인다. 보유한 기술은 눌러 상세를 연다.
+function techCodexCell(kind, tech, lv) {
+  const known = lv > 0;
+  const el = ELEMENTS[tech.element];
+  const img = techItemImage(kind, tech.id);
+  const glyph = kind === 'gongfa' ? '心' : '術';
+  const inner = `
+    ${known ? `<span class="cm-el" style="--el-color:${el.color}">${tech.element}</span>` : ''}
+    <span class="cm-img"><span class="cm-glyph" style="--el-color:${el.color}" hidden>${glyph}</span>${known ? `<img src="${img}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()" />` : `<span class="cm-glyph" style="--el-color:${el.color}">${glyph}</span>`}</span>
+    <span class="cm-name">${known ? `${tech.name} <span class="cm-hanja">${tech.hanja}</span>` : '미발견'}</span>
+    ${known ? `<span class="cm-count">${lv}단</span>` : ''}`;
+  if (!known) return `<div class="codex-mat is-unknown codex-tech">${inner}</div>`;
+  return `<button class="codex-mat is-known codex-tech" type="button"
+    data-action="codex-tech" data-kind="${kind}" data-id="${tech.id}" title="${tech.name} · ${tech.hanja}">${inner}</button>`;
+}
+
+function renderTechCodex(state, kind) {
+  const list = kind === 'gongfa' ? GONGFA : SPELLS;
+  const levels = kind === 'gongfa' ? state.player.gongfa.levels : state.player.spells.levels;
+  const owned = list.filter((tech) => (levels[tech.id] || 0) > 0);
+  const kindName = kind === 'gongfa' ? '공법' : '법술';
+  const cells = list.map((tech) => techCodexCell(kind, tech, levels[tech.id] || 0)).join('');
+
+  return `
+    <div class="codex-mat-summary">${kindName} <b>${owned.length}</b> / ${list.length} 습득</div>
+    <section class="panel codex-panel">
+      <div class="panel-head">
+        <h3 class="panel-title">${kindName} 도감 <span>${kind === 'gongfa' ? '功法' : '法術'}</span></h3>
+        <span class="panel-aside">기술서는 상점과 전투 드랍으로 얻는다${kind === 'spell' ? ' · 화염구는 기본 장착' : ''}</span>
+      </div>
+      <div class="panel-body codex-mat-body"><div class="codex-mat-grid">${cells}</div></div>
+    </section>`;
+}
+
+/* ── 법보 도감 ────────────────────────────────────── */
+
+// 법보 도감 — 부위×기본이름(이미지 27종) 기준. 해당 종류를 처음 획득하면 기록된다.
+function renderArtifactCodex(state) {
+  const records = state.codex.artifacts || {};
+  const entries = [];
+  for (const slot of SLOTS) {
+    for (const [base, hanja] of NAME_POOL[slot.id] || []) entries.push({ slot: slot.id, base, hanja });
+  }
+  const knownOf = (entry) => (records[`${entry.slot}:${entry.hanja}`] || 0) > 0;
+  const known = entries.filter(knownOf).length;
+
+  const cells = entries
+    .map((entry) => {
+      const on = knownOf(entry);
+      const imageId = ARTIFACT_IMAGE_ID[`${entry.slot}:${entry.hanja}`];
+      const img = imageId ? `img/fabao/${entry.slot}_${imageId}.png` : '';
+      const slotName = SLOTS.find((s) => s.id === entry.slot)?.name || entry.slot;
+      return `<div class="codex-mat ${on ? 'is-known' : 'is-unknown'}">
+        <span class="cm-el">${slotName}</span>
+        <span class="cm-img">${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}</span>
+        <span class="cm-name">${on ? `${entry.base} <span class="cm-hanja">${entry.hanja}</span>` : '미발견'}</span>
+        ${on ? `<span class="cm-count">${fmt(records[`${entry.slot}:${entry.hanja}`])}</span>` : ''}
+      </div>`;
+    })
+    .join('');
+
+  return `
+    <div class="codex-mat-summary">법보 <b>${known}</b> / ${entries.length} 종 발견</div>
+    <section class="panel codex-panel">
+      <div class="panel-head"><h3 class="panel-title">법보 도감 <span>法寶</span></h3><span class="panel-aside">${known} / ${entries.length}</span></div>
+      <div class="panel-body codex-mat-body"><div class="codex-mat-grid">${cells}</div></div>
     </section>`;
 }
 

@@ -8,6 +8,7 @@ import {
   SLOTS,
   makeArtifact,
   makePill,
+  makeTechItem,
   rollRarity,
   itemSellPrice,
   enhanceCost,
@@ -15,6 +16,7 @@ import {
   itemCells,
   inventoryCellsUsed,
 } from '../data/items.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, TECH_ITEM_DROP_RATE, techUpgradeNeed } from '../data/techniques.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt, dayKey } from '../core/util.js';
@@ -23,6 +25,10 @@ import { dropMaterials, SHOP_PILL_IDS, LEGACY_PILL_IDS } from './alchemy.js';
 
 export const SHOP_DAILY_STOCK = 5;
 export const SHOP_COOLDOWN_MS = 30 * 1000;
+
+// 기술서 상점 — 하루 무작위 몇 종만 판매한다. 재고는 종별로 하루에 채워진다.
+export const TECH_SHOP_PICKS = 3;        // 공법·법술 각각 하루에 걸리는 종수
+export const TECH_SHOP_DAILY_STOCK = 2;  // 종별 하루 재고
 
 export const INVENTORY_PAGE_SIZE = 40;
 export const INVENTORY_MAX_PAGES = 10;
@@ -60,8 +66,88 @@ export function addItem(state, item) {
     pushLog('loot', `보관함이 가득 차 『${sold.name || PILLS[sold.pillId]?.name || '물건'}』 자동 판매 — 영석 ${fmt(cheapest)}.`);
   }
   state.inventory.push(item);
+  // 법보 도감 — 부위×기본이름 기준으로 처음 획득한 법보를 기록한다. §도감
+  if (item.type === 'artifact') {
+    state.codex.artifacts = state.codex.artifacts || {};
+    const key = `${item.slot}:${item.hanja}`;
+    state.codex.artifacts[key] = (state.codex.artifacts[key] || 0) + 1;
+  }
   hooks.renderStats();
   return item;
+}
+
+/* ── 기술서(공법서·법술서) ──────────────────────────── */
+
+export function techItemPrice(state, kind, tech) {
+  // 상점 구매가 — 기존 1단 습득 비용과 같은 기준(공법 baseCost·법술 150)에 경지 배율을 곱한다.
+  const base = kind === 'gongfa' ? tech.baseCost : 150;
+  return Math.round(base * (1 + state.player.realm * 0.9));
+}
+
+// 같은 기술서는 보관함 한 칸에 포개진다 — 승급에 여러 개가 필요하기 때문.
+export function addTechItem(state, kind, techId, price, qty = 1) {
+  const existing = state.inventory.find((it) => it.type === kind && it.techId === techId);
+  if (existing) {
+    existing.qty += qty;
+    hooks.renderStats();
+    return existing;
+  }
+  return addItem(state, makeTechItem(kind, techId, price, qty));
+}
+
+export function techItemName(kind, techId) {
+  const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === techId);
+  return tech ? `${tech.name}서` : '기술서';
+}
+
+export function countTechItems(state, kind, techId) {
+  return state.inventory.reduce(
+    (sum, it) => sum + (it.type === kind && it.techId === techId ? Math.max(0, Math.floor(it.qty || 1)) : 0), 0);
+}
+
+function consumeTechItems(state, kind, techId, qty) {
+  let left = qty;
+  for (let i = state.inventory.length - 1; i >= 0 && left > 0; i -= 1) {
+    const it = state.inventory[i];
+    if (it.type !== kind || it.techId !== techId) continue;
+    const take = Math.min(left, Math.max(0, Math.floor(it.qty || 1)));
+    it.qty -= take;
+    left -= take;
+    if (it.qty <= 0) state.inventory.splice(i, 1);
+  }
+  return qty - left;
+}
+
+// 기술서로 습득·승급 — 미습득은 1개로 1단, 이후는 필요 개수(10, 30, 90…)만큼 소모해 한 단씩 오른다.
+export function learnTechWithItems(state, kind, techId) {
+  const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === techId);
+  if (!tech) return { ok: false, msg: '알 수 없는 기술이다.' };
+  const levels = kind === 'gongfa' ? state.player.gongfa.levels : state.player.spells.levels;
+  const lv = levels[techId] || 0;
+  const maxLevel = kind === 'gongfa' ? tech.maxLevel : SPELL_MAX_LEVEL;
+  if (lv >= maxLevel) return { ok: false, msg: '이미 완성한 기술이다.' };
+  const need = lv === 0 ? 1 : techUpgradeNeed(lv);
+  const owned = countTechItems(state, kind, techId);
+  if (owned < need) {
+    return { ok: false, msg: `${tech.name}서가 부족하다 — ${fmt(need - owned)}개 더 필요하다. (${owned}/${need})` };
+  }
+  consumeTechItems(state, kind, techId, need);
+  levels[techId] = lv + 1;
+  // 법술을 새로 습득하면 장착 칸이 남을 때 자동으로 장착한다 — 해제 후 다시 고를 수 있다.
+  let autoEquipped = false;
+  if (kind === 'spell' && lv === 0) {
+    const equipped = state.player.spells.equipped || (state.player.spells.equipped = []);
+    if (equipped.length < SPELL_EQUIP_MAX) {
+      equipped.push(techId);
+      autoEquipped = true;
+    }
+  }
+  const kindName = kind === 'gongfa' ? '공법' : '법술';
+  pushLog('cultivate', lv === 0
+    ? `${kindName} 「${tech.name}」 습득.${autoEquipped ? ' 장착.' : ''}`
+    : `${kindName} 「${tech.name}」 ${lv + 1}단 승급 — 기술서 ${fmt(need)}개 사용.`);
+  hooks.render();
+  return { ok: true, level: lv + 1, consumed: need, name: tech.name };
 }
 
 export function dropArtifact(state, tier, luck = 0) {
@@ -112,6 +198,22 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
     pill = PILLS[id].name;
   }
 
+  // 기술서 드랍 — 공법 0.01% · 법술 0.02%. 몬스터 종류와 무관하게 매 처치마다 한 번씩 판정하고,
+  // 미보유 종목 중 무작위로 나온다(전부 보유한 뒤에는 중복 기술서가 나와 승급에 쓴다).
+  const tech = [];
+  for (const [kind, list, levels] of [
+    ['gongfa', GONGFA, state.player.gongfa.levels],
+    ['spell', SPELLS, state.player.spells.levels],
+  ]) {
+    if (Math.random() >= TECH_ITEM_DROP_RATE[kind]) continue;
+    const unowned = list.filter((x) => !(levels[x.id] > 0));
+    const pool = unowned.length ? unowned : list;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    addTechItem(state, kind, pick.id, techItemPrice(state, kind, pick), 1);
+    tech.push({ kind, name: pick.name, label: kind === 'gongfa' ? '공법서' : '법술서' });
+    pushLog('loot', `${kind === 'gongfa' ? '공법서' : '법술서'} 『${pick.name}』 획득.`);
+  }
+
   // 오행 재료 10% · 지역 특수 1% · 가마 부품 3% — 몬스터 종류와 무관. §연단기획서 3
   const materialGains = dropMaterials(state, region, { boss, elite });
 
@@ -124,7 +226,7 @@ export function grantKillRewards(state, enemy, { boss = false, elite = false } =
     pushLog('loot', '연명단(延命丹)을 얻었다 — 복용하면 수명이 11년 늘어난다.');
   }
 
-  return { stones, item, pill, lifePill, materials: materialGains };
+  return { stones, item, pill, lifePill, tech, materials: materialGains };
 }
 
 export function equipItem(state, uid) {
@@ -252,6 +354,89 @@ export function buyPill(state, pillId) {
   shop.cooldownUntil[pillId] = now + SHOP_COOLDOWN_MS;
   addItem(state, makePill(pillId, 1));
   pushLog('loot', `${pill.name} 구매 — 영석 ${fmt(price)}.`);
+  hooks.render();
+  return { ok: true, price };
+}
+
+/* ── 기술서 상점 — 하루 무작위 몇 종 ─────────────────── */
+
+// 날짜·경지별 결정적 난수 — 새로고침해도 같은 하루에는 같은 목록이 걸린다.
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const spellOpen = (state, spell) => {
+  const { realm, star } = state.player;
+  if (realm > spell.unlockRealm) return true;
+  if (realm < spell.unlockRealm) return false;
+  return star >= spell.unlockStar;
+};
+
+// 오늘의 기술서 목록 — 현재 경지에서 배울 수 있고 아직 완성하지 않은 기술 중 무작위 3종씩.
+export function techShopSelection(state) {
+  const rng = mulberry32(hashString(`${dayKey()}|tech|${state.player.realm}`));
+  const pick = (list, isOpen, levels, maxOf) => {
+    const pool = list.filter((x) => (levels[x.id] || 0) < maxOf(x) && isOpen(x));
+    const out = [];
+    const rest = pool.slice();
+    while (out.length < TECH_SHOP_PICKS && rest.length > 0) {
+      out.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]);
+    }
+    return out;
+  };
+  return {
+    gongfa: pick(GONGFA, () => true, state.player.gongfa.levels, (g) => g.maxLevel),
+    spell: pick(SPELLS, (s) => spellOpen(state, s), state.player.spells.levels, () => SPELL_MAX_LEVEL),
+  };
+}
+
+export function techShopInfo(state, kind, techId) {
+  const shop = refreshShopStock(state);
+  const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === techId);
+  const now = Date.now();
+  const key = `${kind}:${techId}`;
+  return {
+    price: tech ? techItemPrice(state, kind, tech) : 0,
+    stock: Math.max(0, TECH_SHOP_DAILY_STOCK - Math.floor(shop?.stock?.[key] || 0)),
+    cooldown: Math.max(0, Math.floor(((shop?.cooldownUntil?.[key] || 0) - now) / 1000)),
+  };
+}
+
+export function buyTechItem(state, kind, techId) {
+  const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === techId);
+  if (!tech) return { ok: false, msg: '알 수 없는 기술이다.' };
+  const selection = techShopSelection(state);
+  if (!selection[kind]?.some((x) => x.id === techId)) {
+    return { ok: false, msg: '오늘의 목록에 없는 기술서다 — 날이 바뀌면 다시 걸린다.' };
+  }
+  const shop = refreshShopStock(state);
+  const now = Date.now();
+  const key = `${kind}:${techId}`;
+  if ((shop.cooldownUntil[key] || 0) > now) {
+    return { ok: false, msg: `잠시 후 다시 살 수 있다. ${Math.ceil((shop.cooldownUntil[key] - now) / 1000)}초` };
+  }
+  if (Math.floor(shop.stock[key] || 0) >= TECH_SHOP_DAILY_STOCK) {
+    return { ok: false, msg: '오늘의 재고가 모두 팔렸다.' };
+  }
+  const { price } = techShopInfo(state, kind, techId);
+  if (state.player.stones < price) return { ok: false, msg: '영석이 부족하다.' };
+  state.player.stones -= price;
+  shop.stock[key] = Math.floor(shop.stock[key] || 0) + 1;
+  shop.cooldownUntil[key] = now + SHOP_COOLDOWN_MS;
+  addTechItem(state, kind, techId, price, 1);
+  pushLog('loot', `${kind === 'gongfa' ? '공법서' : '법술서'} 『${tech.name}』 구매 — 영석 ${fmt(price)}.`);
   hooks.render();
   return { ok: true, price };
 }

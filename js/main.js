@@ -26,7 +26,7 @@ import { triggerBreakthroughFlash } from './ui/views-cultivate.js';
 import { setFireColor } from './systems/fire-effect.js';
 import { showTitleScreen } from './ui/title-screen.js';
 import { setPage } from './ui/pager.js';
-import { selectItem, selectTech, setGrowthTab, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
+import { selectItem, setInvPage } from './ui/views-growth.js';
 import { renderReincarnation, selectCodexRealm, selectCodexTab, selectMaterialSubTab, selectPillSubTab, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
@@ -94,6 +94,9 @@ import {
   usePill,
   buyPill,
   autoSellDuplicates,
+  learnTechWithItems,
+  buyTechItem,
+  countTechItems,
 } from './systems/economy.js';
 import {
   bondTalk,
@@ -108,7 +111,7 @@ import {
   abandonRuin,
   tickRuin,
 } from './systems/world.js';
-import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX } from './data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, techUpgradeNeed } from './data/techniques.js';
 import { ALL_MONSTERS, REGIONS, monsterStarOf } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
@@ -356,6 +359,56 @@ function openMonsterCodex(id) {
       <div class="kv"><dt>오행</dt><dd class="v">${m.element}</dd></div>
       ${m.isBoss ? `<div class="kv"><dt>특성</dt><dd class="v">${m.trait}</dd></div>` : ''}
     `,
+  });
+}
+
+// 기술 상세 모달 — 도감 칸·착용 슬롯에서 연다. 습득·승급·장착·해제를 여기서 한다.
+function openTechCodex(kind, techId) {
+  const isGongfa = kind === 'gongfa';
+  const tech = (isGongfa ? GONGFA : SPELLS).find((x) => x.id === techId);
+  if (!tech) return;
+  const levels = isGongfa ? state.player.gongfa.levels : state.player.spells.levels;
+  const lv = levels[techId] || 0;
+  const maxLevel = isGongfa ? tech.maxLevel : SPELL_MAX_LEVEL;
+  const maxed = lv >= maxLevel;
+  const owned = countTechItems(state, kind, techId);
+  const need = lv === 0 ? 1 : techUpgradeNeed(lv);
+  const kindName = isGongfa ? '공법' : '법술';
+  const isMain = isGongfa && state.player.gongfa.main === techId;
+  const equippedIds = state.player.spells.equipped || [];
+  const isEquipped = !isGongfa && lv > 0 && equippedIds.includes(techId);
+  const equipFull = equippedIds.length >= SPELL_EQUIP_MAX;
+
+  const learnBtn = maxed
+    ? `<button class="btn btn-sm" type="button" disabled>완성 · ${maxLevel}단</button>`
+    : owned >= need
+      ? `<button class="btn btn-sm btn-seal" type="button" data-action="tech-upgrade" data-kind="${kind}" data-id="${techId}" data-modal="tech">
+          ${lv === 0 ? '습득' : `승급 · 서 ${fmt(need)}개 사용`}</button>`
+      : `<button class="btn btn-sm" type="button" disabled data-tip="${kindName}서 ${fmt(need - owned)}개 더 필요하다 — 상점과 전투 드랍으로 모은다">
+          ${lv === 0 ? '습득' : '승급'} · ${fmt(owned)}/${fmt(need)}개</button>`;
+
+  // 장착 — 공법은 주공법으로, 법술은 전투 슬롯에.
+  const equipBtn = isGongfa
+    ? (lv === 0
+        ? ''
+        : isMain
+          ? '<span class="chip is-cinnabar">주공법 · 장착 중</span>'
+          : `<button class="btn btn-sm" type="button" data-action="set-main" data-id="${techId}" data-modal="tech">장착 · 주공법</button>`)
+    : (lv === 0
+        ? ''
+        : isEquipped
+          ? `<button class="btn btn-sm" type="button" data-action="unequip-spell" data-id="${techId}" data-modal="tech" title="해제하면 전투에서 발동하지 않는다">해제</button>`
+          : `<button class="btn btn-sm ${equipFull ? '' : 'btn-seal'}" type="button" data-action="equip-spell" data-id="${techId}" data-modal="tech"
+              ${equipFull ? 'disabled' : ''} ${equipFull ? `data-tip="장착은 최대 ${SPELL_EQUIP_MAX}개까지다 — 해제 후 다시 시도하라"` : ''}>장착</button>`);
+
+  openModal({
+    title: `${tech.name} <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${tech.hanja}</span>`,
+    sub: `${kindName} · ${tech.element} · ${lv > 0 ? `${lv}단${maxed ? ' · 완성' : ''}` : '미습득'}`,
+    body: `
+      <p class="hint" style="margin-bottom:10px">${tech.desc}</p>
+      <div class="kv"><dt>보유 기술서</dt><dd class="v">${fmt(owned)}개</dd></div>
+      <div class="kv"><dt>다음 ${lv === 0 ? '습득' : `${lv + 1}단`}</dt><dd class="v">기술서 ${fmt(need)}개${maxed ? ' — 이미 완성했다' : ''}</dd></div>
+      <div class="btn-row" style="margin-top:10px">${learnBtn}${equipBtn}</div>`,
   });
 }
 
@@ -701,40 +754,41 @@ function handleAction(action, target) {
       break;
     }
 
-    case 'growth-tab': {
-      setGrowthTab(target.dataset.tab);
+    case 'codex-tech':
+      openTechCodex(target.dataset.kind, target.dataset.id);
+      break;
+
+    case 'tech-upgrade': {
+      const res = learnTechWithItems(state, target.dataset.kind, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(res.level === 1 ? `${res.name} 습득` : `${res.name} ${res.level}단 승급`, 'good');
       renderActiveView();
+      refreshStats();
+      // 모달에서 누른 버튼이면 최신 보유 개수로 모달을 다시 연다.
+      if (target.dataset.modal === 'tech') openTechCodex(target.dataset.kind, target.dataset.id);
       break;
     }
 
-    case 'select-tech': {
-      selectTech(target.dataset.kind, target.dataset.id);
+    case 'use-tech-item': {
+      const item = state.inventory.find((it) => it.uid === target.dataset.uid);
+      if (!item) break;
+      const res = learnTechWithItems(state, item.type, item.techId);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(res.level === 1 ? `${res.name} 습득` : `${res.name} ${res.level}단 승급`, 'good');
+      selectItem(null);
       renderActiveView();
+      refreshStats();
       break;
     }
 
-    case 'buy-gongfa': {
-      const g = GONGFA.find((x) => x.id === target.dataset.id);
-      if (!g) break;
-      const lv = state.player.gongfa.levels[g.id] || 0;
-      if (state.player.realm < g.unlock) {
-        toast('경지가 부족하다.', 'warn');
-        break;
-      }
-      if (lv >= g.maxLevel) {
-        toast('이미 완성했다.');
-        break;
-      }
-      const cost = gongfaCost(state, g);
-      if (state.player.stones < cost) {
-        toast('영석이 부족하다.', 'warn');
-        break;
-      }
-      state.player.stones -= cost;
-      state.player.gongfa.levels[g.id] = lv + 1;
-      pushLog('cultivate', `공법 「${g.name}」 ${lv + 1}단 단련.`);
-      toast(`${g.name} ${lv + 1}단`, 'good');
+    case 'buy-tech': {
+      const kind = target.dataset.kind;
+      const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === target.dataset.id);
+      const res = buyTechItem(state, kind, target.dataset.id);
+      if (!res.ok) toast(res.msg, 'warn');
+      else toast(`${tech?.name || ''}서 구매 — 영석 ${fmt(res.price)}`, 'good');
       renderActiveView();
+      refreshStats();
       break;
     }
 
@@ -745,40 +799,7 @@ function handleAction(action, target) {
       pushLog('cultivate', `주공법을 「${g.name}」으로 삼았다.`);
       toast(`주공법 · ${g.name}`, 'good');
       renderActiveView();
-      break;
-    }
-
-    case 'buy-spell': {
-      const s = SPELLS.find((x) => x.id === target.dataset.id);
-      if (!s) break;
-      if (!spellUnlocked(state, s)) {
-        toast('아직 익힐 수 없다.', 'warn');
-        break;
-      }
-      const lv = state.player.spells.levels[s.id] || 0;
-      if (lv >= SPELL_MAX_LEVEL) {
-        toast('이미 완성한 법술이다.');
-        break;
-      }
-      const cost = spellCost(state, s);
-      if (state.player.stones < cost) {
-        toast('영석이 부족하다.', 'warn');
-        break;
-      }
-      state.player.stones -= cost;
-      state.player.spells.levels[s.id] = lv + 1;
-      // 새로 습득하면 장착 칸이 남을 때 자동으로 장착한다 — 법술 화면에서 다시 고를 수 있다.
-      let autoEquipped = false;
-      if (lv === 0) {
-        const equipped = state.player.spells.equipped || (state.player.spells.equipped = []);
-        if (equipped.length < SPELL_EQUIP_MAX) {
-          equipped.push(s.id);
-          autoEquipped = true;
-        }
-      }
-      pushLog('cultivate', lv === 0 ? `법술 「${s.name}」 습득.` : `법술 「${s.name}」 ${lv + 1}단.`);
-      toast(lv === 0 ? `${s.name} 습득${autoEquipped ? ' · 장착' : ''}` : `${s.name} ${lv + 1}단`, 'good');
-      renderActiveView();
+      if (target.dataset.modal === 'tech') openTechCodex('gongfa', g.id);
       break;
     }
 
@@ -798,6 +819,7 @@ function handleAction(action, target) {
       equipped.push(s.id);
       toast(`${s.name} 장착`, 'good');
       renderActiveView();
+      if (target.dataset.modal === 'tech') openTechCodex('spell', s.id);
       break;
     }
 
@@ -808,6 +830,7 @@ function handleAction(action, target) {
       state.player.spells.equipped = equipped.filter((id) => id !== s.id);
       toast(`${s.name} 해제`, 'good');
       renderActiveView();
+      if (target.dataset.modal === 'tech') openTechCodex('spell', s.id);
       break;
     }
 
@@ -1289,11 +1312,11 @@ document.addEventListener('click', (event) => {
   handleAction(action, target);
 });
 
-// 모바일: 항목(공법·법술·단약 상품)을 터치하면 자세한 설명을 3초간 보여준다.
+// 모바일: 항목(기술서·단약 상품)을 터치하면 자세한 설명을 3초간 보여준다.
 // 설명 숨김은 css/mobile.css(880px 이하)가 담당하며, 여기서는 표시 클래스만 부여한다.
 // PC에서는 설명이 항상 보이므로 이 클래스가 붙어도 화면 변화가 없다.
 const DESC_REVEAL_MS = 3000;
-const DESC_REVEAL_TARGET = '.tech-card, .spell-card, .view[data-view="shop"] .mission-row';
+const DESC_REVEAL_TARGET = '.view[data-view="shop"] .mission-row';
 document.addEventListener('click', (event) => {
   const row = event.target.closest(DESC_REVEAL_TARGET);
   if (!row) return;

@@ -277,6 +277,10 @@ function onEnemyDeath(state, stats) {
   if (rewards.pill) {
     feedLine(`단약 획득 — ${rewards.pill}`, 'loot', 'me');
   }
+  // 기술서(공법서·법술서) — 드랍율은 몬스터 종류와 무관하다.
+  for (const tech of rewards.tech || []) {
+    feedLine(`${tech.label} 획득 — ${tech.name}`, 'loot', 'me');
+  }
 
   if (wasBoss) {
     progressMission(state, 'boss', 1);

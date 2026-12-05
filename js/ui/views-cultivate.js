@@ -423,8 +423,8 @@ export function updateBattle(state) {
       const hasLearned = Object.values(state.player.spells.levels || {}).some((lv) => lv > 0);
       // 익힌 법술이 있는데 장착이 비어 있으면 어디서 고르는지 안내한다.
       const emptyHtml = hasLearned
-        ? '<p class="hint">장착한 법술이 없다 — 법술 화면에서 장착하라.</p>'
-        : '<p class="hint">아직 익힌 법술이 없다. 법술 화면에서 습득하라.</p>';
+        ? '<p class="hint">장착한 법술이 없다 — 보관함이나 법술 도감에서 장착하라.</p>'
+        : '<p class="hint">아직 익힌 법술이 없다. 보관함의 법술서나 법술 도감에서 습득하라.</p>';
       if (spellWrap.innerHTML !== emptyHtml) spellWrap.innerHTML = emptyHtml;
     } else {
       const spellsHtml = equipped

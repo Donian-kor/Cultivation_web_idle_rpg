@@ -3,7 +3,6 @@
 // disabled 버튼은 마우스 이벤트가 발생하지 않으므로 document의 pointermove + elementFromPoint로 감지한다.
 
 import { MAX_STAR, PASSIVES } from '../data/realms.js';
-import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from '../data/techniques.js';
 import { PILLS } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { fmt } from '../core/util.js';
@@ -16,10 +15,9 @@ import {
   hasDaein,
   hasGate,
 } from '../systems/progression.js';
-import { shopInfo } from '../systems/economy.js';
+import { shopInfo, techShopInfo } from '../systems/economy.js';
 import { bondGiftCost, bondGiftRemaining } from '../systems/world.js';
 import { facilityCost } from '../systems/cave.js';
-import { gongfaCost, spellCost } from './views-growth.js';
 
 const need = (have, cost, what, where) =>
   `${what}이 부족하다 — ${fmt(Math.max(0, cost - have))} 더 필요하다.${where ? ` (${where})` : ''}`;
@@ -62,28 +60,23 @@ const REASONS = {
     return s.player.stones < cost ? need(s.player.stones, cost, '영석') : null;
   },
 
-  'buy-gongfa': (el, s) => {
-    const g = GONGFA.find((x) => x.id === el.dataset.id);
-    if (!g) return null;
-    if (s.player.realm < g.unlock) return `${g.unlock + 1}경지에서 배울 수 있다.`;
-    if ((s.player.gongfa.levels[g.id] || 0) >= g.maxLevel) return '이미 완성한 공법이다.';
-    return s.player.stones < gongfaCost(s, g) ? need(s.player.stones, gongfaCost(s, g), '영석') : null;
-  },
-
-  'buy-spell': (el, s) => {
-    const spell = SPELLS.find((x) => x.id === el.dataset.id);
-    if (!spell) return null;
-    if ((s.player.spells.levels[spell.id] || 0) >= SPELL_MAX_LEVEL) return '이미 완성한 법술이다.';
-    const cost = spellCost(s, spell);
-    return s.player.stones < cost ? need(s.player.stones, cost, '영석') : null;
-  },
-
   'buy-pill': (el, s) => {
     const info = shopInfo(s, el.dataset.id);
     if (info.cooldown > 0) return `구매 쿨다운 — ${info.cooldown}초 후 다시 살 수 있다.`;
     if (info.stock < 1) return '오늘의 재고가 떨어졌다 — 날마다 새로 채워진다.';
     return s.player.stones < info.price ? need(s.player.stones, info.price, '영석') : null;
   },
+
+  'buy-tech': (el, s) => {
+    const info = techShopInfo(s, el.dataset.kind, el.dataset.id);
+    if (info.cooldown > 0) return `구매 쿨다운 — ${info.cooldown}초 후 다시 살 수 있다.`;
+    if (info.stock < 1) return '오늘의 재고가 떨어졌다 — 날마다 새로 채워진다.';
+    return s.player.stones < info.price ? need(s.player.stones, info.price, '영석') : null;
+  },
+
+  'tech-upgrade': () => '기술서가 부족하다 — 상점과 전투 드랍으로 모은다.',
+
+  'use-tech-item': () => '기술서가 부족하다 — 상점과 전투 드랍으로 모은다.',
 
   enhance: () => '이미 최대 강화(+10) 단계다.',
 

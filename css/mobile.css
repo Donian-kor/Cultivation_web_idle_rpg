@@ -257,32 +257,17 @@
 /* ── 성장 화면: 설명 터치 표시 (기획서 3.3) ────────────────── */
 @media (max-width: 880px) {
 
-  /* 공법·법술·단약 상품의 자세한 설명은 기본 숨기고,
+  /* 단약·기술서 상품의 자세한 설명은 기본 숨기고,
      항목을 터치하면 JS가 is-desc-reveal을 부여해 3초간만 보인다. */
-  .tech-card .tech-desc,
-  .spell-card .spell-desc,
-  .view[data-view='artifacts'] .mission-row .hint {
+  .view[data-view='shop'] .mission-row .hint {
     display: none;
   }
 
-  .tech-card.is-desc-reveal .tech-desc,
-  .spell-card.is-desc-reveal .spell-desc,
-  .view[data-view='artifacts'] .mission-row.is-desc-reveal .hint {
+  .view[data-view='shop'] .mission-row.is-desc-reveal .hint {
     display: block;
   }
 
-  /* 공법·법술 그리드: 이미지 칸이 있어 좁은 화면에서도 2열을 유지한다 */
-  .tech-list,
-  .spell-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
   /* 통합 수행 화면: 착용 슬롯 행은 가로 스크롤, 목록과 상세는 세로로 쌓는다 */
-  .growth-tabs {
-    margin-left: 0;
-  }
-
   .growth-view .artifacts-layout {
     grid-template-columns: 1fr;
     overflow: visible;

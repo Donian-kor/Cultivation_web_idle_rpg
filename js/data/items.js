@@ -3,6 +3,7 @@
 // (JSON 편집 후 `npm run gen:content` 실행.)
 
 import { RARITIES, SLOTS, NAME_POOL, RARITY_PREFIX, PILLS, ARTIFACT_IMAGE_ID } from './content.generated.js';
+import { techItemImage } from './techniques.js';
 
 export { RARITIES, SLOTS, PILLS };
 
@@ -13,6 +14,7 @@ export function itemImageFile(item) {
     const id = ARTIFACT_IMAGE_ID[`${item.slot}:${item.hanja}`];
     return id ? `img/fabao/${item.slot}_${id}.png` : '';
   }
+  if (item.type === 'gongfa' || item.type === 'spell') return techItemImage(item.type, item.techId);
   return '';
 }
 
@@ -95,9 +97,15 @@ export function makePill(id, qty = 1) {
   return { uid: nextUid(), type: 'pill', pillId: id, qty };
 }
 
+// 기술서(공법서·법술서) — type은 'gongfa'|'spell', techId는 기술 id. price는 생성 시점 구매가(판매가 계산용).
+export function makeTechItem(kind, techId, price, qty = 1) {
+  return { uid: nextUid(), type: kind, techId, price, qty };
+}
+
 export function itemSellPrice(item) {
   if (!item) return 0;
   if (item.type === 'pill') return Math.round((PILLS[item.pillId]?.price || 50) * 0.4);
+  if (item.type === 'gongfa' || item.type === 'spell') return Math.round((item.price || 60) * 0.25);
   const base = 40 * Math.pow(1.7, item.tier - 1) * (1 + item.rarity * 0.9);
   return Math.round(base * (1 + item.enhance * 0.1));
 }

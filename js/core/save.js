@@ -10,7 +10,7 @@ import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
-import { BALANCE, RECIPES, FURNACE, MATERIALS, PILLS as PILL_DATA } from '../data/content.generated.js';
+import { BALANCE, RECIPES, FURNACE, MATERIALS, NAME_POOL, PILLS as PILL_DATA } from '../data/content.generated.js';
 
 export const SAVE_KEY = 'seonro.save.v3';
 export const BACKUP_KEY = 'seonro.save.backup';
@@ -85,6 +85,18 @@ function sanitizeItem(item) {
       uid: safeUid(item.uid),
       type: 'pill',
       pillId: item.pillId,
+      qty: Math.floor(finiteNumber(item.qty, 1, 1, 9999)),
+    };
+  }
+  // 기술서(공법서·법술서) — 실제 존재하는 기술만 인정한다.
+  if (item.type === 'gongfa' || item.type === 'spell') {
+    const list = item.type === 'gongfa' ? GONGFA : SPELLS;
+    if (!list.some((tech) => tech.id === item.techId)) return null;
+    return {
+      uid: safeUid(item.uid),
+      type: item.type,
+      techId: item.techId,
+      price: Math.floor(finiteNumber(item.price, 60, 0, 1e9)),
       qty: Math.floor(finiteNumber(item.qty, 1, 1, 9999)),
     };
   }
@@ -261,6 +273,19 @@ function sanitizeState(parsed) {
 
   state.codex.monsters = sanitizeNumberMap(state.codex.monsters, ALL_MONSTERS.map((monster) => monster.id));
   state.codex.regions = sanitizeNumberMap(state.codex.regions, regionIds);
+  // 법보 도감 — 부위×한자명(이미지 27종) 기준. 보유 중인 법보·장비를 소급 기록한다(멱등).
+  const artifactKeys = [];
+  for (const slot of SLOTS) {
+    for (const [, hanja] of NAME_POOL[slot.id] || []) artifactKeys.push(`${slot.id}:${hanja}`);
+  }
+  state.codex.artifacts = sanitizeNumberMap(state.codex.artifacts, artifactKeys);
+  for (const item of [
+    ...state.inventory.filter((it) => it && it.type === 'artifact'),
+    ...Object.values(state.equipment).filter(Boolean),
+  ]) {
+    const key = `${item.slot}:${item.hanja}`;
+    if (artifactKeys.includes(key) && state.codex.artifacts[key] < 1) state.codex.artifacts[key] = 1;
+  }
   state.cave.facilities = sanitizeNumberMap(state.cave.facilities, FACILITIES.map((item) => item.id));
   state.cave.reagents = sanitizeNumberMap(state.cave.reagents, REAGENTS.map((item) => item.id));
 
@@ -322,8 +347,14 @@ function sanitizeState(parsed) {
   yakjeon.lastTickAt = finiteNumber(yakjeon.lastTickAt, Date.now());
   yakjeon.progress = finiteNumber(yakjeon.progress, 0, 0, 1);
   const pillIds = Object.keys(PILL_DATA);
-  alchemy.shop.stock = sanitizeNumberMap(alchemy.shop.stock, pillIds);
-  alchemy.shop.cooldownUntil = sanitizeNumberMap(alchemy.shop.cooldownUntil, pillIds);
+  // 기술서 상점 재고도 같은 상점 칸에 기록된다 — gongfa:<id> / spell:<id> 키를 함께 인정한다.
+  const techShopKeys = [
+    ...GONGFA.map((tech) => `gongfa:${tech.id}`),
+    ...SPELLS.map((tech) => `spell:${tech.id}`),
+  ];
+  const shopKeys = [...pillIds, ...techShopKeys];
+  alchemy.shop.stock = sanitizeNumberMap(alchemy.shop.stock, shopKeys);
+  alchemy.shop.cooldownUntil = sanitizeNumberMap(alchemy.shop.cooldownUntil, shopKeys);
   alchemy.shop.stockDate = typeof alchemy.shop.stockDate === 'string' ? alchemy.shop.stockDate.slice(0, 10) : '';
   state.bonds = Object.fromEntries(BONDS.map((bond) => {
     const saved = isObject(state.bonds?.[bond.id]) ? state.bonds[bond.id] : {};

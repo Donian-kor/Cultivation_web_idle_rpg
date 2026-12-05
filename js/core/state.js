@@ -128,7 +128,7 @@ export function createInitialState() {
     inventory: [],
     inventoryPagesUnlocked: 2,
     equipment: { weapon: null, armor: null, talisman: null, jade: null },
-    codex: { monsters: {}, regions: {} },
+    codex: { monsters: {}, regions: {}, artifacts: {} },  // artifacts — 부위:한자명 기준 획득 기록 (법보 도감)
     bonds,
     sect: { id: null, contribution: 0, rank: 0, missions: [], lastRefresh: 0, missionSeq: 0, lastReroll: 0 },
     duel: { wins: 0, losses: 0, rank: 0, cleared: [], lastAt: {} },
