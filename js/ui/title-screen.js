@@ -13,7 +13,7 @@ export function showTitleScreen(onStart) {
       <img class="title-bg" src="img/title-bg.webp" alt="" />
       <div class="title-veil"></div>
       <div class="title-content">
-        <img class="title-logo" src="img/title-wide.png" alt="선로 仙路" />
+        <img class="title-logo" src="img/title-wide.webp" alt="선로 仙路" />
         <div class="title-divider"></div>
         <div class="title-chars" id="title-chars">
           ${renderCharSlots(onStart)}
@@ -62,7 +62,7 @@ function renderCharSlots(onStart) {
       html += `
         <div class="char-slot is-filled ${i === selectedSlot ? 'is-selected' : ''}" data-slot="${i}">
           <button class="char-slot-select" type="button" data-slot="${i}">
-            <img class="char-avatar-sm" src="img/avatar-${avatar}.png" alt="" />
+            <img class="char-avatar-sm" src="img/avatar-${avatar}.webp" alt="" />
             <span class="char-slot-name">${escapeHtml(c.name)}</span>
             <span class="char-slot-gender">${avatar === 'male' ? '男' : '女'}</span>
           </button>
@@ -172,7 +172,7 @@ function openCharCreate(slotIndex, onStart) {
       <img class="title-bg" src="img/title-bg.webp" alt="" />
       <div class="title-veil"></div>
       <div class="title-content">
-        <img class="title-logo" src="img/title-wide.png" alt="선로 仙路" />
+        <img class="title-logo" src="img/title-wide.webp" alt="선로 仙路" />
         <p class="title-sub">캐릭터 생성 · 角色 生成</p>
         <div class="title-divider"></div>
         <div class="char-create-form">
@@ -184,15 +184,15 @@ function openCharCreate(slotIndex, onStart) {
             <label class="char-label">성별</label>
             <div class="char-gender-picker">
               <button class="char-gender-btn is-active" type="button" data-gender="male">
-                <img src="img/avatar-male.png" alt="" /> 남
+                <img src="img/avatar-male.webp" alt="" /> 남
               </button>
               <button class="char-gender-btn" type="button" data-gender="female">
-                <img src="img/avatar-female.png" alt="" /> 여
+                <img src="img/avatar-female.webp" alt="" /> 여
               </button>
             </div>
           </div>
           <div class="char-preview">
-            <img class="char-preview-img" id="char-preview-img" src="img/avatar-male.png" alt="" />
+            <img class="char-preview-img" id="char-preview-img" src="img/avatar-male.webp" alt="" />
           </div>
           <p class="hint" id="char-reset-warning" hidden>지금 캐릭터의 진행(경지·영력·장비·도행 등)이 초기화됩니다. 한 번 더 누르면 생성됩니다.</p>
         </div>
@@ -213,7 +213,7 @@ function openCharCreate(slotIndex, onStart) {
       root.querySelectorAll('.char-gender-btn').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       const preview = document.getElementById('char-preview-img');
-      if (preview) preview.src = `img/avatar-${gender}.png`;
+      if (preview) preview.src = `img/avatar-${gender}.webp`;
     });
   });
 

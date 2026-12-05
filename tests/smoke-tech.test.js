@@ -253,6 +253,6 @@ test('목록에 없는 단 구매는 거절된다', () => {
 test('기술서 이미지·판매가 경로 — 단이 오를수록 판매가가 오른다', () => {
   const lv1 = makeTechItem('gongfa', 'cheongun', 1, 0);
   const lv3 = makeTechItem('gongfa', 'cheongun', 3, 0);
-  assert.equal(itemImageFile(lv1), 'img/technique/gongfa_cheongun.png');
+  assert.equal(itemImageFile(lv1), 'img/technique/gongfa_cheongun.webp');
   assert.ok(itemSellPrice(lv3) > itemSellPrice(lv1));
 });

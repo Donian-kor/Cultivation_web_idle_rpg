@@ -200,7 +200,7 @@ function renderCombatCodex(state) {
           return `<button class="codex-cell ${on ? 'is-known' : 'is-unknown'} ${m.isBoss ? 'is-boss' : ''}" type="button"
             ${on ? `data-action="codex-monster" data-id="${m.id}"` : 'disabled'}
             title="${on ? `${m.name} · ${m.hanja}` : '아직 만나지 못한 존재'}">
-            <span class="cg-img"><img src="img/monsters/${m.id}.png" alt="" loading="lazy" /></span>
+            <span class="cg-img"><img src="img/monsters/${m.id}.webp" alt="" loading="lazy" /></span>
             <span class="cn">${on ? m.name : '미발견'}</span>
             ${on ? `<span class="ck">${count}</span>` : ''}
           </button>`;
@@ -302,7 +302,7 @@ function renderArtifactCodex(state) {
     .map((entry) => {
       const on = knownOf(entry);
       const imageId = ARTIFACT_IMAGE_ID[`${entry.slot}:${entry.hanja}`];
-      const img = imageId ? `img/fabao/${entry.slot}_${imageId}.png` : '';
+      const img = imageId ? `img/fabao/${entry.slot}_${imageId}.webp` : '';
       const slotName = SLOTS.find((s) => s.id === entry.slot)?.name || entry.slot;
       return `<div class="codex-mat ${on ? 'is-known' : 'is-unknown'}">
         <span class="cm-el">${slotName}</span>
@@ -335,9 +335,9 @@ function materialCell(m, known, count) {
   </div>`;
 }
 
-// 재료도감 이미지 — 단약 `pill_<id>.png`과 같은 규칙으로 `mat_<id>.png`. 파일이 없으면 자동 숨김.
+// 재료도감 이미지 — 단약 `pill_<id>.webp`과 같은 규칙으로 `mat_<id>.webp`. 파일이 없으면 자동 숨김.
 export function materialImageFile(id) {
-  return `img/fabao/mat_${id}.png`;
+  return `img/fabao/mat_${id}.webp`;
 }
 
 // 분류 서브탭 공용 렌더
@@ -527,7 +527,7 @@ export function renderBonds(state) {
     <div class="bond-layout">
       <div class="bond-list" id="bond-list">${list}</div>
       <div class="bond-detail">
-        <div class="bond-detail-img"><img src="img/npc/bond_${selected.id}.png" alt="${selected.name}" /></div>
+        <div class="bond-detail-img"><img src="img/npc/bond_${selected.id}.webp" alt="${selected.name}" /></div>
         <div class="bond-detail-body">
           <div class="bond-detail-head">
             <div>
@@ -607,7 +607,7 @@ export function renderSect(state) {
   if (!info.joined) {
     const cards = SECTS.map(
       (s) => `<div class="sect-card" style="--sect-color:${s.color}">
-        <div class="sect-emblem"><img src="img/sect/sect_${s.id}.png" alt="${s.name}" loading="lazy" /></div>
+        <div class="sect-emblem"><img src="img/sect/sect_${s.id}.webp" alt="${s.name}" loading="lazy" /></div>
         <div class="sect-name">${s.name} <span style="font-size:10px;letter-spacing:.16em;color:var(--ink-ghost)">${s.hanja}</span></div>
         <p class="sect-motto">“${s.motto}”</p>
         <p class="sect-desc">${s.desc}</p>
@@ -645,7 +645,7 @@ export function renderSect(state) {
 
   return `
   <div class="view is-joined sect-${info.sect.id}" data-view="sect">
-    <div class="sect-bg" style="background-image:url('img/sect/scene_${info.sect.id}.png')"></div>
+    <div class="sect-bg" style="background-image:url('img/sect/scene_${info.sect.id}.webp')"></div>
     <div class="sect-top-scrim">
       <div class="view-head">
         <h1 class="view-title">문파 <small>門派 · SECT</small></h1>
@@ -683,7 +683,7 @@ export function renderSect(state) {
 /* ── 비무 ────────────────────────────────────────── */
 
 // d29(금의)만 샘플 검증 때 만든 파일명을 그대로 쓴다.
-const duelArt = (id) => `img/npc/${id === 'd29' ? 'duel_geumui' : `duel_${id}`}.png`;
+const duelArt = (id) => `img/npc/${id === 'd29' ? 'duel_geumui' : `duel_${id}`}.webp`;
 
 export function renderDuel(state) {
   // 현재 경지는 1성·6성·12성에 가까운 상대를 각각 한 명씩(최대 3명),

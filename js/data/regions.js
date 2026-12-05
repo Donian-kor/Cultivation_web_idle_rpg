@@ -577,7 +577,7 @@ export const REGIONS = RAW.map((raw, index) => {
       def: Math.round(def * 10) / 10,
       spd: 0.72 + tier * 0.02,
       isBoss: false,
-      img: `img/monsters/${region.id}m${mi}.png`,
+      img: `img/monsters/${region.id}m${mi}.webp`,
       stone: Math.round(4 * Math.pow(1.75, tier - 1) * (1 + 0.3 * mi)),
       spirit: Math.round(12 * Math.pow(1.8, tier - 1) * (1 + 0.25 * mi)),
     };
@@ -599,7 +599,7 @@ export const REGIONS = RAW.map((raw, index) => {
     spd: 0.8 + tier * 0.015,
     isBoss: true,
     trait: b.trait,
-    img: `img/monsters/${region.id}b.png`,
+    img: `img/monsters/${region.id}b.webp`,
     stone: Math.round(40 * Math.pow(1.85, tier - 1)),
     spirit: Math.round(120 * Math.pow(1.85, tier - 1)),
   };

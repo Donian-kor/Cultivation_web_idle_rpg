@@ -33,7 +33,7 @@ export function techUpgradeNeed(level) {
 
 // 기술서 이미지 경로 — 이미지 제작 지시서(§13)의 파일명 규칙. 파일이 없으면 글자 인장이 대신 보인다.
 export function techItemImage(kind, id) {
-  return `img/technique/${kind}_${id.toLowerCase()}.png`;
+  return `img/technique/${kind}_${id.toLowerCase()}.webp`;
 }
 
 // 장착한 법술 목록 — [{ spell(정의), level(단), uid(아이템) }]. 장착한 아이템만 전투에서 발동한다.

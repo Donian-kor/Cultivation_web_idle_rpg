@@ -98,7 +98,7 @@ export function renderCultivate(state) {
           <div class="hero-qi-particles hero-qi-particles-boost is-tier-3" aria-hidden="true">
             ${Array.from({ length: 10 }, (_, i) => `<span style="--i:${55 + i}"></span>`).join('')}
           </div>
-          <img src="img/cultivate-${avatar}.png" alt="" loading="lazy" />
+          <img src="img/cultivate-${avatar}.webp" alt="" loading="lazy" />
         </div>
       </div>
     </div>

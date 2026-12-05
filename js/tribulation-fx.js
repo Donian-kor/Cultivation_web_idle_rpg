@@ -1,16 +1,16 @@
 // 화려한 선협(仙俠) 천겁/도겁(渡劫) 연출 — "진짜 벼락을 맞는 듯한" 풀스크린 이펙트.
 // - 기본 강도(default intensity)
 // - 길이: 6~9초 랜덤 (6000 + Math.random()*3000)
-// - 28장 투명 PNG(img/lightning/frame01..28.png) + 먹구름(img/cloud.png) 하강 연계
+// - 28장 투명 PNG(img/lightning/frame01..28.webp) + 먹구름(img/cloud.webp) 하강 연계
 // - 레이어: 암전/비네트/letterbox + 하강 먹구름 + 하늘 낙하→타격 플레어/스파크/피격 감전 + 화면 흔들림 + 줌 펀치
 // - CSS 주입(index.html 수정 불필요), prefers-reduced-motion 배려
 
 const FRAME_COUNT = 28;
 const FRAMES = Array.from(
   { length: FRAME_COUNT },
-  (_, i) => `img/lightning/frame${String(i + 1).padStart(2, '0')}.png`
+  (_, i) => `img/lightning/frame${String(i + 1).padStart(2, '0')}.webp`
 );
-const CLOUD_SRC = 'img/cloud.png';
+const CLOUD_SRC = 'img/cloud.webp';
 
 const DURATION_MIN = 7000; // 7초
 const DURATION_MAX = 9000; // 9초

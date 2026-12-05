@@ -34,7 +34,6 @@ function minifyDir(srcDir, distDir) {
 const items = [
   'index.html',
   'package.json',
-  'img',
   'favicon.png',
   'icon-192.png',
   'icon-512.png',
@@ -58,6 +57,22 @@ for (const dir of ['css', 'js']) {
   }
 }
 minifyInto(resolve(root, 'sw.js'), resolve(dist, 'sw.js'), 'js');
+
+// img 는 webp만 배포 — 원본 PNG는 저장소에만 유지 (수십 MB 전송 방지)
+function copyWebpOnly(srcDir, distDir) {
+  mkdirSync(distDir, { recursive: true });
+  for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
+    const s = resolve(srcDir, entry.name);
+    const d = resolve(distDir, entry.name);
+    if (entry.isDirectory()) copyWebpOnly(s, d);
+    else if (!entry.name.endsWith('.png')) cpSync(s, d);
+  }
+}
+const imgDir = resolve(root, 'img');
+if (existsSync(imgDir)) {
+  copyWebpOnly(imgDir, resolve(dist, 'img'));
+  copied += 1;
+}
 
 // fonts 는 woff2 서브셋만 배포 — 원본 TTF는 저장소에만 유지 (8MB+ 전송 방지)
 const fontsDir = resolve(root, 'fonts');

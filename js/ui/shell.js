@@ -78,7 +78,7 @@ export function mountShell() {
     (t) => `<div class="tab-group" data-group="${t.id}">
       <button class="tab" type="button" data-action="tab" data-tab="${t.id}" aria-label="${t.name}">
         <span class="tab-dot" aria-hidden="true"></span>
-        <span class="tab-hanja"><img class="tab-hanja-img" src="img/ui/tab_${t.id}.png" alt="${t.hanja}" draggable="false" /></span>
+        <span class="tab-hanja"><img class="tab-hanja-img" src="img/ui/tab_${t.id}.webp" alt="${t.hanja}" draggable="false" /></span>
         <span class="tab-name">${t.name}</span>
       </button>
       <div class="tab-subs" role="menu">
@@ -173,7 +173,7 @@ export function renderLedger(state) {
     <div class="ledger-block">
       <div class="realm-card">
         <div class="ledger-avatar">
-          <img class="ledger-avatar-img" src="img/avatar-${avatar}.png" alt="" />
+          <img class="ledger-avatar-img" src="img/avatar-${avatar}.webp" alt="" />
           <div class="ledger-avatar-info">
             <span class="ledger-avatar-name">${escapeHtml(p.name)}</span>
             <span class="ledger-avatar-sub">${realm.name} · ${realm.hanja}</span>

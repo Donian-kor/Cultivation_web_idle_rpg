@@ -9,10 +9,10 @@ export { RARITIES, SLOTS, PILLS };
 
 export function itemImageFile(item) {
   if (!item) return '';
-  if (item.type === 'pill') return `img/fabao/pill_${item.pillId}.png`;
+  if (item.type === 'pill') return `img/fabao/pill_${item.pillId}.webp`;
   if (item.type === 'artifact') {
     const id = ARTIFACT_IMAGE_ID[`${item.slot}:${item.hanja}`];
-    return id ? `img/fabao/${item.slot}_${id}.png` : '';
+    return id ? `img/fabao/${item.slot}_${id}.webp` : '';
   }
   if (item.type === 'gongfa' || item.type === 'spell') return techItemImage(item.type, item.techId);
   return '';

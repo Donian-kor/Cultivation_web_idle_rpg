@@ -86,10 +86,10 @@ function statusClass(status) {
   return `is-${status}`;
 }
 
-// 가마 등급(1~7)에 맞는 연단로 이미지 — img/yaodonglu/furnace_yaodonglu_01~07.png
+// 가마 등급(1~7)에 맞는 연단로 이미지 — img/yaodonglu/furnace_yaodonglu_01~07.webp
 function furnaceImageUrl(grade) {
   const index = Math.min(FURNACE.grades.length, Math.max(1, Math.floor(grade || 1)));
-  return `img/yaodonglu/furnace_yaodonglu_${String(index).padStart(2, '0')}.png`;
+  return `img/yaodonglu/furnace_yaodonglu_${String(index).padStart(2, '0')}.webp`;
 }
 
 // 재료 획득처 문구 — 마우스를 올리면 어느 지역·사냥터에서 나오는지 알려준다.
