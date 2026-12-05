@@ -37,6 +37,9 @@ const C = {
   startedAt: 0,
   killCount: 0,
   lastCast: null, // 마지막으로 발동한 법술 { id, at } — 전투 UI의 발동 표시에 쓴다
+  regenUntil: 0, // 지속 회복 버프(만목회춘)가 끝나는 시각
+  regenPer: 0, // 1초마다 회복할 최대 생명 비율
+  regenNext: 0, // 다음 회복 판정 시각
 };
 
 export function getCombatState() {
@@ -140,6 +143,9 @@ export function challengeBoss(state) {
   C.dots = [];
   C.stunUntil = 0;
   C.slowUntil = 0;
+  C.regenUntil = 0;
+  C.regenPer = 0;
+  C.regenNext = 0;
   C.buffs = { def: 0, defUntil: 0, spd: 0, spdUntil: 0 };
   // 보스 전투도 새로운 전투이므로 이전 전투 기록을 비운다
   C.feed = [];
@@ -341,7 +347,7 @@ function castSpell(state, stats) {
       total = Math.round(total);
       C.enemyHp -= total;
       feedLine(`${spell.name}! ${enemy.name}에게 <b>${fmt(total)}</b> 피해`, 'spell', 'me');
-      if (spell.slow) C.slowUntil = now + 6000;
+      if (spell.slow) C.slowUntil = now + (spell.slowDur || 6) * 1000;
       if (spell.stun) C.stunUntil = now + spell.stun * 1000;
       if (C.enemyHp <= 0) onEnemyDeath(state, stats);
     } else if (spell.type === 'heal') {
@@ -352,11 +358,18 @@ function castSpell(state, stats) {
       if (spell.id === 'muyeong') {
         C.buffs.spd = spell.power;
         C.buffs.spdUntil = now + spell.duration * 1000;
+        feedLine(`${spell.name} — 기운이 감돈다.`, 'buff', 'me');
+      } else if (spell.regen) {
+        // 지속 회복 버프 — duration 동안 매초 최대 생명의 regen 비율만큼 회복한다.
+        const active = C.regenUntil > now ? C.regenPer : 0;
+        C.regenPer = Math.max(active, spell.regen);
+        C.regenUntil = Math.max(now, C.regenUntil || 0) + spell.duration * 1000;
+        feedLine(`${spell.name} — 생기가 돌기 시작한다.`, 'buff', 'me');
       } else {
         C.buffs.def = spell.power;
         C.buffs.defUntil = now + spell.duration * 1000;
+        feedLine(`${spell.name} — 기운이 감돈다.`, 'buff', 'me');
       }
-      feedLine(`${spell.name} — 기운이 감돈다.`, 'buff', 'me');
     } else if (spell.type === 'dot') {
       const attackPower = stats.atk * (C.trait === '저주' ? 0.85 : 1);
       C.dots.push({ until: now + spell.duration * 1000, per: attackPower * spell.power * lvMul, next: now + 1000 });
@@ -382,6 +395,18 @@ function tickDots(state) {
     }
   }
   C.dots = C.dots.filter((d) => d.until > now);
+}
+
+// 지속 회복 버프(만목회춘) — 1초마다 최대 생명의 regen 비율만큼 회복한다.
+function tickRegen(state) {
+  const now = Date.now();
+  if (!C.regenUntil || now >= C.regenUntil) return;
+  if (now < C.regenNext) return;
+  C.regenNext = now + 1000;
+  const stats = computeStats(state);
+  const heal = Math.max(1, Math.round(stats.maxHp * C.regenPer));
+  state.player.hp = Math.min(stats.maxHp, state.player.hp + heal);
+  feedLine(`생기가 돈다 — <b>${fmt(heal)}</b> 회복`, 'heal', 'me');
 }
 
 export function updateCombat(state, dt) {
@@ -416,6 +441,7 @@ export function updateCombat(state, dt) {
   }
 
   tickDots(state);
+  tickRegen(state);
   if (!C.enemy) return;
 
   const spdBuff = C.buffs.spdUntil > now ? C.buffs.spd : 0;

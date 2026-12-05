@@ -26,7 +26,7 @@ import { triggerBreakthroughFlash } from './ui/views-cultivate.js';
 import { setFireColor } from './systems/fire-effect.js';
 import { showTitleScreen } from './ui/title-screen.js';
 import { setPage } from './ui/pager.js';
-import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
+import { selectItem, selectTech, setGrowthTab, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
 import { renderReincarnation, selectCodexRealm, selectCodexTab, selectMaterialSubTab, selectPillSubTab, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
@@ -184,9 +184,9 @@ const SUB_ALIAS = {
   graph: 'graph',
   duel: 'duel',
   ruins: 'ruins',
-  gongfa: 'gongfa',
-  spells: 'spells',
-  artifacts: 'artifacts',
+  gongfa: 'growth',
+  spells: 'growth',
+  artifacts: 'growth',
   cave: 'cave',
   codex: 'codex',
   bonds: 'bonds',
@@ -698,6 +698,18 @@ function handleAction(action, target) {
       if (activeSub !== 'battle') switchTab('battle');
       else updateSubView('battle', state);
       toast('보스와 마주 섰다.', 'warn');
+      break;
+    }
+
+    case 'growth-tab': {
+      setGrowthTab(target.dataset.tab);
+      renderActiveView();
+      break;
+    }
+
+    case 'select-tech': {
+      selectTech(target.dataset.kind, target.dataset.id);
+      renderActiveView();
       break;
     }
 
@@ -1281,7 +1293,7 @@ document.addEventListener('click', (event) => {
 // 설명 숨김은 css/mobile.css(880px 이하)가 담당하며, 여기서는 표시 클래스만 부여한다.
 // PC에서는 설명이 항상 보이므로 이 클래스가 붙어도 화면 변화가 없다.
 const DESC_REVEAL_MS = 3000;
-const DESC_REVEAL_TARGET = '.tech-row, .spell-card, .view[data-view="artifacts"] .mission-row';
+const DESC_REVEAL_TARGET = '.tech-card, .spell-card, .view[data-view="shop"] .mission-row';
 document.addEventListener('click', (event) => {
   const row = event.target.closest(DESC_REVEAL_TARGET);
   if (!row) return;
