@@ -1,6 +1,8 @@
 // 39개 지역 · 117종 몬스터 · 39종 보스
 // 13개 경지에 3개 지역씩 배치한다.
 
+import { MAX_STAR } from './realms.js';
+
 export const BOSS_TRAITS = {
   광폭: { desc: '생명이 40% 이하가 되면 공격력이 60% 상승한다.', color: '#a33327' },
   재생: { desc: '매초 최대 생명의 1.5%를 회복한다.', color: '#4f7a5f' },
@@ -606,6 +608,15 @@ export const REGIONS = RAW.map((raw, index) => {
 });
 
 export const ALL_MONSTERS = REGIONS.flatMap((r) => [...r.monsters, r.boss]);
+
+// 지역 안 위치로 정해지는 몬스터 소경계(1~12성).
+// 한 경지의 3개 지역이 4성씩 나눠 가지므로, 첫 지역은 1~3성·보스 4성, 마지막 지역은 9~11성·보스 12성이 된다.
+// 도감·전투 라벨·실제 수치가 모두 이 함수를 쓴다.
+export function monsterStarOf(region, monster) {
+  const group = (region?.index ?? 0) % 3;
+  const idx = monster?.isBoss ? 3 : (monster?.index ?? 0);
+  return Math.max(1, Math.min(MAX_STAR, group * 4 + idx + 1));
+}
 
 export function regionById(id) {
   return REGIONS.find((r) => r.id === id) || REGIONS[0];

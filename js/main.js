@@ -107,7 +107,7 @@ import {
   tickRuin,
 } from './systems/world.js';
 import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from './data/techniques.js';
-import { ALL_MONSTERS, REGIONS } from './data/regions.js';
+import { ALL_MONSTERS, REGIONS, monsterStarOf } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
 import { FURNACE } from './data/content.generated.js';
@@ -332,13 +332,15 @@ function openMonsterCodex(id) {
   if (!m) return;
   const region = REGIONS.find((r) => r.id === m.regionId);
   const kills = state.codex.monsters[id] || 0;
-  const stats = enemyStatsForRegion(m, region, { boss: m.isBoss, star: state.player.star });
+  // 전투와 같은 함수·같은 인자(환생 배수 포함)로 계산해 도감과 실제 수치가 어긋나지 않게 한다.
+  const stats = enemyStatsForRegion(m, region, { boss: m.isBoss, reincarnations: state.player.reincarnations });
+  const star = region ? monsterStarOf(region, m) : 1;
   openModal({
     title: `${m.name} <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">${m.hanja}</span>`,
-    sub: `${region?.name || ''} · ${m.isBoss ? `보스 · ${m.title}` : '요괴'} · 처치 ${kills}회`,
+    sub: `${region?.name || ''} · ${region ? realmLabel(region.requireRealm).name : ''} ${star}성 · ${m.isBoss ? `보스 · ${m.title}` : '요괴'} · 처치 ${kills}회`,
     body: `
       <p class="hint" style="margin-bottom:12px">${m.lore}</p>
-      <p class="hint" style="margin-bottom:12px">전투 수치는 현재 경지의 소경지(성)에 맞춰 함께 강해집니다. 장비·공법·환생으로 앞서 나가면 상대가 쉬워집니다.</p>
+      <p class="hint" style="margin-bottom:12px">전투 수치는 몬스터의 소경계(성)로 정해지며, 도감과 전투가 같은 기준을 씁니다. 장비·공법·환생으로 앞서 나가면 상대가 쉬워집니다.</p>
       <div class="kv"><dt>생명</dt><dd class="v">${fmt(stats.maxHp)}</dd></div>
       <div class="kv"><dt>공격</dt><dd class="v">${fmt(stats.atk)}</dd></div>
       <div class="kv"><dt>방어</dt><dd class="v">${fmt(stats.def)}</dd></div>

@@ -4,7 +4,8 @@ import { createInitialState, computeStats, spiritNeed, spiritNeedFor, breakthrou
 import { importSave, isImportFileSizeAllowed, MAX_IMPORT_FILE_SIZE_BYTES } from '../js/core/save.js';
 import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
-import { challengeBoss, getCombatState, updateCombat } from '../js/systems/combat.js';
+import { REGIONS, monsterStarOf } from '../js/data/regions.js';
+import { challengeBoss, enemyStatsForRegion, getCombatState, updateCombat } from '../js/systems/combat.js';
 import { cultivateClick, doBreakthrough, reincarnate, buyCelestGate } from '../js/systems/progression.js';
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
 import { breakthroughRequirement } from '../js/systems/alchemy.js';
@@ -241,6 +242,30 @@ test('save keeps the full daily reincarnation count and drops malformed event/of
   assert.equal(safe.player.reincarnationDaily.count, 12);
   assert.equal(safe.events.pending, null);
   assert.equal(safe.flags.offlineReport, null);
+});
+
+test('monster star comes from its region position (1→12) and stats grow with it', () => {
+  const first = REGIONS[0];
+  assert.equal(monsterStarOf(first, first.monsters[0]), 1);
+  assert.equal(monsterStarOf(first, first.monsters[2]), 3);
+  assert.equal(monsterStarOf(first, first.boss), 4);
+
+  const second = REGIONS[1];
+  assert.equal(monsterStarOf(second, second.monsters[0]), 5);
+
+  const third = REGIONS[2];
+  assert.equal(monsterStarOf(third, third.monsters[2]), 11);
+  assert.equal(monsterStarOf(third, third.boss), 12);
+
+  const low = enemyStatsForRegion(first.monsters[0], first, {});
+  const high = enemyStatsForRegion(third.boss, third, { boss: true });
+  assert.ok(high.maxHp > low.maxHp, '소경계가 높을수록 생명이 커야 한다');
+  assert.ok(high.atk > low.atk, '소경계가 높을수록 공격이 커야 한다');
+
+  // 같은 몬스터·같은 인자면 도감과 전투 계산이 동일하다 (환생 배수 포함)
+  const combatStats = enemyStatsForRegion(first.monsters[1], first, { reincarnations: 3 });
+  const codexStats = enemyStatsForRegion(first.monsters[1], first, { boss: false, reincarnations: 3 });
+  assert.deepEqual(codexStats, combatStats);
 });
 
 test('spell levels are capped at the shared max level', () => {

@@ -4206,7 +4206,13 @@ body {
 .alchemy-recipes { display: grid; gap: 0; }
 .alchemy-row { display: grid; grid-template-columns: 1fr 76px; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--line-soft); }
 .alchemy-row.is-selected { background: var(--paper-2); box-shadow: inset 2px 0 0 var(--cinnabar); }
-.pill-placeholder { width: 76px; height: 76px; border: 1px dashed var(--line); background: var(--paper-2); cursor: pointer; }
+.pill-placeholder {
+  width: 76px; height: 76px; padding: 0;
+  border: 0; background: none;
+  cursor: pointer; display: grid; place-items: center; overflow: hidden;
+}
+.pill-placeholder img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pill-placeholder .pill-glyph { font-family: var(--serif); font-size: 30px; color: var(--ink-ghost); }
 .alchemy-row-body { min-width: 0; display: grid; gap: 3px; }
 .alchemy-row-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-family: var(--serif); }
 .alchemy-row-name .link-name { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted var(--line); }

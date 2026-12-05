@@ -1,8 +1,8 @@
 // 실시간 전투: 자동 공격, 법술 시전, 오행 상성, 보스 특성
 
-import { REGIONS } from '../data/regions.js';
+import { REGIONS, monsterStarOf } from '../data/regions.js';
 import { SPELLS } from '../data/techniques.js';
-import { elementMultiplier, MAX_STAR } from '../data/realms.js';
+import { elementMultiplier } from '../data/realms.js';
 import { computeStats, spiritNeedFor } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
@@ -64,8 +64,8 @@ function referenceStats(realm) {
 }
 
 // 지역별 고정 몬스터 수치. 현재 플레이어 능력에는 반응하지 않는다.
-// 단, 소경지(성)에는 플레이어와 동일한 성장률로 함께 강해져 상대 난이도를 유지한다.
-export function enemyStatsForRegion(base, region, { elite = false, boss = false, reincarnations = 0, star = 1 } = {}) {
+// 소경계(성)는 몬스터가 놓인 지역·순서로 정해지고, 성이 오를수록 강해진다.
+export function enemyStatsForRegion(base, region, { elite = false, boss = false, reincarnations = 0 } = {}) {
   const ref = referenceStats(region.requireRealm);
   const tier = region.tier || 1;
   const tierHp = 1 + 0.03 * (tier - 1);
@@ -75,9 +75,9 @@ export function enemyStatsForRegion(base, region, { elite = false, boss = false,
   const rankAtk = boss ? 1.25 : elite ? 1.1 : 1;
   // 환생할수록 몬스터도 강해져 전투 긴장감을 유지한다 (상한 1.5배)
   const reincMult = Math.min(1.5, 1 + 0.08 * (reincarnations || 0));
-  // 소경지(성) 스케일 — 플레이어 성장률과 동일(공격 +14%/성, 생명 +12%/성)하게 맞춰
-  // 1성→12성으로 오를수록 몬스터 수치도 달라지되, 처치·생존에 필요한 타격 수는 일정하게 유지한다.
-  const s = Math.max(1, Math.min(MAX_STAR, star));
+  // 소경계(성) 스케일 — 플레이어 성장률과 동일(공격 +14%/성, 생명 +12%/성)하게 맞춰
+  // 같은 성끼리 싸울 때 처치·생존에 필요한 타격 수는 일정하게 유지한다.
+  const s = monsterStarOf(region, base);
   const starHp = 1 + 0.14 * (s - 1); // 플레이어 공격 성장과 동일 → 처치까지 타격 수 유지
   const starAtk = 1 + 0.12 * (s - 1); // 플레이어 생명 성장과 동일 → 생존까지 타격 수 유지
 
@@ -93,7 +93,7 @@ function spawnEnemy(state) {
   const kills = state.progress.regionKills[region.id] || 0;
   const elite = kills > 0 && (kills + 1) % 10 === 0;
   const base = region.monsters[Math.floor(Math.random() * region.monsters.length)];
-  const scaled = enemyStatsForRegion(base, region, { elite, reincarnations: state.player.reincarnations, star: state.player.star });
+  const scaled = enemyStatsForRegion(base, region, { elite, reincarnations: state.player.reincarnations });
 
   // 새 전투가 시작되면 이전 전투 기록(피드)을 비운다
   C.feed = [];
@@ -127,7 +127,7 @@ export function resetCombat(state) {
 export function challengeBoss(state) {
   const region = regionOf(state);
   const boss = region.boss;
-  const scaled = enemyStatsForRegion(boss, region, { boss: true, reincarnations: state.player.reincarnations, star: state.player.star });
+  const scaled = enemyStatsForRegion(boss, region, { boss: true, reincarnations: state.player.reincarnations });
   C.enemy = { ...boss, maxHp: scaled.maxHp, atk: scaled.atk };
   C.enemyHp = scaled.maxHp;
   C.enemyMaxHp = scaled.maxHp;
