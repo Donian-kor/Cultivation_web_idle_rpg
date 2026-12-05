@@ -1,6 +1,6 @@
 {
   "name": "seonro-idle-rpg",
-  "version": "1.4.3-alpha",
+  "version": "1.4.4-alpha",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,5 +8,8 @@
     "serve": "python -m http.server 8000",
     "gen:content": "node scripts/gen-content.mjs",
     "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
