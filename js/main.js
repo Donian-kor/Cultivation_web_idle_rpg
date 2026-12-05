@@ -255,6 +255,13 @@ function refreshCombat() {
   if (activeSub === 'battle') updateSubView('battle', state);
 }
 
+// 유적 화면은 전체 재렌더 없이 바뀐 요소만 부분 갱신한다(전투 화면과 같은 방식).
+function refreshRuins() {
+  if (activeSub !== 'ruins') return;
+  updateSubView('ruins', state);
+  refreshStats();
+}
+
 /* ── 모달 ───────────────────────────────────────── */
 
 function openReincarnation() {
@@ -888,13 +895,13 @@ function handleAction(action, target) {
     case 'start-ruin': {
       const res = startRuin(state, target.dataset.id);
       if (!res.ok) toast(res.msg, 'warn');
-      renderActiveView();
+      refreshRuins();
       break;
     }
 
     case 'select-ruin': {
       selectRuin(target.dataset.id);
-      renderActiveView();
+      refreshRuins();
       break;
     }
 
@@ -902,13 +909,13 @@ function handleAction(action, target) {
       const res = ruinChoice(state, Number(target.dataset.index));
       if (!res.ok) toast(res.msg, 'warn');
       else toast(res.good ? '좋은 결과였다.' : '대가를 치렀다.', res.good ? 'good' : 'warn');
-      renderActiveView();
+      refreshRuins();
       break;
     }
 
     case 'abandon-ruin': {
       abandonRuin(state);
-      renderActiveView();
+      refreshRuins();
       break;
     }
 
@@ -1404,7 +1411,7 @@ function uiTick() {
   const sig = active ? `${active.ruinId}:${active.pending ? 'p' : 'n'}:${active.events}` : 'none';
   if (sig !== lastRuinSig) {
     lastRuinSig = sig;
-    if (activeSub === 'ruins') renderActiveView();
+    if (activeSub === 'ruins') refreshRuins();
   }
 
   // 저장된 기연이 남아 있으면(탭을 닫았다 돌아온 경우 등) 다시 띄워 반드시 해소되게 한다.
@@ -1443,6 +1450,7 @@ function boot() {
     render: renderActiveView,
     renderStats: refreshStats,
     renderCombat: refreshCombat,
+    renderRuins: refreshRuins,
     toast,
   });
 

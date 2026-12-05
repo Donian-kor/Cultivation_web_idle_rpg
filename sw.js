@@ -1,6 +1,23 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v76';
+// 캐시 버전은 package.json 의 version 을 읽어 자동으로 만든다(seonro-<version>).
+// package.json version 을 올리면 다음 설치 때 새 캐시 버킷이 생겨 갱신이 누락되지 않는다.
+const CACHE_BASE = 'seonro';
+let VERSION = CACHE_BASE;
+
+async function resolveCacheVersion() {
+  try {
+    const res = await fetch('./package.json', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.version) return `${CACHE_BASE}-${data.version}`;
+    }
+  } catch {
+    /* 실패 시 기본 버킷 유지 */
+  }
+  return VERSION;
+}
+
 const PRECACHE = [
   './',
   './index.html',
@@ -71,6 +88,12 @@ const PRECACHE = [
   './img/bg-volcano.webp',
   './img/bg-cloud.webp',
   './img/bg-celestial.webp',
+  './img/bg-ruin1.webp',
+  './img/bg-ruin2.webp',
+  './img/bg-ruin3.webp',
+  './img/bg-ruin4.webp',
+  './img/bg-ruin5.webp',
+  './img/bg-ruin6.webp',
   './img/sect/sect_cheongun.png',
   './img/sect/sect_hyeoldo.png',
   './img/sect/sect_muryang.png',
@@ -286,12 +309,16 @@ const PRECACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(VERSION)
-      // cache:'reload' — 설치 시 브라우저 HTTP 캐시의 오래된 사본을 거르고
-      // 반드시 네트워크에서 받아 저장한다(버전을 올려도 갱신이 안 되는 현상 방지).
-      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
-      .catch((err) => console.warn('[sw] precache 일부 실패', err))
+    resolveCacheVersion()
+      .then((v) => {
+        VERSION = v;
+        return caches
+          .open(VERSION)
+          // cache:'reload' — 설치 시 브라우저 HTTP 캐시의 오래된 사본을 거르고
+          // 반드시 네트워크에서 받아 저장한다(버전을 올려도 갱신이 안 되는 현상 방지).
+          .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
+          .catch((err) => console.warn('[sw] precache 일부 실패', err));
+      })
       .then(() => self.skipWaiting()),
   );
 });
