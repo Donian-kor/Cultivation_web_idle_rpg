@@ -1,6 +1,6 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v66';
+const VERSION = 'seonro-v76';
 const PRECACHE = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const PRECACHE = [
   './css/base.css',
   './css/components.css',
   './css/views.css',
+  './css/mobile.css',
   './fonts/GowunBatang-Regular.ttf',
   './fonts/SsolmweKimDaegeon-Light.ttf',
   './js/main.js',
@@ -287,7 +288,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(VERSION)
-      .then((cache) => cache.addAll(PRECACHE))
+      // cache:'reload' — 설치 시 브라우저 HTTP 캐시의 오래된 사본을 거르고
+      // 반드시 네트워크에서 받아 저장한다(버전을 올려도 갱신이 안 되는 현상 방지).
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
       .catch((err) => console.warn('[sw] precache 일부 실패', err))
       .then(() => self.skipWaiting()),
   );

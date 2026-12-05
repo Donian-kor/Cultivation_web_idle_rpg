@@ -1,0 +1,343 @@
+/* 선로(仙路) — 모바일 전용 오버라이드
+   ─────────────────────────────────────────────────────────────
+   이 파일은 @media (max-width: …) 블록만 담는다.
+   PC(881px 이상) 렌더링은 이 파일의 어떤 규칙에도 영향을 받지 않는다.
+   (docs/모바일_UI_최적화_기획서.md 3.6 PC 레이아웃 불변 원칙)
+
+   브레이크포인트는 프로젝트 기존 기준을 따른다: 880px(모바일 상한) / 560px(좁은 폰).
+   기획서 수치 예시(767px)와 다른 이유: 기존 views.css·base.css가 이미
+   880px를 모바일 분기로, 881px+를 PC 보호 구간으로 사용하고 있기 때문이다.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── 모바일 공통: 터치 타깃·글자 하한 ─────────────────────── */
+@media (max-width: 880px) {
+
+  /* 시스템 테마(다크/라이트)와 무관하게 PC와 동일한 한지색 배경을 유지한다.
+     - color-scheme: light: 브라우저의 자동 다크(강제 다크) 렌더링 차단
+     - html 배경색 명시: body 배경이 실패해도 캔버스(최종 배경)가 한지색으로 남게 한다 */
+  html {
+    color-scheme: light;
+    background-color: var(--paper);
+  }
+
+  /* 종이 질감 오버레이(body::before) 제거 — 모바일 일부 브라우저에서
+     mix-blend-mode:multiply 합성이 깨져 배경이 어두운 고동색으로
+     렌더링되는 현상 회피. 질감은 장식이므로 모바일에서는 생략한다. */
+  body::before {
+    display: none;
+  }
+
+  /* 본문 기본 글자: PC 14px → 15px (모바일 가독성 하한) */
+  body {
+    font-size: 15px;
+  }
+
+  /* 버튼: 터치 타깃 44px 이상 (애플 HIG 기준, 손가락 한 번에 눌린다) */
+  .btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  /* 작은 보조 버튼은 38px까지만 허용 — 빽빽한 패널에서 줄 폭 보호 */
+  .btn-sm {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* 상단바 텍스트 단추(장부·환생·설정): 28px → 44px 터치 영역 */
+  .top-actions .icon-btn {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    font-size: 13px;
+  }
+
+  /* 탭 레일: 탭 최소 높이 48px, 글자 9.5~10px → 11px */
+  .tab {
+    min-height: 48px;
+  }
+
+  /* 캘리그라피 탭 가시성: 반투명 종이 → 불투명 한지 바탕,
+     먹 글씨 농도 0.52 → 0.78로 높여 어두운 배경 위에서도 읽히게 한다 */
+  .tabrail {
+    background: var(--paper);
+  }
+
+  .tab-hanja-img {
+    filter: brightness(0) opacity(0.78);
+  }
+
+  .tab.is-active .tab-hanja-img {
+    filter: brightness(0) opacity(1);
+  }
+
+  /* 모바일: 캘리그라피(한자)만 남기고 우측 한글 이름은 화면에서 지운다.
+     스크린리더에서는 읽히도록 시각적으로만 숨기는 방식(sr-only)을 쓴다. */
+  .tab-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tab-sub {
+    min-height: 32px;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+
+  /* 기록 독: 필터·접기 단추 터치 영역과 글자 하한 */
+  .log-filter {
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .dock-btn {
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  /* 기록 독 세로 확장: 120px → 184px — 로그 줄이 잘리지 않게 */
+  .logdock {
+    height: 184px;
+  }
+
+  .logdock-head {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+
+  .log-list {
+    padding: 4px 12px 8px;
+    font-size: 12px;
+  }
+
+  .log-tag {
+    font-size: 11px;
+  }
+
+  /* 수치 캡션 11.5px → 12px */
+  .bar-meta,
+  .bar-caption {
+    font-size: 12px;
+  }
+
+  /* ── 수련 화면: 씬과 HUD 분리 (기획서 3.6·3.7 핵심 개편) ────────
+     [씬(배경+좌대+캐릭터)] 위에는 어떤 글·버튼도 캐릭터를 가리지 않게 한다.
+     - 씬은 흐름 안의 블록이 되고(더 이상 absolute overlay 아님)
+     - 경지 정보·버튼(hud-main)은 씬 상단에만 겹치고(하늘 영역)
+     - 서사 칸(hud-info)은 씬 아래 일반 흐름으로 내려온다. */
+  .view[data-view='cultivate'] {
+    /* PC 규칙 container-type:size는 모바일 height:auto에서 높이를 0으로
+       무너뜨려 100cqh가 0이 된다(무대 360×206 축소·기록 독 겹침 원인). */
+    container-type: normal;
+    height: auto;
+    /* 씬 높이: 상단바+탭레일+기록 독(184px)을 뺀 나머지.
+       서사 칸은 모바일에서 숨기므로 예산에서 제외한다. */
+    --hero-h: clamp(300px, calc(100dvh - 300px), 560px);
+  }
+
+  /* 씬을 흐름 안의 블록으로 — 뷰 높이가 씬을 따라 잡히게 된다 */
+  .hero.cultivate-hero {
+    position: relative;
+    inset: auto;
+    height: var(--hero-h);
+  }
+
+  /* 무대 폭 = max(화면 폭, 씬 높이 × 원본 비율 1.75).
+     ── 좌대+캐릭터 앵커 (기획서 3.7) ──
+     배경 원본에서 좌대는 가로 20~44%(중심 약 33%)에 있다.
+     무대를 시프트해 좌대 중심(무대 폭의 33%)이 항상 화면 중앙에 오게 한다
+     → 320px 폭에서도 캐릭터가 잘리지 않는다.
+     화면이 넓어 무대 전체가 들어오면(폴드 펼침) 시프트하지 않는다(min …, 0px).
+     천겁 연출은 .hero-character의 getBoundingClientRect를 실시간으로
+     추적하므로(tribulation-fx.js) 시프트를 자동으로 따라온다. */
+  .cultivate-art {
+    width: max(100vw, calc(var(--hero-h) * 1.75));
+    transform: translateY(-50%) translateX(min(50vw - 33%, 0px));
+  }
+
+  /* 씬 위 베일: 모바일은 상하만 부드럽게 — 좌대가 하얗게 사라지지 않게
+     PC의 우측 강한 페이드(가로 그러데이션)는 제거한다 */
+  .cultivate-hero .hero-veil {
+    background: linear-gradient(
+      180deg,
+      rgba(243, 236, 221, 0.10) 0%,
+      rgba(243, 236, 221, 0) 38%,
+      rgba(243, 236, 221, 0.18) 68%,
+      rgba(243, 236, 221, 0.62) 100%
+    );
+  }
+
+  /* HUD를 흐름으로 — 씬 아래에 경지 정보·버튼이 온다(엄지 손가락 영역) */
+  .cultivate-hud {
+    position: static;
+    align-items: stretch;
+    padding: 0 14px 14px;
+    gap: 10px;
+    overflow: visible;
+  }
+
+  /* 경지 정보 묶음만 씬 상단에 겹친다(하늘 영역 — 캐릭터와 안 겹침) */
+  .hud-main {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 12px;
+    max-width: none;
+  }
+
+  .hud-info {
+    /* 서사 칸(좌우명·다음 걸음)은 모바일에서 생략한다 — 씬과 기록 독에 공간을 돌린다 */
+    display: none;
+  }
+
+  .hud-main .hero-progress {
+    width: min(300px, 80vw);
+  }
+
+  .hero-actions {
+    gap: 8px;
+  }
+
+  /* 수련 화면의 주요 동작 버튼(운기·승급·돌파·환생)은 48px 타깃.
+     가로 여백만 줄여 4버튼이 한 줄로 눌린다 — 두 줄이 되면
+     버튼 행이 캐릭터 머리까지 내려와 겹친다. */
+  .hud-main .hero-actions .btn {
+    min-height: 48px;
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+}
+
+/* ── 짧은 폰(높이 640px 미만): 버튼 묶음도 씬 아래로 ─────────────
+   세로가 짧으면 씬 위 버튼 행이 캐릭터와 겹치므로,
+   경지 정보·버튼을 씬 아래 흐름으로 내려 씬을 완전히 비운다. */
+@media (max-width: 560px) and (max-height: 640px) {
+  .hud-main {
+    position: static;
+    padding: 10px 0 0;
+    align-items: flex-start;
+  }
+}
+
+/* ── 전투 화면: 보스 버튼 축약 ─────────────────────────────── */
+@media (max-width: 880px) {
+
+  /* "보스에게 도전" → "보스" 한 단어로. 본문 글자는 0으로 숨기고
+     ::before를 일반 텍스트로 재정의해 축약 표기한다.
+     PC의 ::before는 인장 테두리 연출에 쓰이므로 그 속성들을 해제한다. */
+  .scene-boss-btn {
+    font-size: 0;
+    min-height: 48px;
+    min-width: 64px;
+    padding: 8px 14px;
+  }
+
+  .scene-boss-btn::before {
+    content: '보스';
+    position: static;
+    inset: auto;
+    border: 0;
+    border-radius: 0;
+    animation: none;
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* ── 성장 화면: 설명 터치 표시 (기획서 3.3) ────────────────── */
+@media (max-width: 880px) {
+
+  /* 공법·법술·단약 상품의 자세한 설명은 기본 숨기고,
+     항목을 터치하면 JS가 is-desc-reveal을 부여해 3초간만 보인다. */
+  .tech-row .tech-desc,
+  .spell-card .spell-desc,
+  .view[data-view='artifacts'] .mission-row .hint {
+    display: none;
+  }
+
+  .tech-row.is-desc-reveal .tech-desc,
+  .spell-card.is-desc-reveal .spell-desc,
+  .view[data-view='artifacts'] .mission-row.is-desc-reveal .hint {
+    display: block;
+  }
+
+  /* 법술 카드: 2열 → 세로 1열 */
+  .spell-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── 전투 도감: 상단 요약 3항목을 가로 1행 컴팩트 배치 ──────── */
+@media (max-width: 880px) {
+
+  .codex-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .codex-stat {
+    padding: 4px 0 6px;
+  }
+
+  .codex-stat .num {
+    font-size: 15px;
+    margin: 1px 0 4px;
+  }
+}
+
+/* ── 시작 화면: 캐릭터 슬롯 카드 가로 1행 (모바일) ────────────
+   3개 슬롯(각 120px)이 360px 화면에서 2행으로 접히던 것을,
+   카드 폭을 유동 축소(flex)해 항상 한 줄에 담는다.
+   카드 비율(3:4)은 유지하고 아바타·글자도 함께 축소한다. */
+@media (max-width: 880px) {
+
+  /* PC는 내용 폭으로 줄어드는데(align-items:center), 모바일은
+     전체 폭을 3등분해야 카드가 균등하다 — flex 대신 grid로 고정 */
+  .title-chars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .char-slot {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .char-avatar-sm {
+    width: 48px;
+    height: 48px;
+  }
+
+  .char-slot-name {
+    font-size: 12px;
+  }
+
+  .char-slot-plus {
+    font-size: 26px;
+  }
+}
+
+/* ── 좁은 폰(플립 메인 · 320px 바형) ──────────────────────── */
+@media (max-width: 560px) {
+
+  /* 화면 제목 옆 한자 부제 9px → 11px */
+  .view-title small {
+    font-size: 11px;
+  }
+}
