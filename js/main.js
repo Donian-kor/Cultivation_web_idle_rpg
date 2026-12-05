@@ -108,7 +108,7 @@ import {
   abandonRuin,
   tickRuin,
 } from './systems/world.js';
-import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from './data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX } from './data/techniques.js';
 import { ALL_MONSTERS, REGIONS, monsterStarOf } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
@@ -755,8 +755,46 @@ function handleAction(action, target) {
       }
       state.player.stones -= cost;
       state.player.spells.levels[s.id] = lv + 1;
+      // 새로 습득하면 장착 칸이 남을 때 자동으로 장착한다 — 법술 화면에서 다시 고를 수 있다.
+      let autoEquipped = false;
+      if (lv === 0) {
+        const equipped = state.player.spells.equipped || (state.player.spells.equipped = []);
+        if (equipped.length < SPELL_EQUIP_MAX) {
+          equipped.push(s.id);
+          autoEquipped = true;
+        }
+      }
       pushLog('cultivate', lv === 0 ? `법술 「${s.name}」 습득.` : `법술 「${s.name}」 ${lv + 1}단.`);
-      toast(`${s.name} ${lv === 0 ? '습득' : `${lv + 1}단`}`, 'good');
+      toast(lv === 0 ? `${s.name} 습득${autoEquipped ? ' · 장착' : ''}` : `${s.name} ${lv + 1}단`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'equip-spell': {
+      const s = SPELLS.find((x) => x.id === target.dataset.id);
+      if (!s) break;
+      if ((state.player.spells.levels[s.id] || 0) === 0) {
+        toast('아직 익히지 않은 법술이다.', 'warn');
+        break;
+      }
+      const equipped = state.player.spells.equipped || (state.player.spells.equipped = []);
+      if (equipped.includes(s.id)) break;
+      if (equipped.length >= SPELL_EQUIP_MAX) {
+        toast(`장착은 최대 ${SPELL_EQUIP_MAX}개까지다.`, 'warn');
+        break;
+      }
+      equipped.push(s.id);
+      toast(`${s.name} 장착`, 'good');
+      renderActiveView();
+      break;
+    }
+
+    case 'unequip-spell': {
+      const s = SPELLS.find((x) => x.id === target.dataset.id);
+      if (!s) break;
+      const equipped = state.player.spells.equipped || [];
+      state.player.spells.equipped = equipped.filter((id) => id !== s.id);
+      toast(`${s.name} 해제`, 'good');
       renderActiveView();
       break;
     }

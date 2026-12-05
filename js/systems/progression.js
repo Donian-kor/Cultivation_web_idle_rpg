@@ -391,6 +391,7 @@ export function reincarnate(state, forced = false) {
   state.player.gongfa.main = 'cheongun';
   for (const s of SPELLS) state.player.spells.levels[s.id] = 0;
   state.player.spells.levels.yeomgu = 1;
+  state.player.spells.equipped = ['yeomgu'];
   if (state.cave?.facilities) {
     for (const f of FACILITIES) state.cave.facilities[f.id] = 0;
   }

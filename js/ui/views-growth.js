@@ -1,6 +1,6 @@
 // 공법 · 법술 · 법보 화면
 
-import { GONGFA, SPELLS, SPELL_TYPES, SPELL_MAX_LEVEL } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_TYPES, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, equippedSpells } from '../data/techniques.js';
 import { ELEMENTS } from '../data/realms.js';
 import { RARITIES, SLOTS, PILLS, itemSellPrice, enhanceCost, itemStatsTotal, itemImageFile, itemSpan, inventoryCellsUsed, itemCells } from '../data/items.js';
 import { inventoryCap, inventoryUnlockedPages, INVENTORY_PAGE_SIZE, INVENTORY_MAX_PAGES, shopInfo, SHOP_DAILY_STOCK } from '../systems/economy.js';
@@ -98,6 +98,7 @@ export function spellUnlocked(state, spell) {
 
 export function renderSpells(state) {
   const p = state.player;
+  const equippedIds = equippedSpells(state).map((s) => s.id);
   const cards = SPELLS.map((s) => {
     const lv = p.spells.levels[s.id] || 0;
     const maxed = lv >= SPELL_MAX_LEVEL;
@@ -106,13 +107,23 @@ export function renderSpells(state) {
     const affordable = p.stones >= cost;
     const lvMul = lv > 0 ? 1 + 0.12 * (lv - 1) : 1;
     const el = ELEMENTS[s.element];
+    const isEquipped = lv > 0 && equippedIds.includes(s.id);
+    const equipFull = equippedIds.length >= SPELL_EQUIP_MAX;
+    // 장착 버튼 — 습득한 법술만. 칸이 가득 차면 해제 전까지 새 장착을 막는다.
+    const equipBtn = lv > 0
+      ? isEquipped
+        ? `<button class="btn btn-sm" type="button" data-action="unequip-spell" data-id="${s.id}" title="해제하면 전투에서 발동하지 않는다">해제</button>`
+        : `<button class="btn btn-sm ${equipFull ? '' : 'btn-seal'}" type="button" data-action="equip-spell" data-id="${s.id}"
+            ${equipFull ? 'disabled' : ''} ${equipFull ? `data-tip="장착은 최대 ${SPELL_EQUIP_MAX}개까지다 — 해제 후 다시 시도하라"` : ''}>장착</button>`
+      : '';
 
-    return `<div class="spell-card ${unlocked ? '' : 'is-locked'}" style="--el-color:${el.color}">
+    return `<div class="spell-card ${unlocked ? '' : 'is-locked'} ${isEquipped ? 'is-equipped' : ''}" style="--el-color:${el.color}">
       <div class="spell-head">
         <span class="nm">${s.name}</span>
         <span class="hj">${s.hanja}</span>
         <span class="chip is-element" style="--el-color:${el.color}">${s.element}</span>
         ${lv > 0 ? `<span class="chip is-jade">${lv}단${maxed ? ' · 완성' : ''}</span>` : ''}
+        ${isEquipped ? '<span class="chip is-cinnabar">장착</span>' : ''}
       </div>
       <p class="spell-desc">${s.desc}</p>
       <div class="spell-stats">
@@ -131,6 +142,7 @@ export function renderSpells(state) {
                   ${lv === 0 ? '습득' : `승급 ${lv + 1}단`} <span class="cost">${fmt(cost)}</span>
                 </button>`
         }
+        ${equipBtn}
       </div>
     </div>`;
   }).join('');
@@ -141,7 +153,7 @@ export function renderSpells(state) {
   <div class="view" data-view="spells">
     <div class="view-head">
       <h1 class="view-title">법술 <small>法術 · SPELLS</small></h1>
-      <p class="view-desc">전투 중 기(氣)가 차면 스스로 발동한다. 12가지 법술을 익히고 단련하라. 익힌 법술 ${learned} / 12</p>
+      <p class="view-desc">전투 중 기(氣)가 차면 스스로 발동한다. 익힌 법술 ${learned} / ${SPELLS.length} · 장착 ${equippedIds.length} / ${SPELL_EQUIP_MAX} — 장착한 법술만 전투에 나선다.</p>
     </div>
     <div class="panel">
       <div class="panel-head">

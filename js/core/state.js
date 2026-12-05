@@ -94,7 +94,7 @@ export function createInitialState() {
       reincarnationDaily: { date: '', count: 0 },
       karma: 0,
       gongfa: { levels: gongfaLevels, main: 'cheongun' },
-      spells: { levels: spellLevels },
+      spells: { levels: spellLevels, equipped: ['yeomgu'] },
       passives: passiveLevels,
       buffs: {
         atk: 0, atkUntil: 0,
