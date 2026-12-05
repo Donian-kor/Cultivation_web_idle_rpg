@@ -6,6 +6,7 @@ import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { REGIONS, monsterStarOf } from '../js/data/regions.js';
 import { challengeBoss, enemyStatsForRegion, getCombatState, updateCombat } from '../js/systems/combat.js';
+import { resolveEvent, eventStoneReward } from '../js/systems/events.js';
 import { cultivateClick, doBreakthrough, reincarnate, buyCelestGate } from '../js/systems/progression.js';
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
 import { breakthroughRequirement } from '../js/systems/alchemy.js';
@@ -224,11 +225,13 @@ test('forced reincarnation does not consume the daily reincarnation count', () =
   state.player.star = MAX_STAR;
   state.player.age = state.player.lifespanMax;
   state.player.reincarnationDaily = { date: '2026-01-01', count: 0 };
+  state.events.pending = { id: 'old_cave', since: Date.now() };
 
   const result = reincarnate(state, true);
 
   assert.equal(result.ok, true);
   assert.equal(state.player.reincarnationDaily.count, 0);
+  assert.equal(state.events.pending, null, '진행 중인 기연은 다음 생으로 넘어가지 않아야 한다');
 });
 
 test('save keeps the full daily reincarnation count and drops malformed event/offline state', () => {
@@ -266,6 +269,29 @@ test('monster star comes from its region position (1→12) and stats grow with i
   const combatStats = enemyStatsForRegion(first.monsters[1], first, { reincarnations: 3 });
   const codexStats = enemyStatsForRegion(first.monsters[1], first, { boss: false, reincarnations: 3 });
   assert.deepEqual(codexStats, combatStats);
+});
+
+test('event stone rewards scale to the current realm instead of paying the fixed maximum', () => {
+  const highEvent = { minRealm: 12 };
+  assert.equal(eventStoneReward(highEvent, 80000, 12), 80000);
+  assert.ok(eventStoneReward(highEvent, 80000, 0) <= 2, '연기 경지에서는 8만 영석이 그대로 나오면 안 된다');
+  assert.equal(eventStoneReward({ minRealm: 0 }, 160, 0), 160);
+
+  // 실제 해결 경로에서도 고경지 기연이 저경지에서 최대치를 주지 않는다
+  const low = createInitialState();
+  initLog(low);
+  low.events.pending = { id: 'dao_origin', since: Date.now() };
+  const before = low.player.stones;
+  assert.equal(resolveEvent(low, 1).ok, true); // '이름을 끝까지 쥔다' → 원래 영석 80,000
+  assert.ok(low.player.stones - before <= 2);
+
+  const high = createInitialState();
+  initLog(high);
+  high.player.realm = 12;
+  high.events.pending = { id: 'dao_origin', since: Date.now() };
+  const highBefore = high.player.stones;
+  assert.equal(resolveEvent(high, 1).ok, true);
+  assert.equal(high.player.stones - highBefore, 80000);
 });
 
 test('spell levels are capped at the shared max level', () => {

@@ -35,6 +35,13 @@ function schedule(state) {
   state.events.nextAt = Date.now() + EVENT_INTERVAL * (0.8 + Math.random() * 0.4);
 }
 
+// 기연 영석 보상은 고정값을 그대로 주지 않고 현재 경지 규모에 맞춘다.
+// 이벤트가 설계된 경지(minRealm)보다 낮은 경지에서 해결하면 경제 성장률(경지당 2.5배)만큼 줄어든다.
+export function eventStoneReward(event, base, realm) {
+  const drop = Math.min(0, (realm || 0) - (event?.minRealm || 0));
+  return Math.max(1, Math.round(base * Math.pow(2.5, drop)));
+}
+
 export function resolveEvent(state, index) {
   const box = state.events;
   if (!box.pending) return { ok: false, msg: '진행 중인 기연이 없다.' };
@@ -53,8 +60,9 @@ export function resolveEvent(state, index) {
   const reward = choice.reward || {};
   const parts = [];
   if (reward.stones) {
-    state.player.stones += reward.stones;
-    parts.push(`영석 ${fmt(reward.stones)}`);
+    const stones = eventStoneReward(event, reward.stones, state.player.realm);
+    state.player.stones += stones;
+    parts.push(`영석 ${fmt(stones)}`);
   }
   if (reward.spiritScale) {
     const gain = Math.round(stats.spiritRate * reward.spiritScale * (1 + state.player.realm * 0.25));

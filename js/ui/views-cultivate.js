@@ -123,7 +123,6 @@ export function renderCultivate(state) {
           <button class="btn btn-seal-fill" type="button" data-action="cultivate" id="cv-cultivate">운기</button>
           <button class="btn btn-seal" type="button" data-action="advance" id="cv-advance">승급</button>
           <button class="btn btn-ghost" type="button" data-action="breakthrough" id="cv-break">경지 돌파</button>
-          <button class="btn btn-ghost" type="button" data-action="test-breakthrough" id="cv-test-break">천겁 테스트</button>
           <button class="btn btn-ghost" type="button" data-action="reincarnate">환생</button>
         </div>
       </div>
