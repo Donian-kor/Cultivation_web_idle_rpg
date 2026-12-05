@@ -168,6 +168,31 @@ test('제작 등록 시 자원을 선차감하고 판정률을 확정 저장한�
   assert.equal(startCraft(state, 'eumchuk', 1, 1.5).ok, false);
 });
 
+test('같은 단약을 다시 제작하면 새 큐 대신 기존 제작 수량이 늘어난다', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.qi = 1000;
+  state.player.stones = 100000;
+  for (const id of Object.keys(state.alchemy.materials)) state.alchemy.materials[id] = 999;
+
+  const first = startCraft(state, 'eumchuk', 1, 1);
+  assert.equal(first.ok, true);
+  const finishAt = first.job.finishAt;
+
+  const second = startCraft(state, 'eumchuk', 1, 3);
+  assert.equal(second.ok, true);
+  assert.equal(second.merged, true);
+  assert.equal(state.alchemy.craftQueue.length, 1);
+  assert.equal(state.alchemy.craftQueue[0].quantity, 4);
+  assert.ok(state.alchemy.craftQueue[0].finishAt > finishAt, '추가한 수량만큼 완료 시각이 늘어난다');
+
+  // 등급이 다르면 별도 제작으로 쌓인다 (2급 가마 = 큐 2칸)
+  state.alchemy.furnace.grade = 2;
+  const third = startCraft(state, 'eumchuk', 2, 1);
+  assert.equal(third.ok, true);
+  assert.equal(state.alchemy.craftQueue.length, 2);
+});
+
 test('가마 등급·정밀도 보정의 하한은 일반 0%, 돌파단 10%다', () => {
   const state = createInitialState();
   const recipe = recipeById('eumchuk');

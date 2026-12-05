@@ -178,9 +178,6 @@ function furnacePanel(state) {
     <div class="panel-head"><div class="panel-title">연단 가마 <small>鍊丹火爐</small></div><span class="panel-aside">${grade.name} · ${f.grade}급</span></div>
     <div class="panel-body">
       <div class="alchemy-furnace-top">
-        <div class="furnace-visual" title="${grade.name}(${grade.hanja}) · ${f.grade}급">
-          <img src="${furnaceImageUrl(f.grade)}" alt="${grade.name}(${grade.hanja}) — ${f.grade}급 연단로" loading="lazy" />
-        </div>
         <div class="alchemy-gauges">
         <div class="alchemy-gauge">
           <span>화력 <b id="al-heat">${Math.round(f.heat)}</b>/100</span>${bar(f.heat, 100, 'is-heat')}
@@ -191,6 +188,9 @@ function furnacePanel(state) {
         <div class="alchemy-gauge">
           <span>내구도 <b id="al-durability">${Math.round(f.durability)}</b>% <small id="al-durability-label">${f.durability < 20 ? '주의' : '양호'}</small></span>${bar(f.durability, 100, 'is-durability')}
         </div>
+        </div>
+        <div class="furnace-visual" title="${grade.name}(${grade.hanja}) · ${f.grade}급">
+          <img src="${furnaceImageUrl(f.grade)}" alt="${grade.name}(${grade.hanja}) — ${f.grade}급 연단로" loading="lazy" />
         </div>
       </div>
       <div class="alchemy-furnace-queue">

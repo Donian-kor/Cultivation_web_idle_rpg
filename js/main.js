@@ -999,6 +999,7 @@ function handleAction(action, target) {
       const grade = recipe?.kind === 'breakthrough' ? recipe.grade : alchemySelected().grade;
       const res = startCraft(state, id, grade, qty);
       if (!res.ok) toast(res.msg, 'warn');
+      else if (res.merged) toast(`${recipe.name} ${qty}개를 기존 제작에 추가 · 총 ${res.job.quantity}개`, 'good');
       else toast(`${recipe.name} ${qty}개 제작 등록 · ${(res.preview.failureRate * 100).toFixed(1)}% 실패율`, 'good');
       renderActiveView();
       break;
