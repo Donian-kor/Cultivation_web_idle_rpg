@@ -37,16 +37,16 @@ test('승급 필요 개수 — 1→2단 10개, 2→3단 30개 (×3)', () => {
   assert.equal(techUpgradeNeed(3), 90);
 });
 
-test('드랍율 — 1단이 기본(공법 0.01%·법술 0.02%), 단말 ×0.1로 희귀해진다', () => {
-  assert.equal(TECH_ITEM_DROP_RATE.gongfa, 0.0001);
-  assert.equal(TECH_ITEM_DROP_RATE.spell, 0.0002);
-  assert.equal(TECH_DROP_RARITY, 0.1);
+test('드랍율 — 1단이 기본(공법·법술 모두 0.2% = 500마리당 1개), 단말 ×0.5로 희귀해진다', () => {
+  assert.equal(TECH_ITEM_DROP_RATE.gongfa, 0.002);
+  assert.equal(TECH_ITEM_DROP_RATE.spell, 0.002);
+  assert.equal(TECH_DROP_RARITY, 0.5);
   const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} ≈ ${b}`);
-  close(techDropRate('gongfa', 1), 0.0001);
-  close(techDropRate('gongfa', 2), 0.00001);
-  close(techDropRate('gongfa', 3), 0.000001);
-  close(techDropRate('spell', 1), 0.0002);
-  close(techDropRate('spell', 2), 0.00002);
+  close(techDropRate('gongfa', 1), 0.002);
+  close(techDropRate('gongfa', 2), 0.001);
+  close(techDropRate('gongfa', 3), 0.0005);
+  close(techDropRate('spell', 1), 0.002);
+  close(techDropRate('spell', 2), 0.001);
 });
 
 test('획득 — 장착 중인 같은 기술·같은 단에 승급 진행이 쌓이고, 가득 차면 자동 승급한다', () => {
@@ -207,6 +207,15 @@ test('기술서 상점 — 같은 날에는 같은 (기술·단) 목록이 걸�
   assert.ok(a.gongfa.length > 0 && a.gongfa.length <= 3);
   assert.ok(a.spell.length > 0 && a.spell.length <= 3);
 
+  // 슬롯 단은 각 기술 최대 단의 절반수준까지만 걸린다 (24단 공법 → 12단, 12단 법술 → 6단).
+  for (const entry of a.gongfa) {
+    assert.ok(entry.level >= 1 && entry.level <= Math.floor(entry.tech.maxLevel / 2),
+      `${entry.tech.name} 슬롯 단 ${entry.level} — 상한 ${Math.floor(entry.tech.maxLevel / 2)}`);
+  }
+  for (const entry of a.spell) {
+    assert.ok(entry.level >= 1 && entry.level <= 6, `법술 슬롯 단 ${entry.level} — 상한 6`);
+  }
+
   // 시작 경지(연기 1성)에서 해금된 법술은 화염구뿐 — 슬롯 단은 결정적 난수로 정해진다.
   const entry = a.spell[0];
   assert.equal(entry.tech.id, 'yeomgu');
@@ -221,14 +230,18 @@ test('기술서 상점 — 같은 날에는 같은 (기술·단) 목록이 걸�
   state.player.stones = stones;
 });
 
-test('상점 가격은 단말 ×10으로 비싸진다 (드랍 희귀도와 대칭)', () => {
+test('상점 가격 — 1단 1500부터 시작해 단말 ×(1/희귀도)로 비싸진다', () => {
   const state = createInitialState();
   const tech = GONGFA.find((g) => g.id === 'yuyun');
   const lv1 = techItemPrice(state, 'gongfa', tech, 1);
   const lv2 = techItemPrice(state, 'gongfa', tech, 2);
   const lv3 = techItemPrice(state, 'gongfa', tech, 3);
-  assert.equal(lv2, lv1 * 10);
-  assert.equal(lv3, lv1 * 100);
+  assert.equal(lv1, 1500);
+  assert.equal(lv2, 3000);
+  assert.equal(lv3, 6000);
+  // 법술서도 같은 기준가를 쓴다
+  const spell = SPELLS.find((s) => s.id === 'yeomgu');
+  assert.equal(techItemPrice(state, 'spell', spell, 1), 1500);
 });
 
 test('목록에 없는 단 구매는 거절된다', () => {

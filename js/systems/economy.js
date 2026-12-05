@@ -27,10 +27,16 @@ export const SHOP_DAILY_STOCK = 5;
 export const SHOP_COOLDOWN_MS = 30 * 1000;
 
 // 기술서 상점 — 하루 무작위 몇 종만 판매한다. 재고는 종별로 하루에 채워진다.
-// 수치(종수·재고·가격 기준)는 data/content/techitems.json 에서 관리한다. (JSON 편집 후 `npm run gen:content` 실행.)
+// 수치(종수·재고·가격 기준·단 상한 배율)는 data/content/techitems.json 에서 관리한다. (JSON 편집 후 `npm run gen:content` 실행.)
 export const TECH_SHOP_PICKS = TECH_ITEM_SETTINGS.shop.picks;              // 공법·법술 각각 하루에 걸리는 종수
 export const TECH_SHOP_DAILY_STOCK = TECH_ITEM_SETTINGS.shop.dailyStock;   // 종별 하루 재고
-const TECH_SPELL_PRICE_BASE = TECH_ITEM_SETTINGS.shop.spellPriceBase;      // 법술서 1개 기준 가격 (공법서는 gongfa.json의 baseCost)
+const TECH_PRICE_BASE = TECH_ITEM_SETTINGS.shop.priceBase;                 // 1단 기술서 기준 가격 (공법·법술 공통)
+// 상점에서 걸릴 수 있는 최대 단 — 각 기술 최대 단의 절반수준 (배율은 shop.levelRatio).
+const TECH_SHOP_LEVEL_RATIO = TECH_ITEM_SETTINGS.shop.levelRatio ?? 0.5;
+const techShopMaxLevel = (kind, tech) => {
+  const maxLevel = kind === 'gongfa' ? tech.maxLevel : SPELL_MAX_LEVEL;
+  return Math.max(1, Math.floor(maxLevel * TECH_SHOP_LEVEL_RATIO));
+};
 
 export const INVENTORY_PAGE_SIZE = 40;
 export const INVENTORY_MAX_PAGES = 10;
@@ -81,11 +87,10 @@ export function addItem(state, item) {
 /* ── 기술서(공법서·법술서) ──────────────────────────── */
 
 export function techItemPrice(state, kind, tech, level = 1) {
-  // 상점 구매가 — 1단은 기존 습득 비용과 같은 기준(공법 baseCost·법술 spellPriceBase), 단말 ×(1/희귀도)로 비싸진다.
-  // 드랍이 희귀해지는 만큼 가격도 비례해 오른다 (희귀도 0.1 → 단말 ×10).
-  const base = kind === 'gongfa' ? tech.baseCost : TECH_SPELL_PRICE_BASE;
+  // 상점 구매가 — 1단은 공법·법술 공통 기준가(priceBase), 단말 ×(1/희귀도)로 비싸진다.
+  // 경지 인플레 배율(경지당 +0.9)은 단약 상점과 같은 기준을 쓴다.
   const levelMult = Math.pow(1 / TECH_DROP_RARITY, Math.max(0, (Math.floor(level) || 1) - 1));
-  return Math.round(base * (1 + state.player.realm * 0.9) * levelMult);
+  return Math.round(TECH_PRICE_BASE * (1 + state.player.realm * 0.9) * levelMult);
 }
 
 // 기술서 획득 — 같은 기술 + 같은 단 인스턴스가 있으면(장착 중 포함) 승급 진행 +1,
@@ -413,16 +418,17 @@ const spellOpen = (state, spell) => {
 };
 
 // 오늘의 기술서 목록 — 현재 경지에서 배울 수 있는 기술 중 무작위 3종씩, 종마다 단도 함께 결정된다.
-// 단은 1단이 기본이고 낮은 확률(×희귀도)로 한 단씩 오른다 — 같은 날에는 같은 목록이 걸린다(결정적 난수).
+// 단은 1단이 기본이고 낮은 확률(×희귀도)로 한 단씩 오르되, 각 기술 최대 단의 절반수준까지만 걸린다.
+// 같은 날에는 같은 목록이 걸린다(결정적 난수).
 export function techShopSelection(state) {
   const rng = mulberry32(hashString(`${dayKey()}|tech|${state.player.realm}`));
-  const pick = (list, isOpen) => {
+  const pick = (kind, list, isOpen) => {
     const pool = list.filter(isOpen);
     const out = [];
     const rest = pool.slice();
     while (out.length < TECH_SHOP_PICKS && rest.length > 0) {
       const tech = rest.splice(Math.floor(rng() * rest.length), 1)[0];
-      const maxLv = tech.maxLevel ?? SPELL_MAX_LEVEL;
+      const maxLv = techShopMaxLevel(kind, tech);
       let level = 1;
       while (level < maxLv && rng() < TECH_DROP_RARITY) level += 1;
       out.push({ tech, level });
@@ -430,8 +436,8 @@ export function techShopSelection(state) {
     return out;
   };
   return {
-    gongfa: pick(GONGFA, () => true),
-    spell: pick(SPELLS, (s) => spellOpen(state, s)),
+    gongfa: pick('gongfa', GONGFA, () => true),
+    spell: pick('spell', SPELLS, (s) => spellOpen(state, s)),
   };
 }
 

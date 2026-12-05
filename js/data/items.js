@@ -3,7 +3,7 @@
 // (JSON 편집 후 `npm run gen:content` 실행.)
 
 import { RARITIES, SLOTS, NAME_POOL, RARITY_PREFIX, PILLS, ARTIFACT_IMAGE_ID, TECH_ITEM_SETTINGS } from './content.generated.js';
-import { techItemImage, GONGFA, SPELLS } from './techniques.js';
+import { techItemImage } from './techniques.js';
 
 export { RARITIES, SLOTS, PILLS };
 
@@ -107,10 +107,8 @@ export function itemSellPrice(item) {
   if (!item) return 0;
   if (item.type === 'pill') return Math.round((PILLS[item.pillId]?.price || 50) * 0.4);
   if (item.type === 'gongfa' || item.type === 'spell') {
-    // 판매 = 해당 공법·법술의 삭제. 단이 오른 아이템일수록 비싸게 되돌려 받는다.
-    const tech = (item.type === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === item.techId);
-    const base = tech ? (item.type === 'gongfa' ? tech.baseCost : TECH_ITEM_SETTINGS.shop.spellPriceBase) : 60;
-    return Math.round(base * 0.25 * Math.max(1, item.level || 1));
+    // 판매 = 해당 공법·법술의 삭제. 구매가(priceBase)의 25%를 단수에 비례해 되돌려 받는다.
+    return Math.round(TECH_ITEM_SETTINGS.shop.priceBase * 0.25 * Math.max(1, item.level || 1));
   }
   const base = 40 * Math.pow(1.7, item.tier - 1) * (1 + item.rarity * 0.9);
   return Math.round(base * (1 + item.enhance * 0.1));

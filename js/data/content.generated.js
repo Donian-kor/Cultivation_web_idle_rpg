@@ -2875,10 +2875,10 @@ export const YAKJEON = {
 };
 export const TECH_ITEM_SETTINGS = {
   "dropRate": {
-    "gongfa": 0.0001,
-    "spell": 0.0002
+    "gongfa": 0.002,
+    "spell": 0.002
   },
-  "dropRarity": 0.1,
+  "dropRarity": 0.5,
   "upgrade": {
     "base": 10,
     "growth": 3
@@ -2886,6 +2886,7 @@ export const TECH_ITEM_SETTINGS = {
   "shop": {
     "picks": 3,
     "dailyStock": 2,
-    "spellPriceBase": 150
+    "priceBase": 1500,
+    "levelRatio": 0.5
   }
 };
