@@ -3,7 +3,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createInitialState, computeStats, BASE_SPIRIT_RATE } from '../js/core/state.js';
 import { initLog } from '../js/core/log.js';
-import { upgradeFacility } from '../js/systems/cave.js';
+import { upgradeFacility, facilityCost } from '../js/systems/cave.js';
+
+test('시설 확장 비용은 1급부터 10배 기준으로 시작한다', () => {
+  const state = createInitialState();
+  assert.equal(facilityCost(state, 'maek'), 3000);
+  assert.equal(facilityCost(state, 'suryeon'), 2500);
+  assert.equal(facilityCost(state, 'yeondan'), 2000);
+  assert.equal(facilityCost(state, 'yakjeon'), 6000);
+
+  state.player.stones = Number.MAX_SAFE_INTEGER;
+  let total = 0;
+  for (let i = 0; i < 10; i += 1) total += upgradeFacility(state, 'maek').cost;
+  assert.equal(total, 544756);
+
+  const yeondan = createInitialState();
+  yeondan.player.stones = Number.MAX_SAFE_INTEGER;
+  let yeondanTotal = 0;
+  for (let i = 0; i < 5; i += 1) yeondanTotal += upgradeFacility(yeondan, 'yeondan').cost;
+  assert.equal(yeondanTotal, 128875); // 2,000 → 5,000 → 12,500 → 31,250 → 78,125
+});
 
 test('facility upgrade stops at its max level (영맥 10급)', () => {
   const state = createInitialState();

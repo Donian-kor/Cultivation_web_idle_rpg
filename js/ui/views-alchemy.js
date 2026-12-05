@@ -198,13 +198,20 @@ function furnacePanel(state) {
         ${queueRowsHtml(state)}
       </div>
       <div class="alchemy-facts">
-        <span>가마 숙련 <b>${furnaceMasteryTotal(state)}/25</b></span>
-        <span>정밀도 <b>${(f.precision * 100).toFixed(0)}%</b></span>
-        <span>일반 실패 <b>${(rates.common * 100).toFixed(1)}%</b></span>
-        <span>돌파 실패 <b>${(rates.breakthrough * 100).toFixed(1)}%</b></span>
-        <span>큐 <b>${status.queue}/${status.queueSlots}</b></span>
+        <span class="fact-label" data-tip="오행별 숙련 레벨의 합계. 단약을 만들면 해당 오행 숙련이 오르고, 레벨이 높아질수록 제작 시간·재료·실패율·영석 비용이 개선된다.">가마 숙련</span>
+        <span class="fact-value"><b>${furnaceMasteryTotal(state)} / 25</b> <small>오행 합계 · 최대 25</small></span>
+
+        <span class="fact-label" data-tip="정밀도 수련으로 1%p씩 올린다. 제작 실패율에서 그만큼 빼 준다. (일반 최대 5%p, 돌파단 최대 10%p)">정밀도</span>
+        <span class="fact-value"><b>${(f.precision * 100).toFixed(0)}%</b> <small>실패율 −${(Math.min(f.precision, FURNACE.precision.commonMax) * 100).toFixed(0)}%p / 돌파 −${(Math.min(f.precision, FURNACE.precision.breakthroughMax) * 100).toFixed(0)}%p</small></span>
+
+        <span class="fact-label" data-tip="가마 등급·숙련·정밀도·내구도를 모두 반영한 현재 제작 실패 확률. 제작에 등록할 때 이 값으로 확정된다.">제작 실패율</span>
+        <span class="fact-value"><b>일반 ${(rates.common * 100).toFixed(1)}%</b> · <b>돌파단 ${(rates.breakthrough * 100).toFixed(1)}%</b></span>
+
+        <span class="fact-label" data-tip="동시에 제작할 수 있는 단약 칸 수. 가마를 승급하면 늘어난다. 같은 단약을 추가하면 새 칸 대신 기존 제작 수량에 합쳐진다.">제작 슬롯</span>
+        <span class="fact-value"><b>${status.queue} / ${status.queueSlots}칸</b></span>
       </div>
-      <div class="alchemy-element-mastery">${ELEMENT_IDS.map((el) => `<span style="--el-color:${ELEMENT_COLOR[el]}">${el} ${masteryLevel(state, el)}/5</span>`).join('')}</div>
+      <div class="alchemy-mastery-head">오행별 숙련 <small>해당 오행 재료로 단약을 만들면 상승 · 5레벨마다 보상</small></div>
+      <div class="alchemy-element-mastery">${ELEMENT_IDS.map((el) => `<span style="--el-color:${ELEMENT_COLOR[el]}" data-tip="${el} 숙련 ${masteryLevel(state, el)}/5 · 5레벨 달성 시 칭호와 영석 5,000을 받는다.">${el} <b>${masteryLevel(state, el)}/5</b></span>`).join('')}</div>
       <div class="btn-row alchemy-tools">
         <button class="btn btn-sm" type="button" data-action="alchemy-do" data-op="heat">화력 보충 +10</button>
         <button class="btn btn-sm" type="button" data-action="alchemy-do" data-op="cool">냉각 -5% (영석 ${FURNACE.heat.coolCost})</button>
@@ -392,7 +399,7 @@ export function renderAlchemy(state) {
       <div class="alchemy-craft-col">${furnacePanel(state)}</div>
       <div class="alchemy-craft-col alchemy-craft-col--recipes">
         <section class="panel">
-          <div class="panel-head"><div class="panel-title">단약 제작 <small>丹方</small></div><span class="panel-aside" id="al-ready-hint">${ready > 0 ? `완료 ${ready}개 · 가마 큐에서 수령` : '좌 이미지 자리 · 우 4행'}</span></div>
+          <div class="panel-head"><div class="panel-title">단약 제작 <small>丹方</small></div><span class="panel-aside" id="al-ready-hint">${ready > 0 ? `완료 ${ready}개 · 가마 큐에서 수령` : '제작할 단약을 고르면 여기에 표시된다'}</span></div>
           <div class="panel-body">${kinds}${selectedKind === 'common' ? grades : ''}<div class="alchemy-recipes">${recipeRows(state)}</div></div>
         </section>
       </div>`,
@@ -423,7 +430,7 @@ export function updateAlchemy(state) {
   const readyHint = document.getElementById('al-ready-hint');
   if (readyHint) {
     const ready = state.alchemy.craftQueue.filter((job) => job.ready).length;
-    const text = ready > 0 ? `완료 ${ready}개 · 가마 큐에서 수령` : '좌 이미지 자리 · 우 4행';
+    const text = ready > 0 ? `완료 ${ready}개 · 가마 큐에서 수령` : '제작할 단약을 고르면 여기에 표시된다';
     if (readyHint.textContent !== text) readyHint.textContent = text;
   }
   const now = Date.now();

@@ -1,6 +1,6 @@
 {
   "max": 10,
-  "baseCost": 600,
+  "baseCost": 6000,
   "growth": 1.7,
   "manualUntil": 4,
   "manual": { "rolls": 3, "chance": 0.1, "grades": [1, 2] },

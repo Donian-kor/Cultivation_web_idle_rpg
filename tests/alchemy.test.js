@@ -31,6 +31,7 @@ import {
   recipeById,
   breakthroughRequirement,
   pityRemaining,
+  trainPrecision,
 } from '../js/systems/alchemy.js';
 import { breakthroughInfo, doBreakthrough } from '../js/systems/progression.js';
 import { spiritNeed, breakthroughStoneCost } from '../js/core/state.js';
@@ -195,12 +196,22 @@ test('같은 단약을 다시 제작하면 새 큐 대신 기존 제작 수량�
 
 test('가마 등급·정밀도 보정의 하한은 일반 0%, 돌파단 10%다', () => {
   const state = createInitialState();
+  initLog(state);
   const recipe = recipeById('eumchuk');
   const pill = recipeById('foundation_pill');
   assert.equal(failureRates(state, recipe).common, 0.1);
   assert.equal(failureRates(state, pill).breakthrough, 0.35);
+  assert.equal(FURNACE.precision.commonMax, 0.05);
+  assert.equal(FURNACE.precision.breakthroughMax, 0.1);
+  // 정밀도는 1%p씩 최대 10%까지 수련할 수 있다
+  state.player.stones = 100000;
+  state.alchemy.materials.geum_03 = 100;
+  for (let i = 0; i < 12; i += 1) trainPrecision(state);
+  assert.equal(state.alchemy.furnace.precision, 0.1);
+  assert.equal(trainPrecision(state).ok, false);
+  assert.equal(failureRates(state, recipe).common, 0.05); // 일반은 최대 5%p까지만 반영
+  assert.ok(failureRates(state, pill).breakthrough < 0.35); // 돌파단은 10%p까지 반영
   state.alchemy.furnace.grade = 7;
-  state.alchemy.furnace.precision = 0.05;
   const rates = failureRates(state, recipe);
   assert.equal(rates.common, 0);
   assert.equal(failureRates(state, pill).breakthrough, 0.1);

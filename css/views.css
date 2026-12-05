@@ -4198,8 +4198,18 @@ body {
 .alchemy-furnace-queue-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 13px; margin-bottom: 4px; }
 .alchemy-furnace-queue-head small { color: var(--ink-faint); font-family: var(--mono); font-size: 10.5px; }
 .yakjeon-controls { margin-top: 6px; }
-.alchemy-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 11.5px; }
-.alchemy-element-mastery { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11px; }
+.alchemy-facts {
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 14px;
+  margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line-soft);
+  font-size: 11.5px; align-items: baseline;
+}
+.alchemy-facts .fact-label { color: var(--ink-faint); white-space: nowrap; }
+.alchemy-facts .fact-value { text-align: right; }
+.alchemy-facts .fact-value b { font-family: var(--mono); font-weight: 500; }
+.alchemy-facts .fact-value small { color: var(--ink-ghost); }
+.alchemy-mastery-head { margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--line-soft); font-family: var(--serif); font-size: 12px; }
+.alchemy-mastery-head small { color: var(--ink-faint); font-family: var(--sans); font-size: 10.5px; }
+.alchemy-element-mastery { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 6px; font-size: 11px; }
 .alchemy-element-mastery [style] { border-left: 2px solid var(--el-color); padding-left: 5px; }
 .alchemy-tools { margin-top: 10px; flex-wrap: wrap; }
 .alchemy-kinds, .alchemy-grades, .alchemy-elements { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
