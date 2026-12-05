@@ -1155,7 +1155,7 @@
   font-size: 10px; letter-spacing: .12em; color: var(--jade);
   border: 1px solid var(--jade); border-radius: 999px; padding: 0 6px;
 }
-.board-post-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0; }
+.board-post-title { font-family: var(--serif); font-size: 14px; font-weight: 700; color: var(--ink); margin: 0; }
 .board-date { margin-left: auto; font-size: 11px; color: var(--ink-ghost); }
 .board-changes { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ink-faint); }
 .board-changes li::marker { color: var(--jade); }

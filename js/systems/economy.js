@@ -71,6 +71,13 @@ export function dropArtifact(state, tier, luck = 0) {
   return item;
 }
 
+// 상점 단약 1종을 무작위로 지급하고 { id, name }을 돌려준다. (유적 보상용)
+export function grantRandomShopPill(state) {
+  const id = SHOP_PILL_IDS[Math.floor(Math.random() * SHOP_PILL_IDS.length)];
+  addItem(state, makePill(id, 1));
+  return { id, name: PILLs[id]?.name || '단약' };
+}
+
 export function grantKillRewards(state, enemy, { boss = false, elite = false } = {}) {
   const region = REGIONS.find((r) => r.id === enemy.regionId) || REGIONS[0];
   const stats = computeStats(state);

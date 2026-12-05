@@ -1,11 +1,12 @@
 // 인연 · 문파 · 비무 · 유적 탐험
 
 import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, RUIN_EVENTS, MISSION_TEMPLATES, MISSION_COUNT, MISSION_REFRESH_MS } from '../data/world.js';
-import { computeStats } from '../core/state.js';
+import { computeStats, spiritNeed } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt, rand, clamp } from '../core/util.js';
-import { addItem, dropArtifact, DROP_RATE_SCALE } from './economy.js';
+import { addItem, dropArtifact, grantRandomShopPill } from './economy.js';
+import { grantMaterial, materialsOf, ELEMENT_IDS } from './alchemy.js';
 
 /* ── 인연 ───────────────────────────────────────────── */
 
@@ -258,13 +259,23 @@ export function duel(state, id) {
 
 /* ── 유적 탐험 ───────────────────────────────────────── */
 
+// 탐험 시작 시 지불하는 영력 비용 — 유적 등급(minRealm)이 높을수록 그 경지의 돌파 요구량에 비례해 커진다.
+export const RUIN_SPIRIT_COST_RATE = 0.2;
+export function ruinSpiritCost(state, ruin) {
+  const need = spiritNeed(ruin?.minRealm ?? 0, 1, state.player.reincarnations || 0);
+  return Math.max(1, Math.round(need * RUIN_SPIRIT_COST_RATE));
+}
+
 export function startRuin(state, ruinId) {
   const ruin = RUINS.find((r) => r.id === ruinId);
   if (!ruin) return { ok: false, msg: '유적을 찾을 수 없다.' };
   if (state.player.realm < ruin.minRealm) return { ok: false, msg: '아직 이 유적에 들어설 수 없다.' };
   if (state.ruins.active) return { ok: false, msg: '이미 탐험 중이다.' };
+  const cost = ruinSpiritCost(state, ruin);
+  if (state.player.spirit < cost) return { ok: false, msg: `영력이 부족하다. ${fmt(cost - state.player.spirit)} 더 필요하다.` };
   const now = Date.now();
   const duration = ruin.duration * 1000;
+  state.player.spirit -= cost;
   state.ruins.active = {
     ruinId,
     startedAt: now,
@@ -273,10 +284,11 @@ export function startRuin(state, ruinId) {
     interval: duration / 5,
     pending: null,
     events: 0,
-    gains: { stones: 0, spirit: 0, items: 0, damage: 0 },
+    cost,
+    gains: { stones: 0, items: 0, pills: 0, materials: 0, buffs: 0, damage: 0 },
   };
-  pushLog('world', `${ruin.name} 탐험을 시작했다.`);
-  hooks.render();
+  pushLog('world', `${ruin.name} 탐험을 시작했다 — 영력 ${fmt(cost)} 소모.`);
+  hooks.renderRuins();
   return { ok: true };
 }
 
@@ -284,7 +296,7 @@ export function abandonRuin(state) {
   if (!state.ruins.active) return;
   state.ruins.active = null;
   pushLog('world', '탐험을 중단하고 돌아왔다.');
-  hooks.render();
+  hooks.renderRuins();
 }
 
 export function tickRuin(state) {
@@ -303,7 +315,7 @@ export function tickRuin(state) {
     const event = RUIN_EVENTS[Math.floor(Math.random() * RUIN_EVENTS.length)];
     active.pending = { ...event, rolledAt: now };
     active.nextAt = now + active.interval;
-    hooks.render();
+    hooks.renderRuins();
   }
 }
 
@@ -323,21 +335,50 @@ export function ruinChoice(state, choiceIndex) {
   let resultText = '';
   if (good) {
     const roll = Math.random();
-    if (roll < 0.55) {
+    if (roll < 0.38) {
+      // 영석
       const stones = Math.round((30 + 40 * tier) * (0.8 + Math.random() * 0.8) * stats.stoneGain);
       state.player.stones += stones;
       active.gains.stones += stones;
       resultText = `${choice.good} 영석 ${fmt(stones)} 획득.`;
-    } else if (roll < 1 - 0.15 * DROP_RATE_SCALE) {
-      const spirit = Math.round(stats.spiritRate * (20 + tier * 12));
-      state.player.spirit += spirit;
-      state.stats.totalSpirit += spirit;
-      active.gains.spirit += spirit;
-      resultText = `${choice.good} 영력 ${fmt(spirit)} 획득.`;
-    } else {
+    } else if (roll < 0.6) {
+      // 법보(등급별 드롭)
       const item = dropArtifact(state, tier, 0.15);
       active.gains.items += 1;
       resultText = `${choice.good} 법보 『${item.name}』 획득.`;
+    } else if (roll < 0.76) {
+      // 단약
+      const pill = grantRandomShopPill(state);
+      active.gains.pills += 1;
+      resultText = `${choice.good} 단약 『${pill.name}』 획득.`;
+    } else if (roll < 0.9) {
+      // 재료(오행)
+      const element = ELEMENT_IDS[Math.floor(Math.random() * ELEMENT_IDS.length)];
+      const grade = clamp(1 + Math.floor(tier / 3) + Math.floor(Math.random() * 2), 1, 5);
+      let pool = materialsOf(element, grade);
+      if (!pool.length) pool = materialsOf(element);
+      const material = pool[Math.floor(Math.random() * pool.length)];
+      if (material) {
+        const qty = grade <= 2 ? 2 : 1;
+        grantMaterial(state, material.id, qty, '유적');
+        active.gains.materials += qty;
+        resultText = `${choice.good} 재료 『${material.name}』 ${qty}개 획득.`;
+      } else {
+        const stones = Math.round((30 + 40 * tier) * stats.stoneGain);
+        state.player.stones += stones;
+        active.gains.stones += stones;
+        resultText = `${choice.good} 영석 ${fmt(stones)} 획득.`;
+      }
+    } else {
+      // 버프(增益) — 일시 능력치 상승
+      const stat = ['atk', 'def', 'crit'][Math.floor(Math.random() * 3)];
+      const now = Date.now();
+      const cur = (state.player.buffs[`${stat}Until`] || 0) > now ? (state.player.buffs[stat] || 0) : 0;
+      state.player.buffs[stat] = Math.max(cur, 0.1);
+      state.player.buffs[`${stat}Until`] = Math.max(now, state.player.buffs[`${stat}Until`] || 0) + (3 + Math.random() * 2) * 60 * 1000;
+      active.gains.buffs += 1;
+      const statName = { atk: '공격', def: '방어', crit: '치명' }[stat];
+      resultText = `${choice.good} ${statName}의 가호가 깃들었다(일시 상승).`;
     }
   } else {
     const dmg = Math.round(stats.maxHp * (0.18 + Math.random() * 0.12));
@@ -348,7 +389,7 @@ export function ruinChoice(state, choiceIndex) {
 
   active.pending = null;
   pushLog('world', `유적 — ${resultText}`);
-  hooks.render();
+  hooks.renderRuins();
   return { ok: true, good, text: resultText };
 }
 
@@ -365,7 +406,7 @@ function finishRuin(state) {
   pushLog('world', `${ruin?.name || '유적'} 탐험 완료 — 영석 ${fmt(reward)} 획득.`);
   state.ruins.active = null;
   progressMission(state, 'ruin', 1);
-  hooks.render();
+  hooks.renderRuins();
 }
 
 export { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS };

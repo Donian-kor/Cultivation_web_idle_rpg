@@ -4,6 +4,7 @@ export const hooks = {
   render: () => {},
   renderStats: () => {},
   renderCombat: () => {},
+  renderRuins: () => {},
   toast: () => {},
   openModal: () => {},
   closeModal: () => {},

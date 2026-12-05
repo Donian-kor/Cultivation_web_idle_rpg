@@ -3036,6 +3036,80 @@
   line-height: 1.9;
 }
 
+/* 유적 레이아웃 — 씬(위) + 탐험 기록(아래)을 세로로 배열 */
+.ruins-view {
+  position: relative;
+  isolation: isolate;
+}
+
+.ruin-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 14px;
+  min-height: 0;
+}
+
+.ruin-layout > .ruin-scene {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+}
+
+.ruin-history {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-top: 0;
+  /* 배경 이미지 위에 놓이는 기록 패널 — 연한 스크림으로 가독성을 확보한다 */
+  padding: 4px 14px 12px;
+  background: rgba(243, 236, 221, 0.82);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* 탐험 기록은 최대 5줄만 보이고, 넘치면 세로 스크롤한다 */
+.ruin-history .ruin-log {
+  max-height: 9.5em;
+  overflow-y: auto;
+}
+
+/* 유적 배경 — 화면 전체에 깔리는 배경 레이어 */
+.ruins-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ruins-view > .view-head,
+.ruins-view > .ruin-strip,
+.ruins-view > .ruin-layout {
+  position: relative;
+  z-index: 1;
+}
+
+.ruins-view .view-title,
+.ruins-view .panel-title {
+  text-shadow: 0 1px 2px rgba(243, 236, 221, 0.9), 0 0 8px rgba(243, 236, 221, 0.9);
+}
+
+.ruins-view .view-desc,
+.ruins-view .hint {
+  text-shadow: 0 1px 2px rgba(243, 236, 221, 0.85);
+}
+
+/* 유적 배경 이미지 가독성 — 스크림을 옅게 해 배경이 잘 보이도록 */
+.ruins-bg .scene-veil {
+  background:
+    linear-gradient(180deg, rgba(243, 236, 221, 0.16), rgba(243, 236, 221, 0.34) 62%, rgba(243, 236, 221, 0.5) 100%),
+    linear-gradient(90deg, rgba(28, 26, 23, 0.05), transparent 38%);
+}
+
 .passive-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -3537,6 +3611,15 @@
 
   .ruin-scene {
     height: clamp(300px, 58dvh, 380px);
+  }
+
+  .ruin-layout {
+    flex-direction: column;
+  }
+
+  .ruin-history {
+    flex: 0 0 auto;
+    max-height: 200px;
   }
 
   .ruin-inner {

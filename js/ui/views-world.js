@@ -9,7 +9,7 @@ import { MATERIALS, SLOTS, PILLS } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
-import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance } from '../systems/world.js';
+import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance, ruinSpiritCost } from '../systems/world.js';
 import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein, hasGate, buyCelestGate } from '../systems/progression.js';
 import { elementOfRegion, materialsOf, regionMaterialOf } from '../systems/alchemy.js';
 import { itemImageFile } from '../data/items.js';
@@ -44,14 +44,14 @@ let codexRealmIndex = 0;
 let ruinSelectedId = RUINS[0].id;
 let bondSelectedId = BONDS[0].id;
 
-// 유적별 배경 테마 (지역 bg와 별개로 유적 콘셉트에 맞춘다)
+// 유적별 배경 테마 (지역 bg와 별개로 유적 전용 배경을 쓴다)
 const RUIN_BG = {
-  ruin1: 'mountain',
-  ruin2: 'desert',
-  ruin3: 'snow',
-  ruin4: 'volcano',
-  ruin5: 'cloud',
-  ruin6: 'celestial',
+  ruin1: 'ruin1',
+  ruin2: 'ruin2',
+  ruin3: 'ruin3',
+  ruin4: 'ruin4',
+  ruin5: 'ruin5',
+  ruin6: 'ruin6',
 };
 
 export function selectCodexRealm(index) {
@@ -670,12 +670,16 @@ export function renderDuel(state) {
 
 /* ── 유적 ────────────────────────────────────────── */
 
-export function renderRuins(state) {
+// 유적 화면의 표시 요소를 계산한다. 최초 렌더(renderRuins)와 부분 갱신(updateRuins)이
+// 같은 계산을 공유한다. 화면 전체를 다시 그리지 않고 바뀐 부분만 DOM에 반영한다.
+function computeRuins(state) {
   const active = state.ruins.active;
   const activeRuin = active ? RUINS.find((r) => r.id === active.ruinId) : null;
   const shown = activeRuin || RUINS.find((r) => r.id === ruinSelectedId) || RUINS[0];
   const shownLocked = state.player.realm < shown.minRealm;
   const bg = RUIN_BG[shown.id] || 'celestial';
+  const shownCost = ruinSpiritCost(state, shown);
+  const shownAfford = state.player.spirit >= shownCost;
 
   const chips = RUINS.map((r, i) => {
     const locked = state.player.realm < r.minRealm;
@@ -718,7 +722,7 @@ export function renderRuins(state) {
             : '<p class="hint" style="margin-top:10px">탐험이 진행 중이다. 잠시 후 사건이 발생한다.</p>'
         }
         <div class="ruin-log">
-          획득 영석 ${fmt(active.gains.stones)} · 영력 ${fmt(active.gains.spirit)} · 법보 ${active.gains.items} · 상처 ${fmt(active.gains.damage)}
+          소모 영력 ${fmt(active.cost || 0)} · 영석 ${fmt(active.gains.stones)} · 법보 ${active.gains.items} · 단약 ${active.gains.pills} · 재료 ${active.gains.materials} · 버프 ${active.gains.buffs} · 상처 ${fmt(active.gains.damage)}
         </div>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn btn-sm btn-ghost" type="button" data-action="abandon-ruin">중단하고 돌아간다</button>
@@ -729,7 +733,7 @@ export function renderRuins(state) {
       <div class="ruin-panel is-locked">
         <div class="tech-name"><span class="nm">${shown.name}</span><span class="hj">${shown.hanja}</span><span class="chip">경지 부족</span></div>
         <p class="tech-desc">${shown.desc}</p>
-        <div class="ruin-meta"><span>${shown.hanja}</span><span>${shown.duration}초</span><span>${REALMS[shown.minRealm].name} 이상</span></div>
+        <div class="ruin-meta"><span>${shown.hanja}</span><span>${shown.duration}초</span><span>${REALMS[shown.minRealm].name} 이상</span><span>영력 ${fmt(shownCost)}</span></div>
         <p class="hint" style="margin-top:10px">${REALMS[shown.minRealm].name} 경지에 오르면 탐험할 수 있다.</p>
       </div>`;
   } else {
@@ -737,14 +741,14 @@ export function renderRuins(state) {
       <div class="ruin-panel is-idle">
         <div class="tech-name"><span class="nm">${shown.name}</span><span class="hj">${shown.hanja}</span></div>
         <p class="tech-desc">${shown.desc}</p>
-        <div class="ruin-meta"><span>${shown.hanja}</span><span>${shown.duration}초</span><span>${REALMS[shown.minRealm].name} 이상</span></div>
-        <button class="btn btn-seal ruin-start" type="button" data-action="start-ruin" data-id="${shown.id}">탐험 시작</button>
+        <div class="ruin-meta"><span>${shown.hanja}</span><span>${shown.duration}초</span><span>${REALMS[shown.minRealm].name} 이상</span><span>영력 ${fmt(shownCost)}</span></div>
+        <button class="btn btn-seal ruin-start" type="button" data-action="start-ruin" data-id="${shown.id}" ${shownAfford ? '' : 'disabled'}>탐험 시작</button>
+        ${shownAfford ? '' : `<p class="hint" style="margin-top:8px">영력이 부족하다. ${fmt(shownCost - state.player.spirit)} 더 모으면 탐험할 수 있다.</p>`}
       </div>`;
   }
 
   const history = state.ruins.history.length
-    ? `<div class="panel" style="margin-top:14px">
-        <div class="panel-head"><h3 class="panel-title">탐험 기록 <span>探險錄</span></h3></div>
+    ? `<div class="panel-head"><h3 class="panel-title">탐험 기록 <span>探險錄</span></h3></div>
         <div class="panel-body">
           <div class="ruin-log">
             ${state.ruins.history
@@ -754,27 +758,81 @@ export function renderRuins(state) {
               })
               .join('<br />')}
           </div>
-        </div>
-      </div>`
+        </div>`
     : '';
 
+  return { bg, chips, panel, history, hasHistory: state.ruins.history.length > 0 };
+}
+
+// updateRuins가 바뀐 부분만 반영할 수 있도록 마지막으로 그려진 값을 보관한다.
+let ruinCache = { bg: '', chips: '', panel: '', history: '', hasHistory: null, completed: null };
+
+export function renderRuins(state) {
+  const v = computeRuins(state);
+  ruinCache = { bg: v.bg, chips: v.chips, panel: v.panel, history: v.history, hasHistory: v.hasHistory, completed: state.ruins.completed };
+
   return `
-  <div class="view" data-view="ruins">
+  <div class="view ruins-view" data-view="ruins">
+    <div class="ruins-bg" style="--scene:url('img/bg-${v.bg}.webp')">
+      <img class="scene-img" src="img/bg-${v.bg}.webp" alt="" />
+      <div class="scene-veil"></div>
+    </div>
     <div class="view-head">
       <h1 class="view-title">유적 <small>遺跡 · RUINS</small></h1>
-      <p class="view-desc">탐험은 시간이 흐르며 진행된다. 사건마다 선택이 있고, 선택마다 대가가 있다. 완료 ${state.ruins.completed}회.</p>
+      <p class="view-desc">탐험은 시간이 흐르며 진행된다. 사건마다 선택이 있고, 선택마다 대가가 있다. 완료 <span id="ruin-completed">${state.ruins.completed}</span>회.</p>
     </div>
-    <div class="ruin-strip" id="ruin-tabs">${chips}</div>
-    <div class="ruin-scene" id="ruin-scene" style="--scene:url('img/bg-${bg}.webp')">
-      <img class="scene-img" src="img/bg-${bg}.webp" alt="" />
-      <div class="scene-veil"></div>
-      <div class="scene-inner ruin-inner">${panel}</div>
+    <div class="ruin-strip" id="ruin-tabs">${v.chips}</div>
+    <div class="ruin-layout">
+      <div class="ruin-scene" id="ruin-scene">
+        <div class="scene-inner ruin-inner" id="ruin-panel">${v.panel}</div>
+      </div>
+      <div class="panel ruin-history" id="ruin-history"${v.hasHistory ? '' : ' hidden'}>${v.history}</div>
     </div>
-    ${history}
   </div>`;
 }
 
+// 화면 전체를 다시 그리지 않고, computeRuins 결과가 바뀐 요소만 부분 갱신한다.
+// (전투 화면이 몬스터가 바뀌어도 updateBattle로 요소만 갱신하는 것과 같은 방식)
 export function updateRuins(state) {
+  const v = computeRuins(state);
+
+  if (v.bg !== ruinCache.bg) {
+    ruinCache.bg = v.bg;
+    const bgEl = document.querySelector('.ruins-view .ruins-bg');
+    if (bgEl) bgEl.style.setProperty('--scene', `url('img/bg-${v.bg}.webp')`);
+    const img = document.querySelector('.ruins-view .ruins-bg .scene-img');
+    if (img) img.src = `img/bg-${v.bg}.webp`;
+  }
+
+  if (v.chips !== ruinCache.chips) {
+    ruinCache.chips = v.chips;
+    const tabs = document.getElementById('ruin-tabs');
+    if (tabs) tabs.innerHTML = v.chips;
+  }
+
+  if (v.panel !== ruinCache.panel) {
+    ruinCache.panel = v.panel;
+    const panelEl = document.getElementById('ruin-panel');
+    if (panelEl) panelEl.innerHTML = v.panel;
+  }
+
+  if (v.history !== ruinCache.history || v.hasHistory !== ruinCache.hasHistory) {
+    ruinCache.history = v.history;
+    ruinCache.hasHistory = v.hasHistory;
+    const histEl = document.getElementById('ruin-history');
+    if (histEl) {
+      histEl.innerHTML = v.history;
+      histEl.hidden = !v.hasHistory;
+    }
+  }
+
+  if (state.ruins.completed !== ruinCache.completed) {
+    ruinCache.completed = state.ruins.completed;
+    const completedEl = document.getElementById('ruin-completed');
+    if (completedEl) completedEl.textContent = String(state.ruins.completed);
+  }
+
+  // 타이머·진행바는 매 틱 부드럽게 갱신한다.
   const active = state.ruins.active;
   const timer = document.getElementById('ruin-timer');
   if (!active || !timer) return;
