@@ -1,4 +1,4 @@
-// 세이브 복원 경로 스모크 — 기술서 아이템 · 법보 도감 · 상점 키 (임시 검증용)
+// 세이브 복원 경로 스모크 — 기술서 아이템(단·진행) · 법보 도감 · 상점 키 (임시 검증용)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -6,19 +6,19 @@ import { importSave } from '../js/core/save.js';
 import { GONGFA, SPELLS } from '../js/data/techniques.js';
 import { NAME_POOL, SLOTS } from '../js/data/content.generated.js';
 
-test('세이브 불러오기 — 기술서 아이템이 살아남고 법보 도감이 소급 기록된다', () => {
+test('세이브 불러오기 — 기술서 인스턴스가 살아남고 법보 도감이 소급 기록된다', () => {
   const base = {
     player: {
       name: '시험',
       realm: 0,
       star: 1,
-      gongfa: { levels: { cheongun: 1 }, main: 'cheongun' },
-      spells: { levels: { yeomgu: 1 }, equipped: ['yeomgu'] },
+      gongfa: { equipped: { uid: 'g1', type: 'gongfa', techId: 'cheongun', level: 3, progress: 4 } },
+      spells: { equipped: [{ uid: 's1', type: 'spell', techId: 'yeomgu', level: 2, progress: 5 }] },
     },
     inventory: [
-      { uid: 'a1', type: 'gongfa', techId: 'yuyun', price: 100, qty: 3 },
-      { uid: 'a2', type: 'spell', techId: 'pokyeol', price: 200, qty: 12 },
-      { uid: 'a3', type: 'gongfa', techId: 'not-a-tech', price: 100, qty: 1 }, // 제거되어야 함
+      { uid: 'a1', type: 'gongfa', techId: 'yuyun', level: 1, progress: 0 },
+      { uid: 'a2', type: 'spell', techId: 'pokyeol', level: 4, progress: 3 },
+      { uid: 'a3', type: 'gongfa', techId: 'not-a-tech', level: 1, progress: 0 }, // 제거되어야 함
       { uid: 'a4', type: 'artifact', slot: 'jade', rarity: 2, tier: 1, level: 1, name: '청옥패', hanja: '靑玉佩', stats: {}, enhance: 0 },
     ],
     codex: { artifacts: { 'bogus:key': 5 } },
@@ -26,15 +26,14 @@ test('세이브 불러오기 — 기술서 아이템이 살아남고 법보 도�
   };
   const state = importSave(JSON.stringify(base));
 
-  // 기술서 아이템 보존 + 알 수 없는 기술 제거
-  const gongfa = state.inventory.filter((it) => it.type === 'gongfa');
-  const spell = state.inventory.filter((it) => it.type === 'spell');
-  assert.equal(gongfa.length, 1);
-  assert.equal(gongfa[0].techId, 'yuyun');
-  assert.equal(gongfa[0].qty, 3);
-  assert.equal(spell.length, 1);
-  assert.equal(spell[0].techId, 'pokyeol');
-  assert.equal(spell[0].qty, 12);
+  // 기술서 인스턴스 보존 + 알 수 없는 기술 제거
+  const gongfaInv = state.inventory.filter((it) => it.type === 'gongfa');
+  const spellInv = state.inventory.filter((it) => it.type === 'spell');
+  assert.deepEqual(gongfaInv.map((it) => [it.techId, it.level, it.progress]), [['yuyun', 1, 0]]);
+  assert.deepEqual(spellInv.map((it) => [it.techId, it.level, it.progress]), [['pokyeol', 4, 3]]);
+  assert.equal(state.player.gongfa.equipped.techId, 'cheongun');
+  assert.equal(state.player.gongfa.equipped.level, 3);
+  assert.equal(state.player.spells.equipped[0].techId, 'yeomgu');
 
   // 법보 도감 — 보유 법보가 소급 기록되고 모르는 키는 버려진다
   assert.equal(state.codex.artifacts['jade:靑玉佩'], 1);

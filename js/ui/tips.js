@@ -74,10 +74,6 @@ const REASONS = {
     return s.player.stones < info.price ? need(s.player.stones, info.price, '영석') : null;
   },
 
-  'tech-upgrade': () => '기술서가 부족하다 — 상점과 전투 드랍으로 모은다.',
-
-  'use-tech-item': () => '기술서가 부족하다 — 상점과 전투 드랍으로 모은다.',
-
   enhance: () => '이미 최대 강화(+10) 단계다.',
 
   'buy-passive': (el, s) => {

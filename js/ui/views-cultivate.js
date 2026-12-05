@@ -420,15 +420,12 @@ export function updateBattle(state) {
   if (spellWrap) {
     const equipped = equippedSpells(state);
     if (!equipped.length) {
-      const hasLearned = Object.values(state.player.spells.levels || {}).some((lv) => lv > 0);
-      // 익힌 법술이 있는데 장착이 비어 있으면 어디서 고르는지 안내한다.
-      const emptyHtml = hasLearned
-        ? '<p class="hint">장착한 법술이 없다 — 보관함이나 법술 도감에서 장착하라.</p>'
-        : '<p class="hint">아직 익힌 법술이 없다. 보관함의 법술서나 법술 도감에서 습득하라.</p>';
+      // 장착한 기술서가 없으면 전투에서 법술을 쓰지 못한다.
+      const emptyHtml = '<p class="hint">장착한 법술이 없다 — 보관함의 법술서를 장착하라.</p>';
       if (spellWrap.innerHTML !== emptyHtml) spellWrap.innerHTML = emptyHtml;
     } else {
       const spellsHtml = equipped
-        .map((s) => {
+        .map(({ spell: s, level }) => {
           const cdLeft = Math.max(0, (C.cooldowns[s.id] || 0) - Date.now());
           const ratio = cdLeft > 0 ? cdLeft / (s.cd * 1000) : 0;
           const ready = cdLeft <= 0 && state.player.qi >= s.qi;
@@ -436,7 +433,7 @@ export function updateBattle(state) {
           const castJust = C.lastCast && C.lastCast.id === s.id && Date.now() - C.lastCast.at < 500;
           return `<div class="spell-slot ${ready ? 'is-ready' : ''} ${castJust ? 'is-cast' : ''}" title="${s.desc}">
             <span class="sp-el" style="--el-color:${ELEMENTS[s.element].color}">${s.element} · ${s.qi}기</span>
-            <span class="sp-name">${s.name}</span>
+            <span class="sp-name">${s.name} ${level}단</span>
             <span class="sp-cd"><i style="transform:scaleX(${1 - ratio})"></i></span>
           </div>`;
         })

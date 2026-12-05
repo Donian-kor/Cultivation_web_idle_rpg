@@ -1,6 +1,6 @@
 // 공법 · 법술 · 법보 — 보관함 화면. 기술서(공법서·법술서)는 상점 구매·전투 드랍으로 얻는다.
 
-import { GONGFA, SPELLS, SPELL_TYPES, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, equippedSpells, techUpgradeNeed, techItemImage } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_TYPES, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, techUpgradeNeed, techItemImage, techInstances } from '../data/techniques.js';
 import { ELEMENTS } from '../data/realms.js';
 import { RARITIES, SLOTS, PILLS, itemSellPrice, enhanceCost, itemStatsTotal, itemImageFile, itemSpan, inventoryCellsUsed, itemCells } from '../data/items.js';
 import {
@@ -10,7 +10,6 @@ import {
   INVENTORY_MAX_PAGES,
   shopInfo,
   SHOP_DAILY_STOCK,
-  countTechItems,
   techShopSelection,
   techShopInfo,
   TECH_SHOP_PICKS,
@@ -23,6 +22,7 @@ let invPage = 0;
 
 const techOf = (kind, id) => (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === id) || null;
 const techName = (kind, id) => techOf(kind, id)?.name || '기술서';
+const techMaxLevel = (kind, tech) => (kind === 'gongfa' ? tech.maxLevel : SPELL_MAX_LEVEL);
 
 // 이미지 칸 — 원본(512×512)을 정사각형으로 축소해 담는다. 이미지가 없으면 글자 인장이 대신 보인다.
 function techThumb(kind, id, glyph) {
@@ -57,7 +57,7 @@ function glyphOf(item) {
 
 function invTitle(item) {
   if (item.type === 'artifact') return item.name;
-  if (item.type === 'gongfa' || item.type === 'spell') return techName(item.type, item.techId);
+  if (item.type === 'gongfa' || item.type === 'spell') return `${techName(item.type, item.techId)} ${item.level || 1}단`;
   return PILLS[item.pillId]?.name || '단약';
 }
 
@@ -188,38 +188,45 @@ function equipRowHtml(state) {
     </button>`;
   }).join('');
 
-  // 주공법 슬롯 — 클릭하면 상세 모달이 열린다.
-  const main = GONGFA.find((g) => g.id === state.player.gongfa.main) || GONGFA[0];
-  const mainLv = state.player.gongfa.levels[main.id] || 0;
-  const mainEl = ELEMENTS[main.element];
-  const gongfaSlot = `<button class="equip-slot is-filled" type="button" style="--rarity:${mainEl.color}"
-    data-action="codex-tech" data-kind="gongfa" data-id="${main.id}" title="클릭하여 상세 열기">
-    <span class="equip-glyph" style="color:${mainEl.color}">心</span>
-    <div class="equip-meta">
-      <span class="slot-label">주공법 · 心法</span>
-      <span class="slot-name">${main.name}${mainLv ? ` ${mainLv}단` : ''}</span>
-      <span class="slot-stat">${main.element} · ${main.hanja}</span>
-    </div>
-  </button>`;
+  // 주공법 슬롯 — 장착한 공법 기술서. 클릭하면 해제(보관함 복귀)한다. 법보 슬롯과 같은 방식.
+  const mainItem = state.player.gongfa.equipped;
+  const main = mainItem ? GONGFA.find((g) => g.id === mainItem.techId) : null;
+  const gongfaSlot = mainItem && main
+    ? (() => {
+        const el = ELEMENTS[main.element];
+        return `<button class="equip-slot is-filled" type="button" style="--rarity:${el.color}"
+          data-action="unequip-tech" data-uid="${mainItem.uid}" title="클릭하여 해제">
+          <span class="equip-glyph" style="color:${el.color}">心</span>
+          <div class="equip-meta">
+            <span class="slot-label">주공법 · 心法</span>
+            <span class="slot-name">${main.name} ${mainItem.level}단</span>
+            <span class="slot-stat">${main.element} · ${main.hanja}</span>
+          </div>
+        </button>`;
+      })()
+    : `<button class="equip-slot" type="button" disabled data-tip="빈 주공법 슬롯이다 — 보관함의 공법서를 장착하라">
+        <span class="slot-label">주공법 · 心法</span>
+        <span class="slot-name" style="color:var(--ink-ghost)">비어 있음</span>
+      </button>`;
 
-  // 법술 장착 슬롯 6칸 — 찬 칸은 클릭해 상세 모달을 열고, 빈 칸은 비활성 안내.
-  const equipped = equippedSpells(state);
+  // 법술 장착 슬롯 6칸 — 장착한 기술서 아이템. 클릭하면 해제(보관함 복귀)한다.
+  const equippedItems = state.player.spells.equipped || [];
   const spellSlots = Array.from({ length: SPELL_EQUIP_MAX }, (_, i) => {
-    const s = equipped[i];
-    if (!s) {
-      return `<button class="equip-slot" type="button" disabled data-tip="빈 법술 슬롯이다 — 법술 도감이나 보관함에서 장착할 수 있다">
+    const item = equippedItems[i];
+    const s = item ? SPELLS.find((x) => x.id === item.techId) : null;
+    if (!item || !s) {
+      return `<button class="equip-slot" type="button" disabled data-tip="빈 법술 슬롯이다 — 보관함의 법술서를 장착하라">
         <span class="slot-label">법술 ${i + 1}</span>
         <span class="slot-name" style="color:var(--ink-ghost)">비어 있음</span>
       </button>`;
     }
     const el = ELEMENTS[s.element];
-    const lv = state.player.spells.levels[s.id] || 0;
     return `<button class="equip-slot is-filled" type="button" style="--rarity:${el.color}"
-      data-action="codex-tech" data-kind="spell" data-id="${s.id}" title="클릭하여 상세 열기">
+      data-action="unequip-tech" data-uid="${item.uid}" title="클릭하여 해제">
       <span class="equip-glyph" style="color:${el.color}">術</span>
       <div class="equip-meta">
         <span class="slot-label">법술 ${i + 1}</span>
-        <span class="slot-name">${s.name} ${lv}단</span>
+        <span class="slot-name">${s.name} ${item.level}단</span>
         <span class="slot-stat">${s.element} · 기 ${s.qi}</span>
       </div>
     </button>`;
@@ -241,58 +248,37 @@ const GONGFA_STAT_LABELS = {
   stoneGain: '영석 획득',
 };
 
-// 기술서(공법서·법술서) 감정 — 습득·승급·장착·해제를 여기서 한다.
+// 기술서(공법서·법술서) 감정 — 장착하면 힘을 내고, 판매하면 해당 공법·법술이 사라진다.
+// 승급은 같은 기술 + 같은 단의 기술서를 모을 때 자동으로 이루어진다(1→2단 10개, 이후 ×3).
 function techItemDetail(state, item) {
   const kind = item.type;
   const tech = techOf(kind, item.techId);
   if (!tech) return '<div class="empty">알 수 없는 기술서다.</div>';
   const isGongfa = kind === 'gongfa';
-  const lv = isGongfa
-    ? (state.player.gongfa.levels[tech.id] || 0)
-    : (state.player.spells.levels[tech.id] || 0);
-  const maxLevel = isGongfa ? tech.maxLevel : SPELL_MAX_LEVEL;
-  const maxed = lv >= maxLevel;
-  const owned = countTechItems(state, kind, tech.id);
-  const need = lv === 0 ? 1 : techUpgradeNeed(lv);
+  const level = Math.max(1, Math.floor(item.level || 1));
+  const maxLevel = techMaxLevel(kind, tech);
+  const maxed = level >= maxLevel;
+  const progress = Math.floor(item.progress || 0);
+  const need = maxed ? 0 : techUpgradeNeed(level);
+  const remaining = maxed ? 0 : Math.max(0, need - progress);
   const el = ELEMENTS[tech.element];
   const kindName = isGongfa ? '공법' : '법술';
-  const isMain = isGongfa && state.player.gongfa.main === tech.id;
-  const equippedIds = equippedSpells(state).map((s) => s.id);
-  const isEquipped = !isGongfa && lv > 0 && equippedIds.includes(tech.id);
-  const equipFull = equippedIds.length >= SPELL_EQUIP_MAX;
 
-  const learnBtn = maxed
-    ? `<button class="btn btn-sm" type="button" disabled>완성 · ${maxLevel}단</button>`
-    : owned >= need
-      ? `<button class="btn btn-sm btn-seal" type="button" data-action="use-tech-item" data-uid="${item.uid}">
-          ${lv === 0 ? '습득' : `승급 · 서 ${fmt(need)}개 사용`}</button>`
-      : `<button class="btn btn-sm" type="button" disabled data-tip="${kindName}서 ${fmt(need - owned)}개 더 필요하다 — 상점과 전투 드랍으로 모은다">
-          ${lv === 0 ? '습득' : '승급'} · ${fmt(owned)}/${fmt(need)}개</button>`;
-
-  // 장착 — 공법은 주공법으로, 법술은 전투 슬롯에.
-  let equipBtn = '';
-  if (isGongfa) {
-    equipBtn = lv === 0
-      ? ''
-      : isMain
-        ? '<span class="chip is-cinnabar">주공법 · 장착 중</span>'
-        : `<button class="btn btn-sm" type="button" data-action="set-main" data-id="${tech.id}">장착 · 주공법</button>`;
-  } else {
-    equipBtn = lv === 0
-      ? ''
-      : isEquipped
-        ? `<button class="btn btn-sm" type="button" data-action="unequip-spell" data-id="${tech.id}" title="해제하면 전투에서 발동하지 않는다">해제</button>`
-        : `<button class="btn btn-sm ${equipFull ? '' : 'btn-seal'}" type="button" data-action="equip-spell" data-id="${tech.id}"
-            ${equipFull ? 'disabled' : ''} ${equipFull ? `data-tip="장착은 최대 ${SPELL_EQUIP_MAX}개까지다 — 해제 후 다시 시도하라"` : ''}>장착</button>`;
-  }
+  // 장착 — 공법은 주공법 슬롯(기존 장착분은 보관함으로), 법술은 6칸 슬롯에.
+  const equipFull = !isGongfa && (state.player.spells.equipped || []).length >= SPELL_EQUIP_MAX;
+  const equipBtn = isGongfa
+    ? `<button class="btn btn-sm btn-seal" type="button" data-action="equip-tech" data-uid="${item.uid}"
+        title="장착하면 주공법이 된다 — 기존 주공법은 보관함으로 돌아간다">장착 · 주공법</button>`
+    : `<button class="btn btn-sm ${equipFull ? '' : 'btn-seal'}" type="button" data-action="equip-tech" data-uid="${item.uid}"
+        ${equipFull ? 'disabled' : ''} ${equipFull ? `data-tip="법술 장착은 최대 ${SPELL_EQUIP_MAX}개까지다 — 해제 후 다시 시도하라"` : ''}>장착</button>`;
 
   const effectHtml = isGongfa
-    ? `<p class="tech-effect">${GONGFA_STAT_LABELS[tech.stat]} +${pct(tech.per * lv * (isMain ? 1 : 0.3))} <span style="color:var(--ink-ghost)">(${isMain ? '전체 적용' : '30% 적용'})</span></p>`
+    ? `<p class="tech-effect">${GONGFA_STAT_LABELS[tech.stat]} +${pct(tech.per * level)} <span style="color:var(--ink-ghost)">(장착 시)</span></p>`
     : `<div class="spell-stats">
         <span>${SPELL_TYPES[tech.type]}</span>
         <span>기 ${tech.qi}</span>
         <span>쿨 ${tech.cd}초</span>
-        ${lv > 0 ? `<span>위력 ×${(1 + 0.12 * (lv - 1)).toFixed(2)}</span>` : '<span>미습득</span>'}
+        <span>위력 ×${(1 + 0.12 * (level - 1)).toFixed(2)}</span>
       </div>`;
 
   return `<div class="item-detail" style="--rarity:${el.color}">
@@ -301,15 +287,18 @@ function techItemDetail(state, item) {
       <span class="nm">${tech.name}서</span>
       <span class="hj">${tech.hanja}</span>
       <span class="chip is-element" style="--el-color:${el.color}">${tech.element}</span>
-      ${lv > 0 ? `<span class="chip is-jade">${lv}단${maxed ? ' · 완성' : ''}</span>` : '<span class="chip">미습득</span>'}
-      ${isMain ? '<span class="chip is-cinnabar">주공법</span>' : ''}
-      ${isEquipped ? '<span class="chip is-cinnabar">장착</span>' : ''}
+      <span class="chip is-jade">${level}단${maxed ? ' · 완성' : ''}</span>
     </div>
     <p class="spell-desc">${tech.desc}</p>
     ${effectHtml}
-    <div class="tech-level mono">보유 기술서 ${fmt(owned)}개${maxed ? '' : ` · 다음 ${lv === 0 ? '습득' : `${lv + 1}단`}에 ${fmt(need)}개`}</div>
+    <div class="tech-level mono">${maxed
+      ? '완성 — 더는 승급하지 않는다'
+      : `다음 ${level + 1}단까지 기술서 ${fmt(remaining)}개 <span style="color:var(--ink-ghost)">(${fmt(progress)}/${fmt(need)})</span>`}</div>
     <p class="hint" style="margin-top:8px">${tech.flavor || ''}</p>
-    <div class="btn-row" style="margin-top:10px">${learnBtn}${equipBtn}</div>
+    <div class="btn-row" style="margin-top:10px">${equipBtn}
+      <button class="btn btn-sm" type="button" data-action="sell" data-uid="${item.uid}"
+        title="판매하면 이 공법·법술이 사라진다">판매 · 삭제 ${fmt(itemSellPrice(item))}</button>
+    </div>
   </div>`;
 }
 
@@ -375,22 +364,21 @@ function artifactDetailHtml(state) {
 
 /* ── 상점 ────────────────────────────────────────── */
 
-// 기술서 상점 행 — 하루 무작위로 걸린 종만 판매한다.
+// 기술서 상점 행 — 하루 무작위로 걸린 종만 판매한다. 구매한 기술서는 보관함(또는 같은 단 인스턴스의 승급 진행)으로.
 function techShopRows(state, kind) {
   const list = techShopSelection(state)[kind] || [];
   const kindName = kind === 'gongfa' ? '공법' : '법술';
   if (!list.length) return `<p class="hint">오늘은 걸린 ${kindName}서가 없다.</p>`;
   return list.map((tech) => {
     const info = techShopInfo(state, kind, tech.id);
-    const lv = (kind === 'gongfa' ? state.player.gongfa.levels : state.player.spells.levels)[tech.id] || 0;
-    const owned = countTechItems(state, kind, tech.id);
+    const instances = techInstances(state, kind, tech.id);
+    const best = instances.reduce((m, it) => Math.max(m, it.level || 0), 0);
     const disabled = state.player.stones < info.price || info.stock < 1 || info.cooldown > 0;
     return `<div class="mission-row">
       <div style="flex:1 1 auto;min-width:0">
         <div class="tech-name">
           <span class="nm" style="font-size:13px">${tech.name}서</span><span class="hj">${tech.hanja}</span>
-          ${lv > 0 ? `<span class="chip is-jade">${lv}단</span>` : '<span class="chip">미습득</span>'}
-          ${owned > 0 ? `<span class="chip">보유 ${fmt(owned)}개</span>` : ''}
+          ${best > 0 ? `<span class="chip is-jade">보유 ${best}단${instances.length > 1 ? ` · ${instances.length}개` : ''}</span>` : '<span class="chip">미보유</span>'}
         </div>
         <p class="hint" style="margin-top:2px">${tech.desc} · 재고 ${info.stock}/${TECH_SHOP_DAILY_STOCK}${info.cooldown ? ` · ${info.cooldown}초 후` : ''}</p>
       </div>
@@ -458,14 +446,14 @@ export function renderShop(state) {
 
 /* ── 수행 화면 — 보관함 전용 ─────────────────────── */
 
-// 수행 화면 — 착용 슬롯 · 보관함 · 감정란. 공법·법술은 보관함의 기술서로 습득·승급한다.
+// 수행 화면 — 착용 슬롯 · 보관함 · 감정란. 공법·법술은 기술서를 장착해야 힘을 낸다.
 export function renderGrowth(state) {
   return `
   <div class="view growth-view" data-view="growth">
     <div class="view-head">
       <h1 class="view-title">수행 <small>修 · GROWTH</small></h1>
     </div>
-    <p class="view-desc growth-desc">공법·법술은 상점과 전투에서 얻는 기술서로 습득·승급하고, 법보는 격자 한 칸이 곧 하나의 인연이다.</p>
+    <p class="view-desc growth-desc">공법·법술은 기술서를 장착해야 힘을 낸다 — 해제하면 보관함으로 돌아오고, 판매하면 사라진다. 같은 기술·같은 단의 기술서가 모이면 자동으로 승급한다.</p>
     ${equipRowHtml(state)}
     <div class="artifacts-layout">
       <section class="artifacts-grid" aria-label="보관함">

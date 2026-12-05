@@ -324,8 +324,7 @@ function castSpell(state, stats) {
   const now = Date.now();
   const learned = equippedSpells(state);
   if (!learned.length) return;
-  for (const spell of learned) {
-    const lv = state.player.spells.levels[spell.id] || 0;
+  for (const { spell, level } of learned) {
     if ((C.cooldowns[spell.id] || 0) > now) continue;
     if (state.player.qi < spell.qi) continue;
     const enemy = C.enemy;
@@ -334,7 +333,7 @@ function castSpell(state, stats) {
     state.player.qi -= spell.qi;
     C.cooldowns[spell.id] = now + spell.cd * 1000;
     C.lastCast = { id: spell.id, at: now };
-    const lvMul = 1 + 0.12 * (lv - 1);
+    const lvMul = 1 + 0.12 * (level - 1);
     const elMul = elementMultiplier(spell.element, enemy.element);
     // 오행 상성과 별개로 항상 적용되는 피해 보너스
   const elBonus = elMul * (1 + stats.elementDmg);

@@ -1,9 +1,9 @@
 // 게임 상태 생성과 파생 스탯 계산
 
 import { REALMS, MAX_REALM, MAX_STAR, PASSIVES } from '../data/realms.js';
-import { GONGFA, SPELLS } from '../data/techniques.js';
+import { GONGFA } from '../data/techniques.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
-import { itemStatsTotal } from '../data/items.js';
+import { itemStatsTotal, makeTechItem } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 import { BALANCE, LIFESPAN, MATERIALS, FURNACE, PILLS } from '../data/content.generated.js';
 
@@ -52,13 +52,9 @@ export function createAlchemyState(now = Date.now()) {
 }
 
 export function createInitialState() {
-  const gongfaLevels = {};
-  for (const g of GONGFA) gongfaLevels[g.id] = 0;
-  gongfaLevels.cheongun = 1;
-
-  const spellLevels = {};
-  for (const s of SPELLS) spellLevels[s.id] = 0;
-  spellLevels.yeomgu = 1;
+  // 공법·법술은 장비형 기술서 아이템 — 기본으로 청운심법 1단(주공법)·화염구 1단(법술)을 장착하고 시작한다.
+  const defaultGongfa = makeTechItem('gongfa', 'cheongun', 1, 0);
+  const defaultSpell = makeTechItem('spell', 'yeomgu', 1, 0);
 
   const passiveLevels = {};
   for (const p of PASSIVES) passiveLevels[p.id] = 0;
@@ -93,8 +89,8 @@ export function createInitialState() {
       inheritance: null,
       reincarnationDaily: { date: '', count: 0 },
       karma: 0,
-      gongfa: { levels: gongfaLevels, main: 'cheongun' },
-      spells: { levels: spellLevels, equipped: ['yeomgu'] },
+      gongfa: { equipped: defaultGongfa },
+      spells: { equipped: [defaultSpell] },
       passives: passiveLevels,
       buffs: {
         atk: 0, atkUntil: 0,
@@ -236,12 +232,11 @@ export function computeStats(state) {
     elementDmg: 0,
   };
 
-  // 공법: 주공법 100%, 나머지 30%
-  for (const g of GONGFA) {
-    const lv = p.gongfa.levels[g.id] || 0;
-    if (!lv) continue;
-    const ratio = p.gongfa.main === g.id ? 1 : 0.3;
-    bonus[g.stat] += g.per * lv * ratio;
+  // 공법 — 장착한 주공법만 힘을 낸다 (장착하지 않으면 효과 없다)
+  const gongfaItem = p.gongfa.equipped;
+  if (gongfaItem && gongfaItem.level > 0) {
+    const g = GONGFA.find((x) => x.id === gongfaItem.techId);
+    if (g) bonus[g.stat] += g.per * gongfaItem.level;
   }
 
   // 도행 패시브

@@ -2873,3 +2873,18 @@ export const YAKJEON = {
   "autoOfflineEfficiency": 0.8,
   "desc": "약전(藥田) — 1~4급은 수동 채집, 5급부터는 시간당 자동 채집(오프라인 정산 포함)."
 };
+export const TECH_ITEM_SETTINGS = {
+  "dropRate": {
+    "gongfa": 0.0001,
+    "spell": 0.0002
+  },
+  "upgrade": {
+    "base": 10,
+    "growth": 3
+  },
+  "shop": {
+    "picks": 3,
+    "dailyStock": 2,
+    "spellPriceBase": 150
+  }
+};

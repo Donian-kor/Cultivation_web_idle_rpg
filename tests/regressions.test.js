@@ -113,7 +113,7 @@ test('spirit requirement includes reincarnations and cultivate advances sect mis
 test('curse reduces the player attack damage by fifteen percent', () => {
   const state = createInitialState();
   state.player.hp = computeStats(state).maxHp;
-  for (const spell of Object.keys(state.player.spells.levels)) state.player.spells.levels[spell] = 0;
+  state.player.spells.equipped = []; // 법술 없이 순수 공격만 쓰도록 한다
 
   const combat = getCombatState();
   Object.assign(combat, {
@@ -153,7 +153,7 @@ test('boss kill advances both kill and boss sect missions', () => {
     { id: 'kills', type: 'kills', progress: 0, need: 1, claimed: false },
     { id: 'boss', type: 'boss', progress: 0, need: 1, claimed: false },
   ];
-  for (const spell of Object.keys(state.player.spells.levels)) state.player.spells.levels[spell] = 0;
+  state.player.spells.equipped = [];
 
   challengeBoss(state);
   const combat = getCombatState();
@@ -327,59 +327,80 @@ test('지속 회복 법술(만목회춘)은 regen 수치를 가지고 둔화는 
   assert.ok(binggyeol && binggyeol.slow > 0 && !binggyeol.slowDur);
 });
 
-test('법술 장착은 상한 6개로 제한되고 습득한 법술만 남는다', () => {
+test('법술 장착 슬롯은 상한 6개로 제한되고 유효한 기술서만 남는다', () => {
   const raw = createInitialState();
-  raw.player.spells.equipped = ['yeomgu', 'yeomgu', 'not-a-spell', 'binggyeol', 'geumgang', 'nakseok', 'noejeon', 'chiyu', 'pokyeol'];
+  const item = (uid, techId) => ({ uid, type: 'spell', techId, level: 1, progress: 0 });
+  raw.player.spells.equipped = [
+    item('a', 'yeomgu'), item('a', 'yeomgu'), item('b', 'not-a-spell'),
+    item('c', 'binggyeol'), item('d', 'geumgang'), item('e', 'nakseok'),
+    item('f', 'noejeon'), item('g', 'chiyu'), item('h', 'pokyeol'),
+  ];
 
   const safe = importSave(JSON.stringify(raw));
 
   assert.ok(safe.player.spells.equipped.length <= SPELL_EQUIP_MAX);
-  assert.ok(!safe.player.spells.equipped.includes('not-a-spell'));
-  assert.ok(!safe.player.spells.equipped.includes('yeomgu') || safe.player.spells.equipped[0] === 'yeomgu');
-  assert.ok(safe.player.spells.equipped.every((id, i, list) => list.indexOf(id) === i));
+  assert.ok(safe.player.spells.equipped.every((it) => it.type === 'spell' && it.techId !== 'not-a-spell'));
+  assert.ok(safe.player.spells.equipped.every((it, i, list) => list.findIndex((x) => x.uid === it.uid) === i));
 });
 
-test('장착 필드가 없던 구버전 세이브는 습득한 법술을 상한까지 자동 장착한다', () => {
+test('구버전 세이브(단 맵 + 문자열 장착)는 기술서 아이템으로 변환된다', () => {
   const raw = createInitialState();
+  raw.player.gongfa.levels = { cheongun: 3, yuyun: 2, yeonwon: 0 };
+  raw.player.gongfa.main = 'yuyun';
   raw.player.spells.levels = {
     yeomgu: 1, cheongpung: 1, binggyeol: 1, geumgang: 1, nakseok: 1, noejeon: 1,
     chiyu: 1, pokyeol: 1, yusu: 0, mangeom: 0, taeeul: 0, muyeong: 0,
   };
-  delete raw.player.spells.equipped;
+  raw.player.spells.equipped = ['yeomgu', 'cheongpung', 'binggyeol', 'geumgang', 'nakseok', 'noejeon'];
+  delete raw.player.gongfa.equipped;
 
   const safe = importSave(JSON.stringify(raw));
 
+  // 공법 — 주공법(yuyun 2단)이 장착되고 나머지는 보관함으로 옮겨진다.
+  assert.equal(safe.player.gongfa.equipped?.techId, 'yuyun');
+  assert.equal(safe.player.gongfa.equipped?.level, 2);
+  const gongfaInInv = safe.inventory.filter((it) => it.type === 'gongfa');
+  assert.deepEqual(gongfaInInv.map((it) => it.techId).sort(), ['cheongun']);
+
+  // 법술 — 문자열 장착 목록 순서대로 인스턴스가 되고, 배웠지만 안 장착한 것은 보관함으로.
   assert.equal(safe.player.spells.equipped.length, SPELL_EQUIP_MAX);
-  // 8종을 습득한 상태에서 상한 6개가 채워진다 — 순서는 데이터 정렬에 따르므로 집합으로 비교한다.
-  assert.deepEqual(
-    [...safe.player.spells.equipped].sort(),
-    ['yeomgu', 'pokyeol', 'cheongpung', 'chiyu', 'nakseok', 'geumgang'].sort(),
-  );
+  assert.deepEqual(safe.player.spells.equipped.map((it) => it.techId),
+    ['yeomgu', 'cheongpung', 'binggyeol', 'geumgang', 'nakseok', 'noejeon']);
+  const spellsInInv = safe.inventory.filter((it) => it.type === 'spell');
+  assert.deepEqual(spellsInInv.map((it) => it.techId).sort(), ['chiyu', 'pokyeol']);
 });
 
 test('사용자가 비운 장착 목록은 저장 후에도 유지된다', () => {
   const raw = createInitialState();
-  raw.player.spells.levels.yeomgu = 1;
+  raw.player.spells.levels = { yeomgu: 1 };
   raw.player.spells.equipped = [];
 
   const safe = importSave(JSON.stringify(raw));
 
   assert.deepEqual(safe.player.spells.equipped, []);
+  assert.ok(safe.inventory.some((it) => it.type === 'spell' && it.techId === 'yeomgu'));
 });
 
-test('equippedSpells는 장착하고 습득한 법술만 돌려준다', () => {
+test('equippedSpells는 장착한 기술서 아이템만 정의와 단으로 돌려준다', () => {
   const state = createInitialState();
-  state.player.spells.levels.binggyeol = 1;
-  state.player.spells.equipped = ['yeomgu', 'binggyeol', 'geumgang'];
+  state.player.spells.equipped = [
+    { uid: 'x1', type: 'spell', techId: 'yeomgu', level: 3, progress: 0 },
+    { uid: 'x2', type: 'spell', techId: 'binggyeol', level: 1, progress: 0 },
+  ];
 
-  assert.deepEqual(equippedSpells(state).map((s) => s.id), ['yeomgu', 'binggyeol']);
+  assert.deepEqual(equippedSpells(state).map((e) => e.spell.id), ['yeomgu', 'binggyeol']);
+  assert.deepEqual(equippedSpells(state).map((e) => e.level), [3, 1]);
 });
 
-test('spell levels are capped at the shared max level', () => {
+test('기술서 단은 상한으로, 승급 진행은 필요 개수 이하로 고정된다', () => {
   const raw = createInitialState();
-  raw.player.spells.levels.yeomgu = 999;
+  raw.inventory = [
+    { uid: 't1', type: 'spell', techId: 'yeomgu', level: 999, progress: 999 },
+  ];
 
   const safe = importSave(JSON.stringify(raw));
 
-  assert.equal(safe.player.spells.levels.yeomgu, 12);
+  assert.equal(safe.inventory[0].level, 12);
+  // 12단은 완성 — 진행은 0으로 정리된다.
+  assert.equal(safe.inventory[0].progress, 0);
 });

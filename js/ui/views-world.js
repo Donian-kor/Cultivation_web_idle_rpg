@@ -3,7 +3,7 @@
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS } from '../data/world.js';
 import { PASSIVES, REALMS, ELEMENTS } from '../data/realms.js';
-import { GONGFA, SPELLS, techItemImage } from '../data/techniques.js';
+import { GONGFA, SPELLS, techItemImage, techInstances } from '../data/techniques.js';
 import { FACILITIES } from '../data/cave.js';
 import { MATERIALS, SLOTS, PILLS, NAME_POOL, ARTIFACT_IMAGE_ID } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
@@ -268,10 +268,12 @@ function techCodexCell(kind, tech, lv) {
 
 function renderTechCodex(state, kind) {
   const list = kind === 'gongfa' ? GONGFA : SPELLS;
-  const levels = kind === 'gongfa' ? state.player.gongfa.levels : state.player.spells.levels;
-  const owned = list.filter((tech) => (levels[tech.id] || 0) > 0);
+  // 기술서는 장비형 아이템 — 현재 보유(장착 포함)한 것만 기록된다. 인스턴스가 여럿이면 가장 높은 단을 표시한다.
+  const bestLevel = (tech) => techInstances(state, kind, tech.id)
+    .reduce((best, it) => Math.max(best, it.level || 0), 0);
+  const owned = list.filter((tech) => bestLevel(tech) > 0);
   const kindName = kind === 'gongfa' ? '공법' : '법술';
-  const cells = list.map((tech) => techCodexCell(kind, tech, levels[tech.id] || 0)).join('');
+  const cells = list.map((tech) => techCodexCell(kind, tech, bestLevel(tech))).join('');
 
   return `
     <div class="codex-mat-summary">${kindName} <b>${owned.length}</b> / ${list.length} 습득</div>
@@ -933,9 +935,11 @@ function inheritanceLabel(state) {
     return item ? `장비: ${item.name}` : '없음';
   }
   if (inh.kind === 'gongfa') {
-    const g = GONGFA.find((x) => x.id === inh.id);
-    const lv = state.player.gongfa.levels[inh.id] || 0; // set-inheritance는 level을 저장하지 않음 — 현재 단계를 읽는다
-    return g ? `공법: ${g.name} ${lv}단` : '없음';
+    // set-inheritance는 보유 기술서 아이템의 uid를 저장한다 — 현재 단계를 아이템에서 읽는다.
+    const item = [state.player.gongfa.equipped, ...state.inventory]
+      .find((it) => it && it.type === 'gongfa' && it.uid === inh.uid);
+    const g = item && GONGFA.find((x) => x.id === item.techId);
+    return g ? `공법: ${g.name} ${item.level}단` : '없음';
   }
   if (inh.kind === 'facility') {
     const f = FACILITIES.find((x) => x.id === inh.id);
@@ -948,7 +952,7 @@ function inheritanceLabel(state) {
 function renderInheritanceOptions(state) {
   const inh = state.player.inheritance || null;
   const isSel = (kind, id) => !!inh && inh.kind === kind
-    && (kind === 'equipment' ? inh.slot === id : inh.id === id);
+    && (kind === 'equipment' ? inh.slot === id : (inh.id || inh.uid) === id);
   const btn = (kind, id, label, sel) =>
     `<button class="btn btn-sm ${sel ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="${kind}" ${kind === 'equipment' ? `data-slot="${id}"` : `data-id="${id}"`}>${label}</button>`;
 
@@ -962,9 +966,17 @@ function renderInheritanceOptions(state) {
   }
   if (eqBtns.length) groups.push({ label: '장비', hanja: '裝備', btns: eqBtns });
 
-  const gongfaBtns = GONGFA
-    .filter((g) => (state.player.gongfa.levels[g.id] || 0) > 0)
-    .map((g) => btn('gongfa', g.id, `${g.name} ${state.player.gongfa.levels[g.id]}단`, isSel('gongfa', g.id)));
+  // 계승 공법 — 보유(장착 포함)한 기술서 아이템 단위로 고른다.
+  const gongfaBtns = [];
+  const seenGongfa = new Set();
+  for (const item of [state.player.gongfa.equipped, ...state.inventory]) {
+    if (!item || item.type !== 'gongfa' || seenGongfa.has(item.uid)) continue;
+    seenGongfa.add(item.uid);
+    const g = GONGFA.find((x) => x.id === item.techId);
+    if (!g) continue;
+    const equippedNow = state.player.gongfa.equipped === item;
+    gongfaBtns.push(btn('gongfa', item.uid, `${g.name} ${item.level}단${equippedNow ? ' (장착)' : ''}`, isSel('gongfa', item.uid)));
+  }
   if (gongfaBtns.length) groups.push({ label: '공법', hanja: '心法', btns: gongfaBtns });
 
   const facilityBtns = FACILITIES

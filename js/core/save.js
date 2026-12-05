@@ -5,7 +5,7 @@ import { settleAlchemyOffline, MATERIAL_IDS, resolveCraftResult } from '../syste
 import { REINCARNATE_DAILY_LIMIT } from '../systems/progression.js';
 import { eventById } from '../data/events.js';
 import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
-import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, techUpgradeNeed } from '../data/techniques.js';
 import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
@@ -88,16 +88,21 @@ function sanitizeItem(item) {
       qty: Math.floor(finiteNumber(item.qty, 1, 1, 9999)),
     };
   }
-  // 기술서(공법서·법술서) — 실제 존재하는 기술만 인정한다.
+  // 기술서(공법서·법술서) — 장비형 아이템 인스턴스. 단·승급 진행을 함께 검증한다.
   if (item.type === 'gongfa' || item.type === 'spell') {
     const list = item.type === 'gongfa' ? GONGFA : SPELLS;
-    if (!list.some((tech) => tech.id === item.techId)) return null;
+    const tech = list.find((t) => t.id === item.techId);
+    if (!tech) return null;
+    const maxLevel = item.type === 'gongfa' ? tech.maxLevel : SPELL_MAX_LEVEL;
+    const level = Math.floor(finiteNumber(item.level, 1, 1, maxLevel));
+    // 승급 진행은 필요 개수 - 1까지(가득 차면 이미 승급했어야 함). 완성 단은 진행이 없다.
+    const capProgress = level >= maxLevel ? 0 : techUpgradeNeed(level) - 1;
     return {
       uid: safeUid(item.uid),
       type: item.type,
       techId: item.techId,
-      price: Math.floor(finiteNumber(item.price, 60, 0, 1e9)),
-      qty: Math.floor(finiteNumber(item.qty, 1, 1, 9999)),
+      level,
+      progress: Math.floor(finiteNumber(item.progress, 0, 0, capProgress)),
     };
   }
   if (item.type !== 'artifact' || !SLOTS.some((slot) => slot.id === item.slot)) return null;
@@ -148,15 +153,57 @@ function sanitizeState(parsed) {
     }
     clean.alchemy = { ...savedAlchemy, materials, pills };
   }
-  // 법술 장착 마이그레이션 — equipped 필드가 없던 세이브는 습득한 법술을 상한까지 자동 장착해
-  // 이전처럼 전투에서 계속 발동되게 한다(장착 시스템 도입 전 동작 유지).
-  // 사용자가 직접 비운 목록(빈 배열)은 존중한다 — 필드가 아예 없을 때만 채운다.
-  if (clean.player && isObject(clean.player.spells) && !Array.isArray(clean.player.spells.equipped)) {
-    const levels = clean.player.spells.levels || {};
-    clean.player.spells.equipped = SPELLS
-      .filter((s) => (levels[s.id] || 0) > 0)
-      .slice(0, SPELL_EQUIP_MAX)
-      .map((s) => s.id);
+  // 기술서 장비화 마이그레이션 — 구버전(단 맵 + 문자열 장착 목록)을 아이템 인스턴스로 변환한다. 멱등 —
+  // 새 형태(levels 없음)의 세이브는 그대로 둔다. 장착 필드가 아예 없던 더 오래된 세이브는
+  // 이전 동작(습득한 법술을 상한까지 자동 장착)을 유지하기 위해 배운 법술을 상한까지 장착한다.
+  if (clean.player && isObject(clean.player.gongfa) && isObject(clean.player.gongfa.levels) && clean.player.gongfa.equipped === undefined) {
+    const levels = clean.player.gongfa.levels;
+    const items = [];
+    for (const g of GONGFA) {
+      const lv = Math.floor(finiteNumber(levels[g.id], 0, 0, g.maxLevel ?? g.max));
+      if (lv > 0) items.push({ uid: nextUid(), type: 'gongfa', techId: g.id, level: lv, progress: 0 });
+    }
+    const mainItem = items.find((it) => it.techId === clean.player.gongfa.main) || null;
+    clean.player.gongfa.equipped = mainItem;
+    const rest = items.filter((it) => it !== mainItem);
+    if (rest.length) clean.inventory = [...(Array.isArray(clean.inventory) ? clean.inventory : []), ...rest];
+    delete clean.player.gongfa.levels;
+    delete clean.player.gongfa.main;
+  }
+  if (clean.player && isObject(clean.player.spells) && isObject(clean.player.spells.levels)) {
+    const levels = clean.player.spells.levels;
+    const byId = {};
+    for (const s of SPELLS) {
+      const lv = Math.floor(finiteNumber(levels[s.id], 0, 0, SPELL_MAX_LEVEL));
+      if (lv > 0) byId[s.id] = { uid: nextUid(), type: 'spell', techId: s.id, level: lv, progress: 0 };
+    }
+    const equippedItems = [];
+    const seen = new Set();
+    if (Array.isArray(clean.player.spells.equipped)) {
+      // 문자열(또는 아이템) 장착 목록을 순서대로 인스턴스로 바꾼다 — 사용자가 비운 목록도 존중한다.
+      for (const entry of clean.player.spells.equipped) {
+        const key = typeof entry === 'string' ? entry : entry?.techId;
+        if (!key || seen.has(key)) continue;
+        const item = byId[key];
+        if (item) {
+          equippedItems.push(item);
+          seen.add(key);
+          delete byId[key];
+        }
+      }
+    } else {
+      // 장착 필드가 없던 세이브 — 배운 법술을 상한까지 자동 장착(이전 동작 유지).
+      for (const s of SPELLS) {
+        if (!byId[s.id] || equippedItems.length >= SPELL_EQUIP_MAX) continue;
+        equippedItems.push(byId[s.id]);
+        seen.add(s.id);
+        delete byId[s.id];
+      }
+    }
+    clean.player.spells.equipped = equippedItems;
+    const rest = Object.values(byId);
+    if (rest.length) clean.inventory = [...(Array.isArray(clean.inventory) ? clean.inventory : []), ...rest];
+    delete clean.player.spells.levels;
   }
   const state = mergeDefaults(clean, createInitialState());
   const player = state.player;
@@ -176,19 +223,13 @@ function sanitizeState(parsed) {
   }
   player.qi = finiteNumber(player.qi, defaults.player.qi, 0, 100);
 
-  player.gongfa.levels = Object.fromEntries(GONGFA.map((item) => [
-    item.id,
-    Math.floor(finiteNumber(player.gongfa.levels?.[item.id], 0, 0, item.maxLevel ?? item.max)),
-  ]));
-  player.gongfa.main = GONGFA.some((item) => item.id === player.gongfa.main) ? player.gongfa.main : 'cheongun';
-  player.spells.levels = Object.fromEntries(SPELLS.map((item) => [
-    item.id,
-    Math.floor(finiteNumber(player.spells.levels?.[item.id], 0, 0, SPELL_MAX_LEVEL)),
-  ]));
-  // 장착 법술 — 습득한 법술만, 중복 없이, 상한까지만. 사용자가 비운 빈 목록은 그대로 둔다.
+  // 기술서 장착 슬롯 — 검증된 기술서 아이템만 슬롯에 남는다. 같은 아이템(uid)이 두 번 장착되지 않게 한다.
+  const equippedGongfa = sanitizeItem(player.gongfa.equipped);
+  player.gongfa.equipped = equippedGongfa && equippedGongfa.type === 'gongfa' ? equippedGongfa : null;
   player.spells.equipped = (Array.isArray(player.spells.equipped) ? player.spells.equipped : [])
-    .filter((id) => SPELLS.some((s) => s.id === id) && player.spells.levels[id] > 0)
-    .filter((id, index, list) => list.indexOf(id) === index)
+    .map(sanitizeItem)
+    .filter((it) => it && it.type === 'spell')
+    .filter((it, index, list) => list.findIndex((x) => x.uid === it.uid) === index)
     .slice(0, SPELL_EQUIP_MAX);
   player.passives = Object.fromEntries(PASSIVES.map((item) => [
     item.id,
@@ -202,24 +243,25 @@ function sanitizeState(parsed) {
     count: Math.floor(finiteNumber(dailyReincarnation.count, 0, 0, REINCARNATE_DAILY_LIMIT)),
   };
   const inheritance = player.inheritance;
-  if (isObject(inheritance)) {
-    const valid = inheritance.kind === 'equipment'
-      ? slots.includes(inheritance.slot)
-      : inheritance.kind === 'gongfa'
-        ? GONGFA.some((item) => item.id === inheritance.id)
-        : inheritance.kind === 'facility'
-          ? FACILITIES.some((item) => item.id === inheritance.id)
-          : false;
-    if (!valid) player.inheritance = null;
-  } else {
-    player.inheritance = null;
-  }
+  player.inheritance = isObject(inheritance) ? inheritance : null;
 
   state.equipment = Object.fromEntries(slots.map((slot) => {
     const item = sanitizeItem(state.equipment?.[slot]);
     return [slot, item?.slot === slot ? item : null];
   }));
   state.inventory = (Array.isArray(state.inventory) ? state.inventory : []).slice(0, 500).map(sanitizeItem).filter(Boolean);
+  // 계승 검증 — 실제 보유(장착 포함)한 것만 계승 대상으로 인정한다. 보관함 검증 뒤에 둔다.
+  if (inheritance) {
+    const valid = inheritance.kind === 'equipment'
+      ? slots.includes(inheritance.slot)
+      : inheritance.kind === 'gongfa'
+        ? (player.gongfa.equipped?.uid === inheritance.uid)
+          || state.inventory.some((it) => it && it.type === 'gongfa' && it.uid === inheritance.uid)
+        : inheritance.kind === 'facility'
+          ? FACILITIES.some((item) => item.id === inheritance.id)
+          : false;
+    if (!valid) player.inheritance = null;
+  }
   state.characters = (Array.isArray(state.characters) ? state.characters : []).slice(0, 3).map((character) => {
     if (!isObject(character)) return null;
     return {

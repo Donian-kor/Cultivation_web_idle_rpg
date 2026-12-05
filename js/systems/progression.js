@@ -1,7 +1,8 @@
 // 수련 · 승급 · 돌파 · 환생
 
 import { MAX_REALM, MAX_STAR, REALMS, PASSIVES, REINCARNATE_REALM } from '../data/realms.js';
-import { GONGFA, SPELLS } from '../data/techniques.js';
+import { GONGFA, findTechInstance, techUpgradeNeed } from '../data/techniques.js';
+import { makeTechItem } from '../data/items.js';
 import { FACILITIES } from '../data/cave.js';
 import { REGIONS } from '../data/regions.js';
 import { ALL_MONSTERS } from '../data/regions.js';
@@ -359,8 +360,15 @@ export function reincarnate(state, forced = false) {
   let carried = null;
   if (inherit && inherit.kind === 'equipment' && inherit.slot && state.equipment[inherit.slot]) {
     carried = { kind: 'equipment', slot: inherit.slot, item: state.equipment[inherit.slot] };
-  } else if (inherit && inherit.kind === 'gongfa' && inherit.id && (state.player.gongfa.levels[inherit.id] || 0) > 0) {
-    carried = { kind: 'gongfa', id: inherit.id, level: state.player.gongfa.levels[inherit.id] };
+  } else if (inherit && inherit.kind === 'gongfa' && inherit.uid) {
+    // 계승 공법 — 보유(장착 포함)한 기술서 아이템 중 uid로 고른다. 보관함에서는 미리 꺼내 소멸을 피한다.
+    const eq = state.player.gongfa.equipped;
+    if (eq && eq.type === 'gongfa' && eq.uid === inherit.uid) {
+      carried = { kind: 'gongfa', item: eq };
+    } else {
+      const idx = state.inventory.findIndex((it) => it && it.type === 'gongfa' && it.uid === inherit.uid);
+      if (idx >= 0) carried = { kind: 'gongfa', item: state.inventory.splice(idx, 1)[0] };
+    }
   } else if (inherit && inherit.kind === 'facility' && inherit.id && (state.cave?.facilities?.[inherit.id] || 0) > 0) {
     carried = { kind: 'facility', id: inherit.id, level: state.cave.facilities[inherit.id] };
   }
@@ -386,12 +394,10 @@ export function reincarnate(state, forced = false) {
   state.player.lifespanMax = REALM_LIFESPAN[0];
   state.equipment = { weapon: null, armor: null, talisman: null, jade: null };
   delete state.player.equipment;
-  for (const g of GONGFA) state.player.gongfa.levels[g.id] = 0;
-  state.player.gongfa.levels.cheongun = 1;
-  state.player.gongfa.main = 'cheongun';
-  for (const s of SPELLS) state.player.spells.levels[s.id] = 0;
-  state.player.spells.levels.yeomgu = 1;
-  state.player.spells.equipped = ['yeomgu'];
+  // 기술서 — 이번 생의 공법·법술은 모두 사라지고 기본 장비(청운심법 1단·화염구 1단)만 남는다.
+  state.inventory = state.inventory.filter((it) => !(it && (it.type === 'gongfa' || it.type === 'spell')));
+  state.player.gongfa.equipped = makeTechItem('gongfa', 'cheongun', 1, 0);
+  state.player.spells.equipped = [makeTechItem('spell', 'yeomgu', 1, 0)];
   if (state.cave?.facilities) {
     for (const f of FACILITIES) state.cave.facilities[f.id] = 0;
   }
@@ -404,8 +410,23 @@ export function reincarnate(state, forced = false) {
     if (carried.kind === 'equipment') {
       state.equipment[carried.slot] = carried.item;
     } else if (carried.kind === 'gongfa') {
-      state.player.gongfa.levels[carried.id] = carried.level;
-      state.player.gongfa.main = carried.id;
+      // 계승 공법 복원 — 같은 기술 + 같은 단이 이미 있으면 승급 진행 +1, 없으면 주공법 슬롯에 장착.
+      const item = carried.item;
+      const inst = findTechInstance(state, 'gongfa', item.techId, item.level || 1);
+      if (inst) {
+        const def = GONGFA.find((g) => g.id === inst.techId);
+        const maxLevel = def ? def.maxLevel : 1;
+        if (inst.level < maxLevel) {
+          inst.progress = (inst.progress || 0) + 1;
+          const need = techUpgradeNeed(inst.level);
+          if (inst.progress >= need) {
+            inst.progress = 0;
+            inst.level += 1;
+          }
+        }
+      } else {
+        state.player.gongfa.equipped = item;
+      }
     } else if (carried.kind === 'facility') {
       state.cave.facilities[carried.id] = carried.level;
     }
