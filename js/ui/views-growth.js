@@ -1,6 +1,6 @@
 // 공법 · 법술 · 법보 화면
 
-import { GONGFA, SPELLS, SPELL_TYPES } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_TYPES, SPELL_MAX_LEVEL } from '../data/techniques.js';
 import { ELEMENTS } from '../data/realms.js';
 import { RARITIES, SLOTS, PILLS, itemSellPrice, enhanceCost, itemStatsTotal, itemImageFile, itemSpan, inventoryCellsUsed, itemCells } from '../data/items.js';
 import { inventoryCap, inventoryUnlockedPages, INVENTORY_PAGE_SIZE, INVENTORY_MAX_PAGES, shopInfo, SHOP_DAILY_STOCK } from '../systems/economy.js';
@@ -100,6 +100,7 @@ export function renderSpells(state) {
   const p = state.player;
   const cards = SPELLS.map((s) => {
     const lv = p.spells.levels[s.id] || 0;
+    const maxed = lv >= SPELL_MAX_LEVEL;
     const unlocked = spellUnlocked(state, s);
     const cost = spellCost(state, s);
     const affordable = p.stones >= cost;
@@ -111,7 +112,7 @@ export function renderSpells(state) {
         <span class="nm">${s.name}</span>
         <span class="hj">${s.hanja}</span>
         <span class="chip is-element" style="--el-color:${el.color}">${s.element}</span>
-        ${lv > 0 ? `<span class="chip is-jade">${lv}단</span>` : ''}
+        ${lv > 0 ? `<span class="chip is-jade">${lv}단${maxed ? ' · 완성' : ''}</span>` : ''}
       </div>
       <p class="spell-desc">${s.desc}</p>
       <div class="spell-stats">
@@ -122,11 +123,13 @@ export function renderSpells(state) {
       </div>
       <div class="btn-row">
         ${
-          unlocked
-            ? `<button class="btn btn-sm ${affordable ? 'btn-seal' : ''}" type="button" data-action="buy-spell" data-id="${s.id}" ${affordable ? '' : 'disabled'}>
-                ${lv === 0 ? '습득' : `승급 ${lv + 1}단`} <span class="cost">${fmt(cost)}</span>
-              </button>`
-            : `<button class="btn btn-sm" type="button" disabled data-tip="${s.unlockRealm + 1}경지 ${s.unlockStar}성에서 배울 수 있다">${s.unlockRealm + 1}경지 ${s.unlockStar}성 해금</button>`
+          !unlocked
+            ? `<button class="btn btn-sm" type="button" disabled data-tip="${s.unlockRealm + 1}경지 ${s.unlockStar}성에서 배울 수 있다">${s.unlockRealm + 1}경지 ${s.unlockStar}성 해금</button>`
+            : maxed
+              ? `<button class="btn btn-sm" type="button" disabled>완성 · ${SPELL_MAX_LEVEL}단</button>`
+              : `<button class="btn btn-sm ${affordable ? 'btn-seal' : ''}" type="button" data-action="buy-spell" data-id="${s.id}" ${affordable ? '' : 'disabled'}>
+                  ${lv === 0 ? '습득' : `승급 ${lv + 1}단`} <span class="cost">${fmt(cost)}</span>
+                </button>`
         }
       </div>
     </div>`;
@@ -217,29 +220,23 @@ export function renderArtifacts(state) {
   if (invPage > maxPageIndex) invPage = maxPageIndex;
   if (invPage < 0) invPage = 0;
 
-  // 페이지별 아이템 배치(순서 유지, 페이지 경계 넘는 스팬은 다음 페이지로)
+  // 페이지별 아이템 배치 — 2칸 아이템을 먼저 넣어야 1칸만 남은 페이지에 끼어
+  // 보관함 용량(칸 수)을 넘겨 표시되는 일이 없다. 페이지 안 표시 순서는 원래 순서를 유지한다.
   const pages = Array.from({ length: unlockedPages }, () => ({ items: [], cells: 0 }));
-  for (const item of inv) {
-    const need = itemCells(item);
-    let placed = false;
-    for (let p = 0; p < pages.length; p += 1) {
-      if (pages[p].cells + need <= INVENTORY_PAGE_SIZE) {
-        pages[p].items.push(item);
-        pages[p].cells += need;
-        placed = true;
-        break;
-      }
-    }
-    if (!placed) {
-      // 이론상 없어야 하지만, 넘치면 마지막 페이지에 강제로 표시
-      pages[pages.length - 1].items.push(item);
-      pages[pages.length - 1].cells += need;
-    }
+  const ordered = inv
+    .map((item, index) => ({ item, index, cells: itemCells(item) }))
+    .sort((a, b) => b.cells - a.cells || a.index - b.index);
+  for (const entry of ordered) {
+    const target = pages.find((p) => p.cells + entry.cells <= INVENTORY_PAGE_SIZE)
+      || pages.reduce((best, p) => (p.cells < best.cells ? p : best), pages[0]);
+    target.items.push(entry);
+    target.cells += entry.cells;
   }
+  for (const p of pages) p.items.sort((a, b) => a.index - b.index);
 
   const page = pages[invPage] || pages[0];
   const cells = [];
-  for (const item of page.items) {
+  for (const { item } of page.items) {
     const rarity = item.type === 'artifact' ? rarityOf(item) : { color: PILLS[item.pillId]?.color || '#8d8679' };
     const isSel = item.uid === selectedUid;
     const span = itemSpan(item);

@@ -23,7 +23,7 @@ export function showTitleScreen(onStart) {
         <div class="title-actions">
           <button class="btn btn-seal-fill title-start" type="button" id="title-start-btn" disabled data-tip="캐릭터를 먼저 선택하거나 새로 생성하라">수련 시작</button>
         </div>
-        <p class="title-hint">캐릭터를 선택하거나 새로 생성하세요 · 최대 3명</p>
+        <p class="title-hint">캐릭터를 선택하거나 새로 생성하세요 · 최대 3명 · 진행은 하나의 저장을 공유합니다</p>
       </div>
     </div>
   `;
@@ -40,6 +40,18 @@ function normalizeChars(state) {
   }
   if (state) state.characters = out;
   return out;
+}
+
+// 저장에 되돌릴 수 있는 진행이 남아 있는지 — 새 캐릭터 생성 전 확인창을 띄울 기준.
+function hasProgress(state) {
+  const p = state?.player;
+  if (!p) return false;
+  return (p.realm || 0) > 0
+    || (p.star || 1) > 1
+    || (p.spirit || 0) > 0
+    || (p.reincarnations || 0) > 0
+    || (state.inventory?.length || 0) > 0
+    || (state.stats?.playtime || 0) > 60;
 }
 
 function renderCharSlots(onStart) {
@@ -184,6 +196,7 @@ function openCharCreate(slotIndex, onStart) {
           <div class="char-preview">
             <img class="char-preview-img" id="char-preview-img" src="img/avatar-male.png" alt="" />
           </div>
+          <p class="hint" id="char-reset-warning" hidden>지금 캐릭터의 진행(경지·영력·장비·도행 등)이 초기화됩니다. 한 번 더 누르면 생성됩니다.</p>
         </div>
         <div class="title-actions">
           <button class="btn btn-seal" type="button" id="char-back-btn">← 돌아가기</button>
@@ -194,6 +207,7 @@ function openCharCreate(slotIndex, onStart) {
   `;
 
   let gender = 'male';
+  let resetConfirmed = false;
 
   root.querySelectorAll('.char-gender-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -213,6 +227,16 @@ function openCharCreate(slotIndex, onStart) {
     const name = document.getElementById('char-name')?.value?.trim() || '무명';
     const oldState = window.__gameState;
     if (!oldState) return;
+
+    // 되돌릴 수 없는 초기화는 한 번 더 확인받는다.
+    if (!resetConfirmed && hasProgress(oldState)) {
+      resetConfirmed = true;
+      const btn = document.getElementById('char-create-btn');
+      if (btn) btn.textContent = '진행을 초기화하고 생성';
+      const warning = document.getElementById('char-reset-warning');
+      if (warning) warning.hidden = false;
+      return;
+    }
 
     // 기존 캐릭터 목록만 백업 (진행 데이터는 초기화)
     const existingChars = Array.isArray(oldState?.characters) ? oldState.characters : [];

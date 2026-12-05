@@ -17,7 +17,7 @@ import {
 } from '../data/items.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
-import { fmt } from '../core/util.js';
+import { fmt, dayKey } from '../core/util.js';
 import { BALANCE } from '../data/content.generated.js';
 import { dropMaterials, SHOP_PILL_IDS, LEGACY_PILL_IDS } from './alchemy.js';
 
@@ -193,8 +193,10 @@ export function usePill(state, uid) {
     state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.45);
   } else if (item.pillId === 'paegi') {
     // 강공단(구 ID paegi) — 공격 +10%/10분. 같은 버프를 다시 먹으면 지속시간이 연장된다.
+    // 이미 더 강한 공격 버프가 살아 있으면 수치를 낮추지 않는다.
     const now = Date.now();
-    state.player.buffs.atk = 0.1;
+    const active = (state.player.buffs.atkUntil || 0) > now;
+    state.player.buffs.atk = Math.max(active ? (state.player.buffs.atk || 0) : 0, 0.1);
     state.player.buffs.atkUntil = Math.max(now, state.player.buffs.atkUntil || 0) + 10 * 60 * 1000;
   }
 
@@ -208,7 +210,7 @@ export function usePill(state, uid) {
 function refreshShopStock(state) {
   const shop = state.alchemy?.shop;
   if (!shop) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayKey();
   if (shop.stockDate !== today) {
     shop.stockDate = today;
     shop.stock = {};

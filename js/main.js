@@ -1,6 +1,6 @@
 // 선로(仙路) — 부트스트랩 · 게임 루프 · 조작
 
-import { loadState, writeSave, exportSave, importSave, isImportFileSizeAllowed } from './core/save.js';
+import { loadState, writeSave, exportSave, importSave, isImportFileSizeAllowed, settleReturn } from './core/save.js';
 import { computeStats, realmLabel, createInitialState } from './core/state.js';
 import { initLog, pushLog, renderLogs, setDockElements, setLogFilter, toggleDock, clearLogs, getLogFilter } from './core/log.js';
 import { setHooks } from './core/runtime.js';
@@ -30,11 +30,11 @@ import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './
 import { renderReincarnation, selectCodexRealm, selectCodexTab, selectMaterialSubTab, selectPillSubTab, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';
 import { cardText, downloadCard } from './ui/views-share.js';
 import { rollBattleEvent, resolveEvent } from './systems/events.js';
+import { eventById } from './data/events.js';
 import { collectStoryBeats, beatBodyHtml } from './systems/story.js';
 import { reagentById } from './data/cave.js';
 import {
   settleFurnace,
-  settleAlchemyOffline,
   settleCraftQueue,
   startCraft,
   claimCraft,
@@ -106,15 +106,13 @@ import {
   abandonRuin,
   tickRuin,
 } from './systems/world.js';
-import { GONGFA, SPELLS } from './data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from './data/techniques.js';
 import { ALL_MONSTERS, REGIONS } from './data/regions.js';
 import { BONDS } from './data/world.js';
 import { PILLS } from './data/items.js';
 import { FURNACE } from './data/content.generated.js';
 import { startFlashyTribulation, preloadLightning } from './tribulation-fx.js';
 import { initAppVersion, formatVersion } from './core/version.js';
-
-preloadLightning();
 
 const CULTIVATE_CHANNEL_DURATION_MS = 9000;
 let cultivateChannelTimer = null;
@@ -166,8 +164,9 @@ function startCultivateSpeedFlow(art, durationMs) {
   cultivateChannelRaf = requestAnimationFrame(tick);
 }
 
-// 빌드 버전(package.json)을 헤더 배지에 반영
+// 빌드 버전(package.json)을 헤더 배지에 반영 — 읽지 못하면 index.html의 표기를 그대로 둔다.
 initAppVersion().then((v) => {
+  if (!v) return;
   const el = document.querySelector('.brand-version');
   if (el) el.textContent = formatVersion(v);
 });
@@ -380,6 +379,8 @@ function openReincCountModal(remain, limit) {
 }
 
 function openOfflineReport(report) {
+  // 저장 검증을 통과한 값이지만, 표시 직전에 한 번 더 숫자로 방어한다.
+  const lifeDrained = Number(report.lifeDrained) || 0;
   openModal({
     title: '폐관수련',
     sub: '자리를 비운 동안의 기록',
@@ -387,7 +388,7 @@ function openOfflineReport(report) {
       <p class="hint" style="font-size:13px;line-height:1.9">
         ${formatDuration(report.ms)} 동안 자리를 비웠다.<br />
         영력 <b class="cinnabar">${fmt(report.gain)}</b>이 쌓였다.<br />
-        ${report.lifeDrained ? `세계의 시간이 <b class="cinnabar">${report.lifeDrained.toFixed(1)}년</b>만큼 흘렀다. (수명 −${report.lifeDrained.toFixed(1)}년)` : ''}
+        ${lifeDrained ? `세계의 시간이 <b class="cinnabar">${lifeDrained.toFixed(1)}년</b>만큼 흘렀다. (수명 −${lifeDrained.toFixed(1)}년)` : ''}
       </p>
       <p class="hint" style="margin-top:10px">
         돌파 가능: <b>${breakthroughInfo(state).canBreak ? '예' : '아니오'}</b><br />
@@ -410,7 +411,7 @@ function showStoryModal(beat) {
   });
 }
 
-/* ── 기연 모달 (전투 중 0.02% 확률) ─────────────── */
+/* ── 기연 모달 (전투 중 0.0025% 확률) ─────────────── */
 
 const EVENT_MODAL_MS = 5000;
 let eventTimerId = null;
@@ -432,8 +433,14 @@ function closeEventModal() {
 
 function resolveEventChoice(index) {
   const res = resolveEvent(state, index);
-  if (!res.ok) toast(res.msg, 'warn');
-  else toast(`${res.text} ${res.parts.length ? res.parts.join(' · ') : ''}`, 'good');
+  if (!res.ok) {
+    // 선택이 성립하지 않으면 대기 상태를 풀어 다음 기연이 영구히 막히지 않게 한다.
+    state.events.pending = null;
+    state.events.nextAt = Date.now() + 60 * 1000;
+    toast(res.msg, 'warn');
+  } else {
+    toast(`${res.text} ${res.parts.length ? res.parts.join(' · ') : ''}`, 'good');
+  }
   closeEventModal();
   renderActiveView();
 }
@@ -671,7 +678,7 @@ function handleAction(action, target) {
     case 'set-element': {
       const el = target.dataset.el;
       state.player.element = el;
-      pushLog('system', `오행을 ${el}(${state.player.element})로 바꾸었다.`);
+      pushLog('system', `오행을 ${el}로 바꾸었다.`);
       renderActiveView();
       break;
     }
@@ -739,6 +746,10 @@ function handleAction(action, target) {
         break;
       }
       const lv = state.player.spells.levels[s.id] || 0;
+      if (lv >= SPELL_MAX_LEVEL) {
+        toast('이미 완성한 법술이다.');
+        break;
+      }
       const cost = spellCost(state, s);
       if (state.player.stones < cost) {
         toast('영석이 부족하다.', 'warn');
@@ -1275,6 +1286,7 @@ document.addEventListener('change', (event) => {
       const next = importSave(String(reader.result));
       // 새로고침 전 pagehide/beforeunload가 옛 state를 덮어쓰지 않도록 메모리 상태도 교체한다
       state = next;
+      window.__gameState = next; // 툴팁·저장 훅이 즉시 새 상태를 보도록 함께 교체
       initLog(next); // 로그 모듈의 stateRef를 새 상태로 갱신(0.6초 내 pushLog 오염 방지)
       writeSave(state);
       toast('저장을 불러왔다. 새로고침한다.', 'good');
@@ -1341,7 +1353,9 @@ function gameTick() {
   lastTick = now;
   if (document.hidden) return;
 
-  tickCultivation(state, dt);
+  // 이번 틱의 능력치를 한 번만 계산해 수련·일일 과제가 함께 쓴다.
+  const tickStats = computeStats(state);
+  tickCultivation(state, dt, tickStats);
   // 천수 완료 — 수명이 다하면 자동으로 윤회한다(게이트·일일 횟수 우회). §수명기획서 4.4
   if (lifespanExpired(state)) {
     const res = forceReincarnate(state);
@@ -1354,7 +1368,7 @@ function gameTick() {
   }
   // 인과(행운) 자연 감쇠: 시간이 지나면 조금씩 줄어든다
   state.player.karma = Math.max(0, (state.player.karma || 0) - 0.01 * dt);
-  tickDaily(state, dt);
+  tickDaily(state, dt, tickStats);
   settleFurnace(state, dt * 1000);
   settleCraftQueue(state);
   if (state.settings.autoAdvance) advanceStar(state);
@@ -1382,6 +1396,12 @@ function uiTick() {
   if (sig !== lastRuinSig) {
     lastRuinSig = sig;
     if (activeSub === 'ruins') renderActiveView();
+  }
+
+  // 저장된 기연이 남아 있으면(탭을 닫았다 돌아온 경우 등) 다시 띄워 반드시 해소되게 한다.
+  if (state.events.pending && !eventTimerId) {
+    const pendingEvent = eventById(state.events.pending.id);
+    if (pendingEvent && !document.querySelector('.event-modal')) showEventModal(pendingEvent);
   }
 
   // 서사: 진행도에 맞춰 새 장면을 켜고, 한 번에 하나씩 짧게 보여준다.
@@ -1462,13 +1482,21 @@ function boot() {
   setInterval(uiTick, 250);
   setInterval(autoSave, 2000);
 
+  // 천겁 이미지는 첫 연출 때 몰아 받지 않도록 유휴 시간에 미리 받아 둔다.
+  const warmLightning = () => preloadLightning();
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmLightning, { timeout: 4000 });
+  else setTimeout(warmLightning, 2500);
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !resetting) writeSave(state);
     else {
-      const result = settleReturn(state);
+      const gap = Date.now() - lastActiveAt;
+      lastActiveAt = Date.now();
+      const result = settleReturn(state, gap);
       if (result) toast(`자리를 비운 동안 영력 ${fmt(result)}이 쌓였다.`, 'good');
     }
   });
+  // pagehide가 닫기·이동·모바일 백그라운드를 모두 덮으므로 beforeunload 저장은 두지 않는다(중복 쓰기 방지).
   window.addEventListener('pagehide', () => {
     if (!resetting) writeSave(state);
   });
@@ -1478,27 +1506,6 @@ function boot() {
       navigator.serviceWorker.register('sw.js').catch((err) => console.warn('서비스워커 등록 실패', err));
     });
   }
-
-  window.addEventListener('beforeunload', () => {
-    if (!resetting) writeSave(state);
-  });
-}
-
-// 화면 복귀 시 경과 시간 정산 (탭 비활성 동안 멈춘 틱 보정)
-function settleReturn(state) {
-  const now = Date.now();
-  // 자동 저장이 savedAt을 계속 갱신하므로 마지막 활성 시각을 따로 사용한다
-  const gap = now - lastActiveAt;
-  if (gap < 30 * 1000) return 0;
-  const stats = computeStats(state);
-  const gain = Math.floor((stats.spiritRate * Math.min(gap, 8 * 3600 * 1000)) / 1000 * 0.8);
-  settleAlchemyOffline(state, Math.min(gap, 8 * 3600 * 1000));
-  lastActiveAt = now;
-  if (gain <= 0) return 0;
-  state.player.spirit += gain;
-  state.stats.totalSpirit += gain;
-  state.savedAt = now;
-  return gain;
 }
 
 boot();

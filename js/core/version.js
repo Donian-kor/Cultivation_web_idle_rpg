@@ -4,11 +4,11 @@
 
 const DEFAULT_VERSION = '0.1.0-alpha';
 
-let current = DEFAULT_VERSION;
+let current = null;
 let loaded = false;
 
 export function getAppVersion() {
-  return current;
+  return current || DEFAULT_VERSION;
 }
 
 // '0.1.0-alpha' -> 'alpha 0.1'
@@ -21,6 +21,7 @@ export function formatVersion(v) {
 }
 
 // package.json 의 version 을 로드한다(한 번만).
+// 읽지 못하면 null 을 돌려주어 호출부가 화면의 기존 표기를 유지하게 한다.
 export async function initAppVersion() {
   if (loaded) return current;
   loaded = true;
@@ -31,7 +32,7 @@ export async function initAppVersion() {
       if (data && data.version) current = String(data.version);
     }
   } catch {
-    /* 오프라인/실패 시 기본값 유지 */
+    /* 오프라인/실패 시 null 유지 */
   }
   return current;
 }
