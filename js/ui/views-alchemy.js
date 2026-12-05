@@ -20,6 +20,8 @@ import {
   failureRates,
   regionMaterialProgressText,
   elementOfRegion,
+  furnaceStones,
+  furnaceMaterial,
 } from '../systems/alchemy.js';
 
 // 연단 작업공간 안의 섹션 탭 — 한 화면에 전부 쌓지 않고 탭으로 구분한다.
@@ -179,15 +181,22 @@ function furnacePanel(state) {
     <div class="panel-body">
       <div class="alchemy-furnace-top">
         <div class="alchemy-gauges">
-        <div class="alchemy-gauge">
-          <span>화력 <b id="al-heat">${Math.round(f.heat)}</b>/100</span>${bar(f.heat, 100, 'is-heat')}
-        </div>
-        <div class="alchemy-gauge">
-          <span>과열도 <b id="al-overheat">${Math.round(f.overheat)}</b>% <small id="al-overheat-label">${f.overheat >= 100 ? '잠금' : f.overheat >= 80 ? '주의' : '안전'}</small></span>${bar(f.overheat, 100, 'is-overheat')}
-        </div>
-        <div class="alchemy-gauge">
-          <span>내구도 <b id="al-durability">${Math.round(f.durability)}</b>% <small id="al-durability-label">${f.durability < 20 ? '주의' : '양호'}</small></span>${bar(f.durability, 100, 'is-durability')}
-        </div>
+          <div class="alchemy-gauge">
+            <span>화력 <b id="al-heat">${Math.round(f.heat)}</b>/100</span>
+            <div class="alchemy-gauge-row">${bar(f.heat, 100, 'is-heat')}<button class="btn btn-sm" type="button" title="화력 보충 +10 · 화속성 재료 ${furnaceMaterial(state, 1)}개" data-action="alchemy-do" data-op="heat">+10</button></div>
+          </div>
+          <div class="alchemy-gauge">
+            <span>과열도 <b id="al-overheat">${Math.round(f.overheat)}</b>% <small id="al-overheat-label">${f.overheat >= 100 ? '잠금' : f.overheat >= 80 ? '주의' : '안전'}</small></span>
+            <div class="alchemy-gauge-row">${bar(f.overheat, 100, 'is-overheat')}<button class="btn btn-sm" type="button" title="가마 냉각 −5%p · 영석 ${fmt(furnaceStones(state, FURNACE.heat.coolCost))}" data-action="alchemy-do" data-op="cool">−5%</button></div>
+          </div>
+          <div class="alchemy-gauge">
+            <span>내구도 <b id="al-durability">${Math.round(f.durability)}</b>% <small id="al-durability-label">${f.durability < 20 ? '주의' : '양호'}</small></span>
+            <div class="alchemy-gauge-row">${bar(f.durability, 100, 'is-durability')}<button class="btn btn-sm" type="button" title="정비하기 · 토삼 ${furnaceMaterial(state, 2)}개와 영석" data-action="alchemy-do" data-op="repair">정비</button></div>
+            <div class="alchemy-gauge-actions">
+              <button class="btn btn-sm" type="button" title="정밀도 수련 +1%p · 영석 ${fmt(furnaceStones(state, FURNACE.precision.trainingStone))} · 금련 ${furnaceMaterial(state, 2)}개" data-action="alchemy-do" data-op="precision">정밀도 수련</button>
+              <button class="btn btn-sm btn-seal" type="button" data-action="alchemy-do" data-op="upgrade" ${upgrade ? '' : 'disabled'}>가마 승급${upgrade ? ` · ${fmt(furnaceStones(state, upgrade.stones))}` : ' · 최고급'}</button>
+            </div>
+          </div>
         </div>
         <div class="furnace-visual" title="${grade.name}(${grade.hanja}) · ${f.grade}급">
           <img src="${furnaceImageUrl(f.grade)}" alt="${grade.name}(${grade.hanja}) — ${f.grade}급 연단로" loading="lazy" />
@@ -198,28 +207,20 @@ function furnacePanel(state) {
         ${queueRowsHtml(state)}
       </div>
       <div class="alchemy-facts">
-        <span class="fact-label" data-tip="오행별 숙련 레벨의 합계. 단약을 만들면 해당 오행 숙련이 오르고, 레벨이 높아질수록 제작 시간·재료·실패율·영석 비용이 개선된다.">가마 숙련</span>
+        <span class="fact-label" data-tip="오행별 숙련 레벨의 합계. 단약을 만들면 해당 오행 숙련이 오르고, 레벨이 높아질수록 제작 시간·재료·성공률·영석 비용이 개선된다.">가마 숙련</span>
         <span class="fact-value"><b>${furnaceMasteryTotal(state)} / 25</b> <small>오행 합계 · 최대 25</small></span>
 
-        <span class="fact-label" data-tip="정밀도 수련으로 1%p씩 올린다. 제작 실패율에서 그만큼 빼 준다. (일반 최대 5%p, 돌파단 최대 10%p)">정밀도</span>
-        <span class="fact-value"><b>${(f.precision * 100).toFixed(0)}%</b> <small>실패율 −${(Math.min(f.precision, FURNACE.precision.commonMax) * 100).toFixed(0)}%p / 돌파 −${(Math.min(f.precision, FURNACE.precision.breakthroughMax) * 100).toFixed(0)}%p</small></span>
+        <span class="fact-label" data-tip="정밀도 수련으로 1%p씩 올린다. 제작 성공률을 그만큼 높여 준다. (일반 최대 +5%p, 돌파단 최대 +10%p)">정밀도</span>
+        <span class="fact-value"><b>${(f.precision * 100).toFixed(0)}%</b> <small>성공률 +${(Math.min(f.precision, FURNACE.precision.commonMax) * 100).toFixed(0)}%p / 돌파 +${(Math.min(f.precision, FURNACE.precision.breakthroughMax) * 100).toFixed(0)}%p</small></span>
 
-        <span class="fact-label" data-tip="가마 등급·숙련·정밀도·내구도를 모두 반영한 현재 제작 실패 확률. 제작에 등록할 때 이 값으로 확정된다.">제작 실패율</span>
-        <span class="fact-value"><b>일반 ${(rates.common * 100).toFixed(1)}%</b> · <b>돌파단 ${(rates.breakthrough * 100).toFixed(1)}%</b></span>
+        <span class="fact-label" data-tip="가마 등급·숙련·정밀도·내구도를 모두 반영한 현재 제작 성공 확률. 제작에 등록할 때 이 값으로 확정된다.">제작 성공률</span>
+        <span class="fact-value"><b>일반 ${((1 - rates.common) * 100).toFixed(1)}%</b> · <b>돌파단 ${((1 - rates.breakthrough) * 100).toFixed(1)}%</b></span>
 
         <span class="fact-label" data-tip="동시에 제작할 수 있는 단약 칸 수. 가마를 승급하면 늘어난다. 같은 단약을 추가하면 새 칸 대신 기존 제작 수량에 합쳐진다.">제작 슬롯</span>
         <span class="fact-value"><b>${status.queue} / ${status.queueSlots}칸</b></span>
       </div>
       <div class="alchemy-mastery-head">오행별 숙련 <small>해당 오행 재료로 단약을 만들면 상승 · 5레벨마다 보상</small></div>
       <div class="alchemy-element-mastery">${ELEMENT_IDS.map((el) => `<span style="--el-color:${ELEMENT_COLOR[el]}" data-tip="${el} 숙련 ${masteryLevel(state, el)}/5 · 5레벨 달성 시 칭호와 영석 5,000을 받는다.">${el} <b>${masteryLevel(state, el)}/5</b></span>`).join('')}</div>
-      <div class="btn-row alchemy-tools">
-        <button class="btn btn-sm" type="button" data-action="alchemy-do" data-op="heat">화력 보충 +10</button>
-        <button class="btn btn-sm" type="button" data-action="alchemy-do" data-op="cool">냉각 -5% (영석 ${FURNACE.heat.coolCost})</button>
-        <button class="btn btn-sm" type="button" data-action="alchemy-do" data-op="repair">정비하기</button>
-        <button class="btn btn-sm" type="button" data-action="alchemy-do" data-op="precision">정밀도 수련</button>
-        <button class="btn btn-sm btn-seal" type="button" data-action="alchemy-do" data-op="upgrade"
-          ${upgrade ? '' : 'disabled'}>가마 승급${upgrade ? ` · ${fmt(upgrade.stones)}` : ' · 최고급'}</button>
-      </div>
     </div>
   </section>`;
 }
@@ -246,7 +247,7 @@ function queueRowsHtml(state) {
       <div class="btn-row">
         ${job.ready ? `<button class="btn btn-sm ${failed ? '' : 'btn-seal'}" type="button" data-action="alchemy-claim" data-id="${job.id}">${failed ? '확인' : '수령'}</button>` : ''}
         <button class="btn btn-sm" type="button" data-action="alchemy-cancel" data-id="${job.id}">취소</button>
-        <span class="hint">등록 시 실패율 ${(job.failureRate * 100).toFixed(1)}% · 가마 ${job.furnaceGrade}급</span>
+        <span class="hint">등록 시 성공률 ${((1 - job.failureRate) * 100).toFixed(1)}% · 가마 ${job.furnaceGrade}급</span>
       </div>
     </div>`;
   }).join('');

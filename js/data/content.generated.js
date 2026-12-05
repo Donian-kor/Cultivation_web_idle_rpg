@@ -2175,7 +2175,7 @@ export const RECIPES = {
 };
 export const FURNACE = {
   "baseFailure": {
-    "common": 0.1,
+    "common": 0.2,
     "breakthrough": 0.35
   },
   "failureFloor": {
@@ -2245,7 +2245,7 @@ export const FURNACE = {
     {
       "level": 3,
       "count": 70,
-      "desc": "해당 오행 단약 실패율 -1%p"
+      "desc": "해당 오행 단약 성공률 +1%p"
     },
     {
       "level": 4,

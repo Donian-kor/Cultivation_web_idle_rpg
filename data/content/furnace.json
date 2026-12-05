@@ -1,5 +1,5 @@
 {
-  "baseFailure": { "common": 0.1, "breakthrough": 0.35 },
+  "baseFailure": { "common": 0.2, "breakthrough": 0.35 },
   "failureFloor": { "common": 0, "breakthrough": 0.1 },
   "successInternal": { "common": 0.9 },
   "greatSuccess": { "chance": 0.1, "amounts": [{ "qty": 3, "chance": 0.8 }, { "qty": 4, "chance": 0.15 }, { "qty": 5, "chance": 0.05 }] },
@@ -13,7 +13,7 @@
   "masteryLevels": [
     { "level": 1, "count": 10, "desc": "해당 오행 레시피 제작 시간 -2%" },
     { "level": 2, "count": 30, "desc": "해당 오행 재료 소모량 1% 절감(올림)" },
-    { "level": 3, "count": 70, "desc": "해당 오행 단약 실패율 -1%p" },
+    { "level": 3, "count": 70, "desc": "해당 오행 단약 성공률 +1%p" },
     { "level": 4, "count": 150, "desc": "해당 오행 레시피 영석 비용 -3%" },
     { "level": 5, "count": 300, "desc": "도감 칭호·추가 영석 보상" }
   ],

@@ -1,6 +1,6 @@
 ﻿/* 선로(仙路) 서비스워커 — 오프라인 캐시 */
 
-const VERSION = 'seonro-v62';
+const VERSION = 'seonro-v66';
 const PRECACHE = [
   './',
   './index.html',

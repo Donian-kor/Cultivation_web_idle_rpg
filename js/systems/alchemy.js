@@ -236,6 +236,21 @@ export function furnaceGradeData(state) {
   return FURNACE.grades[grade - 1];
 }
 
+// 가마 조작 소모량 — 기본값의 10배를 기준으로 등급이 오를수록 1.5배씩 더 비싸진다.
+// 1급 10배 · 2급 15배 · 3급 20배 · 4급 25배 · 5급 30배 · 6급 35배 · 7급 40배.
+export function furnaceCostScale(state) {
+  const grade = Math.min(FURNACE.grades.length, Math.max(1, Math.floor(state.alchemy?.furnace?.grade || 1)));
+  return 10 * (1 + 0.5 * (grade - 1));
+}
+
+export function furnaceStones(state, base) {
+  return Math.round(base * furnaceCostScale(state));
+}
+
+export function furnaceMaterial(state, base) {
+  return Math.max(1, Math.ceil(base * furnaceCostScale(state)));
+}
+
 export function masteryLevel(state, element) {
   const count = state.alchemy?.furnace?.mastery?.[element] || 0;
   let level = 0;
@@ -338,6 +353,8 @@ export function craftCostPreview(state, recipeId, grade = 1, quantity = 1) {
   const qiCost = Math.ceil(state.player.qi * recipe.qi);
   const rates = failureRates(state, recipe);
   const failureRate = recipe.kind === 'breakthrough' ? rates.breakthrough : rates.common;
+  // 화면에는 실패가 아니라 "성공률"로 보여준다. 판정 자체는 아래 failureRate를 그대로 쓴다.
+  const successRate = 1 - failureRate;
   const timeMs = craftTimeMs(state, quantity, modifiers);
   return {
     ok: true,
@@ -348,6 +365,7 @@ export function craftCostPreview(state, recipeId, grade = 1, quantity = 1) {
     stones,
     qiCost,
     failureRate,
+    successRate,
     timeMs,
     processes: craftProcessBreakdown(timeMs),
     modifiers,
@@ -414,7 +432,7 @@ export function startCraft(state, recipeId, grade = 1, quantity = 1) {
     result: null,
   };
   queue.push(job);
-  pushLog('cultivate', `${preview.recipe.name} ${quantity}개 제작 시작 — 영석 ${fmt(preview.stones)} · 실패율 ${(preview.failureRate * 100).toFixed(1)}%.`);
+  pushLog('cultivate', `${preview.recipe.name} ${quantity}개 제작 시작 — 영석 ${fmt(preview.stones)} · 성공률 ${(preview.successRate * 100).toFixed(1)}%.`);
   hooks.render?.();
   return { ok: true, job, preview };
 }
@@ -559,27 +577,31 @@ export function upgradeFurnace(state) {
   const next = FURNACE.grades[furnace.grade]; // grade+1의 승급 비용
   const up = next.upgrade;
   if (!up) return { ok: false, msg: '승급 정보가 없다.' };
+  const stones = furnaceStones(state, up.stones);
+  const partQty = furnaceMaterial(state, up.partQty);
+  const regionQty = furnaceMaterial(state, up.regionQty);
   if ((state.player.realm || 0) < up.realm) return { ok: false, msg: '경지가 아직 낮다.' };
   if (furnaceMasteryTotal(state) < up.mastery) return { ok: false, msg: '가마 숙련이 부족하다.' };
-  if (state.player.stones < up.stones) return { ok: false, msg: '영석이 부족하다.' };
-  if (materialCount(state, up.part) < up.partQty) return { ok: false, msg: `${MATERIALS.items[up.part].name}이 부족하다.` };
-  if (materialCount(state, up.regionMaterial) < up.regionQty) return { ok: false, msg: `${MATERIALS.items[up.regionMaterial].name}이 부족하다.` };
-  state.player.stones -= up.stones;
-  state.alchemy.materials[up.part] -= up.partQty;
-  state.alchemy.materials[up.regionMaterial] -= up.regionQty;
+  if (state.player.stones < stones) return { ok: false, msg: '영석이 부족하다.' };
+  if (materialCount(state, up.part) < partQty) return { ok: false, msg: `${MATERIALS.items[up.part].name}이 부족하다.` };
+  if (materialCount(state, up.regionMaterial) < regionQty) return { ok: false, msg: `${MATERIALS.items[up.regionMaterial].name}이 부족하다.` };
+  state.player.stones -= stones;
+  state.alchemy.materials[up.part] -= partQty;
+  state.alchemy.materials[up.regionMaterial] -= regionQty;
   furnace.grade += 1;
   furnace.overheat = 0;
   furnace.durability = 100;
-  pushLog('system', `가마 승급 — ${next.name}(${next.hanja}) ${furnace.grade}급. ${up.process} 해금.`);
+  pushLog('system', `가마 승급 — ${next.name}(${next.hanja}) ${furnace.grade}급. ${up.process} 해금. 영석 ${fmt(stones)} 소모.`);
   hooks.render?.();
   return { ok: true, grade: furnace.grade };
 }
 
 export function coolFurnace(state) {
   const furnace = state.alchemy.furnace;
+  const cost = furnaceStones(state, FURNACE.heat.coolCost);
   if (furnace.overheat <= 0) return { ok: false, msg: '이미 식어 있다.' };
-  if (state.player.stones < FURNACE.heat.coolCost) return { ok: false, msg: '영석이 부족하다.' };
-  state.player.stones -= FURNACE.heat.coolCost;
+  if (state.player.stones < cost) return { ok: false, msg: '영석이 부족하다.' };
+  state.player.stones -= cost;
   furnace.overheat = Math.max(0, furnace.overheat - FURNACE.heat.coolAmount * 100);
   hooks.render?.();
   return { ok: true };
@@ -588,9 +610,10 @@ export function coolFurnace(state) {
 export function boostHeat(state) {
   const furnace = state.alchemy.furnace;
   const material = 'hwa_01';
-  if (materialCount(state, material) < 1) return { ok: false, msg: '화속성 재료가 없다.' };
+  const qty = furnaceMaterial(state, 1);
+  if (materialCount(state, material) < qty) return { ok: false, msg: '화속성 재료가 부족하다.' };
   if (furnace.heat >= FURNACE.heat.max) return { ok: false, msg: '화력이 이미 가득하다.' };
-  state.alchemy.materials[material] -= 1;
+  state.alchemy.materials[material] -= qty;
   furnace.heat = Math.min(FURNACE.heat.max, furnace.heat + FURNACE.heat.boostCost);
   furnace.overheat = Math.min(100, furnace.overheat + 2);
   hooks.render?.();
@@ -600,11 +623,12 @@ export function boostHeat(state) {
 export function repairFurnace(state) {
   const furnace = state.alchemy.furnace;
   if (furnace.durability >= 100) return { ok: false, msg: '수리할 필요가 없다.' };
-  const stones = Math.round(50 + (100 - furnace.durability) * 3);
+  const stones = furnaceStones(state, Math.round(50 + (100 - furnace.durability) * 3));
+  const qty = furnaceMaterial(state, 2);
   if (state.player.stones < stones) return { ok: false, msg: '영석이 부족하다.' };
-  if (materialCount(state, 'to_03') < 2) return { ok: false, msg: '정비 재료(토삼)가 부족하다.' };
+  if (materialCount(state, 'to_03') < qty) return { ok: false, msg: '정비 재료(토삼)가 부족하다.' };
   state.player.stones -= stones;
-  state.alchemy.materials.to_03 -= 2;
+  state.alchemy.materials.to_03 -= qty;
   furnace.durability = 100;
   hooks.render?.();
   return { ok: true, stones };
@@ -614,10 +638,12 @@ export function trainPrecision(state) {
   const furnace = state.alchemy.furnace;
   const max = Math.max(FURNACE.precision.commonMax, FURNACE.precision.breakthroughMax);
   if (furnace.precision >= max) return { ok: false, msg: '정밀도가 이미 최대다.' };
-  if (state.player.stones < FURNACE.precision.trainingStone) return { ok: false, msg: '영석이 부족하다.' };
-  if (materialCount(state, 'geum_03') < 2) return { ok: false, msg: '정밀 부품(금련)이 부족하다.' };
-  state.player.stones -= FURNACE.precision.trainingStone;
-  state.alchemy.materials.geum_03 -= 2;
+  const stones = furnaceStones(state, FURNACE.precision.trainingStone);
+  const qty = furnaceMaterial(state, 2);
+  if (state.player.stones < stones) return { ok: false, msg: '영석이 부족하다.' };
+  if (materialCount(state, 'geum_03') < qty) return { ok: false, msg: '정밀 부품(금련)이 부족하다.' };
+  state.player.stones -= stones;
+  state.alchemy.materials.geum_03 -= qty;
   furnace.precision = Math.min(max, Math.round((furnace.precision + 0.01) * 100) / 100);
   hooks.render?.();
   return { ok: true };
@@ -634,7 +660,7 @@ export function furnaceStatus(state, recipe = null) {
   if (furnace.overheat >= 100) { status = 'overheatLock'; label = '가마가 과열되어 제작할 수 없습니다'; }
   else if (furnace.overheat >= FURNACE.heat.warnThreshold * 100) { status = 'overheatWarn'; label = '과열로 시간 단축 효과 50% 감소'; }
   else if (furnace.durability <= 0) { status = 'broken'; label = '가마가 파손되어 제작할 수 없습니다'; }
-  else if (furnace.durability < FURNACE.durability.lowThreshold * 100) { status = 'durabilityWarn'; label = '내구도 부족 · 실패율 +3%p'; }
+  else if (furnace.durability < FURNACE.durability.lowThreshold * 100) { status = 'durabilityWarn'; label = '내구도 부족 · 정비하면 성공률 +3%p'; }
   else if (queueFull) { status = 'queueFull'; label = '제작 슬롯이 가득 찼습니다'; }
   return {
     status,
@@ -649,6 +675,8 @@ export function furnaceStatus(state, recipe = null) {
     queueSlots: grade.queueSlots,
     commonFailure: rates.common,
     breakthroughFailure: rates.breakthrough,
+    commonSuccess: 1 - rates.common,
+    breakthroughSuccess: 1 - rates.breakthrough,
     canCraft: ['normal', 'overheatWarn', 'durabilityWarn'].includes(status),
   };
 }
