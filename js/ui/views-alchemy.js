@@ -116,6 +116,7 @@ function recipeRows(state) {
     const grade = recipe.kind === 'breakthrough' ? recipe.grade : selectedGrade;
     const preview = craftCostPreview(state, recipe.id, grade, 1);
     const selected = recipe.id === selectedRecipe;
+    const pillSrc = pillImage(recipe.id);
     const materials = preview.ok
       ? Object.entries(preview.materials).map(([id, qty]) => {
         const material = materialById(id);
@@ -158,7 +159,8 @@ function recipeRows(state) {
         <div class="alchemy-mats">${materials}</div>
       </div>
       <button class="pill-placeholder" type="button" data-action="alchemy-recipe" data-id="${recipe.id}" aria-label="${recipe.name} 선택">
-        <span class="visually-hidden">이미지 자리</span>
+        <span class="pill-glyph" aria-hidden="true"${pillSrc ? ' hidden' : ''}>丹</span>
+        ${pillSrc ? `<img src="${pillSrc}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()" />` : ''}
       </button>
     </div>`;
   }).join('');

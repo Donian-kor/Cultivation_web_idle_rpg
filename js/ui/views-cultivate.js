@@ -2,7 +2,7 @@
 
 import { computeStats, spiritNeedFor } from '../core/state.js';
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
-import { REGIONS, BOSS_TRAITS, regionById } from '../data/regions.js';
+import { REGIONS, BOSS_TRAITS, regionById, monsterStarOf } from '../data/regions.js';
 import { GONGFA, SPELLS } from '../data/techniques.js';
 import { RECIPES } from '../data/content.generated.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
@@ -215,11 +215,9 @@ export function updateCultivate(state) {
 }
 
 /* 전투 */
-// 경지마다 지역 3개·몬스터 12마리 → 경지명 + 경지 내 1성~12성을 표시한다
+// 경지마다 지역 3개·몬스터 12마리 → 경지명 + 소경계(1성~12성)를 표시한다.
 function enemyStarLabel(enemy, region) {
-  const group = region ? region.index % 3 : 0; // 경지 안 지역 순서(0~2)
-  const idx = enemy.isBoss ? 3 : (enemy.index || 0); // 보스는 네 번째
-  const star = group * 4 + idx + 1; // 1성~12성
+  const star = monsterStarOf(region, enemy);
   const realm = region ? (region.requireRealm ?? Math.floor(region.index / 3)) : 0;
   const realmName = (REALMS[realm] || REALMS[0]).name; // 경지명
   return `${realmName} ${star}성`;
