@@ -364,7 +364,13 @@ export function startCraft(state, recipeId, grade = 1, quantity = 1) {
   if (furnace.durability <= 0) return { ok: false, msg: '가마가 파손되어 제작할 수 없다.' };
   if (furnace.heat <= 0) return { ok: false, msg: '화력이 없다. 화력을 보충해야 한다.' };
   const queue = state.alchemy.craftQueue;
-  if (queue.length >= gradeData.queueSlots) return { ok: false, msg: '제작 슬롯이 가득 찼다.' };
+  const normalizedGrade = Number(grade);
+  // 같은 단약·같은 등급이 이미 제작 중이면 새 큐를 만들지 않고 수량을 합친다.
+  const mergeTarget = queue.find((job) => !job.ready && job.recipeId === recipeId && job.grade === normalizedGrade);
+  if (mergeTarget && mergeTarget.quantity + quantity > 1000) {
+    return { ok: false, msg: '한 제작에 담을 수 있는 수량을 넘었다.' };
+  }
+  if (!mergeTarget && queue.length >= gradeData.queueSlots) return { ok: false, msg: '제작 슬롯이 가득 찼다.' };
   if (state.player.stones < preview.stones) return { ok: false, msg: '영석이 부족하다.' };
   if (state.player.qi < preview.qiCost) return { ok: false, msg: '영력이 부족하다.' };
   for (const [id, amount] of Object.entries(preview.materials)) {
@@ -382,6 +388,15 @@ export function startCraft(state, recipeId, grade = 1, quantity = 1) {
   furnace.durability = Math.max(0, furnace.durability - FURNACE.durability.craftCost * 100);
 
   const now = Date.now();
+  if (mergeTarget) {
+    mergeTarget.quantity += quantity;
+    mergeTarget.finishAt += preview.timeMs;
+    mergeTarget.stones += preview.stones;
+    mergeTarget.qiSpent += preview.qiCost;
+    pushLog('cultivate', `${preview.recipe.name} ${quantity}개를 기존 제작에 추가 — 총 ${mergeTarget.quantity}개.`);
+    hooks.render?.();
+    return { ok: true, job: mergeTarget, preview, merged: true };
+  }
   const job = {
     id: nextUid(),
     recipeId,
