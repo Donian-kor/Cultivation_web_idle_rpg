@@ -22,7 +22,7 @@ test('세이브 불러오기 — 기술서 인스턴스가 살아남고 법보 �
       { uid: 'a4', type: 'artifact', slot: 'jade', rarity: 2, tier: 1, level: 1, name: '청옥패', hanja: '靑玉佩', stats: {}, enhance: 0 },
     ],
     codex: { artifacts: { 'bogus:key': 5 } },
-    alchemy: { shop: { stock: { 'gongfa:yuyun': 1, 'bogus': 2 }, cooldownUntil: { 'spell:pokyeol': 12345 }, stockDate: '2026-01-01' } },
+    alchemy: { shop: { stock: { 'gongfa:yuyun:1': 1, 'bogus': 2 }, cooldownUntil: { 'spell:pokyeol:4': 12345 }, stockDate: '2026-01-01' } },
   };
   const state = importSave(JSON.stringify(base));
 
@@ -39,10 +39,10 @@ test('세이브 불러오기 — 기술서 인스턴스가 살아남고 법보 �
   assert.equal(state.codex.artifacts['jade:靑玉佩'], 1);
   assert.equal(state.codex.artifacts['bogus:key'], undefined);
 
-  // 상점 키 — 기술서 재고 키가 인정되고, 모르는 키는 생성되지 않는다
-  assert.equal(state.alchemy.shop.stock['gongfa:yuyun'], 1);
+  // 상점 키 — 기술+단 단위 재고 키가 인정되고, 모르는 키는 생성되지 않는다
+  assert.equal(state.alchemy.shop.stock['gongfa:yuyun:1'], 1);
   assert.equal(state.alchemy.shop.stock['bogus'], undefined);
-  assert.equal(state.alchemy.shop.cooldownUntil['spell:pokyeol'], 12345);
+  assert.equal(state.alchemy.shop.cooldownUntil['spell:pokyeol:4'], 12345);
 });
 
 test('법보 도감 키는 실제 부위×한자명 조합 전부를 담는다', () => {

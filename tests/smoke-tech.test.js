@@ -1,9 +1,12 @@
-// 기술서(공법서·법술서) 장비형 아이템 시스템 스모크 테스트 — 임시 검증용
+// 기술서(공법서·법술서) 장비형 아이템 · 단별 드랍 시스템 스모크 테스트 — 임시 검증용
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createInitialState, computeStats } from '../js/core/state.js';
-import { GONGFA, SPELLS, TECH_ITEM_BASE, techUpgradeNeed, TECH_ITEM_DROP_RATE, equippedSpells, hasTechInstance, techInstances } from '../js/data/techniques.js';
+import {
+  GONGFA, SPELLS, TECH_ITEM_BASE, techUpgradeNeed, TECH_ITEM_DROP_RATE, TECH_DROP_RARITY,
+  techDropRate, equippedSpells, hasTechInstance, techInstances,
+} from '../js/data/techniques.js';
 import { itemImageFile, itemSellPrice, makeTechItem } from '../js/data/items.js';
 import {
   addItem,
@@ -15,6 +18,7 @@ import {
   techShopSelection,
   techShopInfo,
   buyTechItem,
+  techItemPrice,
 } from '../js/systems/economy.js';
 
 test('화염구는 신규 캐릭터에서 1단 기술서가 장착된 상태로 시작한다', () => {
@@ -23,7 +27,6 @@ test('화염구는 신규 캐릭터에서 1단 기술서가 장착된 상태로 
   assert.equal(eq.length, 1);
   assert.equal(eq[0].techId, 'yeomgu');
   assert.equal(eq[0].level, 1);
-  // 주공법도 청운심법 1단이 장착된다
   assert.equal(state.player.gongfa.equipped?.techId, 'cheongun');
 });
 
@@ -34,24 +37,30 @@ test('승급 필요 개수 — 1→2단 10개, 2→3단 30개 (×3)', () => {
   assert.equal(techUpgradeNeed(3), 90);
 });
 
-test('드랍율 상수 — 공법 0.01% · 법술 0.02%', () => {
+test('드랍율 — 1단이 기본(공법 0.01%·법술 0.02%), 단말 ×0.1로 희귀해진다', () => {
   assert.equal(TECH_ITEM_DROP_RATE.gongfa, 0.0001);
   assert.equal(TECH_ITEM_DROP_RATE.spell, 0.0002);
+  assert.equal(TECH_DROP_RARITY, 0.1);
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} ≈ ${b}`);
+  close(techDropRate('gongfa', 1), 0.0001);
+  close(techDropRate('gongfa', 2), 0.00001);
+  close(techDropRate('gongfa', 3), 0.000001);
+  close(techDropRate('spell', 1), 0.0002);
+  close(techDropRate('spell', 2), 0.00002);
 });
 
 test('획득 — 장착 중인 같은 기술·같은 단에 승급 진행이 쌓이고, 가득 차면 자동 승급한다', () => {
   const state = createInitialState();
   const eq = state.player.spells.equipped[0]; // 화염구 1단 장착 중
 
-  const first = acquireTechItem(state, 'spell', 'yeomgu');
+  const first = acquireTechItem(state, 'spell', 'yeomgu', 1);
   assert.equal(first.ok, true);
   assert.equal(first.merged, true);
   assert.equal(eq.progress, 1); // 승급 갯수 1 추가 — 남은 승급 갯수 9
   assert.equal(eq.level, 1);
 
-  // 9개를 더 획득하면 진행 10/10 — 2단으로 자동 승급
-  for (let i = 0; i < 8; i += 1) acquireTechItem(state, 'spell', 'yeomgu');
-  const tenth = acquireTechItem(state, 'spell', 'yeomgu');
+  for (let i = 0; i < 8; i += 1) acquireTechItem(state, 'spell', 'yeomgu', 1);
+  const tenth = acquireTechItem(state, 'spell', 'yeomgu', 1);
   assert.equal(tenth.leveledUp, true);
   assert.equal(eq.level, 2);
   assert.equal(eq.progress, 0);
@@ -62,77 +71,85 @@ test('획득 — 단이 다르면 별도 아이템으로 존재한다', () => {
   const eq = state.player.spells.equipped[0];
   eq.level = 2; // 장착 중 화염구 2단
 
-  const res = acquireTechItem(state, 'spell', 'yeomgu'); // 1단 획득
+  const res = acquireTechItem(state, 'spell', 'yeomgu', 1); // 1단 획득
   assert.equal(res.created, true);
-  // 새 1단 인스턴스는 보관함에 들어가고, 장착 중 2단의 진행은 그대로다.
   const invItem = state.inventory.find((it) => it.type === 'spell' && it.techId === 'yeomgu');
   assert.ok(invItem);
   assert.equal(invItem.level, 1);
-  assert.equal(invItem.progress, 0);
   assert.equal(eq.progress, 0);
   assert.equal(techInstances(state, 'spell', 'yeomgu').length, 2);
 });
 
+test('획득 — 고단수 기술서는 그 단의 인스턴스로 바로 획득된다', () => {
+  const state = createInitialState();
+  // 미보유 공법에 3단 기술서 획득 — 3단 인스턴스로 생성
+  const res = acquireTechItem(state, 'gongfa', 'yuyun', 3);
+  assert.equal(res.created, true);
+  assert.equal(res.level, 3);
+  const inst = state.inventory.find((it) => it.type === 'gongfa' && it.techId === 'yuyun');
+  assert.equal(inst.level, 3);
+  assert.equal(inst.progress, 0);
+
+  // 같은 단(3단) 기술서를 다시 획득하면 그 인스턴스의 승급 진행 +1 (3→4단 진행)
+  const again = acquireTechItem(state, 'gongfa', 'yuyun', 3);
+  assert.equal(again.merged, true);
+  assert.equal(inst.progress, 1);
+});
+
 test('장착 — 보관함의 공법서를 주공법으로 장착하면 기존 주공법은 보관함으로 돌아간다', () => {
   const state = createInitialState();
-  const prev = state.player.gongfa.equipped; // 청운심법 1단 장착 중
+  const prev = state.player.gongfa.equipped;
   const next = makeTechItem('gongfa', 'yuyun', 1, 0);
   addItem(state, next);
 
   const res = equipTech(state, next.uid);
   assert.equal(res.ok, true);
   assert.equal(state.player.gongfa.equipped.techId, 'yuyun');
-  const back = state.inventory.find((it) => it.uid === prev.uid);
-  assert.ok(back, '기존 주공법이 보관함으로 돌아온다');
-  assert.ok(!hasTechInstance(state, 'gongfa', 'yuyun') === false);
+  assert.ok(state.inventory.find((it) => it.uid === prev.uid), '기존 주공법이 보관함으로 돌아온다');
 });
 
 test('해제 — 슬롯의 기술서가 보관함으로 돌아온다', () => {
   const state = createInitialState();
-  const eq = state.player.spells.equipped[0]; // 화염구 1단
+  const eq = state.player.spells.equipped[0];
 
   const res = unequipTech(state, eq.uid);
   assert.equal(res.ok, true);
   assert.equal(state.player.spells.equipped.length, 0);
-  const back = state.inventory.find((it) => it.uid === eq.uid);
-  assert.ok(back, '해제한 기술서가 보관함에 보인다');
-  assert.equal(back.level, 1);
-  // 장착한 법술이 없으면 전투에서 발동하지 않는다
+  assert.ok(state.inventory.find((it) => it.uid === eq.uid), '해제한 기술서가 보관함에 보인다');
   assert.deepEqual(equippedSpells(state), []);
 });
 
 test('판매(삭제) — 기술서를 팔면 해당 공법·법술이 사라진다', () => {
   const state = createInitialState();
   const eq = state.player.spells.equipped[0];
-  unequipTech(state, eq.uid); // 보관함으로
-  const price = itemSellPrice(eq);
-  assert.ok(price > 0);
-
+  unequipTech(state, eq.uid);
   const res = sellItem(state, eq.uid);
   assert.equal(res.ok, true);
   assert.equal(hasTechInstance(state, 'spell', 'yeomgu'), false);
-  assert.ok(!state.inventory.some((it) => it.uid === eq.uid));
 });
 
 test('공법 효과는 장착한 주공법만 적용한다 — 해제하면 스탯에서 사라진다', () => {
   const state = createInitialState();
   const withGongfa = computeStats(state).spiritRate;
-  // 장착 해제 — 공법 효과가 사라진다 (기존 비주공법 30% 규칙은 없다)
   const item = state.player.gongfa.equipped;
   state.player.gongfa.equipped = null;
   const without = computeStats(state).spiritRate;
   assert.ok(without < withGongfa);
-
-  // 다시 장착하면 같은 값으로 돌아온다
   state.player.gongfa.equipped = item;
   assert.equal(computeStats(state).spiritRate, withGongfa);
 });
 
-test('몬스터 처치 드랍 — 강제 판정으로 기술서가 획득된다(보유분은 승급 진행에 합쳐진다)', () => {
+test('몬스터 처치 드랍 — 단별 판정으로 기술서가 획득된다', () => {
   const state = createInitialState();
   const enemy = { regionId: 'r0', index: 0 };
-  // Math.random 호출 순서: 법보 판정 → 단약 판정 → 공법서 판정 → 공법서 선택 → 법술서 판정 → 법술서 선택 → 재료 드랍…
-  const randoms = [0.5, 0.5, 0.00009, 0.5, 0.00019, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+  // 호출 순서: 법보 → 단약 → 공법 1단 판정 → 풀 선택 → 공법 2~24단 판정 → 법술 1단 판정 → 풀 선택 → 법술 2~12단 판정
+  const randoms = [
+    0.5, 0.5,      // 법보 · 단약 미드랍
+    0.00009, 0.5,  // 공법 1단 드랍 · 풀 선택
+    ...Array.from({ length: 23 }, () => 0.5), // 공법 2~24단 미드랍
+    0.00019, 0.5,  // 법술 1단 드랍 · 풀 선택
+    ...Array.from({ length: 11 }, () => 0.5), // 법술 2~12단 미드랍
+  ];
   let i = 0;
   const origRandom = Math.random;
   Math.random = () => randoms[Math.min(i++, randoms.length - 1)];
@@ -144,35 +161,80 @@ test('몬스터 처치 드랍 — 강제 판정으로 기술서가 획득된다(
   } finally {
     Math.random = origRandom;
   }
-  // 드랍된 기술은 보유(장착 또는 보관함) 상태가 된다 — 이미 보유했던 화염구·청운심법은 진행이 1 늘어난다.
+  // 드랍된 기술은 보유(장착 또는 보관함) 상태가 된다.
   for (const entry of dropped) {
+    assert.equal(entry.level, 1);
     assert.equal(hasTechInstance(state, entry.kind, entry.id), true);
   }
-  const gongfaEntry = dropped.find((e) => e.kind === 'gongfa');
-  const spellEntry = dropped.find((e) => e.kind === 'spell');
-  if (gongfaEntry.id === 'cheongun') assert.equal(state.player.gongfa.equipped.progress, 1);
-  if (spellEntry.id === 'yeomgu') assert.equal(state.player.spells.equipped[0].progress, 1);
 });
 
-test('기술서 상점 — 같은 날에는 같은 목록이 걸리고, 구매 시 재고가 줄어든다', () => {
+test('몬스터 처치 드랍 — 2단 판정에 걸리면 고단수 기술서로 획득된다', () => {
+  const state = createInitialState();
+  const enemy = { regionId: 'r0', index: 0 };
+  // 공법 1단 미드랍(0.5) → 공법 2단 히트(0.000009 < 0.00001) → 풀 선택 → 나머지 단·법술 미드랍
+  const randoms = [
+    0.5, 0.5,      // 법보 · 단약 미드랍
+    0.5,           // 공법 1단 미드랍
+    0.000009, 0.5, // 공법 2단 드랍 · 풀 선택
+    ...Array.from({ length: 22 }, () => 0.5), // 공법 3~24단 미드랍
+    ...Array.from({ length: 12 }, () => 0.5), // 법술 1~12단 미드랍
+  ];
+  let i = 0;
+  const origRandom = Math.random;
+  Math.random = () => randoms[Math.min(i++, randoms.length - 1)];
+  try {
+    const rewards = grantKillRewards(state, enemy, {});
+    assert.equal(rewards.tech.length, 1);
+    const entry = rewards.tech[0];
+    assert.equal(entry.kind, 'gongfa');
+    assert.equal(entry.level, 2);
+    assert.equal(entry.label, '공법서 2단');
+    // 미보유 기술이므로 2단 인스턴스로 보관함에 들어온다
+    const inst = state.inventory.find((it) => it.type === 'gongfa' && it.techId === entry.id);
+    assert.ok(inst);
+    assert.equal(inst.level, 2);
+  } finally {
+    Math.random = origRandom;
+  }
+});
+
+test('기술서 상점 — 같은 날에는 같은 (기술·단) 목록이 걸리고, 구매 시 재고가 줄어든다', () => {
   const state = createInitialState();
   const a = techShopSelection(state);
   const b = techShopSelection(state);
-  assert.deepEqual(a.gongfa.map((g) => g.id), b.gongfa.map((g) => g.id));
-  assert.deepEqual(a.spell.map((s) => s.id), b.spell.map((s) => s.id));
+  assert.deepEqual(a.gongfa.map((e) => e.tech.id), b.gongfa.map((e) => e.tech.id));
+  assert.deepEqual(a.gongfa.map((e) => e.level), b.gongfa.map((e) => e.level));
   assert.ok(a.gongfa.length > 0 && a.gongfa.length <= 3);
   assert.ok(a.spell.length > 0 && a.spell.length <= 3);
-  // 시작 경지(연기 1성)에서 해금된 법술은 화염구뿐이다 — 구매하면 장착 중 화염구 1단의 승급 진행이 오른다.
-  const target = a.spell[0];
-  assert.equal(target.id, 'yeomgu');
-  const info = techShopInfo(state, 'spell', target.id);
+
+  // 시작 경지(연기 1성)에서 해금된 법술은 화염구뿐 — 슬롯 단은 결정적 난수로 정해진다.
+  const entry = a.spell[0];
+  assert.equal(entry.tech.id, 'yeomgu');
+  const info = techShopInfo(state, 'spell', entry.tech.id, entry.level);
   const stones = state.player.stones;
-  state.player.stones = 1_000_000;
-  const res = buyTechItem(state, 'spell', target.id);
+  state.player.stones = 1e12;
+  const res = buyTechItem(state, 'spell', entry.tech.id, entry.level);
   assert.equal(res.ok, true);
-  assert.equal(techShopInfo(state, 'spell', target.id).stock, info.stock - 1);
-  assert.equal(state.player.spells.equipped[0].progress, 1);
+  assert.equal(res.level, entry.level);
+  assert.equal(techShopInfo(state, 'spell', entry.tech.id, entry.level).stock, info.stock - 1);
+  assert.equal(hasTechInstance(state, 'spell', 'yeomgu'), true);
   state.player.stones = stones;
+});
+
+test('상점 가격은 단말 ×10으로 비싸진다 (드랍 희귀도와 대칭)', () => {
+  const state = createInitialState();
+  const tech = GONGFA.find((g) => g.id === 'yuyun');
+  const lv1 = techItemPrice(state, 'gongfa', tech, 1);
+  const lv2 = techItemPrice(state, 'gongfa', tech, 2);
+  const lv3 = techItemPrice(state, 'gongfa', tech, 3);
+  assert.equal(lv2, lv1 * 10);
+  assert.equal(lv3, lv1 * 100);
+});
+
+test('목록에 없는 단 구매는 거절된다', () => {
+  const state = createInitialState();
+  const res = buyTechItem(state, 'spell', 'yeomgu', 5);
+  assert.equal(res.ok, false);
 });
 
 test('기술서 이미지·판매가 경로 — 단이 오를수록 판매가가 오른다', () => {

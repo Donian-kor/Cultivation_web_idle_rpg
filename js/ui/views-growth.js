@@ -364,13 +364,14 @@ function artifactDetailHtml(state) {
 
 /* ── 상점 ────────────────────────────────────────── */
 
-// 기술서 상점 행 — 하루 무작위로 걸린 종만 판매한다. 구매한 기술서는 보관함(또는 같은 단 인스턴스의 승급 진행)으로.
+// 기술서 상점 행 — 하루 무작위로 걸린 (기술 · 단) 조합만 판매한다.
+// 단은 대부분 1단이고 낮은 확률로 높은 단이 걸리며, 가격은 단말 ×(1/희귀도)로 비싸진다.
 function techShopRows(state, kind) {
-  const list = techShopSelection(state)[kind] || [];
+  const entries = techShopSelection(state)[kind] || [];
   const kindName = kind === 'gongfa' ? '공법' : '법술';
-  if (!list.length) return `<p class="hint">오늘은 걸린 ${kindName}서가 없다.</p>`;
-  return list.map((tech) => {
-    const info = techShopInfo(state, kind, tech.id);
+  if (!entries.length) return `<p class="hint">오늘은 걸린 ${kindName}서가 없다.</p>`;
+  return entries.map(({ tech, level }) => {
+    const info = techShopInfo(state, kind, tech.id, level);
     const instances = techInstances(state, kind, tech.id);
     const best = instances.reduce((m, it) => Math.max(m, it.level || 0), 0);
     const disabled = state.player.stones < info.price || info.stock < 1 || info.cooldown > 0;
@@ -378,11 +379,12 @@ function techShopRows(state, kind) {
       <div style="flex:1 1 auto;min-width:0">
         <div class="tech-name">
           <span class="nm" style="font-size:13px">${tech.name}서</span><span class="hj">${tech.hanja}</span>
+          ${level > 1 ? `<span class="chip is-cinnabar">${level}단</span>` : ''}
           ${best > 0 ? `<span class="chip is-jade">보유 ${best}단${instances.length > 1 ? ` · ${instances.length}개` : ''}</span>` : '<span class="chip">미보유</span>'}
         </div>
         <p class="hint" style="margin-top:2px">${tech.desc} · 재고 ${info.stock}/${TECH_SHOP_DAILY_STOCK}${info.cooldown ? ` · ${info.cooldown}초 후` : ''}</p>
       </div>
-      <button class="btn btn-sm" type="button" data-action="buy-tech" data-kind="${kind}" data-id="${tech.id}" ${disabled ? 'disabled' : ''}>
+      <button class="btn btn-sm" type="button" data-action="buy-tech" data-kind="${kind}" data-id="${tech.id}" data-level="${level}" ${disabled ? 'disabled' : ''}>
         구매 <span class="cost">${fmt(info.price)}</span>
       </button>
     </div>`;

@@ -786,10 +786,11 @@ function handleAction(action, target) {
 
     case 'buy-tech': {
       const kind = target.dataset.kind;
+      const level = Number(target.dataset.level) || 1;
       const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === target.dataset.id);
-      const res = buyTechItem(state, kind, target.dataset.id);
+      const res = buyTechItem(state, kind, target.dataset.id, level);
       if (!res.ok) toast(res.msg, 'warn');
-      else toast(`${tech?.name || ''}서 구매 — 영석 ${fmt(res.price)}`, 'good');
+      else toast(`${tech?.name || ''}서${level > 1 ? ` ${level}단` : ''} 구매 — 영석 ${fmt(res.price)}`, 'good');
       renderActiveView();
       refreshStats();
       break;

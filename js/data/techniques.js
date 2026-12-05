@@ -13,10 +13,18 @@ export const SPELL_EQUIP_MAX = 6;
 // 공법·법술은 상점 구매 또는 몬스터 드랍으로 얻는 「기술서」 아이템으로 습득한다.
 // 같은 기술서를 모아 단을 승급한다 — 1→2단 10개, 2→3단 30개, 이후 ×3씩 늘어난다.
 // 드랍율은 몬스터 종류와 무관하게 매 처치마다 한 번씩 판정한다.
-// 수치(드랍율·승급 곡선·상점 설정)는 data/content/techitems.json 에서 관리한다. (JSON 편집 후 `npm run gen:content` 실행.)
+// 수치(드랍율·희귀도·승급 곡선·상점 설정)는 data/content/techitems.json 에서 관리한다. (JSON 편집 후 `npm run gen:content` 실행.)
 export const TECH_ITEM_DROP_RATE = TECH_ITEM_SETTINGS.dropRate;
+// 단별 희귀도 — 1단이 기본 드랍율이고, 단이 오를수록 ×dropRarity로 희귀해진다 (0.1 → 2단 1/10).
+export const TECH_DROP_RARITY = TECH_ITEM_SETTINGS.dropRarity ?? 0.1;
 export const TECH_ITEM_BASE = TECH_ITEM_SETTINGS.upgrade.base;     // 1단 → 2단에 필요한 개수
 export const TECH_ITEM_GROWTH = TECH_ITEM_SETTINGS.upgrade.growth; // 단이 오를수록 ×3 — 10, 30, 90, 270…
+
+// 단별 기술서 드랍율 — 1단 0.01%(공법)/0.02%(법술) 시작, 2단부터 단말 ×dropRarity.
+export function techDropRate(kind, level = 1) {
+  const base = TECH_ITEM_DROP_RATE[kind] || 0;
+  return base * Math.pow(TECH_DROP_RARITY, Math.max(0, (Math.floor(level) || 1) - 1));
+}
 
 export function techUpgradeNeed(level) {
   // level은 현재 단(1 이상). 1단→2단은 TECH_ITEM_BASE개, 이후 배수로 늘어난다.

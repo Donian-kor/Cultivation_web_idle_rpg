@@ -389,10 +389,10 @@ function sanitizeState(parsed) {
   yakjeon.lastTickAt = finiteNumber(yakjeon.lastTickAt, Date.now());
   yakjeon.progress = finiteNumber(yakjeon.progress, 0, 0, 1);
   const pillIds = Object.keys(PILL_DATA);
-  // 기술서 상점 재고도 같은 상점 칸에 기록된다 — gongfa:<id> / spell:<id> 키를 함께 인정한다.
+  // 기술서 상점 재고도 같은 상점 칸에 기록된다 — gongfa:<id>:<단> / spell:<id>:<단> 키를 함께 인정한다.
   const techShopKeys = [
-    ...GONGFA.map((tech) => `gongfa:${tech.id}`),
-    ...SPELLS.map((tech) => `spell:${tech.id}`),
+    ...GONGFA.flatMap((tech) => Array.from({ length: tech.maxLevel ?? 1 }, (_, i) => `gongfa:${tech.id}:${i + 1}`)),
+    ...SPELLS.flatMap((tech) => Array.from({ length: SPELL_MAX_LEVEL }, (_, i) => `spell:${tech.id}:${i + 1}`)),
   ];
   const shopKeys = [...pillIds, ...techShopKeys];
   alchemy.shop.stock = sanitizeNumberMap(alchemy.shop.stock, shopKeys);

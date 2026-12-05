@@ -68,7 +68,7 @@ const REASONS = {
   },
 
   'buy-tech': (el, s) => {
-    const info = techShopInfo(s, el.dataset.kind, el.dataset.id);
+    const info = techShopInfo(s, el.dataset.kind, el.dataset.id, Number(el.dataset.level) || 1);
     if (info.cooldown > 0) return `구매 쿨다운 — ${info.cooldown}초 후 다시 살 수 있다.`;
     if (info.stock < 1) return '오늘의 재고가 떨어졌다 — 날마다 새로 채워진다.';
     return s.player.stones < info.price ? need(s.player.stones, info.price, '영석') : null;
