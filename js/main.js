@@ -53,6 +53,8 @@ import {
   materialById,
   regionMaterialProgressText,
   recipeById,
+  furnaceStones,
+  furnaceMaterial,
 } from './systems/alchemy.js';
 import {
   setAlchemyTab,
@@ -1000,7 +1002,7 @@ function handleAction(action, target) {
       const res = startCraft(state, id, grade, qty);
       if (!res.ok) toast(res.msg, 'warn');
       else if (res.merged) toast(`${recipe.name} ${qty}개를 기존 제작에 추가 · 총 ${res.job.quantity}개`, 'good');
-      else toast(`${recipe.name} ${qty}개 제작 등록 · ${(res.preview.failureRate * 100).toFixed(1)}% 실패율`, 'good');
+      else toast(`${recipe.name} ${qty}개 제작 등록 · ${(res.preview.successRate * 100).toFixed(1)}% 성공률`, 'good');
       renderActiveView();
       break;
     }
@@ -1051,10 +1053,10 @@ function handleAction(action, target) {
       const op = target.dataset.op;
       const status = furnaceStatus(state);
       const descriptions = {
-        heat: `화력 ${Math.round(status.heat)} → +10 · 과열도 +2%p (화속성 재료 1개)`,
-        cool: `과열도 ${Math.round(status.overheat)}% → -5%p · 영석 ${FURNACE.heat.coolCost} 소모`,
-        repair: `내구도 ${Math.round(status.durability)}% → 100% · 토삼 2개와 영석 소모`,
-        precision: `정밀도 ${(status.precision * 100).toFixed(0)}% → +1%p · 영석 ${FURNACE.precision.trainingStone} · 금련 2개`,
+        heat: `화력 ${Math.round(status.heat)} → +10 · 과열도 +2%p (화속성 재료 ${furnaceMaterial(state, 1)}개)`,
+        cool: `과열도 ${Math.round(status.overheat)}% → -5%p · 영석 ${fmt(furnaceStones(state, FURNACE.heat.coolCost))} 소모`,
+        repair: `내구도 ${Math.round(status.durability)}% → 100% · 토삼 ${furnaceMaterial(state, 2)}개와 영석 소모`,
+        precision: `정밀도 ${(status.precision * 100).toFixed(0)}% → 성공률 +1%p · 영석 ${fmt(furnaceStones(state, FURNACE.precision.trainingStone))} · 금련 ${furnaceMaterial(state, 2)}개`,
         upgrade: '영석·가마 부품·지역 특수재료를 소모하고 가마를 승급한다. 과열도 0% · 내구도 100%로 정비된다.',
       };
       const labels = { heat: '화력 보충', cool: '가마 냉각', repair: '가마 정비', precision: '정밀도 수련', upgrade: '가마 승급' };
@@ -1065,11 +1067,14 @@ function handleAction(action, target) {
         const up = next?.upgrade;
         if (up) {
           const mark = (ok) => (ok ? '✅' : '❌');
+          const stones = furnaceStones(state, up.stones);
+          const partQty = furnaceMaterial(state, up.partQty);
+          const regionQty = furnaceMaterial(state, up.regionQty);
           body = `<div class="breakthrough-check">
             <div>목표 — ${next.name}(${next.hanja}) ${cur + 1}급 · 해금: ${up.process}</div>
-            <div>${mark(state.player.stones >= up.stones)} 영석 ${fmt(state.player.stones)} / ${fmt(up.stones)}</div>
-            <div>${mark(materialCount(state, up.part) >= up.partQty)} ${materialById(up.part)?.name || up.part} ${materialCount(state, up.part)} / ${up.partQty}</div>
-            <div>${mark(materialCount(state, up.regionMaterial) >= up.regionQty)} ${materialById(up.regionMaterial)?.name || up.regionMaterial} ${materialCount(state, up.regionMaterial)} / ${up.regionQty}</div>
+            <div>${mark(state.player.stones >= stones)} 영석 ${fmt(state.player.stones)} / ${fmt(stones)}</div>
+            <div>${mark(materialCount(state, up.part) >= partQty)} ${materialById(up.part)?.name || up.part} ${materialCount(state, up.part)} / ${partQty}</div>
+            <div>${mark(materialCount(state, up.regionMaterial) >= regionQty)} ${materialById(up.regionMaterial)?.name || up.regionMaterial} ${materialCount(state, up.regionMaterial)} / ${regionQty}</div>
             <div>${mark(state.player.realm >= up.realm)} ${realmLabel(up.realm).name} 경지 이상 (현재 ${realmLabel(state.player.realm).name})</div>
             <div>${mark(furnaceMasteryTotal(state) >= up.mastery)} 가마 숙련 ${furnaceMasteryTotal(state)} / ${up.mastery}</div>
           </div>

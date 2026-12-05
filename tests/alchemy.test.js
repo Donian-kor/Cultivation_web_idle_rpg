@@ -32,6 +32,10 @@ import {
   breakthroughRequirement,
   pityRemaining,
   trainPrecision,
+  furnaceCostScale,
+  furnaceStones,
+  furnaceMaterial,
+  coolFurnace,
 } from '../js/systems/alchemy.js';
 import { breakthroughInfo, doBreakthrough } from '../js/systems/progression.js';
 import { spiritNeed, breakthroughStoneCost } from '../js/core/state.js';
@@ -124,10 +128,10 @@ test('SAVE 4→5 마이그레이션은 기존 재료를 이관하고 멱등하�
   assert.equal(twice.alchemy.pills.yeonmyeong, 1);
 });
 
-test('일반 단약 판정 확률 합은 100%이고 기대 생산량은 1.1025개다', () => {
+test('일반 단약 판정 확률 합은 100%이고 기대 생산량은 0.98개다', () => {
   const internal = FURNACE.greatSuccess.amounts.reduce((sum, entry) => sum + entry.chance * entry.qty, 0);
-  const expected = 0.1 * 0 + 0.9 * (FURNACE.successInternal.common * 1 + FURNACE.greatSuccess.chance * internal);
-  assert.ok(Math.abs(expected - 1.1025) < 1e-12);
+  const expected = 0.2 * 0 + 0.8 * (FURNACE.successInternal.common * 1 + FURNACE.greatSuccess.chance * internal);
+  assert.ok(Math.abs(expected - 0.98) < 1e-12);
   const chanceSum = FURNACE.greatSuccess.amounts.reduce((sum, entry) => sum + entry.chance, 0);
   assert.ok(Math.abs(chanceSum - 1) < 1e-12);
   const processSum = FURNACE.processes.reduce((sum, p) => sum + p.ratio, 0);
@@ -152,6 +156,7 @@ test('제작 등록 시 자원을 선차감하고 판정률을 확정 저장한�
   assert.equal(preview.ok, true);
   assert.equal(preview.stones, 90);
   assert.equal(preview.qiCost, 100);
+  assert.ok(Math.abs(preview.successRate + preview.failureRate - 1) < 1e-12); // 화면용 성공률과 판정용 실패율은 합이 1
   assert.equal(Math.abs(preview.timeMs - 3000) < 500, true); // 화력 보정으로 약간 단축
 
   const res = startCraft(state, 'eumchuk', 1, 1);
@@ -199,21 +204,22 @@ test('가마 등급·정밀도 보정의 하한은 일반 0%, 돌파단 10%다',
   initLog(state);
   const recipe = recipeById('eumchuk');
   const pill = recipeById('foundation_pill');
-  assert.equal(failureRates(state, recipe).common, 0.1);
+  assert.equal(failureRates(state, recipe).common, 0.2);
   assert.equal(failureRates(state, pill).breakthrough, 0.35);
+  assert.equal(FURNACE.baseFailure.common, 0.2); // 일반 기본 성공률 80%
   assert.equal(FURNACE.precision.commonMax, 0.05);
   assert.equal(FURNACE.precision.breakthroughMax, 0.1);
   // 정밀도는 1%p씩 최대 10%까지 수련할 수 있다
   state.player.stones = 100000;
-  state.alchemy.materials.geum_03 = 100;
+  state.alchemy.materials.geum_03 = 300;
   for (let i = 0; i < 12; i += 1) trainPrecision(state);
   assert.equal(state.alchemy.furnace.precision, 0.1);
   assert.equal(trainPrecision(state).ok, false);
-  assert.equal(failureRates(state, recipe).common, 0.05); // 일반은 최대 5%p까지만 반영
+  assert.ok(Math.abs(failureRates(state, recipe).common - 0.15) < 1e-12); // 기본 20% - 정밀도 5%p
   assert.ok(failureRates(state, pill).breakthrough < 0.35); // 돌파단은 10%p까지 반영
   state.alchemy.furnace.grade = 7;
   const rates = failureRates(state, recipe);
-  assert.equal(rates.common, 0);
+  assert.ok(Math.abs(rates.common - 0.05) < 1e-12); // 기본 20% - 가마 10%p - 정밀도 5%p
   assert.equal(failureRates(state, pill).breakthrough, 0.1);
   assert.equal(furnaceStatus(state).label.includes('제작 가능'), true);
 });
@@ -245,15 +251,15 @@ test('완료된 제작을 수령하면 단약이 쌓이고 복용 시 버프가 
 test('가마 승급은 재료와 영석을 차감하고 과열도·내구도를 초기화한다', () => {
   const state = createInitialState();
   initLog(state);
-  state.player.stones = 5000;
-  state.alchemy.materials.cheongdong_pyeon = 10;
-  state.alchemy.materials.azure_stone = 2;
+  state.player.stones = 100000;
+  state.alchemy.materials.cheongdong_pyeon = 100;
+  state.alchemy.materials.azure_stone = 20;
   state.alchemy.furnace.overheat = 80;
   state.alchemy.furnace.durability = 30;
   const res = upgradeFurnace(state);
   assert.equal(res.ok, true);
   assert.equal(state.alchemy.furnace.grade, 2);
-  assert.equal(state.player.stones, 3000);
+  assert.equal(state.player.stones, 80000); // 승급 2,000 × 10배 = 20,000 소모
   assert.equal(state.alchemy.materials.cheongdong_pyeon, 0);
   assert.equal(state.alchemy.furnace.overheat, 0);
   assert.equal(state.alchemy.furnace.durability, 100);
@@ -378,6 +384,46 @@ test('과열 잠금·내구 0·큐 가득 상태를 구분해 표시한다', () 
   state.alchemy.materials.mok_01 = 10;
   startCraft(state, 'eumchuk', 1, 1);
   assert.equal(furnaceStatus(state).status, 'queueFull');
+});
+
+test('가마 조작 소모량은 10배 기준에 등급별 차등이 적용된다', () => {
+  const low = createInitialState();
+  assert.equal(furnaceCostScale(low), 10);
+  assert.equal(furnaceStones(low, 50), 500); // 냉각 50 × 10
+  assert.equal(furnaceMaterial(low, 2), 20); // 정비·정밀도 재료 2 × 10
+
+  const high = createInitialState();
+  high.alchemy.furnace.grade = 3;
+  assert.equal(furnaceCostScale(high), 20);
+  assert.equal(furnaceStones(high, 50), 1000);
+  assert.equal(furnaceMaterial(high, 2), 40);
+
+  // 실제 차감도 같은 배율을 쓴다
+  high.alchemy.furnace.overheat = 50;
+  high.player.stones = 100000;
+  assert.equal(coolFurnace(high).ok, true);
+  assert.equal(high.player.stones, 99000);
+});
+
+test('가마 상태는 실패율 대신 성공률로 설명한다 (판정 로직은 그대로)', () => {
+  const state = createInitialState();
+  initLog(state);
+  assert.ok(Math.abs(furnaceStatus(state).commonSuccess - 0.8) < 1e-9);
+
+  state.alchemy.furnace.durability = 10;
+  const status = furnaceStatus(state);
+  assert.equal(status.status, 'durabilityWarn');
+  assert.ok(status.label.includes('성공률'));
+  assert.ok(!status.label.includes('실패율'));
+
+  // 정밀도를 올리면 화면 성공률도 오르고, 판정 실패율은 그만큼 내려간다.
+  state.alchemy.furnace.durability = 100;
+  const before = craftCostPreview(state, 'eumchuk', 1, 1);
+  state.alchemy.furnace.precision = 0.05;
+  state.player.qi = 1000;
+  const after = craftCostPreview(state, 'eumchuk', 1, 1);
+  assert.ok(Math.abs(after.successRate - before.successRate - 0.05) < 1e-9);
+  assert.ok(Math.abs(after.failureRate - (before.failureRate - 0.05)) < 1e-9);
 });
 
 test('최고 경지(도조)에서는 더 이상 돌파할 수 없다', () => {
