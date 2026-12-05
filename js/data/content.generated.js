@@ -2259,8 +2259,8 @@ export const FURNACE = {
     }
   ],
   "precision": {
-    "commonMax": 0.03,
-    "breakthroughMax": 0.05,
+    "commonMax": 0.05,
+    "breakthroughMax": 0.1,
     "trainingStone": 500
   },
   "durability": {
@@ -2424,7 +2424,7 @@ export const FURNACE = {
 };
 export const YAKJEON = {
   "max": 10,
-  "baseCost": 600,
+  "baseCost": 6000,
   "growth": 1.7,
   "manualUntil": 4,
   "manual": {
