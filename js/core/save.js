@@ -5,7 +5,7 @@ import { settleAlchemyOffline, MATERIAL_IDS, resolveCraftResult } from '../syste
 import { REINCARNATE_DAILY_LIMIT } from '../systems/progression.js';
 import { eventById } from '../data/events.js';
 import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
-import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX } from '../data/techniques.js';
 import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
@@ -136,6 +136,16 @@ function sanitizeState(parsed) {
     }
     clean.alchemy = { ...savedAlchemy, materials, pills };
   }
+  // 법술 장착 마이그레이션 — equipped 필드가 없던 세이브는 습득한 법술을 상한까지 자동 장착해
+  // 이전처럼 전투에서 계속 발동되게 한다(장착 시스템 도입 전 동작 유지).
+  // 사용자가 직접 비운 목록(빈 배열)은 존중한다 — 필드가 아예 없을 때만 채운다.
+  if (clean.player && isObject(clean.player.spells) && !Array.isArray(clean.player.spells.equipped)) {
+    const levels = clean.player.spells.levels || {};
+    clean.player.spells.equipped = SPELLS
+      .filter((s) => (levels[s.id] || 0) > 0)
+      .slice(0, SPELL_EQUIP_MAX)
+      .map((s) => s.id);
+  }
   const state = mergeDefaults(clean, createInitialState());
   const player = state.player;
   const defaults = createInitialState();
@@ -163,6 +173,11 @@ function sanitizeState(parsed) {
     item.id,
     Math.floor(finiteNumber(player.spells.levels?.[item.id], 0, 0, SPELL_MAX_LEVEL)),
   ]));
+  // 장착 법술 — 습득한 법술만, 중복 없이, 상한까지만. 사용자가 비운 빈 목록은 그대로 둔다.
+  player.spells.equipped = (Array.isArray(player.spells.equipped) ? player.spells.equipped : [])
+    .filter((id) => SPELLS.some((s) => s.id === id) && player.spells.levels[id] > 0)
+    .filter((id, index, list) => list.indexOf(id) === index)
+    .slice(0, SPELL_EQUIP_MAX);
   player.passives = Object.fromEntries(PASSIVES.map((item) => [
     item.id,
     Math.floor(finiteNumber(player.passives?.[item.id], 0, 0, item.maxLevel ?? item.max)),

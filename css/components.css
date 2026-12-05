@@ -836,6 +836,15 @@
   color: var(--cinnabar);
 }
 
+.feed-legend .is-spell {
+  color: #4a5f7a;
+}
+
+.feed-legend .is-spell i {
+  color: var(--jade);
+  font-style: normal;
+}
+
 /* ── 모달: 종이 한 장 ────────────────────────────── */
 
 .modal-backdrop {

@@ -10,6 +10,7 @@ import { resolveEvent, eventStoneReward } from '../js/systems/events.js';
 import { cultivateClick, doBreakthrough, reincarnate, buyCelestGate } from '../js/systems/progression.js';
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
 import { breakthroughRequirement } from '../js/systems/alchemy.js';
+import { equippedSpells, SPELL_EQUIP_MAX } from '../js/data/techniques.js';
 
 test('tribulation cloud stop height uses its image aspect ratio at each viewport', () => {
   const cloudHeight = (width, height) => Math.min(height * 0.48, width * 362 / 2172);
@@ -292,6 +293,50 @@ test('event stone rewards scale to the current realm instead of paying the fixed
   const highBefore = high.player.stones;
   assert.equal(resolveEvent(high, 1).ok, true);
   assert.equal(high.player.stones - highBefore, 80000);
+});
+
+test('법술 장착은 상한 ${SPELL_EQUIP_MAX}개로 제한되고 습득한 법술만 남는다', () => {
+  const raw = createInitialState();
+  raw.player.spells.equipped = ['yeomgu', 'yeomgu', 'not-a-spell', 'binggyeol', 'geumgang', 'nakseok', 'noejeon', 'chiyu', 'pokyeol'];
+
+  const safe = importSave(JSON.stringify(raw));
+
+  assert.ok(safe.player.spells.equipped.length <= SPELL_EQUIP_MAX);
+  assert.ok(!safe.player.spells.equipped.includes('not-a-spell'));
+  assert.ok(!safe.player.spells.equipped.includes('yeomgu') || safe.player.spells.equipped[0] === 'yeomgu');
+  assert.ok(safe.player.spells.equipped.every((id, i, list) => list.indexOf(id) === i));
+});
+
+test('장착 필드가 없던 구버전 세이브는 습득한 법술을 상한까지 자동 장착한다', () => {
+  const raw = createInitialState();
+  raw.player.spells.levels = {
+    yeomgu: 1, cheongpung: 1, binggyeol: 1, geumgang: 1, nakseok: 1, noejeon: 1,
+    chiyu: 1, pokyeol: 1, yusu: 0, mangeom: 0, taeeul: 0, muyeong: 0,
+  };
+  delete raw.player.spells.equipped;
+
+  const safe = importSave(JSON.stringify(raw));
+
+  assert.equal(safe.player.spells.equipped.length, SPELL_EQUIP_MAX);
+  assert.deepEqual(safe.player.spells.equipped, ['yeomgu', 'cheongpung', 'binggyeol', 'geumgang', 'nakseok', 'noejeon']);
+});
+
+test('사용자가 비운 장착 목록은 저장 후에도 유지된다', () => {
+  const raw = createInitialState();
+  raw.player.spells.levels.yeomgu = 1;
+  raw.player.spells.equipped = [];
+
+  const safe = importSave(JSON.stringify(raw));
+
+  assert.deepEqual(safe.player.spells.equipped, []);
+});
+
+test('equippedSpells는 장착하고 습득한 법술만 돌려준다', () => {
+  const state = createInitialState();
+  state.player.spells.levels.binggyeol = 1;
+  state.player.spells.equipped = ['yeomgu', 'binggyeol', 'geumgang'];
+
+  assert.deepEqual(equippedSpells(state).map((s) => s.id), ['yeomgu', 'binggyeol']);
 });
 
 test('spell levels are capped at the shared max level', () => {

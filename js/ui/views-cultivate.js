@@ -3,7 +3,7 @@
 import { computeStats, spiritNeedFor } from '../core/state.js';
 import { REALMS, MAX_STAR, MAX_REALM, ELEMENTS } from '../data/realms.js';
 import { REGIONS, BOSS_TRAITS, regionById, monsterStarOf } from '../data/regions.js';
-import { GONGFA, SPELLS } from '../data/techniques.js';
+import { GONGFA, equippedSpells } from '../data/techniques.js';
 import { RECIPES } from '../data/content.generated.js';
 import { fmt, pct, escapeHtml } from '../core/util.js';
 import { getCombatState } from '../systems/combat.js';
@@ -303,7 +303,7 @@ export function renderBattle(state) {
           <span class="panel-aside" id="bt-streak">연속 ${state.progress.streak}</span>
         </div>
         <div class="panel-body" style="padding:10px 12px 12px">
-          <div class="feed-legend"><span class="is-me">나의 공격 · 我</span><span class="is-enemy">적의 공격 · 敵</span></div>
+          <div class="feed-legend"><span class="is-me">나의 공격 · 我</span><span class="is-spell">법술 · <i>法</i></span><span class="is-enemy">적의 공격 · 敵</span></div>
           <div class="feed" id="bt-feed"></div>
         </div>
       </div>
@@ -418,17 +418,23 @@ export function updateBattle(state) {
 
   const spellWrap = document.getElementById('bt-spells');
   if (spellWrap) {
-    const learned = SPELLS.filter((s) => (state.player.spells.levels[s.id] || 0) > 0);
-    if (!learned.length) {
-      const emptyHtml = '<p class="hint">아직 익힌 법술이 없다. 법술 화면에서 습득하라.</p>';
+    const equipped = equippedSpells(state);
+    if (!equipped.length) {
+      const hasLearned = Object.values(state.player.spells.levels || {}).some((lv) => lv > 0);
+      // 익힌 법술이 있는데 장착이 비어 있으면 어디서 고르는지 안내한다.
+      const emptyHtml = hasLearned
+        ? '<p class="hint">장착한 법술이 없다 — 법술 화면에서 장착하라.</p>'
+        : '<p class="hint">아직 익힌 법술이 없다. 법술 화면에서 습득하라.</p>';
       if (spellWrap.innerHTML !== emptyHtml) spellWrap.innerHTML = emptyHtml;
     } else {
-      const spellsHtml = learned
+      const spellsHtml = equipped
         .map((s) => {
           const cdLeft = Math.max(0, (C.cooldowns[s.id] || 0) - Date.now());
           const ratio = cdLeft > 0 ? cdLeft / (s.cd * 1000) : 0;
           const ready = cdLeft <= 0 && state.player.qi >= s.qi;
-          return `<div class="spell-slot ${ready ? 'is-ready' : ''}" title="${s.desc}">
+          // 0.5초 안에 발동한 법술은 잠깐 밝게 표시한다 — 발동 여부를 눈으로 확인하게.
+          const castJust = C.lastCast && C.lastCast.id === s.id && Date.now() - C.lastCast.at < 500;
+          return `<div class="spell-slot ${ready ? 'is-ready' : ''} ${castJust ? 'is-cast' : ''}" title="${s.desc}">
             <span class="sp-el" style="--el-color:${ELEMENTS[s.element].color}">${s.element} · ${s.qi}기</span>
             <span class="sp-name">${s.name}</span>
             <span class="sp-cd"><i style="transform:scaleX(${1 - ratio})"></i></span>
@@ -448,7 +454,8 @@ export function updateBattle(state) {
       feed.innerHTML = C.feed
         .map(
           (line) =>
-            `<div class="feed-line is-${line.kind} is-${line.side || 'neutral'}">${line.text}</div>`,
+            // 법술에서 나온 기록(spell·heal·buff)은 「法」 표식을 붙여 일반 공격과 구별한다.
+            `<div class="feed-line is-${line.kind} is-${line.side || 'neutral'}">${line.kind === 'spell' || line.kind === 'heal' || line.kind === 'buff' ? '<i>法</i> ' : ''}${line.text}</div>`,
         )
         .join('');
       feed.scrollTop = feed.scrollHeight;

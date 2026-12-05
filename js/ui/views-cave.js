@@ -30,22 +30,28 @@ export function renderCave(state) {
     const affordable = state.player.stones >= cost;
     const tip = affordable ? '' : ` title="영석이 부족하다 — ${fmt(cost - state.player.stones)} 더 필요하다."`;
     return `<div class="facility-row">
-      <div class="facility-info">
+      <div class="facility-top">
         <div class="facility-name">${f.name} <small>${f.hanja} · ${lv}${f.max ? `/${f.max}` : ''}급</small></div>
-        <div class="hint">${f.desc} — ${f.effect}</div>
-        ${f.id === 'yakjeon' ? yakjeonControls(state) : ''}
+        ${maxed
+          ? '<span class="hint facility-maxed">최고급 도달</span>'
+          : `<button class="btn btn-seal-fill facility-up" type="button" data-action="facility-upgrade" data-id="${f.id}"${affordable ? '' : ' disabled'}${tip}>확장 · ${fmt(cost)}</button>`}
       </div>
-      ${maxed
-        ? '<span class="hint">최고급 도달</span>'
-        : `<button class="btn btn-sm" type="button" data-action="facility-upgrade" data-id="${f.id}"${affordable ? '' : ' disabled'}${tip}>확장 · ${fmt(cost)}</button>`}
+      <div class="hint">${f.desc} — ${f.effect}</div>
+      ${f.id === 'yakjeon' ? yakjeonControls(state) : ''}
     </div>`;
   }).join('');
 
-  return `<div class="view" data-view="cave">
+  return `<div class="view cave-view" data-view="cave">
     <div class="view-head"><h2 class="view-title">동부 <small>洞府</small></h2><p class="view-desc">산속에 집을 짓고, 기를 다진다. 시설을 확장하면 수련이 깊어진다.</p></div>
     <div class="panel">
       <div class="panel-head"><div class="panel-title">시설 <small>施設</small></div></div>
-      <div class="panel-body">${facilities}</div>
+      <div class="panel-body cave-workspace">
+        <div class="cave-bg" style="--scene:url('img/bg-cave.webp')">
+          <img class="scene-img" src="img/bg-cave.webp" alt="" />
+          <div class="scene-veil"></div>
+        </div>
+        ${facilities}
+      </div>
     </div>
   </div>`;
 }

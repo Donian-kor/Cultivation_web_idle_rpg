@@ -94,6 +94,7 @@ const PRECACHE = [
   './img/bg-ruin4.webp',
   './img/bg-ruin5.webp',
   './img/bg-ruin6.webp',
+  './img/bg-cave.webp',
   './img/sect/sect_cheongun.png',
   './img/sect/sect_hyeoldo.png',
   './img/sect/sect_muryang.png',

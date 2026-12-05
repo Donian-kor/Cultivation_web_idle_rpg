@@ -1,7 +1,7 @@
 // 실시간 전투: 자동 공격, 법술 시전, 오행 상성, 보스 특성
 
 import { REGIONS, monsterStarOf } from '../data/regions.js';
-import { SPELLS } from '../data/techniques.js';
+import { equippedSpells } from '../data/techniques.js';
 import { elementMultiplier } from '../data/realms.js';
 import { computeStats, spiritNeedFor } from '../core/state.js';
 import { pushLog } from '../core/log.js';
@@ -36,6 +36,7 @@ const C = {
   lastEnemyHit: 0,
   startedAt: 0,
   killCount: 0,
+  lastCast: null, // 마지막으로 발동한 법술 { id, at } — 전투 UI의 발동 표시에 쓴다
 };
 
 export function getCombatState() {
@@ -311,7 +312,7 @@ function onEnemyDeath(state, stats) {
 
 function castSpell(state, stats) {
   const now = Date.now();
-  const learned = SPELLS.filter((s) => (state.player.spells.levels[s.id] || 0) > 0);
+  const learned = equippedSpells(state);
   if (!learned.length) return;
   for (const spell of learned) {
     const lv = state.player.spells.levels[spell.id] || 0;
@@ -322,6 +323,7 @@ function castSpell(state, stats) {
 
     state.player.qi -= spell.qi;
     C.cooldowns[spell.id] = now + spell.cd * 1000;
+    C.lastCast = { id: spell.id, at: now };
     const lvMul = 1 + 0.12 * (lv - 1);
     const elMul = elementMultiplier(spell.element, enemy.element);
     // 오행 상성과 별개로 항상 적용되는 피해 보너스
