@@ -343,9 +343,13 @@ export function selectPillSubTab(tab) {
 function renderPillCodex(state) {
   const alchemyPills = state.alchemy?.pills || {};
   const inventory = state.inventory || [];
+  const reagentPills = state.cave?.reagents || {};
   const invPillCount = (id) => inventory.reduce(
     (sum, it) => sum + (it && it.type === 'pill' && it.pillId === id ? (it.qty || 1) : 0), 0);
-  const ownedCount = (id) => Math.max(0, Math.floor(alchemyPills[id] || 0)) + invPillCount(id);
+  // 연명단은 연단 보관함이 아니라 동부 재료 칸(cave.reagents)에 쌓인다.
+  const ownedCount = (id) => Math.max(0, Math.floor(alchemyPills[id] || 0))
+    + invPillCount(id)
+    + (id === 'yeonmyeong' ? Math.max(0, Math.floor(reagentPills.yeonmyeong || 0)) : 0);
 
   const list = Object.values(PILLS);
   const total = list.length;
@@ -642,6 +646,7 @@ export function renderDuel(state) {
         .join('')
     : '<p class="empty">지금 겨룰 상대가 없다. 경지를 올리면 새로운 비무가 열린다.</p>';
 
+  const stats = computeStats(state);
   return `
   <div class="view" data-view="duel">
     <div class="view-head">
@@ -656,7 +661,7 @@ export function renderDuel(state) {
     <div class="panel">
       <div class="panel-head">
         <h3 class="panel-title">비무장 <span>比武場</span></h3>
-        <span class="panel-aside">현재 전력 ${fmt(computeStats(state).atk * 2 + computeStats(state).maxHp * 0.2)}</span>
+        <span class="panel-aside">현재 전력 ${fmt(stats.atk * 2 + stats.maxHp * 0.2)}</span>
       </div>
       <div class="panel-body"><div class="duel-list">${rows}</div></div>
     </div>

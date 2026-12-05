@@ -12,7 +12,7 @@ import { onDailyEvent } from './daily.js';
 export const EVENT_INTERVAL = 4 * 60 * 1000;
 export const EVENT_COOLDOWN = 90 * 1000;
 
-// 전투 중 0.02% 확률로 기연을 띄운다.
+// 전투 중 0.0025% 확률로 기연을 띄운다.
 export const BATTLE_EVENT_CHANCE = 0.000025;
 
 // 전투 화면에서 매 틱 호출된다. 당첨되면 기연을 예약하고 그 사건을 돌려준다.

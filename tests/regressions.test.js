@@ -215,3 +215,39 @@ test('tribulation first bolt starts before cloud descent finishes and waves acce
   assert.equal(schedule[0].progress, 0);
   assert.equal(schedule.at(-1).progress, 1);
 });
+
+test('forced reincarnation does not consume the daily reincarnation count', () => {
+  const state = createInitialState();
+  initLog(state);
+  state.player.realm = REINCARNATE_REALM;
+  state.player.star = MAX_STAR;
+  state.player.age = state.player.lifespanMax;
+  state.player.reincarnationDaily = { date: '2026-01-01', count: 0 };
+
+  const result = reincarnate(state, true);
+
+  assert.equal(result.ok, true);
+  assert.equal(state.player.reincarnationDaily.count, 0);
+});
+
+test('save keeps the full daily reincarnation count and drops malformed event/offline state', () => {
+  const raw = createInitialState();
+  raw.player.reincarnationDaily = { date: '2026-01-01', count: 12 };
+  raw.events.pending = { id: 'not-a-real-event', since: Date.now() };
+  raw.flags.offlineReport = { ms: 'broken', gain: 1, rate: 1, lifeDrained: 'boom' };
+
+  const safe = importSave(JSON.stringify(raw));
+
+  assert.equal(safe.player.reincarnationDaily.count, 12);
+  assert.equal(safe.events.pending, null);
+  assert.equal(safe.flags.offlineReport, null);
+});
+
+test('spell levels are capped at the shared max level', () => {
+  const raw = createInitialState();
+  raw.player.spells.levels.yeomgu = 999;
+
+  const safe = importSave(JSON.stringify(raw));
+
+  assert.equal(safe.player.spells.levels.yeomgu, 12);
+});

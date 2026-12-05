@@ -2,8 +2,10 @@
 
 import { createInitialState, computeStats, SAVE_VERSION, YEAR_SECONDS, REALM_LIFESPAN } from './state.js';
 import { settleAlchemyOffline, MATERIAL_IDS, resolveCraftResult } from '../systems/alchemy.js';
+import { REINCARNATE_DAILY_LIMIT } from '../systems/progression.js';
+import { eventById } from '../data/events.js';
 import { MAX_REALM, MAX_STAR, ELEMENTS, PASSIVES } from '../data/realms.js';
-import { GONGFA, SPELLS } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from '../data/techniques.js';
 import { PILLS, RARITIES, SLOTS, nextUid } from '../data/items.js';
 import { ALL_MONSTERS, REGIONS } from '../data/regions.js';
 import { BONDS, SECTS, SECT_RANKS } from '../data/world.js';
@@ -159,7 +161,7 @@ function sanitizeState(parsed) {
   player.gongfa.main = GONGFA.some((item) => item.id === player.gongfa.main) ? player.gongfa.main : 'cheongun';
   player.spells.levels = Object.fromEntries(SPELLS.map((item) => [
     item.id,
-    Math.floor(finiteNumber(player.spells.levels?.[item.id], 0, 0, item.maxLevel ?? item.max)),
+    Math.floor(finiteNumber(player.spells.levels?.[item.id], 0, 0, SPELL_MAX_LEVEL)),
   ]));
   player.passives = Object.fromEntries(PASSIVES.map((item) => [
     item.id,
@@ -169,7 +171,8 @@ function sanitizeState(parsed) {
   const dailyReincarnation = isObject(player.reincarnationDaily) ? player.reincarnationDaily : {};
   player.reincarnationDaily = {
     date: typeof dailyReincarnation.date === 'string' ? dailyReincarnation.date.slice(0, 10) : '',
-    count: Math.floor(finiteNumber(dailyReincarnation.count, 0, 0, 3)),
+    // 일일 한도 상수와 같은 상한을 써야 저장/재접속으로 횟수가 깎이지 않는다.
+    count: Math.floor(finiteNumber(dailyReincarnation.count, 0, 0, REINCARNATE_DAILY_LIMIT)),
   };
   const inheritance = player.inheritance;
   if (isObject(inheritance)) {
@@ -220,8 +223,26 @@ function sanitizeState(parsed) {
   state.logbook.entries = (Array.isArray(state.logbook.entries) ? state.logbook.entries : []).slice(0, 200).filter(isObject);
   state.graph.points = (Array.isArray(state.graph.points) ? state.graph.points : []).slice(-180).filter(isObject);
   state.events.history = (Array.isArray(state.events.history) ? state.events.history : []).slice(0, 20).filter(isObject);
+  // 진행 중인 기연은 실제로 존재하는 사건만 인정한다 — 조작되거나 깨진 id가 기연을 영구히 막지 않게.
+  const pendingEvent = isObject(state.events.pending) ? state.events.pending : null;
+  state.events.pending = pendingEvent && eventById(pendingEvent.id)
+    ? { id: pendingEvent.id, since: finiteNumber(pendingEvent.since, Date.now()) }
+    : null;
   state.ruins.history = (Array.isArray(state.ruins.history) ? state.ruins.history : []).slice(0, 8).filter(isObject);
   state.story.seen = (Array.isArray(state.story.seen) ? state.story.seen : []).slice(-500);
+  // 오프라인 리포트는 숫자 필드만 인정한다 — 조작된 값이 부팅 중 예외를 만들지 않게.
+  state.flags.intro = state.flags.intro === true;
+  const offlineReport = state.flags.offlineReport;
+  const reportFields = ['ms', 'gain', 'rate', 'lifeDrained'];
+  state.flags.offlineReport = isObject(offlineReport)
+    && reportFields.every((key) => typeof offlineReport[key] === 'number' && Number.isFinite(offlineReport[key]))
+    ? {
+      ms: finiteNumber(offlineReport.ms, 0),
+      gain: finiteNumber(offlineReport.gain, 0),
+      rate: finiteNumber(offlineReport.rate, 0),
+      lifeDrained: finiteNumber(offlineReport.lifeDrained, 0),
+    }
+    : null;
 
   state.codex.monsters = sanitizeNumberMap(state.codex.monsters, ALL_MONSTERS.map((monster) => monster.id));
   state.codex.regions = sanitizeNumberMap(state.codex.regions, regionIds);
@@ -399,15 +420,39 @@ export function settleOffline(state) {
   return report;
 }
 
+// 탭 복귀 정산 — 화면이 숨겨진 동안 멈춘 틱을 오프라인과 같은 규칙으로 보정한다.
+// 수명도 오프라인과 동일하게 80% 속도로 소진해, 탭을 숨겨 수명을 피하는 이득을 없앤다.
+export function settleReturn(state, gapMs) {
+  const elapsed = Math.min(OFFLINE_CAP_MS, Math.max(0, gapMs));
+  if (elapsed < 30 * 1000) return 0;
+
+  const stats = computeStats(state);
+  const offlineEfficiency = OFFLINE_EFFICIENCY + ((state.daeins && state.daeins.offline) ? 0.1 : 0);
+  const gain = Math.floor((stats.spiritRate * elapsed) / 1000 * offlineEfficiency);
+  state.player.age = (state.player.age || 0) + (elapsed / 1000) * OFFLINE_EFFICIENCY / YEAR_SECONDS;
+  settleAlchemyOffline(state, elapsed);
+  // 복귀 시각을 저장 시각으로 맞춰, 다음 로드에서 같은 시간을 오프라인으로 또 정산하지 않게 한다.
+  state.savedAt = Date.now();
+  if (gain <= 0) return 0;
+  state.player.spirit += gain;
+  state.stats.totalSpirit += gain;
+  return gain;
+}
+
+// 백업은 매 저장마다 쓰지 않는다(쓰기 증폭 방지). 최초 1회 + 이후 1분마다.
+const BACKUP_INTERVAL_MS = 60 * 1000;
+let lastBackupAt = 0;
+
 export function writeSave(state) {
   const prevSavedAt = state.savedAt;
   state.savedAt = Date.now();
   try {
     const payload = JSON.stringify(state);
     const prev = localStorage.getItem(SAVE_KEY);
-    if (prev) {
+    if (prev && Date.now() - lastBackupAt >= BACKUP_INTERVAL_MS) {
       try {
         localStorage.setItem(BACKUP_KEY, prev);
+        lastBackupAt = Date.now();
       } catch (err) {
         /* 백업 실패는 무시 */
       }

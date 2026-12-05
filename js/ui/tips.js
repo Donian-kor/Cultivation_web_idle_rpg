@@ -3,7 +3,7 @@
 // disabled 버튼은 마우스 이벤트가 발생하지 않으므로 document의 pointermove + elementFromPoint로 감지한다.
 
 import { MAX_STAR, PASSIVES } from '../data/realms.js';
-import { GONGFA } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL } from '../data/techniques.js';
 import { PILLS } from '../data/content.generated.js';
 import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { fmt } from '../core/util.js';
@@ -17,7 +17,7 @@ import {
   hasGate,
 } from '../systems/progression.js';
 import { shopInfo } from '../systems/economy.js';
-import { bondGiftCost, bondGiftRemaining, missionState } from '../systems/world.js';
+import { bondGiftCost, bondGiftRemaining } from '../systems/world.js';
 import { facilityCost } from '../systems/cave.js';
 import { gongfaCost, spellCost } from './views-growth.js';
 
@@ -71,7 +71,10 @@ const REASONS = {
   },
 
   'buy-spell': (el, s) => {
-    const cost = spellCost(s, el.dataset.id);
+    const spell = SPELLS.find((x) => x.id === el.dataset.id);
+    if (!spell) return null;
+    if ((s.player.spells.levels[spell.id] || 0) >= SPELL_MAX_LEVEL) return '이미 완성한 법술이다.';
+    const cost = spellCost(s, spell);
     return s.player.stones < cost ? need(s.player.stones, cost, '영석') : null;
   },
 
@@ -118,8 +121,10 @@ const REASONS = {
   },
 
   'claim-mission': (el, s) => {
-    const m = missionState(s, el.dataset.id);
-    return m?.claimed ? '이미 수령했다.' : '임무 조건을 먼저 완료하라.';
+    const mission = s.sect?.missions?.find((m) => m.id === el.dataset.id);
+    if (!mission) return null;
+    if (mission.claimed) return '이미 수령했다.';
+    return mission.progress < mission.need ? '임무 조건을 먼저 완료하라.' : null;
   },
 
   'event-choice': () => '이 선택에 필요한 재료가 없다.',

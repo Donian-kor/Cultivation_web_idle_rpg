@@ -3,7 +3,7 @@
 import { computeStats } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
-import { fmt } from '../core/util.js';
+import { fmt, dayKey } from '../core/util.js';
 import { record } from './logbook.js';
 
 export const DAILY_GOALS = [
@@ -12,22 +12,17 @@ export const DAILY_GOALS = [
   { key: 'kills', label: '요괴 처치', need: 20, stones: 150, dao: 2 },
 ];
 
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 export function ensureDaily(state) {
-  const key = todayKey();
+  const key = dayKey();
   if (state.daily.date !== key) {
     state.daily = { date: key, spirit: 0, events: 0, kills: 0, claimed: [] };
   }
   return state.daily;
 }
 
-export function tickDaily(state, dt) {
+export function tickDaily(state, dt, stats = computeStats(state)) {
   ensureDaily(state);
-  state.daily.spirit += computeStats(state).spiritRate * dt;
+  state.daily.spirit += stats.spiritRate * dt;
 }
 
 export function onDailyEvent(state) {

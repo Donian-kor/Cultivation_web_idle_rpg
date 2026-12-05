@@ -160,7 +160,7 @@ export function progressMission(state, type, amount = 1) {
       changed = true;
     }
   }
-  if (changed) hooks.render();
+  if (changed) hooks.renderStats(); // 자원 바만 갱신 — 전투 중 매 킬마다 화면 전체를 다시 그리지 않는다
 }
 
 export function claimMission(state, missionId) {

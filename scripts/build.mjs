@@ -12,7 +12,9 @@ mkdirSync(dist, { recursive: true });
 
 const items = [
   'index.html',
+  'package.json',
   'css',
+  'fonts',
   'js',
   'img',
   'favicon.png',

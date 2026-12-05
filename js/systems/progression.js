@@ -16,7 +16,7 @@ import {
 import { UTIL_DAEINS, utilDaeinById, CELEST_GATES, celestGateForRealm, celestGateById } from '../data/daeins.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
-import { fmt } from '../core/util.js';
+import { fmt, dayKey } from '../core/util.js';
 import { record } from './logbook.js';
 import { progressMission } from './world.js';
 import { BALANCE } from '../data/content.generated.js';
@@ -40,7 +40,7 @@ export const REINCARNATE_DAILY_LIMIT = 12;
 export function specIndex(state) {
   const reinc = Math.pow(1.04, state.player.reincarnations || 0);
   const spiritLv = state.player.passives.spirit || 0;
-  return reinc * (1 + 0.05 * spiritLv);
+  return reinc * (1 + 0.005 * spiritLv);
 }
 
 // 수명(天數) 소진 — 실시간 seconds초 경과 시 age가 seconds/YEAR_SECONDS년 늘어난다. §수명기획서 4.1·4.3
@@ -86,8 +86,7 @@ export function settleFragments(state) {
   return gain;
 }
 
-export function tickCultivation(state, dt) {
-  const stats = computeStats(state);
+export function tickCultivation(state, dt, stats = computeStats(state)) {
   const gain = stats.spiritRate * dt;
   state.player.spirit += gain;
   state.stats.totalSpirit += gain;
@@ -291,11 +290,6 @@ export function daoGainFor(state) {
   return Math.floor(5 + state.player.realm * 5 + state.player.star * 1 + cleared * 2 + codex / 4 + bosses * 1);
 }
 
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 export function reincarnationBlockReason(state) {
   const r = state.player.realm;
   const star = state.player.star;
@@ -318,7 +312,7 @@ export function reincarnationBlockReason(state) {
   }
   if (REINCARNATE_DAILY_LIMIT > 0) {
     const rd = state.player.reincarnationDaily || { date: '', count: 0 };
-    const count = rd.date === todayKey() ? rd.count : 0;
+    const count = rd.date === dayKey() ? rd.count : 0;
     if (count >= REINCARNATE_DAILY_LIMIT) {
       return `하루 환생 횟수(${REINCARNATE_DAILY_LIMIT}회)를 초과했다.`;
     }
@@ -341,12 +335,14 @@ export function reincarnate(state, forced = false) {
   if (reason) {
     return { ok: false, msg: reason };
   }
-  // 하루 환생 횟수 기록
-  const today = todayKey();
-  if (!state.player.reincarnationDaily || state.player.reincarnationDaily.date !== today) {
-    state.player.reincarnationDaily = { date: today, count: 0 };
+  // 하루 환생 횟수 기록 — 수명 소진에 의한 강제 윤회는 횟수를 차감하지 않는다.
+  if (!forced) {
+    const today = dayKey();
+    if (!state.player.reincarnationDaily || state.player.reincarnationDaily.date !== today) {
+      state.player.reincarnationDaily = { date: today, count: 0 };
+    }
+    state.player.reincarnationDaily.count += 1;
   }
-  state.player.reincarnationDaily.count += 1;
   // 도행·기억 조각 환생 반복 노가다 차단 — 연허(煉虛) 1성 이상에서 사망해야 보상을 준다.
   // 그 전(연허 1성 미만) 사망/환생은 도행·기억 조각 지급 없음. (수동 대승·강제 수명 소진 동일 기준 · 환생·비승 모두 해당)
   const realmAtDeath = state.player.realm;

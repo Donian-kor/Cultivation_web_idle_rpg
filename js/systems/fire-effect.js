@@ -1,7 +1,7 @@
 // 12성 돌파 가능 시 불꽃 오오라 (Three.js fire shader)
 import * as THREE from '../vendor/three.module.js';
 
-let scene, camera, renderer, material, mesh, container;
+let scene, camera, renderer, material, mesh, container, resizeObserver;
 let visible = false;
 let rafId = null;
 let currentFireColor = new THREE.Color(1.0, 0.55, 0.05);
@@ -108,28 +108,29 @@ function init(containerEl) {
   scene.add(mesh);
 
   // 리사이즈
-  const ro = new ResizeObserver(() => {
+  resizeObserver = new ResizeObserver(() => {
     if (!container) return;
     const w = container.clientWidth || 300;
     const h = container.clientHeight || 400;
     renderer.setSize(w, h);
     material.uniforms.uResolution.value.set(w, h);
   });
-  ro.observe(container);
+  resizeObserver.observe(container);
 }
 
 function animate() {
-  rafId = requestAnimationFrame(animate);
-  if (!visible) return;
+  if (!visible) { rafId = null; return; }
   if (material) {
     material.uniforms.uTime.value += 0.016;
     renderer.render(scene, camera);
   }
+  rafId = requestAnimationFrame(animate);
 }
 
 export function showFire(containerEl) {
   if (!scene || !renderer || (renderer.domElement && !renderer.domElement.isConnected)) {
     // 씬이 없거나 캔버스가 DOM에서 제거되었으면 재초기화
+    if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
     if (renderer) { renderer.dispose(); renderer.domElement?.remove(); renderer = null; }
     if (material) { material.dispose(); material = null; }
     if (mesh) { mesh.geometry.dispose(); mesh = null; }
@@ -160,6 +161,7 @@ export function setFireColor(hex) {
 export function destroyFire() {
   visible = false;
   if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
   if (renderer) { renderer.dispose(); renderer.domElement.remove(); renderer = null; }
   if (material) { material.dispose(); material = null; }
   if (mesh) { mesh.geometry.dispose(); mesh = null; }

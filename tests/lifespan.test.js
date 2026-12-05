@@ -5,7 +5,7 @@ import { createInitialState, YEAR_SECONDS, REALM_LIFESPAN, spiritNeed, breakthro
 import { initLog } from '../js/core/log.js';
 import { MAX_STAR, REINCARNATE_REALM } from '../js/data/realms.js';
 import { tickCultivation, doBreakthrough, reincarnate, drainLifespan, forceReincarnate, lifespanExpired, specIndex } from '../js/systems/progression.js';
-import { settleOffline } from '../js/core/save.js';
+import { settleOffline, settleReturn } from '../js/core/save.js';
 import { breakthroughRequirement } from '../js/systems/alchemy.js';
 
 function readyState() {
@@ -104,12 +104,23 @@ test('age at lifespanMax triggers forced reincarnation back to the mortal realm'
   assert.equal(state.player.lifespanMax, REALM_LIFESPAN[0]);
 });
 
+test('returning to the tab drains lifespan like offline time', () => {
+  const state = createInitialState();
+  const gain = settleReturn(state, 60 * 60 * 1000); // 탭을 1시간 숨김
+  assert.ok(gain > 0, '복귀 정산으로 영력을 받아야 한다');
+  assert.ok(Math.abs(state.player.age - (3600 / YEAR_SECONDS) * 0.8) < 1e-9, '숨긴 시간도 80% 속도로 수명이 줄어야 한다');
+
+  const shortState = createInitialState();
+  assert.equal(settleReturn(shortState, 10 * 1000), 0);
+  assert.equal(shortState.player.age, 0);
+});
+
 test('drainLifespan and specIndex keep their contracts', () => {
   const state = createInitialState();
   drainLifespan(state, 30); // 30초 = 0.05년
   assert.ok(Math.abs(state.player.age - 0.05) < 1e-9);
-  assert.equal(specIndex(state), 1.04 ** 0 * (1 + 0.05 * 0)); // 환생 0회·패시브 0단계
+  assert.equal(specIndex(state), 1.04 ** 0 * (1 + 0.005 * 0)); // 환생 0회·패시브 0단계
   state.player.reincarnations = 5;
   state.player.passives.spirit = 15;
-  assert.ok(Math.abs(specIndex(state) - 1.04 ** 5 * 1.75) < 1e-9);
+  assert.ok(Math.abs(specIndex(state) - 1.04 ** 5 * 1.075) < 1e-9); // 영기순환 15단 = +7.5%
 });

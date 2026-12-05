@@ -113,6 +113,11 @@ export function clockString(date = new Date()) {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
 }
 
+// 하루 경계 키(로컬 시간) — 일일 과제·환생 횟수·상점 재고가 같은 날짜 기준을 쓰도록 공용으로 제공한다.
+export function dayKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function debounce(fn, wait) {
   let timer = null;
   return (...args) => {

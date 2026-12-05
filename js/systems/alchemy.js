@@ -507,13 +507,16 @@ function applyPillEffect(state, recipe, scale) {
   }
   if (effect.kind === 'buff') {
     const buffs = state.player.buffs;
-    buffs[effect.stat] = effect.value * scale;
-    // 같은 버프를 다시 먹으면 남은 시간에 더해 지속시간을 연장한다. (만료됐으면 새로 시작)
+    const key = effect.stat;
     const now = Date.now();
-    const prev = buffs[`${effect.stat}Until`] || 0;
+    const prev = buffs[`${key}Until`] || 0;
     const extended = prev > now;
+    // 같은 버프를 다시 먹으면 남은 시간에 더해 지속시간을 연장한다. (만료됐으면 새로 시작)
+    // 이미 더 강한 효과가 살아 있으면 수치를 낮추지 않고 시간만 늘린다.
+    const value = effect.value * scale;
+    buffs[key] = extended ? Math.max(buffs[key] || 0, value) : value;
     const until = Math.max(now, prev) + effect.minutes * 60 * 1000;
-    buffs[`${effect.stat}Until`] = until;
+    buffs[`${key}Until`] = until;
     const minLeft = Math.ceil((until - now) / 60000);
     return extended ? `${effect.minutes}분 연장 · 총 ${minLeft}분 남음` : `${effect.minutes}분간 효과 지속`;
   }
