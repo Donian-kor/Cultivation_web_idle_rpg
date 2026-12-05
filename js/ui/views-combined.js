@@ -2,7 +2,7 @@
 // 각 하위 항목은 하나의 콘텐츠만 보여준다(세로로 길게 쌓지 않는다).
 
 import { renderCultivate, updateCultivate, renderBattle, updateBattle } from './views-cultivate.js';
-import { renderGongfa, renderSpells, renderArtifacts } from './views-growth.js';
+import { renderGrowth, renderShop } from './views-growth.js';
 import { renderCodex, renderBonds, renderSect, renderDuel, renderRuins, updateRuins, updateBonds } from './views-world.js';
 import { renderDaily } from './views-daily.js';
 import { renderCave } from './views-cave.js';
@@ -36,9 +36,8 @@ const RENDERERS = {
   ruins: renderRuins,
   'daily-dungeon': () => placeholder('일일던전', '日一秘境', '날마다 새로 열리는 비밀의 던전.'),
   'daily-boss': () => placeholder('일일보스', '日一討伐', '날마다 모습을 드러내는 요괴.'),
-  gongfa: renderGongfa,
-  spells: renderSpells,
-  artifacts: renderArtifacts,
+  growth: renderGrowth,
+  shop: renderShop,
   cave: renderCave,
   alchemy: renderAlchemy,
   bonds: renderBonds,

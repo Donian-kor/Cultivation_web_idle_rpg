@@ -30,11 +30,10 @@ export const TABS = [
   {
     id: 'growth', name: '성장', hanja: '長',
     subs: [
-      { id: 'gongfa', name: '공법' },
-      { id: 'spells', name: '법술' },
-      { id: 'artifacts', name: '법보' },
+      { id: 'growth', name: '수행' },
       { id: 'cave', name: '동부' },
       { id: 'alchemy', name: '연단' },
+      { id: 'shop', name: '상점' },
       { id: 'bonds', name: '인연' },
       { id: 'sect', name: '문파' },
     ],

@@ -11,6 +11,8 @@ import { cultivateClick, doBreakthrough, reincarnate, buyCelestGate } from '../j
 import { buildStrikeSchedule, getCloudStopY, getLightningStartY } from '../js/tribulation-fx.js';
 import { breakthroughRequirement } from '../js/systems/alchemy.js';
 import { equippedSpells, SPELL_EQUIP_MAX } from '../js/data/techniques.js';
+import { SPELLS, GONGFA } from '../js/data/techniques.js';
+import { ELEMENTS } from '../js/data/realms.js';
 
 test('tribulation cloud stop height uses its image aspect ratio at each viewport', () => {
   const cloudHeight = (width, height) => Math.min(height * 0.48, width * 362 / 2172);
@@ -295,7 +297,37 @@ test('event stone rewards scale to the current realm instead of paying the fixed
   assert.equal(high.player.stones - highBefore, 80000);
 });
 
-test('법술 장착은 상한 ${SPELL_EQUIP_MAX}개로 제한되고 습득한 법술만 남는다', () => {
+test('오행 확장 — 법술 25종·공법 25종이 유효한 데이터로 로드된다', () => {
+  assert.equal(SPELLS.length, 25);
+  assert.equal(GONGFA.length, 25);
+
+  for (const el of Object.keys(ELEMENTS)) {
+    assert.equal(SPELLS.filter((s) => s.element === el).length, 5, el + ' 법술 5종');
+    assert.equal(GONGFA.filter((g) => g.element === el).length, 5, el + ' 공법 5종');
+  }
+  for (const s of SPELLS) {
+    assert.ok(['strike', 'multi', 'heal', 'buff', 'dot'].includes(s.type), s.id + ' 유형');
+    assert.ok(s.qi > 0 && s.cd > 0, s.id + ' 기·쿨타임');
+  }
+  const stats = new Set(['spiritRate', 'maxHp', 'def', 'spd', 'elementDmg', 'atk', 'crit', 'stoneGain']);
+  for (const g of GONGFA) {
+    assert.ok(stats.has(g.stat), g.id + ' 스탯');
+    assert.ok(g.per > 0 && g.maxLevel > 0, g.id + ' 수치');
+  }
+});
+
+test('지속 회복 법술(만목회춘)은 regen 수치를 가지고 둔화는 지속시간을 존중한다', () => {
+  const hoechun = SPELLS.find((s) => s.id === 'hoechun');
+  assert.ok(hoechun && hoechun.regen > 0 && hoechun.duration === 8);
+
+  const bingbaek = SPELLS.find((s) => s.id === 'bingbaek');
+  assert.ok(bingbaek && bingbaek.slow > 0 && bingbaek.slowDur === 4);
+
+  const binggyeol = SPELLS.find((s) => s.id === 'binggyeol');
+  assert.ok(binggyeol && binggyeol.slow > 0 && !binggyeol.slowDur);
+});
+
+test('법술 장착은 상한 6개로 제한되고 습득한 법술만 남는다', () => {
   const raw = createInitialState();
   raw.player.spells.equipped = ['yeomgu', 'yeomgu', 'not-a-spell', 'binggyeol', 'geumgang', 'nakseok', 'noejeon', 'chiyu', 'pokyeol'];
 
@@ -318,7 +350,11 @@ test('장착 필드가 없던 구버전 세이브는 습득한 법술을 상한�
   const safe = importSave(JSON.stringify(raw));
 
   assert.equal(safe.player.spells.equipped.length, SPELL_EQUIP_MAX);
-  assert.deepEqual(safe.player.spells.equipped, ['yeomgu', 'cheongpung', 'binggyeol', 'geumgang', 'nakseok', 'noejeon']);
+  // 8종을 습득한 상태에서 상한 6개가 채워진다 — 순서는 데이터 정렬에 따르므로 집합으로 비교한다.
+  assert.deepEqual(
+    [...safe.player.spells.equipped].sort(),
+    ['yeomgu', 'pokyeol', 'cheongpung', 'chiyu', 'nakseok', 'geumgang'].sort(),
+  );
 });
 
 test('사용자가 비운 장착 목록은 저장 후에도 유지된다', () => {
