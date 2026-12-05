@@ -606,29 +606,7 @@ export const REGIONS = RAW.map((raw, index) => {
 });
 
 export const ALL_MONSTERS = REGIONS.flatMap((r) => [...r.monsters, r.boss]);
-export const TOTAL_MONSTERS = ALL_MONSTERS.length; // 156 (117 일반 + 39 보스)
-export const REGULAR_MONSTER_COUNT = REGIONS.length * 3;
 
 export function regionById(id) {
   return REGIONS.find((r) => r.id === id) || REGIONS[0];
-}
-
-export function monsterById(id) {
-  return ALL_MONSTERS.find((m) => m.id === id) || null;
-}
-
-export function regionTierLabel(tier) {
-  const labels = [
-    '속세의 길',
-    '들어선 자의 길',
-    '단을 맺은 길',
-    '영을 품은 길',
-    '신으로 가는 길',
-    '허를 걷는 길',
-    '몸과 도가 합한 길',
-    '큰 수레의 길',
-    '겁을 건너는 길',
-    '하늘 밖의 길',
-  ];
-  return labels[Math.min(labels.length - 1, tier - 1)];
 }

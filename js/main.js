@@ -24,7 +24,7 @@ import { renderSubView, updateSubView } from './ui/views-combined.js';
 import { initTips } from './ui/tips.js';
 import { triggerBreakthroughFlash } from './ui/views-cultivate.js';
 import { setFireColor } from './systems/fire-effect.js';
-import { showTitleScreen, isTitleVisible } from './ui/title-screen.js';
+import { showTitleScreen } from './ui/title-screen.js';
 import { setPage } from './ui/pager.js';
 import { selectItem, gongfaCost, spellCost, spellUnlocked, setInvPage } from './ui/views-growth.js';
 import { renderReincarnation, selectCodexRealm, selectCodexTab, selectMaterialSubTab, selectPillSubTab, selectRuin, selectBond, streamBondMessage } from './ui/views-world.js';

@@ -157,15 +157,3 @@ export function setFireColor(hex) {
   if (!material) return;
   material.uniforms.uColor.value.copy(currentFireColor);
 }
-
-export function destroyFire() {
-  visible = false;
-  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-  if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
-  if (renderer) { renderer.dispose(); renderer.domElement.remove(); renderer = null; }
-  if (material) { material.dispose(); material = null; }
-  if (mesh) { mesh.geometry.dispose(); mesh = null; }
-  scene = null;
-  camera = null;
-  container = null;
-}

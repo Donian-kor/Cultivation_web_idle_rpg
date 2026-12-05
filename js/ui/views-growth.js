@@ -161,17 +161,9 @@ export function selectItem(uid) {
   selectedUid = uid;
 }
 
-export function getSelected() {
-  return selectedUid;
-}
-
 export function setInvPage(page) {
   if (!Number.isFinite(page)) return;
   invPage = Math.max(0, Math.floor(page));
-}
-
-export function getInvPage() {
-  return invPage;
 }
 
 function rarityOf(item) {

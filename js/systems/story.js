@@ -25,10 +25,6 @@ function chapterOf(state) {
   return chapter;
 }
 
-export function currentChapter(state) {
-  return chapterOf(state);
-}
-
 // 아직 안 본 장면 중, 지금 조건을 만족한 것을 차례대로 돌려준다. (순수 함수, 상태를 바꾸지 않는다)
 export function pendingBeats(state) {
   const seen = state.story?.seen || [];

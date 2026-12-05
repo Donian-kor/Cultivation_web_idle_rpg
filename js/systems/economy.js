@@ -38,15 +38,8 @@ export function inventoryCap(state) {
   return inventoryUnlockedPages(state) * INVENTORY_PAGE_SIZE;
 }
 
-// 하위 호환(기존 참조용). 실제 용량은 inventoryCap(state) 사용.
-export const INVENTORY_CAP = INVENTORY_PAGE_SIZE * INVENTORY_DEFAULT_PAGES;
-
 // 모든 전리품 드랍 확률에 곱하는 배율 (기존 대비 1/50)
 export const DROP_RATE_SCALE = 1 / 50;
-
-export function inventoryCount(state) {
-  return inventoryCellsUsed(state.inventory);
-}
 
 export function addItem(state, item) {
   const cap = inventoryCap(state);
@@ -278,20 +271,6 @@ export function autoSellDuplicates(state) {
   if (total > 0) pushLog('loot', `중복 법보를 정리해 ${fmt(total)} 영석을 얻었다.`);
   hooks.render();
   return total;
-}
-
-export function compareItem(item) {
-  if (!item) return '';
-  const st = itemStatsTotal(item);
-  const labels = { atk: '공격', def: '방어', maxHp: '생명', crit: '치명', spiritRate: '영력', stoneGain: '영석', elementDmg: '오행' };
-  return Object.entries(st)
-    .map(([k, v]) => {
-      if (k === 'crit' || k === 'spiritRate' || k === 'stoneGain' || k === 'elementDmg') {
-        return `${labels[k]} +${(v * 100).toFixed(1)}%`;
-      }
-      return `${labels[k]} +${fmt(v)}`;
-    })
-    .join(' · ');
 }
 
 export { RARITIES, PILLS, SLOTS, itemSellPrice, enhanceCost, itemStatsTotal };

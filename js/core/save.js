@@ -466,15 +466,6 @@ export function writeSave(state) {
   }
 }
 
-export function clearSave() {
-  try {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem(BACKUP_KEY);
-  } catch (err) {
-    console.warn(err);
-  }
-}
-
 export function exportSave(state) {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

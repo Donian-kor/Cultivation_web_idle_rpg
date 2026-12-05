@@ -1,8 +1,5 @@
 // 수련 기록 — 생(生)별로 남기는 영구 일지
 
-import { pushLog } from '../core/log.js';
-import { hooks } from '../core/runtime.js';
-
 const PLACES = ['청석촌', '무명산기슭', '안개골짜기', '진흙늪', '죽림비경', '폭포수렴', '설원', '선궁', '화산'];
 const EVENTS = ['오래된 동굴', '달빛', '검은 안개', '봉인된 상자', '낡은 서적', '다친 수련자', '천둥', '선기'];
 const PEOPLE = ['청풍자', '태허 노인', '낙필 낭자', '월하 선녀', '현암 진인', '만리 객', '무명 검수'];
@@ -63,9 +60,4 @@ export function recordMilestones(state) {
   record(state, `first-${p.reincarnations}`, '선로에 첫 발을 디뎠다.');
   if (p.realm >= 1) record(state, `realm1-${p.reincarnations}`, '경지 돌파 — 축기의 문을 열었다.');
   if (state.stats.bossKills >= 1) record(state, `boss1-${p.reincarnations}`, '첫 보스를 토벌했다.');
-}
-
-export function notifyRecord(state, text) {
-  pushLog('system', text);
-  hooks.renderStats();
 }

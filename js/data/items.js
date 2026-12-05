@@ -6,8 +6,6 @@ import { RARITIES, SLOTS, NAME_POOL, RARITY_PREFIX, PILLS, ARTIFACT_IMAGE_ID } f
 
 export { RARITIES, SLOTS, PILLS };
 
-export const SLOT_MAP = Object.fromEntries(SLOTS.map((s) => [s.id, s]));
-
 export function itemImageFile(item) {
   if (!item) return '';
   if (item.type === 'pill') return `img/fabao/pill_${item.pillId}.png`;

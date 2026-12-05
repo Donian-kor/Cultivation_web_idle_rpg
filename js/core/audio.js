@@ -8,10 +8,6 @@ export function setSound(on) {
   enabled = !!on;
 }
 
-export function setVolume(value) {
-  volume = Math.max(0, Math.min(1, Number(value) || 0));
-}
-
 export function initAudio() {
   if (ctx) return;
   try {
