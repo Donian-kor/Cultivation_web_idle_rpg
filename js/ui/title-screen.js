@@ -2,11 +2,9 @@
 
 import { escapeHtml } from '../core/util.js';
 
-let titleVisible = false;
 let selectedSlot = 0;
 
 export function showTitleScreen(onStart) {
-  titleVisible = true;
   const root = document.getElementById('modal-root');
   if (!root) return;
 
@@ -274,19 +272,8 @@ function selectCharacter(slotIndex, onStart) {
   window.__gameState.player.avatar = c.avatar;
   window.__gameState.titleSeen = true;
 
-  titleVisible = false;
   document.getElementById('modal-root').innerHTML = '';
 
   if (window.__saveState) window.__saveState();
   if (onStart) onStart();
-}
-
-export function hideTitleScreen() {
-  titleVisible = false;
-  const el = document.getElementById('title-screen');
-  if (el) el.remove();
-}
-
-export function isTitleVisible() {
-  return titleVisible;
 }

@@ -695,6 +695,3 @@ export function startFlashyTribulation(onFinish, opts = {}) {
   raf = requestAnimationFrame(frame);
   return stage;
 }
-
-// 기존 startTribulation과 같은 시그니처(onFinish)로 쓰기 쉽게 별칭 제공
-export const startTribulationFx = startFlashyTribulation;

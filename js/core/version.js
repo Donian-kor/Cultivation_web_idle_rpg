@@ -2,14 +2,8 @@
 // - 런타임에 package.json 을 읽어 버전을 가져온다(빌드 도구 없이도 단일 소스).
 // - index.html 헤더의 .brand-version 과 패치 내역 화면이 이 값을 함께 쓴다.
 
-const DEFAULT_VERSION = '0.1.0-alpha';
-
 let current = null;
 let loaded = false;
-
-export function getAppVersion() {
-  return current || DEFAULT_VERSION;
-}
 
 // '0.1.0-alpha' -> 'alpha 0.1'
 export function formatVersion(v) {

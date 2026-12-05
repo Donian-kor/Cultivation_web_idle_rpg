@@ -9,7 +9,6 @@ import {
   computeStats,
   spiritNeed,
   breakthroughStoneCost,
-  currentSpiritNeed,
   YEAR_SECONDS,
   REALM_LIFESPAN,
 } from '../core/state.js';
@@ -35,13 +34,6 @@ export const REINCARNATE_MIN_CODEX = 0;
 export const REINCARNATE_MIN_REGIONS = 0;
 export const REINCARNATE_MIN_PLAYTIME_SEC = 0;
 export const REINCARNATE_DAILY_LIMIT = 12;
-
-// 스펙 지수 — 환생 배율 × 영기순환 배율(도행으로 만 단계까지 반영). 영력 스펙의 크기를 나타내는 지표.
-export function specIndex(state) {
-  const reinc = Math.pow(1.04, state.player.reincarnations || 0);
-  const spiritLv = state.player.passives.spirit || 0;
-  return reinc * (1 + 0.005 * spiritLv);
-}
 
 // 수명(天數) 소진 — 실시간 seconds초 경과 시 age가 seconds/YEAR_SECONDS년 늘어난다. §수명기획서 4.1·4.3
 export function drainLifespan(state, seconds) {
@@ -452,24 +444,12 @@ export function buyDaein(state, id) {
 }
 
 // 유틸 도인 효과 헬퍼
-export function hasYeongmaekTongdal(state) {
-  return hasDaein(state, 'yeongmaek');
-}
-
 export function hasUngiSimhwa(state) {
   return hasDaein(state, 'ungi');
 }
 
 export function hasDogamTongdal(state) {
   return hasDaein(state, 'dogam');
-}
-
-export function hasOfflineSimhwa(state) {
-  return hasDaein(state, 'offline');
-}
-
-export function hasYeonmyeongSimhwa(state) {
-  return hasDaein(state, 'yeonmyeong');
 }
 
 // ── 천관(天關) 라인 — 선계 관문. 기억 조각으로 구매한다. §수명기획서 14.2 ──
@@ -515,12 +495,6 @@ export function buyPassive(state, passiveId) {
   return { ok: true };
 }
 
-export function regionUnlockRequirement(index) {
-  const region = REGIONS[index];
-  if (!region) return null;
-  return region.requireRealm;
-}
-
 export function canEnterRegion(state, index) {
   if (index >= state.progress.unlocked) return false;
   const region = REGIONS[index];
@@ -534,11 +508,6 @@ export function setRegion(state, index) {
   pushLog('world', `${REGIONS[index].name}에 들어섰다.`);
   hooks.render();
   return true;
-}
-
-export function spiritProgress(state) {
-  const need = currentSpiritNeed(state);
-  return Math.min(1, state.player.spirit / need);
 }
 
 export { ALL_MONSTERS };

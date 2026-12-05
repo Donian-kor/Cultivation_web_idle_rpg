@@ -144,7 +144,3 @@ const storyBeats = [
 ];
 
 export const STORY_BEATS = [...storyBeats, ...realmBeats].sort((a, b) => a.chapter - b.chapter);
-
-export function beatById(id) {
-  return STORY_BEATS.find((b) => b.id === id);
-}

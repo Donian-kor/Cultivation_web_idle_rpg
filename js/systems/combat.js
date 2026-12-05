@@ -1,8 +1,8 @@
 // 실시간 전투: 자동 공격, 법술 시전, 오행 상성, 보스 특성
 
-import { REGIONS, BOSS_TRAITS } from '../data/regions.js';
+import { REGIONS } from '../data/regions.js';
 import { SPELLS } from '../data/techniques.js';
-import { elementMultiplier, ELEMENTS, MAX_STAR } from '../data/realms.js';
+import { elementMultiplier, MAX_STAR } from '../data/realms.js';
 import { computeStats, spiritNeedFor } from '../core/state.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
@@ -47,15 +47,6 @@ export function feedLine(text, kind = 'info', side = '') {
   C.feed.push({ text, kind, side, t: Date.now() });
   if (C.feed.length > FEED_LIMIT) C.feed.splice(0, C.feed.length - FEED_LIMIT);
   hooks.renderCombat();
-}
-
-export function clearFeed() {
-  C.feed = [];
-  hooks.renderCombat();
-}
-
-export function isBossFight() {
-  return C.boss;
 }
 
 function regionOf(state) {
@@ -158,12 +149,6 @@ export function challengeBoss(state) {
   feedLine(`${boss.name} 등장 — ${boss.title}`, 'boss', 'enemy');
   hooks.renderCombat();
   return true;
-}
-
-export function leaveBoss(state) {
-  C.boss = false;
-  C.trait = null;
-  spawnEnemy(state);
 }
 
 function playerAttack(state, stats) {
@@ -458,31 +443,3 @@ export function updateCombat(state, dt) {
   }
 }
 
-export function usePillInCombat(state, pillId) {
-  if (pillId === 'hoegi') {
-    const stats = computeStats(state);
-    state.player.hp = Math.min(stats.maxHp, state.player.hp + stats.maxHp * 0.45);
-    feedLine('회기단을 삼켰다. 상처가 아문다.', 'heal', 'me');
-    return true;
-  }
-  return false;
-}
-
-export function combatSummary(state) {
-  const stats = computeStats(state);
-  return {
-    stats,
-    enemy: C.enemy,
-    enemyHp: C.enemyHp,
-    enemyMaxHp: C.enemyMaxHp,
-    boss: C.boss,
-    elite: C.elite,
-    trait: C.trait,
-    traitInfo: C.trait ? BOSS_TRAITS[C.trait] : null,
-    feed: C.feed,
-    reviveAt: C.reviveAt,
-    playerHp: state.player.hp,
-    element: state.player.element,
-    elementInfo: ELEMENTS[state.player.element],
-  };
-}

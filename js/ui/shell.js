@@ -333,10 +333,6 @@ function patchChildren(oldParent, newParent) {
   }
 }
 
-export function getWorkspace() {
-  return refs.workspace;
-}
-
 /* ── 모달 ───────────────────────────────────────── */
 
 export function openModal({ title, sub = '', body = '', actions = '', wide = false }) {

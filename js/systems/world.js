@@ -368,10 +368,4 @@ function finishRuin(state) {
   hooks.render();
 }
 
-export function ruinRemaining(state) {
-  const active = state.ruins.active;
-  if (!active) return 0;
-  return Math.max(0, active.endsAt - Date.now());
-}
-
 export { BONDS, BOND_LEVELS, SECTS, SECT_RANKS, DUELISTS, RUINS, MISSION_REFRESH_MS };

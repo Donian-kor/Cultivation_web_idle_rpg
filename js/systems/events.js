@@ -35,22 +35,6 @@ function schedule(state) {
   state.events.nextAt = Date.now() + EVENT_INTERVAL * (0.8 + Math.random() * 0.4);
 }
 
-export function tickEvents(state) {
-  const ev = state.events;
-  if (ev.pending || Date.now() < ev.nextAt) return false;
-  const realm = state.player.realm;
-  const pool = EVENTS.filter((e) => realm >= e.minRealm && realm <= e.maxRealm);
-  if (!pool.length) {
-    schedule(state);
-    return false;
-  }
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  ev.pending = { id: picked.id, since: Date.now() };
-  pushLog('world', `기연 — ${picked.title}(${picked.hanja})`);
-  hooks.render();
-  return true;
-}
-
 export function resolveEvent(state, index) {
   const box = state.events;
   if (!box.pending) return { ok: false, msg: '진행 중인 기연이 없다.' };
@@ -118,9 +102,4 @@ export function resolveEvent(state, index) {
   onDailyEvent(state);
   hooks.render();
   return { ok: true, text: choice.text, parts };
-}
-
-export function eventRemaining(state) {
-  if (state.events.pending) return 0;
-  return Math.max(0, state.events.nextAt - Date.now());
 }

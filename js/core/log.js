@@ -11,7 +11,6 @@ export const LOG_TYPES = {
 };
 
 const MAX_LOGS = 220;
-const PERSIST_LOGS = 80;
 
 let stateRef = null;
 let dockEl = null;
@@ -30,12 +29,6 @@ export function pushLog(type, text) {
   if (stateRef.log.length > MAX_LOGS) stateRef.log.splice(0, stateRef.log.length - MAX_LOGS);
   if (listEl) appendEntry(entry);
   return entry;
-}
-
-export function persistLogs(state) {
-  if (state.log.length > PERSIST_LOGS) {
-    state.log = state.log.slice(-PERSIST_LOGS);
-  }
 }
 
 export function setDockElements(dock, list) {

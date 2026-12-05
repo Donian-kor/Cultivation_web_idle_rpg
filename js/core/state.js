@@ -7,8 +7,7 @@ import { itemStatsTotal } from '../data/items.js';
 import { FACILITIES, REAGENTS } from '../data/cave.js';
 import { BALANCE, LIFESPAN, MATERIALS, FURNACE, PILLS } from '../data/content.generated.js';
 
-// 도인(道印) 트리의 유틸 라인 — 구매한 인장 id 집합. 환생 후에도 유지된다. §수명기획서 13
-export const UTIL_DAEIN_IDS = ['yeongmaek', 'ungi', 'dogam', 'offline', 'yeonmyeong', 'yeondan'];
+// 도인(道印) 트리의 유틸 라인은 js/data/daeins.js 의 UTIL_DAEINS 가 관리한다. §수명기획서 13
 
 export const SAVE_VERSION = 5;
 // 데이터(자원·밸런스 상수)는 data/content/*.json → content.generated.js 에서 관리한다.
@@ -308,10 +307,6 @@ export function computeStats(state) {
   return stats;
 }
 
-export function currentSpiritNeed(state) {
-  return spiritNeedFor(state);
-}
-
 export function spiritNeedFor(state, realm = state.player.realm, star = state.player.star) {
   return spiritNeed(realm, star, state.player.reincarnations);
 }
@@ -319,8 +314,4 @@ export function spiritNeedFor(state, realm = state.player.realm, star = state.pl
 export function totalPower(state) {
   const s = computeStats(state);
   return Math.round(s.atk * 2 + s.maxHp * 0.2 + s.def * 3);
-}
-
-export function defaultBond() {
-  return { exp: 0, level: 0, lastTalk: 0, talkCount: 0, log: [] };
 }

@@ -2,7 +2,7 @@
 
 브라우저에서 동작하는 한국어 선협 방치 RPG입니다. 서버나 DB 없이 정적 파일로 제공되며, 진행 상황은 `localStorage`에 저장됩니다.
 
-- **현재 버전**: `1.4.0-alpha` (메인 헤더에 `alpha 1.4`로 표기)
+- **현재 버전**: `1.4.1-alpha` (메인 헤더에 `alpha 1.4`로 표기)
 - **실행 환경**: 최신 Chrome/Edge/Firefox 권장
 
 ## 실행
@@ -78,7 +78,7 @@ npm run serve
 ├── favicon.png
 ├── icon-192.png
 ├── icon-512.png
-├── package.json            실행 스크립트 · 버전(1.4.0-alpha)
+├── package.json            실행 스크립트 · 버전(1.4.1-alpha)
 ├── README.md
 ├── .gitignore
 ├── .nojekyll
@@ -98,7 +98,7 @@ npm run serve
 │   ├── core/               audio · log · runtime · save · state · util · version
 │   ├── data/               cave · content.generated · daeins · events · items · patches · realms · regions · story · techniques · world
 │   ├── systems/            alchemy · cave · combat · daily · devtools · economy · events · fire-effect · graph · logbook · progression · story · world
-│   ├── ui/                 pager · shell · tips · title-screen · views-alchemy · views-cave · views-combined · views-cultivate · views-daily · views-events · views-graph · views-growth · views-logbook · views-patches · views-share · views-system · views-world
+│   ├── ui/                 pager · shell · tips · title-screen · views-alchemy · views-cave · views-combined · views-cultivate · views-daily · views-graph · views-growth · views-logbook · views-patches · views-share · views-system · views-world
 │   └── vendor/             three.module.js · THREE-LICENSE.txt
 │
 ├── img/                    게임 이미지

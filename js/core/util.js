@@ -34,10 +34,6 @@ export function fmt(n) {
   return `${v.toFixed(digits).replace(/\.?0+$/, '')}${unit}`;
 }
 
-export function fmtRate(n) {
-  return `${fmt(n)}/초`;
-}
-
 export function pct(n, digits = 1) {
   return `${(n * 100).toFixed(digits).replace(/\.0$/, '')}%`;
 }
@@ -52,23 +48,6 @@ export function rand(min, max) {
 
 export function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
-}
-
-export function shuffle(list) {
-  const arr = [...list];
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-export function $(sel, root = document) {
-  return root.querySelector(sel);
-}
-
-export function $$(sel, root = document) {
-  return [...root.querySelectorAll(sel)];
 }
 
 export function el(tag, attrs = {}, children = []) {
@@ -116,16 +95,4 @@ export function clockString(date = new Date()) {
 // 하루 경계 키(로컬 시간) — 일일 과제·환생 횟수·상점 재고가 같은 날짜 기준을 쓰도록 공용으로 제공한다.
 export function dayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-export function debounce(fn, wait) {
-  let timer = null;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), wait);
-  };
-}
-
-export function deepClone(obj) {
-  return JSON.parse(JSON.stringify(obj));
 }

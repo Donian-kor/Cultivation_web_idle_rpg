@@ -144,10 +144,6 @@ export function dropMaterials(state, region, { boss = false, elite = false } = {
   return gains;
 }
 
-export function yakjeonCost(level) {
-  return Math.round(YAKJEON.baseCost * Math.pow(YAKJEON.growth, level));
-}
-
 function randomYakjeonMaterial(element, rng) {
   const grades = YAKJEON.manual.grades;
   const grade = pick(grades, rng);
