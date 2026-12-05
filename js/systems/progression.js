@@ -379,6 +379,8 @@ export function reincarnate(state, forced = false) {
   state.player.spirit = 0;
   state.player.stones = 0;
   state.player.qi = 100;
+  // 진행 중인 기연은 이번 생의 것이다 — 환생 후 낮은 경지에서 고경지 보상을 받지 않도록 넘기지 않는다.
+  state.events.pending = null;
   // 윤회는 새로운 첫걸음 — 쓴 수명을 비우고 연기의 천수로 돌아간다. §4.4
   state.player.age = 0;
   state.player.lifespanMax = REALM_LIFESPAN[0];
