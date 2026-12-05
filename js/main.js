@@ -1232,6 +1232,20 @@ document.addEventListener('click', (event) => {
   handleAction(action, target);
 });
 
+// 모바일: 항목(공법·법술·단약 상품)을 터치하면 자세한 설명을 3초간 보여준다.
+// 설명 숨김은 css/mobile.css(880px 이하)가 담당하며, 여기서는 표시 클래스만 부여한다.
+// PC에서는 설명이 항상 보이므로 이 클래스가 붙어도 화면 변화가 없다.
+const DESC_REVEAL_MS = 3000;
+const DESC_REVEAL_TARGET = '.tech-row, .spell-card, .view[data-view="artifacts"] .mission-row';
+document.addEventListener('click', (event) => {
+  const row = event.target.closest(DESC_REVEAL_TARGET);
+  if (!row) return;
+  if (event.target.closest('button')) return; // 단추 조작이 우선 — 설명을 띄우지 않는다
+  row.classList.add('is-desc-reveal');
+  clearTimeout(row._descRevealTimer);
+  row._descRevealTimer = setTimeout(() => row.classList.remove('is-desc-reveal'), DESC_REVEAL_MS);
+});
+
 document.getElementById('app')?.addEventListener('input', (event) => {
   const el = event.target.closest('[data-lab]');
   if (!el) return;
