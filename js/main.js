@@ -94,6 +94,8 @@ import {
   usePill,
   buyPill,
   autoSellDuplicates,
+  gradeCleanup,
+  gradeCleanupPreview,
   equipTech,
   unequipTech,
   buyTechItem,
@@ -337,6 +339,50 @@ function openSettings() {
     <input type="file" id="import-file" accept="application/json" hidden />
   `;
   openModal({ title: '설정 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">設定</span>', sub: '선로를 걷는 방식', body, wide: true });
+}
+
+/* 보관함 등급 정리 — 낮은 등급 법보 · 단약 · 기술서를 골라 한 번에 판매한다.
+   선택지마다 개수·영석 합계를 미리 계산해 붙인다 — 고르기 전에 결과가 보이게. */
+function openInventoryCleanup() {
+  const note = (opts) => {
+    const { sold, stones } = gradeCleanupPreview(state, opts);
+    return sold > 0 ? `${fmt(sold)}개 · 영석 ${fmt(stones)}` : '없음';
+  };
+  const optRow = (input, label, hint) => `
+    <label style="display:flex;align-items:center;gap:9px;padding:6px 2px;cursor:pointer">
+      ${input}
+      <span>${label}</span>
+      ${hint ? `<span class="mono" style="margin-left:auto;font-size:11px;color:var(--ink-ghost)">${hint}</span>` : ''}
+    </label>`;
+  const optHead = (text, sub) => `
+    <div style="margin:14px 0 2px;font-family:var(--serif);letter-spacing:.08em;border-bottom:1px solid var(--line-soft);padding-bottom:4px">
+      ${text}${sub ? ` <small style="letter-spacing:.06em;opacity:.7;margin-left:4px">${sub}</small>` : ''}
+    </div>`;
+  const radio = (name, value, label, hint, checked) =>
+    optRow(`<input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''} />`, label, hint);
+  const body = `
+    <p class="hint" style="margin:0 0 2px">고른 조건에 맞는 물건을 한 번에 판매한다 — 장착 중인 물건은 팔리지 않는다.</p>
+    ${optHead('법보', '등급 기준')}
+    ${radio('inv-cleanup-rarity', -1, '판매 안 함', '', false)}
+    ${radio('inv-cleanup-rarity', 0, '범품(凡)만', note({ maxRarity: 0 }), true)}
+    ${radio('inv-cleanup-rarity', 1, '영품(靈) 이하', note({ maxRarity: 1 }), false)}
+    ${radio('inv-cleanup-rarity', 2, '보품(寶) 이하', note({ maxRarity: 2 }), false)}
+    ${radio('inv-cleanup-rarity', 3, '선풍(仙) 이하', note({ maxRarity: 3 }), false)}
+    ${optHead('기술서', '판매하면 그 공법·법술이 영구히 사라진다')}
+    ${radio('inv-cleanup-tech', 'none', '판매 안 함', '', true)}
+    ${radio('inv-cleanup-tech', 'lower', '더 높은 단을 보유한 기술서만', note({ tech: 'lower' }), false)}
+    ${radio('inv-cleanup-tech', 'all', '미장착 기술서 전부', note({ tech: 'all' }), false)}
+    ${optHead('단약', '복용해 둘 단약도 팔 수 있다')}
+    ${optRow('<input type="checkbox" name="inv-cleanup-pills" />', '단약도 함께 판매', note({ pills: true }))}
+    <p class="hint" style="margin:12px 0 0">기본 선택은 가장 안전한 조합이다 — 범품 법보만 판매한다.</p>
+  `;
+  openModal({
+    title: '등급 정리 <span style="font-size:11px;letter-spacing:.2em;color:var(--ink-ghost)">整頓</span>',
+    sub: '낮은 등급 · 필요 없는 물건 정리',
+    body,
+    actions: `<button class="btn" type="button" data-action="close-modal">취소</button>
+      <button class="btn btn-seal-fill" type="button" data-action="inv-cleanup-confirm">판매 실행</button>`,
+  });
 }
 
 function openMonsterCodex(id) {
@@ -853,6 +899,32 @@ function handleAction(action, target) {
     case 'autosell': {
       const gained = autoSellDuplicates(state);
       toast(gained > 0 ? `중복 정리 · 영석 +${fmt(gained)}` : '정리할 중복이 없다.');
+      renderActiveView();
+      break;
+    }
+
+    case 'inv-cleanup': {
+      openInventoryCleanup();
+      break;
+    }
+
+    case 'inv-cleanup-confirm': {
+      const checkedValue = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
+      const maxRarity = Number(checkedValue('inv-cleanup-rarity'));
+      const pills = !!document.querySelector('input[name="inv-cleanup-pills"]:checked');
+      const tech = checkedValue('inv-cleanup-tech') || 'none';
+      closeModal();
+      const res = gradeCleanup(state, {
+        maxRarity: Number.isFinite(maxRarity) ? maxRarity : -1,
+        pills,
+        tech,
+      });
+      if (res.sold > 0) {
+        selectItem(null);
+        toast(`등급 정리 · ${fmt(res.sold)}개 판매 · 영석 +${fmt(res.stones)}`, 'good');
+      } else {
+        toast('정리할 물건이 없다.');
+      }
       renderActiveView();
       break;
     }

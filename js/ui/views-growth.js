@@ -156,6 +156,8 @@ function artifactArea(state) {
       <div class="inv-pages" aria-label="보관함 페이지">${pageTabs}</div>
       <div style="margin-left:auto" class="btn-row">
         <button class="btn btn-sm" type="button" data-action="autosell">중복 정리</button>
+        <button class="btn btn-sm" type="button" data-action="inv-cleanup"
+          title="등급 낮은 법보 · 단약 · 기술서를 골라 한 번에 판매한다">등급 정리</button>
       </div>
     </div>
     <div class="inv-grid growth-scroll">${cells.join('')}</div>`;

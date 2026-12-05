@@ -16,7 +16,7 @@ import {
   itemCells,
   inventoryCellsUsed,
 } from '../data/items.js';
-import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, TECH_ITEM_DROP_RATE, TECH_DROP_RARITY, techDropRate, techUpgradeNeed, findTechInstance, hasTechInstance } from '../data/techniques.js';
+import { GONGFA, SPELLS, SPELL_MAX_LEVEL, SPELL_EQUIP_MAX, TECH_ITEM_DROP_RATE, TECH_DROP_RARITY, techDropRate, techUpgradeNeed, findTechInstance, hasTechInstance, techInstances } from '../data/techniques.js';
 import { pushLog } from '../core/log.js';
 import { hooks } from '../core/runtime.js';
 import { fmt, dayKey } from '../core/util.js';
@@ -461,7 +461,9 @@ export function techShopInfo(state, kind, techId, level = 1) {
 export function buyTechItem(state, kind, techId, level = 1) {
   const tech = (kind === 'gongfa' ? GONGFA : SPELLS).find((x) => x.id === techId);
   if (!tech) return { ok: false, msg: '알 수 없는 기술이다.' };
-  const lv = Math.max(1, Math.min(Math.floor(level) || 1, tech.maxLevel ?? 1));
+  // 법술(SPELLS)에는 maxLevel 필드가 없다 — 공법은 기술별 상한, 법술은 SPELL_MAX_LEVEL로 제한한다.
+  const maxLevel = kind === 'gongfa' ? (tech.maxLevel ?? 1) : SPELL_MAX_LEVEL;
+  const lv = Math.max(1, Math.min(Math.floor(level) || 1, maxLevel));
   const selection = techShopSelection(state);
   if (!selection[kind]?.some((entry) => entry.tech.id === techId && entry.level === lv)) {
     return { ok: false, msg: '오늘의 목록에 없는 기술서다 — 날이 바뀌면 다시 걸린다.' };
@@ -508,6 +510,74 @@ export function autoSellDuplicates(state) {
   if (total > 0) pushLog('loot', `중복 법보를 정리해 ${fmt(total)} 영석을 얻었다.`);
   hooks.render();
   return total;
+}
+
+/* ── 등급 정리 — 등급 낮은 법보 · 단약 · 기술서를 골라 한 번에 판매 ── */
+
+// 등급 정리 대상 판정. opts — maxRarity: 법보 판매 등급 상한(-1이면 팔지 않음),
+// pills: 단약 포함, tech: 기술서 모드('none' | 'lower' | 'all').
+// 'lower'는 같은 기술을 더 높은 단으로 보유(장착 포함)한 낮은 단 기술서만 판매 대상으로 삼는다.
+function cleanupTargetOf(state, item, opts) {
+  if (item.type === 'artifact') return item.rarity <= opts.maxRarity;
+  if (item.type === 'pill') return !!opts.pills;
+  if (item.type === 'gongfa' || item.type === 'spell') {
+    if (opts.tech === 'all') return true;
+    if (opts.tech === 'lower') {
+      return techInstances(state, item.type, item.techId)
+        .some((it) => it.uid !== item.uid && (it.level || 1) > (item.level || 1));
+    }
+    return false;
+  }
+  return false;
+}
+
+// 판매 금액 — 단약은 개수만큼 곱해 받는다(보관함 칸 하나가 곧 한 묶음).
+export function cleanupPrice(item) {
+  const qty = item.type === 'pill' ? Math.max(1, Math.floor(item.qty || 1)) : 1;
+  return itemSellPrice(item) * qty;
+}
+
+// 등급 정리 미리보기 — 실제 판매 없이 판매 개수·영석 합계를 돌려준다.
+export function gradeCleanupPreview(state, opts = {}) {
+  const norm = normalizeCleanupOpts(opts);
+  let sold = 0;
+  let stones = 0;
+  for (const item of state.inventory) {
+    if (!cleanupTargetOf(state, item, norm)) continue;
+    sold += item.type === 'pill' ? Math.max(1, Math.floor(item.qty || 1)) : 1;
+    stones += cleanupPrice(item);
+  }
+  return { sold, stones };
+}
+
+// 등급 정리 실행 — 대상을 판매하고 영석을 지급한다. 판매한 것이 없으면 저장을 건드리지 않는다.
+export function gradeCleanup(state, opts = {}) {
+  const norm = normalizeCleanupOpts(opts);
+  const keep = [];
+  let sold = 0;
+  let stones = 0;
+  for (const item of state.inventory) {
+    if (!cleanupTargetOf(state, item, norm)) {
+      keep.push(item);
+      continue;
+    }
+    sold += item.type === 'pill' ? Math.max(1, Math.floor(item.qty || 1)) : 1;
+    stones += cleanupPrice(item);
+  }
+  if (sold === 0) return { sold: 0, stones: 0 };
+  state.inventory = keep;
+  state.player.stones += stones;
+  pushLog('loot', `등급 정리 — 물건 ${fmt(sold)}개를 팔아 영석 ${fmt(stones)}을 얻었다.`);
+  hooks.render();
+  return { sold, stones };
+}
+
+function normalizeCleanupOpts(opts) {
+  return {
+    maxRarity: Number.isFinite(opts?.maxRarity) ? opts.maxRarity : -1,
+    pills: !!opts?.pills,
+    tech: opts?.tech || 'none',
+  };
 }
 
 export { RARITIES, PILLS, SLOTS, itemSellPrice, enhanceCost, itemStatsTotal };
