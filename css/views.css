@@ -1385,15 +1385,18 @@
   overflow: visible;
 }
 
+/* 전투 버프 칩 — 아이콘·설명을 가로로 모아 1줄 높이를 낮춘다 */
+.combat-cols .buff-chip {
+  flex-direction: row;
+  gap: 3px;
+  padding: 1px 5px;
+}
+
 /* 오행 뱃지 — 속성색을 채운 또렷한 형태 */
 .combat-cols .panel-head #bt-element {
   background: var(--el-color);
   border-color: var(--el-color);
   color: var(--paper);
-}
-
-.panel-head .buff-row + .panel-aside {
-  margin-left: 0;
 }
 
 .buff-chip {
