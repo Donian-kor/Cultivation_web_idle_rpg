@@ -1287,6 +1287,29 @@
   line-height: 1.25;
 }
 
+/* 법술 아이콘 — 56px 원형 슬롯 배경. 텍스트는 아이콘 위에 얹히되 배경 칩으로 읽히게 한다. */
+.spell-slot .sp-img {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  object-fit: contain;
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.spell-slot .sp-el,
+.spell-slot .sp-name {
+  position: relative;
+  z-index: 1;
+}
+
+.spell-slot .sp-name {
+  background: color-mix(in srgb, var(--paper, #f5f0e6) 78%, transparent);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
 .spell-slot .sp-el {
   font-size: 8px;
   color: var(--el-color, var(--ink-ghost));
