@@ -24,6 +24,9 @@ secret*
 # 이미지 백업 — Git에 올리지 않음
 backup/
 
+# 이미지 생성 PNG 마스터 — Git에 올리지 않음 (webp만 커밋)
+assets/
+
 # 문서 폴더 — Git에 올리지 않음
 docs/
 
