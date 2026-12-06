@@ -1379,11 +1379,17 @@
   position: absolute;
   left: 48px;
   right: 76px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 10px;
   flex-wrap: wrap;
-  align-content: center;
+  align-content: flex-start;
   overflow: visible;
+}
+
+/* 오행 뱃지 — 속성색을 채운 또렷한 형태 */
+.combat-cols .panel-head #bt-element {
+  background: var(--el-color);
+  border-color: var(--el-color);
+  color: var(--paper);
 }
 
 .panel-head .buff-row + .panel-aside {
@@ -4184,6 +4190,10 @@ body {
 
   .combat-cols .panel-head {
     padding: 4px 0;
+  }
+
+  .combat-cols .buff-row {
+    top: 4px;
   }
 
   .combat-cols .panel-body {
