@@ -280,7 +280,7 @@ export function renderBattle(state) {
         <div class="panel-head">
           <h3 class="panel-title">단전</h3>
           <span class="buff-row" id="bt-buffs"></span>
-          <span class="panel-aside" id="bt-element">${ELEMENTS[state.player.element].hanja} · ${state.player.element}</span>
+          <span class="panel-aside chip is-element" id="bt-element" style="--el-color:${ELEMENTS[state.player.element].color}">${ELEMENTS[state.player.element].hanja} · ${state.player.element}</span>
         </div>
         <div class="panel-body">
           <div class="vitals">
