@@ -432,8 +432,9 @@ export function updateBattle(state) {
           // 0.5초 안에 발동한 법술은 잠깐 밝게 표시한다 — 발동 여부를 눈으로 확인하게.
           const castJust = C.lastCast && C.lastCast.id === s.id && Date.now() - C.lastCast.at < 500;
           return `<div class="spell-slot ${ready ? 'is-ready' : ''} ${castJust ? 'is-cast' : ''}" title="${s.desc}">
+            <span class="sp-lv">${level}단</span>
             <img class="sp-img" src="${techItemImage('spell', s.id)}" alt="" loading="lazy" onerror="this.remove()" />
-            <span class="sp-name">${s.name} ${level}단</span>
+            <span class="sp-name">${s.name}</span>
             <span class="sp-cd"><i style="transform:scaleX(${1 - ratio})"></i></span>
           </div>`;
         })

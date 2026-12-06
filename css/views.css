@@ -1271,40 +1271,38 @@
   position: relative;
   width: 56px;
   height: 56px;
-  padding: 4px;
+  padding: 2px 2px 3px;
   border: 1px solid var(--line);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   overflow: hidden;
   background: transparent;
 }
 
+/* 등급(상단) · 아이콘(중앙) · 이름(하단) — 텍스트가 아이콘을 가리지 않게 한다. */
+.spell-slot .sp-lv {
+  flex: 0 0 auto;
+  font-size: 8px;
+  line-height: 1.1;
+  color: var(--ink-ghost);
+}
+
+.spell-slot .sp-img {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
 .spell-slot .sp-name {
+  flex: 0 0 auto;
   font-family: var(--serif);
   font-size: 9px;
-  line-height: 1.25;
+  line-height: 1.15;
   white-space: nowrap;
-}
-
-/* 법술 아이콘 — 56px 원형 슬롯 배경. 텍스트는 아이콘 위에 얹히되 배경 칩으로 읽히게 한다. */
-.spell-slot .sp-img {
-  position: absolute;
-  inset: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  object-fit: contain;
-  border-radius: 50%;
-  z-index: 0;
-}
-
-.spell-slot .sp-name {
-  position: relative;
-  z-index: 1;
-  background: color-mix(in srgb, var(--paper, #f5f0e6) 78%, transparent);
-  border-radius: 3px;
-  padding: 0 2px;
 }
 
 .spell-slot.is-ready {
