@@ -638,7 +638,6 @@
 .item-detail {
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }
