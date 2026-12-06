@@ -561,27 +561,27 @@
 .equip-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 16px;
 }
 
 .equip-slot {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 7px 8px;
+  gap: 6px;
+  padding: 5px 5px 6px;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   text-align: left;
-  min-height: 58px;
+  min-height: 50px;
   transition: 0.18s var(--ease);
 }
 
 .equip-img {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   object-fit: cover;
   object-position: center;
   border-radius: 2px;
@@ -591,12 +591,12 @@
 }
 
 .equip-glyph {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 16px;
   color: var(--rarity, var(--ink-soft));
   border: 1px solid var(--line-soft);
   border-radius: 2px;
@@ -614,14 +614,14 @@
 }
 
 .equip-slot .slot-label {
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: 0.12em;
   color: var(--ink-ghost);
 }
 
 .equip-slot .slot-name {
   font-family: var(--serif);
-  font-size: 11.5px;
+  font-size: 10.5px;
   color: var(--rarity, var(--ink-soft));
   line-height: 1.35;
   word-break: keep-all;
@@ -629,7 +629,7 @@
 
 .equip-slot .slot-stat {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 8.5px;
   color: var(--ink-faint);
 }
 

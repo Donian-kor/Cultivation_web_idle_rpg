@@ -165,7 +165,7 @@ function artifactArea(state) {
 
 /* ── 착용 슬롯 행 ────────────────────────────────── */
 
-// 착용 슬롯 행 — 법보 네 부위 + 주공법 + 장착 법술 6칸. 수행 화면 상단에 늘 보인다.
+// 착용 슬롯 행 — 법보 네 부위 + 주공법 + 장착 법술 5칸. 수행 화면 상단에 늘 보인다.
 function equipRowHtml(state) {
   const equipCells = SLOTS.map((slot) => {
     const item = state.equipment[slot.id];
@@ -211,7 +211,7 @@ function equipRowHtml(state) {
         <span class="slot-name" style="color:var(--ink-ghost)">비어 있음</span>
       </button>`;
 
-  // 법술 장착 슬롯 6칸 — 장착한 기술서 아이템. 클릭하면 해제(보관함 복귀)한다.
+  // 법술 장착 슬롯 5칸 — 장착한 기술서 아이템. 클릭하면 해제(보관함 복귀)한다.
   const equippedItems = state.player.spells.equipped || [];
   const spellSlots = Array.from({ length: SPELL_EQUIP_MAX }, (_, i) => {
     const item = equippedItems[i];

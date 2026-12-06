@@ -7,7 +7,7 @@ import { GONGFA, SPELLS, SPELL_TYPES, TECH_ITEM_SETTINGS } from './content.gener
 // 법술 최대 단수 — 무한 성장을 막고 저장 검증·UI가 같은 상한을 쓰게 한다.
 export const SPELL_MAX_LEVEL = 12;
 // 법술 장착 상한 — 전투에서 동시에 발동할 수 있는 법술 수.
-export const SPELL_EQUIP_MAX = 6;
+export const SPELL_EQUIP_MAX = 5;
 
 // ── 기술서(공법서·법술서) ────────────────────────────────
 // 공법·법술은 상점 구매 또는 몬스터 드랍으로 얻는 「기술서」 아이템으로 습득한다.
