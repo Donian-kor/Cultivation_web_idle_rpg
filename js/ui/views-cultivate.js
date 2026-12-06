@@ -433,7 +433,6 @@ export function updateBattle(state) {
           const castJust = C.lastCast && C.lastCast.id === s.id && Date.now() - C.lastCast.at < 500;
           return `<div class="spell-slot ${ready ? 'is-ready' : ''} ${castJust ? 'is-cast' : ''}" title="${s.desc}">
             <img class="sp-img" src="${techItemImage('spell', s.id)}" alt="" loading="lazy" onerror="this.remove()" />
-            <span class="sp-el" style="--el-color:${ELEMENTS[s.element].color}">${s.element} · ${s.qi}기</span>
             <span class="sp-name">${s.name} ${level}단</span>
             <span class="sp-cd"><i style="transform:scaleX(${1 - ratio})"></i></span>
           </div>`;
