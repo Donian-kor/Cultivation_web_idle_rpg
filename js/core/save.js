@@ -185,7 +185,8 @@ function sanitizeState(parsed) {
         const key = typeof entry === 'string' ? entry : entry?.techId;
         if (!key || seen.has(key)) continue;
         const item = byId[key];
-        if (item) {
+        // 상한을 넘는 장착 항목은 보관함으로 보낸다(삭제하지 않는다).
+        if (item && equippedItems.length < SPELL_EQUIP_MAX) {
           equippedItems.push(item);
           seen.add(key);
           delete byId[key];

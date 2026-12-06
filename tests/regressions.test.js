@@ -362,12 +362,12 @@ test('구버전 세이브(단 맵 + 문자열 장착)는 기술서 아이템으�
   const gongfaInInv = safe.inventory.filter((it) => it.type === 'gongfa');
   assert.deepEqual(gongfaInInv.map((it) => it.techId).sort(), ['cheongun']);
 
-  // 법술 — 문자열 장착 목록 순서대로 인스턴스가 되고, 배웠지만 안 장착한 것은 보관함으로.
+  // 법술 — 문자열 장착 목록 순서대로 상한(5개)까지 인스턴스가 되고, 넘는 것은 보관함으로.
   assert.equal(safe.player.spells.equipped.length, SPELL_EQUIP_MAX);
   assert.deepEqual(safe.player.spells.equipped.map((it) => it.techId),
-    ['yeomgu', 'cheongpung', 'binggyeol', 'geumgang', 'nakseok', 'noejeon']);
+    ['yeomgu', 'cheongpung', 'binggyeol', 'geumgang', 'nakseok']);
   const spellsInInv = safe.inventory.filter((it) => it.type === 'spell');
-  assert.deepEqual(spellsInInv.map((it) => it.techId).sort(), ['chiyu', 'pokyeol']);
+  assert.deepEqual(spellsInInv.map((it) => it.techId).sort(), ['chiyu', 'noejeon', 'pokyeol']);
 });
 
 test('사용자가 비운 장착 목록은 저장 후에도 유지된다', () => {
