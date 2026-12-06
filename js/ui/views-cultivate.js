@@ -278,7 +278,7 @@ export function renderBattle(state) {
     <div class="combat-cols">
       <div class="panel">
         <div class="panel-head">
-          <h3 class="panel-title">나의 단전 <span>我</span></h3>
+          <h3 class="panel-title">단전</h3>
           <span class="buff-row" id="bt-buffs"></span>
           <span class="panel-aside" id="bt-element">${ELEMENTS[state.player.element].hanja} · ${state.player.element}</span>
         </div>
