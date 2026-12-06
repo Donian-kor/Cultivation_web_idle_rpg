@@ -84,6 +84,8 @@ import {
   lifespanExpired,
   forceReincarnate,
   REINCARNATE_DAILY_LIMIT,
+  setInheritance,
+  buyLegacySlot,
 } from './systems/progression.js';
 import { updateCombat, challengeBoss, resetCombat, enemyStatsForRegion } from './systems/combat.js';
 import {
@@ -684,20 +686,23 @@ function handleAction(action, target) {
 
     case 'set-inheritance': {
       const kind = target.dataset.kind;
-      if (kind === 'none') {
-        state.player.inheritance = null;
-        toast('계승을 해제했다.', 'good');
-      } else if (kind === 'equipment') {
-        state.player.inheritance = { kind, slot: target.dataset.slot };
-        toast('계승 대상을 선택했다.', 'good');
-      } else if (kind === 'gongfa') {
-        // 계승 공법 — 보유 기술서 아이템 단위로 고른다(uid).
-        state.player.inheritance = { kind, uid: target.dataset.id };
-        toast('계승 대상을 선택했다.', 'good');
-      } else {
-        state.player.inheritance = { kind, id: target.dataset.id };
-        toast('계승 대상을 선택했다.', 'good');
-      }
+      const entry = kind === 'none' ? null
+        : kind === 'equipment' ? { kind, slot: target.dataset.slot }
+        : kind === 'gongfa' ? { kind, uid: target.dataset.id }
+        : { kind, id: target.dataset.id };
+      const res = setInheritance(state, entry);
+      if (!res.ok) toast(res.msg, 'warn');
+      else if (res.cleared) toast('계승을 모두 해제했다.', 'good');
+      else if (res.removed) toast('계승을 해제했다.', 'good');
+      else toast('계승 대상을 선택했다.', 'good');
+      openReincarnation();
+      refreshStats();
+      break;
+    }
+
+    case 'buy-legacy-slot': {
+      const res = buyLegacySlot(state);
+      toast(res.msg, res.ok ? 'good' : 'warn');
       openReincarnation();
       refreshStats();
       break;

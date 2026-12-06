@@ -10,7 +10,7 @@ import { UTIL_DAEINS, CELEST_GATES } from '../data/daeins.js';
 import { computeStats } from '../core/state.js';
 import { fmt, pct } from '../core/util.js';
 import { bondLevelOf, bondGiftCost, bondGiftRemaining, missionState, duelChance, ruinSpiritCost } from '../systems/world.js';
-import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein, hasGate, buyCelestGate } from '../systems/progression.js';
+import { daoGainFor, canReincarnate, reincarnationBlockReason, passiveCost, fragmentGain, hasDaein, buyDaein, hasGate, buyCelestGate, legacySlotInfo, inheritanceKey } from '../systems/progression.js';
 import { elementOfRegion, materialsOf, regionMaterialOf } from '../systems/alchemy.js';
 import { itemImageFile } from '../data/items.js';
 
@@ -927,8 +927,7 @@ export function updateRuins(state) {
 
 /* ── 환생 ────────────────────────────────────────── */
 
-function inheritanceLabel(state) {
-  const inh = state.player.inheritance;
+function inheritanceEntryLabel(state, inh) {
   if (!inh) return '없음';
   if (inh.kind === 'equipment') {
     const item = state.equipment[inh.slot];
@@ -950,9 +949,9 @@ function inheritanceLabel(state) {
 }
 
 function renderInheritanceOptions(state) {
-  const inh = state.player.inheritance || null;
-  const isSel = (kind, id) => !!inh && inh.kind === kind
-    && (kind === 'equipment' ? inh.slot === id : (inh.id || inh.uid) === id);
+  const selected = state.player.inheritances || [];
+  const isSel = (kind, id) => selected.some((it) => inheritanceKey(it) === inheritanceKey(
+    kind === 'equipment' ? { kind, slot: id } : (kind === 'gongfa' ? { kind, uid: id } : { kind, id })));
   const btn = (kind, id, label, sel) =>
     `<button class="btn btn-sm ${sel ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="${kind}" ${kind === 'equipment' ? `data-slot="${id}"` : `data-id="${id}"`}>${label}</button>`;
 
@@ -1073,12 +1072,23 @@ export function renderReincarnation(state) {
 
     <div class="reinc-card" style="margin-top:12px">
       <div class="reinc-card-head">내실의 유산 <span>遺産</span></div>
-        <p class="hint" style="margin:0 0 6px">환생 시 <b>딱 1개</b>만 다음 생으로 계승한다.</p>
-        <div class="btn-row" style="margin-bottom:6px">
-          <button class="btn btn-sm ${!state.player.inheritance ? 'btn-seal' : ''}" type="button" data-action="set-inheritance" data-kind="none">계승 안 함</button>
+      ${(() => {
+        const slot = legacySlotInfo(state);
+        const list = state.player.inheritances || [];
+        const buyBtn = slot.maxed
+          ? `<button class="btn btn-sm is-owned" type="button" disabled>✓ 슬롯 최대</button>`
+          : `<button class="btn btn-sm ${slot.canBuy ? 'btn-seal' : 'is-locked'}" type="button" data-action="buy-legacy-slot"
+              ${slot.canBuy ? '' : 'disabled'} title="${slot.reason}">슬롯 확장 — 도행 ${fmt(slot.cost)}</button>`;
+        return `
+        <p class="hint" style="margin:0 0 6px">환생 시 선택한 만큼 계승한다 — 계승 슬롯 <b>${list.length} / ${slot.total}</b>${slot.maxed ? '' : ` · 다음 확장: 환생 ${slot.needReincarnations}회 이상`}</p>
+        <div class="btn-row" style="margin-bottom:6px;flex-wrap:wrap">
+          <button class="btn btn-sm ${list.length ? '' : 'btn-seal'}" type="button" data-action="set-inheritance" data-kind="none">계승 안 함</button>
+          ${buyBtn}
         </div>
+        ${(!slot.maxed && slot.reason) ? `<p class="hint" style="margin:0 0 6px">${slot.reason}</p>` : ''}
         ${renderInheritanceOptions(state)}
-        <p class="hint" style="margin:8px 0 0">현재 계승: <b>${inheritanceLabel(state)}</b></p>
+        <p class="hint" style="margin:8px 0 0">현재 계승: <b>${list.map((it) => inheritanceEntryLabel(state, it)).join(' · ') || '없음'}</b></p>`;
+      })()}
       </div>
 
     <div class="reinc-card" style="margin-top:12px">

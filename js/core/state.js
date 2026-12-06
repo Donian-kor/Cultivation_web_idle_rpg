@@ -86,7 +86,8 @@ export function createInitialState() {
       age: 0,               // 이번 생에 이미 쓴 수명(연) — 소진으로만 증가. §수명기획서 4.1
       lifespanMax: 150,     // 현재 경지의 최대수명(연) — 경지 돌파 성공 시 상승
       reincarnations: 0,
-      inheritance: null,
+      legacySlots: 0,       // 유산 계승 확장 슬롯 — 도행으로 구매, 환생 후에도 유지
+      inheritances: [],     // 계승 대상 목록 (기본 1칸 + 확장 슬롯)
       reincarnationDaily: { date: '', count: 0 },
       karma: 0,
       gongfa: { equipped: defaultGongfa },

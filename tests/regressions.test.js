@@ -40,7 +40,7 @@ test('importSave sanitizes untrusted strings and values while preserving zero qi
   raw.player.realm = 'invalid';
   raw.player.qi = 0;
   raw.player.buffs.atkUntil = 'invalid';
-  raw.player.inheritance = { kind: 'equipment', slot: '__proto__' };
+  raw.player.inheritances = [{ kind: 'equipment', slot: '__proto__' }];
   raw.settings.fireColor = 'red" onfocus=1';
   raw.progress.kills = 'invalid';
   raw.progress.regionKills = { r0: 'invalid', attacker: 999 };
@@ -57,7 +57,7 @@ test('importSave sanitizes untrusted strings and values while preserving zero qi
   assert.equal(safe.player.realm, 0);
   assert.equal(safe.player.qi, 0);
   assert.equal(safe.player.buffs.atkUntil, 0);
-  assert.equal(safe.player.inheritance, null);
+  assert.deepEqual(safe.player.inheritances, []);
   assert.equal(safe.settings.fireColor, '#ff8c1a');
   assert.equal(safe.progress.kills, 0);
   assert.deepEqual(safe.progress.regionKills.r0, 0);
@@ -80,7 +80,7 @@ test('reincarnation resets equipment and restores only the selected item', () =>
   state.equipment.weapon = inherited;
   state.equipment.armor = { type: 'artifact', slot: 'armor', stats: { def: 20 } };
   state.player.equipment = { weapon: null };
-  state.player.inheritance = { kind: 'equipment', slot: 'weapon' };
+  state.player.inheritances = [{ kind: 'equipment', slot: 'weapon' }];
   // 도행 패시브는 환생 후에도 유지되어야 한다 (영구 · 환생 후에도 유지)
   state.player.passives.spirit = 3;
 
@@ -91,7 +91,7 @@ test('reincarnation resets equipment and restores only the selected item', () =>
   assert.equal(state.equipment.armor, null);
   assert.equal('equipment' in state.player, false);
   assert.equal(state.player.passives.spirit, 3);
-  assert.equal(state.player.inheritance, null);
+  assert.deepEqual(state.player.inheritances, []);
 });
 
 test('spirit requirement includes reincarnations and cultivate advances sect mission', () => {

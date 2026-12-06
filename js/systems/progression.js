@@ -322,6 +322,70 @@ export function canReincarnate(state) {
   return reincarnationBlockReason(state) === null;
 }
 
+/* ── 유산 계승 슬롯 확장 ──────────────────────────── */
+
+// 추가 계승 슬롯 — 도행으로 구매하고 환생 후에도 유지된다.
+// 비용은 2배수(2천→4천→8천→1만6천), 자격은 환생 횟수 누적(5·7·9·11회).
+export const LEGACY_SLOT_COSTS = [2000, 4000, 8000, 16000];
+export const LEGACY_SLOT_THRESHOLDS = [5, 7, 9, 11];
+
+// 계승 대상의 고유 키 — 장비는 슬롯, 공법은 기술서 uid, 동부는 시설 id.
+export function inheritanceKey(entry) {
+  if (!entry || !entry.kind) return '';
+  if (entry.kind === 'equipment') return `equipment:${entry.slot}`;
+  if (entry.kind === 'gongfa') return `gongfa:${entry.uid}`;
+  return `facility:${entry.id}`;
+}
+
+export function legacySlotInfo(state) {
+  const owned = state.player.legacySlots || 0;
+  const total = 1 + owned;
+  const selected = Array.isArray(state.player.inheritances) ? state.player.inheritances.length : 0;
+  if (owned >= LEGACY_SLOT_COSTS.length) {
+    return { owned, total, maxed: true, selected };
+  }
+  const cost = LEGACY_SLOT_COSTS[owned];
+  const needReincarnations = LEGACY_SLOT_THRESHOLDS[owned];
+  const reincarnations = state.player.reincarnations || 0;
+  const gateOk = reincarnations >= needReincarnations;
+  const daoOk = state.player.dao >= cost;
+  const reason = !gateOk
+    ? `다음 슬롯 확장은 환생 ${needReincarnations}회 이상부터 (현재 ${reincarnations}회)`
+    : (!daoOk ? `도행이 부족하다 — ${fmt(cost)} 필요` : '');
+  return { owned, total, maxed: false, cost, needReincarnations, canBuy: gateOk && daoOk, reason, selected };
+}
+
+export function buyLegacySlot(state) {
+  const info = legacySlotInfo(state);
+  if (info.maxed) return { ok: false, msg: '계승 슬롯은 이미 최대다.' };
+  if (!info.canBuy) return { ok: false, msg: info.reason };
+  state.player.dao -= info.cost;
+  state.player.legacySlots = (state.player.legacySlots || 0) + 1;
+  pushLog('system', `내실의 유산 — 계승 슬롯을 확장했다 (${info.total}칸 → ${info.total + 1}칸). 도행 ${fmt(info.cost)}을 썼다.`);
+  return { ok: true, msg: `계승 슬롯 확장 — 이제 ${info.total + 1}개까지 계승할 수 있다.` };
+}
+
+// 계승 대상 선택/해제 — 같은 대상을 다시 고르면 해제한다. 용량은 기본 1칸 + 확장 슬롯.
+export function setInheritance(state, entry) {
+  if (!entry) {
+    state.player.inheritances = [];
+    return { ok: true, cleared: true };
+  }
+  const list = Array.isArray(state.player.inheritances) ? state.player.inheritances : (state.player.inheritances = []);
+  const key = inheritanceKey(entry);
+  const idx = list.findIndex((it) => inheritanceKey(it) === key);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    return { ok: true, removed: true };
+  }
+  const capacity = 1 + (state.player.legacySlots || 0);
+  if (list.length >= capacity) {
+    return { ok: false, msg: `계승 슬롯이 가득 찼다 (${list.length}/${capacity}). 슬롯을 확장하거나 선택을 해제하라.` };
+  }
+  list.push(entry);
+  return { ok: true };
+}
+
 export function reincarnate(state, forced = false) {
   // 수명 소진(§4.4)에 의한 강제 윤회는 게이트·일일 횟수를 우회한다.
   const reason = forced ? null : reincarnationBlockReason(state);
@@ -354,23 +418,25 @@ export function reincarnate(state, forced = false) {
     state.progress.lifeStartCleared = clearedRegionCount(state);
   }
 
-  // 내실의 유산: 환생 전에 선택한 1개만 다음 생으로 계승한다.
+  // 내실의 유산: 환생 전에 선택한 것들(기본 1칸 + 확장 슬롯)을 다음 생으로 계승한다.
   // 도행 패시브는 환생 후에도 유지되므로 계승 대상에서 제외한다.
-  const inherit = state.player.inheritance || null;
-  let carried = null;
-  if (inherit && inherit.kind === 'equipment' && inherit.slot && state.equipment[inherit.slot]) {
-    carried = { kind: 'equipment', slot: inherit.slot, item: state.equipment[inherit.slot] };
-  } else if (inherit && inherit.kind === 'gongfa' && inherit.uid) {
-    // 계승 공법 — 보유(장착 포함)한 기술서 아이템 중 uid로 고른다. 보관함에서는 미리 꺼내 소멸을 피한다.
-    const eq = state.player.gongfa.equipped;
-    if (eq && eq.type === 'gongfa' && eq.uid === inherit.uid) {
-      carried = { kind: 'gongfa', item: eq };
-    } else {
-      const idx = state.inventory.findIndex((it) => it && it.type === 'gongfa' && it.uid === inherit.uid);
-      if (idx >= 0) carried = { kind: 'gongfa', item: state.inventory.splice(idx, 1)[0] };
+  const inheritances = Array.isArray(state.player.inheritances) ? state.player.inheritances : [];
+  const carried = [];
+  for (const inherit of inheritances) {
+    if (inherit.kind === 'equipment' && inherit.slot && state.equipment[inherit.slot]) {
+      carried.push({ kind: 'equipment', slot: inherit.slot, item: state.equipment[inherit.slot] });
+    } else if (inherit.kind === 'gongfa' && inherit.uid) {
+      // 계승 공법 — 보유(장착 포함)한 기술서 아이템 중 uid로 고른다. 보관함에서는 미리 꺼내 소멸을 피한다.
+      const eq = state.player.gongfa.equipped;
+      if (eq && eq.type === 'gongfa' && eq.uid === inherit.uid) {
+        carried.push({ kind: 'gongfa', item: eq });
+      } else {
+        const idx = state.inventory.findIndex((it) => it && it.type === 'gongfa' && it.uid === inherit.uid);
+        if (idx >= 0) carried.push({ kind: 'gongfa', item: state.inventory.splice(idx, 1)[0] });
+      }
+    } else if (inherit.kind === 'facility' && inherit.id && (state.cave?.facilities?.[inherit.id] || 0) > 0) {
+      carried.push({ kind: 'facility', id: inherit.id, level: state.cave.facilities[inherit.id] });
     }
-  } else if (inherit && inherit.kind === 'facility' && inherit.id && (state.cave?.facilities?.[inherit.id] || 0) > 0) {
-    carried = { kind: 'facility', id: inherit.id, level: state.cave.facilities[inherit.id] };
   }
 
   state.player.dao += gain;
@@ -405,13 +471,15 @@ export function reincarnate(state, forced = false) {
   state.progress.unlocked = 1;
   state.progress.streak = 0;
 
-  // 내실의 유산 복원 (B-24): 선택한 1개만 되돌려 준다
-  if (carried) {
-    if (carried.kind === 'equipment') {
-      state.equipment[carried.slot] = carried.item;
-    } else if (carried.kind === 'gongfa') {
-      // 계승 공법 복원 — 같은 기술 + 같은 단이 이미 있으면 승급 진행 +1, 없으면 주공법 슬롯에 장착.
-      const item = carried.item;
+  // 내실의 유산 복원 (B-24): 선택한 것들을 되돌려 준다.
+  let gongfaRestored = false;
+  for (const c of carried) {
+    if (c.kind === 'equipment') {
+      state.equipment[c.slot] = c.item;
+    } else if (c.kind === 'gongfa') {
+      // 계승 공법 복원 — 같은 기술 + 같은 단이 이미 있으면 승급 진행 +1.
+      // 없으면 첫 개는 주공법 슬롯에 장착하고, 나머지는 보관함으로 되돌린다.
+      const item = c.item;
       const inst = findTechInstance(state, 'gongfa', item.techId, item.level || 1);
       if (inst) {
         const def = GONGFA.find((g) => g.id === inst.techId);
@@ -424,14 +492,17 @@ export function reincarnate(state, forced = false) {
             inst.level += 1;
           }
         }
-      } else {
+      } else if (!gongfaRestored) {
         state.player.gongfa.equipped = item;
+        gongfaRestored = true;
+      } else {
+        state.inventory.push(item);
       }
-    } else if (carried.kind === 'facility') {
-      state.cave.facilities[carried.id] = carried.level;
+    } else if (c.kind === 'facility') {
+      state.cave.facilities[c.id] = c.level;
     }
   }
-  state.player.inheritance = null;
+  state.player.inheritances = [];
 
   const stats = computeStats(state);
   state.player.hp = stats.maxHp;

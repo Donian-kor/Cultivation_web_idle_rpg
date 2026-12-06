@@ -242,8 +242,14 @@ function sanitizeState(parsed) {
     // 일일 한도 상수와 같은 상한을 써야 저장/재접속으로 횟수가 깎이지 않는다.
     count: Math.floor(finiteNumber(dailyReincarnation.count, 0, 0, REINCARNATE_DAILY_LIMIT)),
   };
-  const inheritance = player.inheritance;
-  player.inheritance = isObject(inheritance) ? inheritance : null;
+  // 유산 계승 확장 슬롯 — 도행으로 구매한 영구 슬롯 수(0~4). 환생으로 초기화되지 않는다.
+  player.legacySlots = Math.floor(finiteNumber(player.legacySlots, 0, 0, 4));
+  // 구 계약(단일 inheritance 객체) → 배열(inheritances) 마이그레이션.
+  const legacyInheritance = player.inheritance;
+  player.inheritances = Array.isArray(player.inheritances)
+    ? player.inheritances
+    : (isObject(legacyInheritance) ? [legacyInheritance] : []);
+  delete player.inheritance;
 
   state.equipment = Object.fromEntries(slots.map((slot) => {
     const item = sanitizeItem(state.equipment?.[slot]);
@@ -251,17 +257,18 @@ function sanitizeState(parsed) {
   }));
   state.inventory = (Array.isArray(state.inventory) ? state.inventory : []).slice(0, 500).map(sanitizeItem).filter(Boolean);
   // 계승 검증 — 실제 보유(장착 포함)한 것만 계승 대상으로 인정한다. 보관함 검증 뒤에 둔다.
-  if (inheritance) {
-    const valid = inheritance.kind === 'equipment'
-      ? slots.includes(inheritance.slot)
-      : inheritance.kind === 'gongfa'
-        ? (player.gongfa.equipped?.uid === inheritance.uid)
-          || state.inventory.some((it) => it && it.type === 'gongfa' && it.uid === inheritance.uid)
-        : inheritance.kind === 'facility'
-          ? FACILITIES.some((item) => item.id === inheritance.id)
-          : false;
-    if (!valid) player.inheritance = null;
-  }
+  // 슬롯 상한(기본 1 + 확장 4)을 넘는 목록은 잘라낸다.
+  player.inheritances = (Array.isArray(player.inheritances) ? player.inheritances : [])
+    .filter((entry) => isObject(entry))
+    .filter((entry) => entry.kind === 'equipment'
+      ? slots.includes(entry.slot)
+      : entry.kind === 'gongfa'
+        ? (player.gongfa.equipped?.uid === entry.uid)
+          || state.inventory.some((it) => it && it.type === 'gongfa' && it.uid === entry.uid)
+        : entry.kind === 'facility'
+          ? FACILITIES.some((item) => item.id === entry.id)
+          : false)
+    .slice(0, 5);
   state.characters = (Array.isArray(state.characters) ? state.characters : []).slice(0, 3).map((character) => {
     if (!isObject(character)) return null;
     return {
