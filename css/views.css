@@ -1362,6 +1362,22 @@
   align-items: baseline;
 }
 
+/* 전투 헤더 — 버프가 생겨도 1줄을 유지해 아래 UI가 밀리지 않게 한다.
+   제목(좌측)과 오행 속성 라벨(우측)은 항상 같은 줄에 고정된다. */
+.combat-cols .panel-head {
+  flex-wrap: nowrap;
+}
+
+.combat-cols .panel-title {
+  white-space: nowrap;
+}
+
+.combat-cols .buff-row {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
 .panel-head .buff-row + .panel-aside {
   margin-left: 0;
 }
