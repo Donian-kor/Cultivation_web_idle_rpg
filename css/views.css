@@ -1271,38 +1271,48 @@
   position: relative;
   width: 56px;
   height: 56px;
-  padding: 2px 2px 3px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   text-align: center;
   overflow: hidden;
   background: transparent;
 }
 
-/* 등급(상단) · 아이콘(중앙) · 이름(하단) — 텍스트가 아이콘을 가리지 않게 한다. */
+/* 등급(상단) · 아이콘(박스 전체) · 이름(하단) — 아이콘이 사각박스를 꽉 채우고 텍스트는 위에 얹힌다. */
 .spell-slot .sp-lv {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 1px;
+  left: 0;
+  right: 0;
+  z-index: 1;
   font-size: 8px;
   line-height: 1.1;
   color: var(--ink-ghost);
+  background: color-mix(in srgb, var(--paper, #f5f0e6) 78%, transparent);
+  border-radius: 0 0 3px 3px;
 }
 
 .spell-slot .sp-img {
-  flex: 1 1 auto;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 0;
+  height: 100%;
   object-fit: contain;
+  z-index: 0;
 }
 
 .spell-slot .sp-name {
-  flex: 0 0 auto;
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  z-index: 1;
   font-family: var(--serif);
   font-size: 9px;
   line-height: 1.15;
   white-space: nowrap;
+  background: color-mix(in srgb, var(--paper, #f5f0e6) 78%, transparent);
+  border-radius: 3px 3px 0 0;
 }
 
 .spell-slot.is-ready {
