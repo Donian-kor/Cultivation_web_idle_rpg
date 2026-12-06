@@ -258,7 +258,7 @@ function techCodexCell(kind, tech, lv) {
   const glyph = kind === 'gongfa' ? '心' : '術';
   const inner = `
     ${known ? `<span class="cm-el" style="--el-color:${el.color}">${tech.element}</span>` : ''}
-    <span class="cm-img"><span class="cm-glyph" style="--el-color:${el.color}" hidden>${glyph}</span>${known ? `<img src="${img}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()" />` : `<span class="cm-glyph" style="--el-color:${el.color}">${glyph}</span>`}</span>
+    <span class="cm-img"><span class="cm-glyph" style="--el-color:${el.color}" hidden>${glyph}</span><img src="${img}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()" /></span>
     <span class="cm-name">${known ? `${tech.name} <span class="cm-hanja">${tech.hanja}</span>` : '미발견'}</span>
     ${known ? `<span class="cm-count">${lv}단</span>` : ''}`;
   if (!known) return `<div class="codex-mat is-unknown codex-tech">${inner}</div>`;
