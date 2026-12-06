@@ -575,7 +575,7 @@
   border-radius: 0;
   background: transparent;
   text-align: left;
-  min-height: 50px;
+  min-height: 56px;
   transition: 0.18s var(--ease);
 }
 
@@ -614,14 +614,14 @@
 }
 
 .equip-slot .slot-label {
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   color: var(--ink-ghost);
 }
 
 .equip-slot .slot-name {
   font-family: var(--serif);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--rarity, var(--ink-soft));
   line-height: 1.35;
   word-break: keep-all;
@@ -629,7 +629,7 @@
 
 .equip-slot .slot-stat {
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: var(--ink-faint);
 }
 
