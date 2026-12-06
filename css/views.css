@@ -1377,7 +1377,7 @@
 
 .combat-cols .buff-row {
   position: absolute;
-  left: 88px;
+  left: 48px;
   right: 64px;
   top: 50%;
   transform: translateY(-50%);
