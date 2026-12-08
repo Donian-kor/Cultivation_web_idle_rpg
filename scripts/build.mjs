@@ -40,6 +40,7 @@ const items = [
   'manifest.webmanifest',
   'robots.txt',
   'sitemap.xml',
+  'og-image.jpg',
 ];
 
 let copied = 0;
