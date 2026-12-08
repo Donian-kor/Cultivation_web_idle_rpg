@@ -38,6 +38,8 @@ const items = [
   'icon-192.png',
   'icon-512.png',
   'manifest.webmanifest',
+  'robots.txt',
+  'sitemap.xml',
 ];
 
 let copied = 0;

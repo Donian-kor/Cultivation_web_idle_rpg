@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://donian-kor.github.io/Cultivation_web_idle_rpg/sitemap.xml
