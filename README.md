@@ -2,6 +2,21 @@
 
 브라우저에서 동작하는 한국어 선협 방치 RPG입니다. 서버나 DB 없이 정적 파일로 제공되며, 진행 상황은 `localStorage`에 저장됩니다.
 
+[웹에서 바로 플레이하기](https://donian-kor.github.io/Cultivation_web_idle_rpg/)
+
+## 프로젝트 소개
+
+`선로(仙路)`는 수련으로 영력을 모으고 경지를 돌파한 뒤, 환생으로 더 강해지는 한국어 선협 방치형 RPG입니다. 39개 지역을 탐험하며 몬스터와 보스를 상대하고, 공법·법술·법보·동부·연단·문파를 육성할 수 있습니다.
+
+### 웹페이지 OG 이미지
+
+웹페이지 공유 미리보기에는 모바일에서도 잘 보이도록 제작한 1200 × 630px 이미지를 사용합니다.
+
+- 이미지 경로: [`img/og-image.png`](img/og-image.png)
+- 적용 페이지: [GitHub Pages 웹게임](https://donian-kor.github.io/Cultivation_web_idle_rpg/)
+
+![선로(仙路) 한국어 선협 방치형 RPG OG 이미지](img/og-image.png)
+
 - **현재 버전**: `1.4.1-alpha` (메인 헤더에 `alpha 1.4`로 표기)
 - **실행 환경**: 최신 Chrome/Edge/Firefox 권장
 
